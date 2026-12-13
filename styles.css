@@ -24,8 +24,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 /* header */
 header{flex:none;position:relative;z-index:20;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--line)}
 .brand{display:flex;align-items:center;gap:8px;flex:1;font-family:Fredoka,sans-serif;font-weight:600;font-size:19px;white-space:nowrap;overflow:hidden}
-.brand i{width:38px;height:38px;border-radius:11px;overflow:hidden;display:grid;place-items:center;flex:none;box-shadow:0 3px 8px -3px rgba(60,30,140,.45)}
-.brand img{width:100%;height:100%;display:block}
+.brand .logo{width:38px;height:38px;flex:none;display:block;border-radius:11px;object-fit:cover;box-shadow:0 3px 8px -3px rgba(60,30,140,.45)}
 .brand svg{width:26px;height:26px}
 @media(max-width:430px){.brand span{display:none}}
 .langs{display:flex;background:var(--t1);border-radius:12px;padding:3px}
@@ -255,6 +254,8 @@ button.talking{animation:ping 1s ease-out infinite;outline:3px solid var(--pri);
 .track .st.done{background:var(--acc);color:var(--on-acc)}.track .st svg{width:15px;height:15px}
 .track .st.cur{width:32px;height:32px;background:#fff;color:var(--pri);font-size:14px;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
 .lvhero .go{width:100%}
+.hero-foot span{white-space:nowrap}
+.hero-foot .ghostw{font-size:13.5px;padding:8px 12px}
 .hero-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-weight:800;font-size:14px}
 .ghostw{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.35);font-size:14px;padding:8px 14px}
 .card.ready{display:flex;flex-direction:column;gap:6px;text-align:start;width:100%;margin:0;color:var(--ink)}
