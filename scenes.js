@@ -139,6 +139,7 @@
           const start = groupOf[a.id] * 1.8;
           if (t > start) d += (t - start) * SPEED * slow;
         }
+        if (a.kind !== 'ped' && d >= r.L - 1) return; // has left the picture: never pile up at the edge
         if (a.kind === 'ped') {
           const p = at(r, d); s += walker(p.x, p.y, a.id, d / 6);
         } else if (a.kind === 'bike') {
@@ -233,20 +234,28 @@
       } },
     { id: 'round', title: T('Cirkulationsplats', 'Glorieta', 'Roundabout'), dur: 10,
       caps: [[0, T('Väj för trafiken som redan är i cirkulationsplatsen (märket väjningsplikt).', 'Cede el paso al tráfico que ya está en la glorieta (señal de ceda el paso).', 'Give way to traffic already in the roundabout (give way sign).')],
-             [3.5, T('Kör moturs runt mitten.', 'Circula en sentido antihorario.', 'Drive anticlockwise around the centre.')],
-             [5.4, T('Blinka höger strax innan du kör ut, så vet andra vad du ska göra.', 'Pon el intermitente derecho justo antes de salir para avisar a los demás.', 'Signal right just before your exit so others know what you will do.')]],
+             [3.4, T('Kör moturs runt mitten.', 'Circula en sentido antihorario.', 'Drive anticlockwise around the centre.')],
+             [6.2, T('Blinka höger strax innan du kör ut, så vet andra vad du ska göra.', 'Pon el intermitente derecho justo antes de salir para avisar a los demás.', 'Signal right just before your exit so others know what you will do.')]],
       draw(t) {
         let s = `<rect width="400" height="220" fill="#6fbf73"/><rect x="170" y="0" width="60" height="220" fill="#4a515c"/><rect x="0" y="80" width="400" height="60" fill="#4a515c"/><circle cx="200" cy="110" r="72" fill="#4a515c"/><circle cx="200" cy="110" r="34" fill="#5fae64" stroke="#ddd" stroke-width="4"/>`;
         s += signAt('yield', 245, 172, 26);
-        let x, y, a, blink = null;
-        if (t < 3) { x = 215; y = 230 - t * 22; a = -90; }
-        else if (t < 6.7) { const th = 74 - (t - 3) * 40, rad = th * Math.PI / 180; x = 200 + 53 * Math.cos(rad); y = 110 + 53 * Math.sin(rad); a = th - 90; }
-        else { x = 215; y = 57 - (t - 6.7) * 40; a = -90; }
-        if (t > 5.4 && t < 7.4 && !(arguments[1] && arguments[1].noBlink)) blink = 'R';
+        // väjningslinje (hajtänder) where A must stop
+        for (let k = 0; k < 4; k++) s += `<path d="M${203 + k * 7} 186 l3 6 l3 -6 Z" fill="#fff"/>`;
+        // A: slows down, waits at the give-way line until B has passed, then enters (anticlockwise) and exits north.
+        const ease = (u) => u <= 0 ? 0 : u >= 1 ? 1 : u * (2 - u);
+        let x = 215, y, a = -90, blink = null;
+        if (t < 1.6) y = 244 - 36 * ease(t / 1.6);
+        else if (t < 3.2) y = 208;
+        else if (t < 4) y = 208 - 47 * (t - 3.2) / 0.8;
+        else if (t < 7.7) { const th = 74 - (t - 4) * 40, rad = th * Math.PI / 180; x = 200 + 53 * Math.cos(rad); y = 110 + 53 * Math.sin(rad); a = th - 90; }
+        else y = 59 - (t - 7.7) * 40;
+        if (t > 6.3 && t < 8.3 && !(arguments[1] && arguments[1].noBlink)) blink = 'R';
         s += car(x, y, a, '#e63946', 'A', { blink, flash: Math.floor(t * 3) % 2 === 0 });
-        const thB = 140 - t * 45;
+        // B: already in the roundabout, passes A's entry and leaves to the east.
+        const thB = 170 - t * 50;
         if (thB > 15) { const r = thB * Math.PI / 180; s += car(200 + 53 * Math.cos(r), 110 + 53 * Math.sin(r), thB - 90, '#1d6fdc', 'B'); }
-        else s += car(251 + (t - 2.78) * 60, 125, 0, '#1d6fdc', 'B');
+        else s += car(251 + (t - 3.1) * 60, 124, 0, '#1d6fdc', 'B');
+        if (t > 1.3 && t < 3.2) s += `<g font-family="Arial,sans-serif" font-weight="800"><rect x="236" y="196" width="22" height="22" rx="11" fill="#fff" stroke="#e63946" stroke-width="2.5"/><text x="247" y="212" font-size="15" text-anchor="middle" fill="#e63946">!</text></g>`;
         return s;
       } },
     { id: 'dark', title: T('Synas i mörker', 'Ser visto de noche', 'Being seen in the dark'), dur: 9,

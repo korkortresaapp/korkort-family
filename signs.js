@@ -66,7 +66,7 @@
       n: { sv: 'Cirkulationsplats', es: 'Glorieta (rotonda)', en: 'Roundabout' },
       m: { sv: 'Påbjuden körriktning i cirkulationsplats: kör moturs runt mitten. Blinka höger innan du kör ut.', es: 'Sentido obligatorio en la glorieta: circula en sentido antihorario. Pon el intermitente derecho antes de salir.', en: 'Mandatory direction in a roundabout: drive anticlockwise. Signal right before you exit.' } },
     { id: 'keepRight', cat: 'mand', svg: blueC(`<line x1="34" y1="30" x2="62" y2="62" stroke="${W}" stroke-width="9"/><polygon points="72,72 50,70 70,50" fill="${W}"/>`),
-      n: { sv: 'Påbjuden körbana (håll höger)', es: 'Paso obligatorio por la derecha', en: 'Keep right' },
+      n: { sv: 'Påbjuden passage (håll höger)', es: 'Paso obligatorio por la derecha', en: 'Keep right' },
       m: { sv: 'Du måste passera på den sida pilen visar, t.ex. höger om en refug.', es: 'Debes pasar por el lado que indica la flecha, por ejemplo a la derecha de una isleta.', en: 'Pass on the side the arrow shows, e.g. right of a traffic island.' } },
     { id: 'parking', cat: 'info', svg: blueS(`<text x="50" y="74" font-size="62" font-weight="800" text-anchor="middle" fill="${W}" font-family="Arial,sans-serif">P</text>`),
       n: { sv: 'Parkering', es: 'Aparcamiento', en: 'Parking' },
