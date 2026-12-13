@@ -218,3 +218,17 @@ h2.sec{margin:22px 0 10px}
 .pals.mini .pal span i{height:20px}
 .hero .eyebrow{color:#fff}
 .padd.wide{grid-column:1/-1;min-height:170px}
+/* pressed feedback on every tap (iOS needs the touchstart listener in core.js) */
+button,[data-go],.stop{-webkit-tap-highlight-color:transparent;transition:transform .12s ease,filter .12s ease,box-shadow .12s ease}
+button:active:not(:disabled),[data-go]:active{transform:scale(.95);filter:brightness(.9)}
+.stop:active{filter:brightness(.85)}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pri) 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+button.talking{animation:ping 1s ease-out infinite;outline:3px solid var(--pri);outline-offset:2px}
+#saypill{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top));white-space:nowrap;z-index:60;display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 6px 6px 16px;font-weight:800;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+#saypill button{min-height:36px;width:36px;padding:0;border-radius:50%;background:var(--acc);color:var(--on-acc);font-size:14px}
+#saypill .wave{display:flex;gap:3px;align-items:flex-end;height:16px}
+#saypill .wave i{width:4px;background:var(--acc);border-radius:2px;animation:wave .8s ease-in-out infinite}
+#saypill .wave i:nth-child(2){animation-delay:.15s}#saypill .wave i:nth-child(3){animation-delay:.3s}
+@keyframes wave{0%,100%{height:5px}50%{height:16px}}
+@media (prefers-reduced-motion:reduce){button.talking,#saypill .wave i{animation:none}}
+.toast{width:max-content;max-width:calc(100vw - 32px)}
