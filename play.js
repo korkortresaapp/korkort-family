@@ -97,7 +97,7 @@
     const p = P(), cfg = PARK[parkMode], spot = cfg.spot, parked = cfg.parked;
     const W = 400, H = 400, CL = 44, CW = 22, WB = 28, MAXS = 36;
     const car = { ...cfg.start, v: 0 };
-    let steer = 0, keys = { f: 0, b: 0 }, bumps = 0, won = false, last = 0, flips = 0, lastDir = 0;
+    let beepT = 0, steer = 0, keys = { f: 0, b: 0 }, bumps = 0, won = false, last = 0, flips = 0, lastDir = 0;
     $('#main').innerHTML = `<div class="wrap">${KF.sub(tr(T('Parkering', 'Aparcamiento virtual', 'Virtual parking')), tr(T('Ratten med reglaget, håll in Fram eller Back. Strecken visar vart bilen åker.', 'Volante con la barra; mantén pulsado Adelante o Atrás. Las rayas muestran por dónde irá.', 'Wheel with the slider; hold Forward or Reverse. The dashes show where the car goes.')), 'play')}
       <div class="seg" style="max-width:520px;margin:0 auto 10px"><button id="pm-b" aria-pressed="${parkMode === 'bay'}">${esc(tr(T('Rutparkering', 'En batería', 'Bay')))}</button><button id="pm-p" aria-pressed="${parkMode === 'par'}">${esc(tr(T('Fickparkering', 'En línea', 'Parallel')))}</button></div>
       <svg class="stage" id="ps" viewBox="0 ${cfg.view[0]} ${W} ${cfg.view[1] - cfg.view[0]}" style="background:#4f5663;aspect-ratio:${W}/${cfg.view[1] - cfg.view[0]}"></svg>
@@ -150,13 +150,18 @@
         const n = move(car, car.v, steer, dt), cs = corners({ ...n, len: CL, wid: CW });
         const hit = parked.some(([x, y, a]) => { const o = { x, y, a, len: 40, wid: 22 }; return cs.some(pt => inside(pt, o)) || corners(o).some(pt => inside(pt, { ...n, len: CL, wid: CW })); });
         const out = cs.some(([x, y]) => x < 2 || x > W - 2 || y < Math.max(14, cfg.view[0] + 2) || y > Math.min(382, cfg.view[1] - 2));
-        if (hit || out) { car.v = 0; keys.f = keys.b = 0; if (hit) { bumps++; msg.textContent = tr(T('Pling! Du nuddade en bil. Backa lite och försök igen.', '¡Toc! Has tocado un coche. Retrocede un poco y vuelve a intentarlo.', 'Bump! You touched a car. Back up a little and try again.')); } else msg.textContent = tr(T('Trottoarkant! Kör åt andra hållet.', '¡Bordillo! Muévete en la otra dirección.', 'Kerb! Drive the other way.')); }
-        else Object.assign(car, n);
+        if (hit || out) { car.v = 0; keys.f = keys.b = 0; if (hit) { bumps++; KF.sfx('bump'); msg.textContent = tr(T('Pling! Du nuddade en bil. Backa lite och försök igen.', '¡Toc! Has tocado un coche. Retrocede un poco y vuelve a intentarlo.', 'Bump! You touched a car. Back up a little and try again.')); } else msg.textContent = tr(T('Trottoarkant! Kör åt andra hållet.', '¡Bordillo! Muévete en la otra dirección.', 'Kerb! Drive the other way.')); }
+        else {
+          Object.assign(car, n);
+          // Parking sensor: beeps faster the closer you get to another car.
+          const near = [12, 7, 3].filter(m => parked.some(([x, y, a]) => corners({ ...car, len: CL + 2 * m, wid: CW + 2 * m }).some(pt => inside(pt, { x, y, a, len: 40, wid: 22 })) || corners({ x, y, a, len: 40, wid: 22 }).some(pt => inside(pt, { ...car, len: CL + 2 * m, wid: CW + 2 * m })))).length;
+          if (near && now - beepT > [0, 480, 260, 110][near]) { beepT = now; KF.sfx('beep'); }
+        }
       }
       const inSpot = corners(me()).every(pt => inside(pt, spot));
       if (!won) {
         if (inSpot && Math.abs(car.v) < 2 && aligned() <= 10) {
-          won = true; keys.f = keys.b = 0; p.parks++; KF.addXp(20); KF.addWeek(2); KF.markDay(); KF.touch(); KF.badges();
+          won = true; keys.f = keys.b = 0; p.parks++; KF.sfx('win'); KF.addXp(20); KF.addWeek(2); KF.markDay(); KF.touch(); KF.badges();
           const stars = bumps ? 1 : flips <= (parkMode === 'par' ? 3 : 1) ? 3 : 2;
           msg.textContent = '⭐'.repeat(stars) + ' ' + tr(T('Snyggt parkerat!', '¡Bien aparcado!', 'Nicely parked!')) + ' ' + (bumps ? tr(T(`${bumps} knuffar.`, `${bumps} toques.`, `${bumps} bumps.`)) : tr(T('Utan en enda knuff.', 'Sin un solo toque.', 'Without a single bump.')));
         } else if (!car.v && inSpot) msg.textContent = tr(T(`Nästan! Räta upp bilen (${Math.round(aligned())}° snett).`, `¡Casi! Endereza el coche (${Math.round(aligned())}° torcido).`, `Almost! Straighten the car (${Math.round(aligned())}° off).`));
@@ -252,7 +257,7 @@
     const E = exam; clearInterval(tick); E.running = false;
     let s = 0, n = 0; E.items.forEach((x, k) => { const ok = x.pick === 0; if (x.pick != null) KF.record(x.id, ok); if (E.test.has(k)) return; n++; if (ok) s++; });
     const need = E.full ? 52 : 16, pass = s >= need; E.result = { s, n, pass, need };
-    const p = P(); p.exams.push({ d: Date.now(), s, n, pass, full: E.full }); KF.addXp(s * 2 + (pass ? 50 : 0)); if (pass && E.full) p.best[9] = Math.max(p.best[9] || 0, 100);
+    const p = P(); p.exams.push({ d: Date.now(), s, n, pass, full: E.full }); KF.addXp(s * 2 + (pass ? 50 : 0)); if (pass && E.full) p.best[9] = Math.max(p.best[9] || 0, 100); if (pass && E.full && KF.unlocked(p, 9) && KF.req(p, 9).ready) KF.winLevel(p, 9);
     KF.touch(); KF.badges(); KF.go('exam'); V.exam();
   }
   function result() {

@@ -309,3 +309,8 @@ a.btn.ghost { background: transparent; border: 2px solid var(--line); }
 .sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
 .sgrid div { display: flex; flex-direction: column; }
 .sgrid span { font-size: .78em; opacity: .75; }
+/* level requirements */
+.lvreq { display: grid; gap: 12px; margin: 12px 0; }
+.lvreq > div { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
+.lvreq .bar, .lvreq small { grid-column: 1 / -1; }
+.lvreq small { opacity: .75; font-size: .8em; line-height: 1.35; }
