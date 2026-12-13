@@ -1,0 +1,17 @@
+rules_version = '2';
+// Körkort Family: cada familia solo puede leer y escribir sus propios datos,
+// y para eso hay que conocer su código secreto de 16 caracteres.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /families/{fam}/docs/{doc} {
+      allow read: if request.auth != null && fam.matches('^[A-Z2-9]{16}$');
+      allow create, update: if request.auth != null
+        && fam.matches('^[A-Z2-9]{16}$')
+        && doc.matches('^(p[0-9]|fam)$')
+        && request.resource.data.keys().hasOnly(['p', 't'])
+        && request.resource.data.p is string
+        && request.resource.data.p.size() < 300000
+        && request.resource.data.t is int;
+    }
+  }
+}
