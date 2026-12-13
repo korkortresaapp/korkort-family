@@ -38,6 +38,7 @@ nav.tabs{flex:none;position:relative;z-index:20;display:grid;grid-template-colum
 nav.tabs button{background:transparent;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:8px 2px;color:var(--soft);min-height:58px;font-weight:700}
 nav.tabs button svg{width:24px;height:24px}
 nav.tabs button[aria-current=page]{color:var(--pri)}
+nav.tabs button[aria-current=page] svg{background:var(--t1);border-radius:14px;padding:3px 16px;box-sizing:content-box}
 main{flex:1;overflow-y:auto;overflow-x:clip;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:20px}
 /* home */
 .lvcard{background:var(--pri);color:var(--on-pri);border-radius:28px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
@@ -240,3 +241,35 @@ button.talking{animation:ping 1s ease-out infinite;outline:3px solid var(--pri);
 @keyframes wave{0%,100%{height:5px}50%{height:16px}}
 @media (prefers-reduced-motion:reduce){button.talking,#saypill .wave i{animation:none}}
 .toast{width:max-content;max-width:calc(100vw - 32px)}
+/* Home (Dec 2026, after ChatGPT's proposal): greeting, level card with track, readiness, quick tiles, next reward. */
+.home2{display:flex;flex-direction:column;gap:14px}
+.greet{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.greet h1{margin:0}.greet p{margin:2px 0 0;color:var(--soft);font-weight:700}
+.streak{flex:none;background:color-mix(in srgb,#ff8a3d 16%,var(--card));color:color-mix(in srgb,#ff8a3d 70%,var(--ink));border-radius:999px;padding:8px 14px;font-weight:800;white-space:nowrap}
+.lvhero h2{color:#fff;margin:2px 0 4px;font-size:clamp(22px,6vw,30px)}
+.lvhero .hero-head p{margin:0;font-weight:700}
+.track{display:flex;align-items:center;margin:16px 0 14px}
+.track i{flex:1;height:3px;background:rgba(255,255,255,.3);min-width:2px}
+.track .st{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:rgba(255,255,255,.2);color:#fff}
+.track .st.done{background:var(--acc);color:var(--on-acc)}.track .st svg{width:15px;height:15px}
+.track .st.cur{width:32px;height:32px;background:#fff;color:var(--pri);font-size:14px;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+.lvhero .go{width:100%}
+.hero-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-weight:800;font-size:14px}
+.ghostw{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.35);font-size:14px;padding:8px 14px}
+.card.ready{display:flex;flex-direction:column;gap:6px;text-align:start;width:100%;margin:0;color:var(--ink)}
+.ready .eyebrow{font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.rrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.rrow .big{font-size:34px;font-family:Fredoka,Nunito,sans-serif}.rrow span{color:var(--soft);font-weight:700}
+.ready .bar{height:8px}
+.qtiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qtile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;border-radius:22px;padding:16px 14px;min-height:118px;font-weight:700}
+.qtile svg{width:30px;height:30px;margin-bottom:8px}.qtile b{font-size:19px;font-family:Fredoka,Nunito,sans-serif;font-weight:600}.qtile span{font-size:14px;opacity:.85}
+.qtile.q1{background:color-mix(in srgb,var(--pri) 14%,var(--card));color:color-mix(in srgb,var(--pri) 80%,var(--ink))}
+.qtile.q2{background:color-mix(in srgb,#1a9e8a 14%,var(--card));color:color-mix(in srgb,#1a8a74 80%,var(--ink))}
+.qtile.q3{background:color-mix(in srgb,#2f76e8 14%,var(--card));color:color-mix(in srgb,#2f5fc0 80%,var(--ink))}
+.qtile.q4{background:color-mix(in srgb,#d95f84 14%,var(--card));color:color-mix(in srgb,#b5476c 80%,var(--ink))}
+.card.nextrow{display:flex;align-items:center;gap:12px;width:100%;margin:0;text-align:start;color:var(--ink)}
+.nextrow>span:nth-child(2){flex:1;display:flex;flex-direction:column}.nextrow b{font-size:17px}
+.nextrow .nv{flex:none;width:74px;height:42px;display:grid;place-items:center;background:var(--t1);border-radius:14px;overflow:hidden}
+.nextrow .nv svg{width:74px;height:42px}.nextrow .nv.rd{color:var(--pri)}.nextrow .nv.rd svg{width:26px;height:26px}
+.chev{font-size:28px;color:var(--soft);line-height:1}
+:root[data-pal=midnight] .qtile{color:color-mix(in srgb,currentColor 45%,#fff)}

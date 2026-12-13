@@ -276,6 +276,20 @@
   const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   function streak(p) { const d = new Date(); if (!p.days.includes(dk(d))) d.setDate(d.getDate() - 1); let n = 0; while (p.days.includes(dk(d))) { n++; d.setDate(d.getDate() - 1); } return n; }
   KF.streak = streak;
+  // Exam readiness from real answers only: needs 100 different questions and all 5 official areas.
+  // Per area: share of answered questions whose latest answer was right; overall = mean of the 5 areas.
+  const KF_AREAS_N = { fm: T('Fordon och manövrering', 'Vehículo y maniobras', 'Vehicle and handling'), mi: T('Miljö', 'Medio ambiente', 'Environment'), ts: T('Trafiksäkerhet', 'Seguridad vial', 'Road safety'), tr: T('Trafikregler', 'Normas de tráfico', 'Traffic rules'), pf: T('Personliga förutsättningar', 'Factores personales', 'Personal factors') };
+  function readiness(p) {
+    const by = { fm: [0, 0], mi: [0, 0], ts: [0, 0], tr: [0, 0], pf: [0, 0] }; let n = 0;
+    Object.entries(p.ans).forEach(([id, a]) => { const q = KF.QBY[id]; if (!q) return; const ar = q.ar || 'tr'; if (!by[ar]) return; n++; by[ar][0]++; if (a[2] === 1) by[ar][1]++; });
+    const miss = Object.keys(by).filter(k => by[k][0] < 5), full = p.exams.filter(e => e.full).slice(-1)[0];
+    if (n < 100 || miss.length) return { ok: false, n, miss };
+    const pcs = Object.keys(by).map(k => [k, by[k][1] / by[k][0]]), pc = Math.round(100 * pcs.reduce((s, x) => s + x[1], 0) / 5);
+    return { ok: true, n, pc, weak: pcs.sort((x, y) => x[1] - y[1])[0][0], last: full ? `${full.s}/${full.n}` : '' };
+  }
+  const QIC = { book: '<path d="M3 5 Q7.5 3 12 6 Q16.5 3 21 5 V19 Q16.5 17 12 20 Q7.5 17 3 19 Z M12 6 V20"/>', car: '<path d="M4 16 V12 L6 7 Q6.6 6 8 6 H16 Q17.4 6 18 7 L20 12 V16 Z M4 12 H20"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/>',
+    clip: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4 V3 H15 V4 M8.5 13 l2.5 2.5 4.5 -5"/>', cup: '<path d="M7 4 H17 V9 Q17 14 12 14 Q7 14 7 9 Z M7 6 H4 Q4 10 7 10 M17 6 H20 Q20 10 17 10 M12 14 V18 M8 21 H16 M9 18 H15"/>' };
+  const qtile = (go, ic, name, sub, cls) => `<button class="qtile ${cls}" data-go="${go}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${QIC[ic]}</svg><b>${esc(name)}</b><span>${esc(sub)}</span></button>`;
   V.home = () => {
     const p = P(), lv = KF.curLevel(p), L1 = LEVELS[lv - 1], pc = levelProgress(p, lv);
     let weak = null;
@@ -284,34 +298,42 @@
     const unlockedV = VEH.filter(v => KF.passed(p, v.lv) || v.lv === 1), car = (VEH[p.car.v] && unlockedV.includes(VEH[p.car.v])) ? VEH[p.car.v] : unlockedV[unlockedV.length - 1];
     const act = KF.active(), cup = act.map(i => ({ i, pts: S.profiles[i].week[KF.weekKey()] || 0 })).sort((a, b) => b.pts - a.pts), pos = cup.findIndex(c => c.i === S.cur) + 1;
     const rw = KF.rewardFor && KF.rewardFor(lv);
-    // mini Road to Körkort trail
-    const trail = LEVELS.map((l, k) => { const x = 18 + k * 36, y = k % 2 ? 40 : 24, n = k + 1, done = KF.passed(p, n), cur = n === lv;
-      return `${cur ? `<circle class="cur" cx="${x}" cy="${y}" r="15" fill="none" stroke="var(--acc)" stroke-width="4"/>` : ''}<circle cx="${x}" cy="${y}" r="11" fill="${done ? 'var(--pri)' : cur ? 'var(--card)' : 'var(--line)'}" stroke="var(--card)" stroke-width="3"/>
-        ${done ? `<path d="M${x - 5} ${y} l3.5 3.5 6.5 -7" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>` : `<text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="800" fill="${cur ? 'var(--pri)' : 'var(--soft)'}" font-family="Nunito,sans-serif">${n}</text>`}`; }).join('');
-    const path = LEVELS.map((l, k) => `${k ? 'L' : 'M'}${18 + k * 36} ${k % 2 ? 40 : 24}`).join(' ');
-    $('#main').innerHTML = `<div class="wrap">
-      <section class="hero">
-        <div class="hero-head"><div><div class="eyebrow">${esc(t('level'))} ${lv} · ${esc(L1.n)}</div><h1>${esc(t('hi'))}, ${esc(KF.pname(S.cur))}! 👋</h1></div>${ring(pc)}</div>
-        ${scene([car.kind], p.car.paint)}
-        <div class="chips"><span>🔥 ${st} ${esc(st === 1 ? tr(T('dag i rad', 'día seguido', 'day streak')) : tr(T('dagar i rad', 'días seguidos', 'day streak')))}</span><span>⭐ ${p.xp} XP</span>${act.length > 1 ? `<span>🏆 #${pos} ${esc(tr(T('i familjen', 'en la familia', 'in the family')))}</span>` : ''}</div>
-        <button class="acc go" id="h-daily">${doneToday ? '💪 ' + esc(tr(T('Fortsätt träna', 'Seguir entrenando', 'Keep training'))) : '▶ ' + esc(tr(T('Dagens utmaning', 'Reto de hoy', "Today's challenge"))) + ' <small>+20 XP</small>'}</button>
+    const nextV = VEH.find(v => v.lv > 1 && !KF.passed(p, v.lv));
+    // Level track 1–10 (done = check, current = white, rest = dim).
+    const track = LEVELS.map((l, k) => { const n = k + 1, done = KF.passed(p, n), cur = n === lv;
+      return `<span class="st ${done ? 'done' : cur ? 'cur' : ''}" aria-label="${esc(t('level'))} ${n}">${done ? '<svg viewBox="0 0 16 16"><path d="M3.5 8.5 l3 3 6 -7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' : n}</span>`; }).join('<i></i>');
+    const rd = readiness(p), AR = KF_AREAS_N;
+    $('#main').innerHTML = `<div class="wrap home2">
+      <div class="greet"><div><h1>${esc(t('hi'))}, ${esc(KF.pname(S.cur))}!</h1><p>${esc(tr(T('Redo för nästa steg?', '¿Listo para el siguiente paso?', 'Ready for the next step?')))}</p></div>
+        <span class="streak">🔥 ${st} ${esc(st === 1 ? tr(T('dag', 'día', 'day')) : tr(T('dagar', 'días', 'days')))}</span></div>
+      <section class="hero lvhero">
+        <div class="hero-head"><div><div class="eyebrow">${esc(t('level'))} ${lv} · ${esc(L1.n)}</div><h2>${esc(tr(T('Din körkortsresa', 'Tu ruta al carné', 'Your road to the licence')))}</h2>
+          <p>${esc(tr(T('Nästa mål', 'Siguiente objetivo', 'Next goal')))}: ${esc(tr(L1.m))}</p></div>${ring(pc)}</div>
+        <div class="track">${track}</div>
+        <button class="acc go" id="h-go">${esc(tr(T('Fortsätt lära dig', 'Continuar aprendiendo', 'Keep learning')))} →</button>
+        <div class="hero-foot"><button class="ghostw" id="h-daily">${doneToday ? '💪 ' + esc(tr(T('Fortsätt träna', 'Seguir entrenando', 'Keep training'))) : '⚡ ' + esc(tr(T('Dagens utmaning', 'Reto de hoy', "Today's challenge"))) + ' · +20 XP'}</button><span>⭐ ${p.xp} XP${act.length > 1 ? ` · 🏆 #${pos}` : ''}</span></div>
       </section>
+      <button class="card ready" data-go="exam"><span class="eyebrow">${esc(tr(T('Din provberedskap', 'Tu preparación para el examen', 'Your exam readiness')))}</span>
+        ${rd.ok ? `<span class="rrow"><b class="big">${rd.pc} %</b><span>${esc(tr(T('För godkänt: 80 %', 'Para aprobar: 80 %', 'To pass: 80 %')))}</span></span>
+          <span class="bar"><i style="width:${rd.pc}%;background:${rd.pc >= 80 ? 'var(--ok)' : 'var(--pri)'}"></i></span>
+          <span class="small">${esc(rd.pc >= 80 ? tr(T('Bra! Testa ett helt provtest.', '¡Bien! Prueba un simulacro completo.', 'Great! Try a full mock test.')) : tr(T('Öva mer på', 'Practica más', 'Practise more')) + ': ' + tr(AR[rd.weak]))}${rd.last ? ' · ' + esc(tr(T('Senaste provtest', 'Último simulacro', 'Last mock'))) + `: ${rd.last}` : ''}</span>`
+        : `<span class="rrow"><b>${esc(tr(T('Inte nog med data än', 'Aún no hay datos suficientes', 'Not enough data yet')))}</b></span>
+          <span class="bar"><i style="width:${Math.round(100 * Math.min(rd.n, 100) / 100)}%"></i></span>
+          <span class="small">${esc(tr(T(`Svara på minst 100 olika frågor från alla 5 områden (${rd.n}/100`, `Responde al menos 100 preguntas distintas de las 5 áreas (${rd.n}/100`, `Answer at least 100 different questions from all 5 areas (${rd.n}/100`)) + (rd.miss.length ? `; ${tr(T('saknas', 'faltan', 'missing'))}: ${rd.miss.map(a => tr(AR[a])).join(', ')}` : '') + ').')}</span>`}</button>
       ${weak ? `<button class="tip" data-go="${TIPACT[weak.q][0]}" style="width:100%;text-align:start"><svg viewBox="0 0 60 60">${ICONS.bulb}</svg><span><b>${esc(tr(T('Tips för dig', 'Para ti', 'For you')))}:</b> ${esc(tr(T('öva', 'practica', 'practise')))} “${esc(KF_I18N[L()].lvlNames[weak.q - 1])}” ${esc(tr(T('med', 'con', 'with')))} ${esc(tr(TIPACT[weak.q][1]))} (${weak.pc} %)</span></button>` : ''}
-      <button class="trail" data-go="road"><span class="trail-h"><b>Road to Körkort</b><span>${esc(tr(T('Se alla', 'Ver todo', 'See all')))} →</span></span>
-        <svg viewBox="0 0 360 64" aria-hidden="true"><path d="${path}" fill="none" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>${trail}</svg>
-        <span class="small">${esc(tr(T('Nästa pris', 'Próximo premio', 'Next prize')))}: <b>${esc(tr(VNAME[(VEH.find(v => v.lv > 1 && !KF.passed(p, v.lv)) || { kind: L1.veh }).kind]))}</b>${rw ? ` · 🎁 ${esc(rw)}` : ''}</span></button>
-      <h2 class="sec">${esc(tr(T('Vad vill du göra?', '¿Qué te apetece?', 'What do you fancy?')))}</h2>
-      <div class="btiles">
-        ${btile('signs', 'signs', t('navSigns'), tr(T('Bibliotek med ljud', 'Biblioteca con voz', 'Library with voice')), 'b1')}
-        ${btile('cross', 'cross', t('navCross'), tr(T('Vem kör först?', '¿Quién pasa primero?', 'Who goes first?')), 'b2')}
-        ${btile('play', 'play', tr(T('Spela', 'Jugar', 'Play')), tr(T('Hitta felet, faror, parkering', 'Detecta el error, peligros, aparcar', 'Spot the error, hazards, parking')), 'b3')}
-        ${btile('lab', 'lab', tr(T('Labbet', 'Laboratorio', 'Driving lab')), tr(T('Hur långt för att stanna?', '¿Cuánto para frenar?', 'How far to stop?')), 'b4')}
-        ${btile('exam', 'exam', t('navExam'), tr(T('Som det riktiga provet', 'Como el examen real', 'Like the real test')), 'b5')}
-        ${btile('family', 'family', t('navFamily'), tr(T('Battle och Sunday Cup', 'Batallas y Sunday Cup', 'Battles and Sunday Cup')), 'b6')}
+      <div class="qtiles">
+        ${qtile('learn', 'book', tr(T('Lär dig', 'Aprender', 'Learn')), tr(T('Teori och skyltar', 'Teoría y señales', 'Theory and signs')), 'q1')}
+        ${qtile('lab', 'car', tr(T('Körlabbet', 'Laboratorio', 'Driving lab')), tr(T('Interaktiva övningar', 'Ejercicios interactivos', 'Interactive exercises')), 'q2')}
+        ${qtile('exam', 'clip', tr(T('Teoriprov', 'Simulacro', 'Mock test')), tr(T('Testa dig själv', 'Ponte a prueba', 'Test yourself')), 'q3')}
+        ${qtile('family', 'cup', 'Family Battle', tr(T('Spela tillsammans', 'Jugad juntos', 'Play together')), 'q4')}
       </div>
+      <button class="card nextrow" data-go="me"><span class="nv">${vehicle((nextV || { kind: 'trophy' }).kind, p.car.paint, p.car.rims)}</span>
+        <span><b>${esc(tr(T('Nästa belöning', 'Próxima recompensa', 'Next reward')))}${nextV ? ': ' + esc(tr(VNAME[nextV.kind])) : ''}</b><span class="small">${nextV ? esc(tr(T(`Klara nivå ${nextV.lv}`, `Supera el nivel ${nextV.lv}`, `Pass level ${nextV.lv}`))) : esc(tr(T('Du har vunnit alla fordon!', '¡Has ganado todos los vehículos!', 'You have won every vehicle!')))}${rw ? ` · 🎁 ${esc(rw)}` : ''}</span></span><span class="chev">›</span></button>
+      <button class="card nextrow" data-go="road"><span class="nv rd"><svg viewBox="0 0 24 24"><path d="M9 3 L6 21 M15 3 L18 21 M12 5 V8 M12 11 V14 M12 17 V20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>Road to Körkort</b><span class="small">${esc(tr(T('Alla nivåer och bossprov', 'Todos los niveles y pruebas finales', 'All levels and Boss tests')))}</span></span><span class="chev">›</span></button>
       ${act.length > 1 ? `<button class="card podium" data-go="family"><span class="trail-h"><b>Sunday Cup</b><span>${esc(tr(T('Veckans poäng', 'Puntos de la semana', 'Points this week')))}</span></span>
         ${cup.slice(0, 3).map((c, k) => `<span class="prow">${['🥇', '🥈', '🥉'][k]} ${KF.avatar(c.i, 30)}<span class="pn">${esc(KF.pname(c.i))}</span><span class="bar"><i style="width:${Math.round(100 * c.pts / Math.max(1, cup[0].pts))}%;background:${S.profiles[c.i].color}"></i></span><b>${c.pts}</b></span>`).join('')}</button>` : ''}
       </div>`;
+    $('#h-go').onclick = () => levelSheet(lv);
     $('#h-daily').onclick = () => KF.daily();
   };
 
