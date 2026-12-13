@@ -84,6 +84,7 @@ window.KF = (() => {
   // each doc { p: JSON string, t: time }. localStorage stays the offline copy, and merge() means
   // progress only grows, so nothing earned is ever lost. Without firebase-config.js values, the app
   // simply saves on this phone as before.
+  const VER = ((document.currentScript && /[?&]v=(\d+)/.exec(document.currentScript.src)) || [])[1] || '';
   const CODEKEY = 'korkortFamily.code', FBV = '13.5.0';
   const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const normCode = (c) => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').split('').filter(ch => ABC.includes(ch)).join('');
@@ -172,8 +173,37 @@ window.KF = (() => {
       return { joined: Object.keys(map).length, left: left.length };
     }
     function leave() { unsub && unsub(); unsub = null; code = ''; ready = false; on = false; localStorage.removeItem(CODEKEY); status(); }
+    // Erase this family's copy in the cloud, then unlink this phone. Other linked phones keep their own copy.
+    async function wipe() {
+      if (!code) return; await lib();
+      const snap = await fb.F.getDocsFromServer(col(code));
+      await Promise.all(snap.docs.map(d => fb.F.deleteDoc(d.ref)));
+      pending.clear(); leave();
+    }
+    // Anonymous usage count for the beta: once a day each device adds 1 to that day's counter
+    // (and 1 to the total on its first day). Nothing identifies the device or the person.
+    const STATKEY = 'korkortFamily.stats', PINGKEY = 'korkortFamily.ping', INSTKEY = 'korkortFamily.inst';
+    const statsOn = () => { try { return localStorage.getItem(STATKEY) !== 'off'; } catch (e) { return false; } };
+    function setStats(v) { try { localStorage.setItem(STATKEY, v ? 'on' : 'off'); } catch (e) { } }
+    async function ping() {
+      if (!configured() || !statsOn() || !navigator.onLine) return;
+      const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      try { if (localStorage.getItem(PINGKEY) === day) return; } catch (e) { return; }
+      try {
+        await lib(); const F = fb.F, one = F.increment(1), first = !localStorage.getItem(INSTKEY);
+        const data = { devices: one }; if (code) data.family = one; if (first) data.installs = one;
+        await F.setDoc(F.doc(fb.db, 'usage', day), data, { merge: true });
+        if (first) { await F.setDoc(F.doc(fb.db, 'usage', 'total'), { installs: one }, { merge: true }); localStorage.setItem(INSTKEY, day); }
+        localStorage.setItem(PINGKEY, day);
+      } catch (e) { }
+    }
+    // Beta feedback: free text, the kind, the app language and version, and a question id when reporting one.
+    async function feedback(kind, text, q) {
+      await lib();
+      return fb.F.addDoc(fb.F.collection(fb.db, 'feedback'), { kind, text: String(text).slice(0, 1000), lang: L(), v: VER, q: q || '', t: Date.now() });
+    }
     return {
-      init: listen, create, join, leave, configured,
+      init: () => { listen(); setTimeout(ping, 4000); }, create, join, leave, wipe, configured, feedback, statsOn, setStats,
       dirty(id) { pending.add(id); if (fb && ready) kick(); },
       get on() { return on; }, get linked() { return !!code; }, get code() { return code ? fmtCode(code) : ''; }
     };
@@ -328,12 +358,13 @@ window.KF = (() => {
     main.innerHTML = `<div class="wrap qcard">
       <div class="qhead"><span>${esc(Q.title)}</span><span>${Q.i + 1} / ${Q.items.length}</span></div><div class="prog"><i style="width:${100 * Q.i / Q.items.length}%"></i></div>
       ${signImg(it.q)}<p class="qtext">${esc(v.q)}</p>${sv}<div class="opts">${optList(it, lang, reveal)}</div>
-      ${reveal ? `<div class="fb"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(v.ex)}</p>${P().showSv && lang !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.ex)}</p>` : ''}<p class="small">${esc(t('source'))}: ${srcLink(it.q.src)}</p></div>` : ''}
+      ${reveal ? `<div class="fb"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(v.ex)}</p>${P().showSv && lang !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.ex)}</p>` : ''}<p class="small">${esc(t('source'))}: ${srcLink(it.q.src)}${Sync.configured() && !it.q.gen ? ` · <button class="linkbtn" id="qz-rep">⚑ ${esc(tr(T('Rapportera fel', 'Reportar un error', 'Report a mistake')))}</button>` : ''}</p></div>` : ''}
       <div class="row" style="margin-top:14px"><button class="ghost" id="qz-say">🔊 ${esc(t('listen'))}</button>${P().showSv && lang !== 'sv' ? `<button class="ghost" id="qz-sv">🇸🇪 ${esc(t('listenSv'))}</button>` : ''}<span class="grow"></span>${reveal ? `<button class="pri" id="qz-next">${esc(t('next'))}</button>` : ''}</div></div>`;
     // Listen = always the language chosen in the app; Swedish only as an extra button when "also show in Swedish" is on.
     const sayIn = (l) => { const w = it.v[l]; hush(); speak(w.q + (/[.?!]$/.test(w.q) ? ' ' : '. ') + it.order.map((oi, k) => 'ABCD'[k] + ': ' + w.opts[oi]).join('. ') + (reveal ? '. ' + w.ex : ''), l); };
     $('#qz-say').onclick = () => sayIn(lang);
     const qsv = $('#qz-sv'); if (qsv) qsv.onclick = () => sayIn('sv');
+    const rep = $('#qz-rep'); if (rep) rep.onclick = () => KF.feedbackForm('error', it.id);
     if (!reveal) main.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       it.pick = +b.dataset.oi; const ok = it.pick === 0; if (ok) Q.right++;
       if (!Q.noRecord) record(it.id, ok); addXp(ok ? 10 : 2); if (it.q.isSign && ok) P().signOk++;
