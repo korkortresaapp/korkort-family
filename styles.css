@@ -8,7 +8,8 @@
   --t1:#30295a;--t2:#2f3d22;--t3:#1f3b35;--t4:#45263a;--ok:#5fe08f;--bad:#ff6b7d;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+/* App shell: only #main scrolls, so the header and bottom bar stay put (iOS moved the fixed bar while scrolling). */
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:Fredoka,Nunito,system-ui,sans-serif;line-height:1.08;margin:0 0 .4em;font-weight:600}
 h1{font-size:clamp(28px,7.4vw,42px)}h2{font-size:clamp(21px,5vw,28px)}h3{font-size:19px}
 p{margin:.3em 0 .8em}a{color:var(--pri)}
@@ -21,7 +22,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .small{font-size:14px;color:var(--soft)}.eyebrow{font-size:14px;font-weight:800;color:var(--pri)}
 .wrap{max-width:1000px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left)) 16px max(16px,env(safe-area-inset-right))}
 /* header */
-header{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--line)}
+header{flex:none;position:relative;z-index:20;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--line)}
 .brand{display:flex;align-items:center;gap:8px;flex:1;font-family:Fredoka,sans-serif;font-weight:600;font-size:19px;white-space:nowrap;overflow:hidden}
 .brand i{width:38px;height:38px;border-radius:12px;background:var(--pri);display:grid;place-items:center;flex:none}
 .brand svg{width:26px;height:26px}
@@ -33,11 +34,11 @@ header{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(8px + 
 .chip span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;flex:none;font-family:Fredoka,sans-serif}
 /* bottom nav */
-nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs{flex:none;position:relative;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{background:transparent;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:8px 2px;color:var(--soft);min-height:58px;font-weight:700}
 nav.tabs button svg{width:24px;height:24px}
 nav.tabs button[aria-current=page]{color:var(--pri)}
-main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+main{flex:1;overflow-y:auto;overflow-x:clip;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:20px}
 /* home */
 .lvcard{background:var(--pri);color:var(--on-pri);border-radius:28px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
 .lvcard .big{font-family:Fredoka,sans-serif;font-size:30px;font-weight:600;line-height:1.05}
@@ -67,10 +68,12 @@ main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 .road .cur{animation:pulse 1.6s ease-in-out infinite}
 /* badges & garage */
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
-.badge{background:var(--t1);border-radius:20px;padding:12px 6px;text-align:center;font-size:13px;line-height:1.25;opacity:.45}
-.badge.on{opacity:1}
-.badge svg{width:46px;height:46px;display:block;margin:0 auto 6px}
-.badge b{display:block;font-size:14px}
+.badge{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px 8px;text-align:center;font-size:13px;line-height:1.25;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:2px}
+.badge.on{background:var(--t1);border-color:color-mix(in srgb,var(--pri) 30%,#fff);color:var(--ink)}
+.badge svg{width:64px;height:64px;display:block;margin:0 auto 4px}
+.badge.on svg{filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}
+.badge b{display:block;font-size:14px;color:var(--ink)}
+.bar.mini{height:6px;width:80%;margin-top:6px}
 .garage{border-radius:26px;overflow:hidden;background:var(--t1)}
 .garage svg{display:block;width:100%}
 .cars{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px}

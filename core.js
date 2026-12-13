@@ -334,7 +334,7 @@ window.KF = (() => {
       if (!Q.noRecord) record(it.id, ok); addXp(ok ? 10 : 2); if (it.q.isSign && ok) P().signOk++;
       touch(); KF.badges(); quizView();
     });
-    else $('#qz-next').onclick = () => { Q.i++; if (Q.i >= Q.items.length) Q.done = true; quizView(); window.scrollTo(0, 0); };
+    else $('#qz-next').onclick = () => { Q.i++; if (Q.i >= Q.items.length) Q.done = true; quizView(); top(); };
   }
   function quizEnd(pct, Q) {
     const main = $('#main'); let extra = '';
@@ -362,6 +362,7 @@ window.KF = (() => {
   const TABOF = { signs: 'learn', cross: 'learn', video: 'learn', lab: 'learn', tutor: 'learn', road: 'home', err: 'play', haz: 'play', park: 'play', exam: 'play', battle: 'family', rewards: 'family', sources: 'me', profiles: 'me' };
   function stopAnim() { if (anim) { cancelAnimationFrame(anim.raf); clearInterval(anim.iv); anim.stop && anim.stop(); anim = null; } hush(); }
   function setAnim(a) { stopAnim(); anim = a; return a; }
+  const top = () => { const m = document.getElementById('main'); if (m) m.scrollTop = 0; };
   function go(r) { if (location.hash.slice(1) !== r) location.hash = r; else render(); }
   function applyPal() { document.documentElement.dataset.pal = S.cur == null ? 'lavender' : P().pal; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); }
   function chrome() {
@@ -380,7 +381,7 @@ window.KF = (() => {
     if (KF.examLock && KF.examLock() && r !== 'exam') r = 'exam';
     route = r; chrome();
     (r === 'quiz' ? quizView : (V[r] || V.home))();
-    window.scrollTo(0, 0); status();
+    top(); status();
   }
   function soft() { if (['home', 'family', 'me', 'profiles', 'road'].includes(route) && !document.querySelector('.modal')) { chrome(); V[route](); status(); } }
   function start() {
@@ -396,7 +397,7 @@ window.KF = (() => {
     render(); setTimeout(() => Sync.init(), 0);
   }
 
-  return { merge, resetProfile, EMO, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf,
+  return { top, merge, resetProfile, EMO, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf,
     QBY, SIGNQ, dueIds, openUpTo, openIds, item, jxItem, record, markDay, addWeek, addXp, totals, accLv, toast, modal, speak, hush, avatar, srcLink, signImg, star, startQuiz, optList, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
     get quiz() { return quiz; }, set quiz(q) { quiz = q; }, get route() { return route; } };
 })();

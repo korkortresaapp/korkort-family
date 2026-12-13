@@ -108,7 +108,7 @@
       $('#cx-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:0 auto"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(sc.ex[lang])}</p><p class="small">${esc(t('source'))}: ${KF.srcLink(sc.src)}</p>
         <div class="row"><button class="ghost" id="cx-re">${esc(t('replay'))}</button><button class="ghost" id="cx-say">${esc(t('listen'))}</button><span class="grow"></span>${genMode || crossIdx < KF_CROSS.length - 1 ? `<button class="pri" id="cx-next">${esc(t('next'))}</button>` : ''}</div></div>`;
       $('#cx-re').onclick = play; $('#cx-say').onclick = () => { KF.hush(); KF.speak(sc.ex[lang]); };
-      const n = $('#cx-next'); if (n) n.onclick = () => { if (genMode) genSc = KF_genJunction(); else crossIdx++; V.cross(); window.scrollTo(0, 0); };
+      const n = $('#cx-next'); if (n) n.onclick = () => { if (genMode) genSc = KF_genJunction(); else crossIdx++; V.cross(); KF.top(); };
       play();
     });
   };
