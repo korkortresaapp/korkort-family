@@ -135,9 +135,29 @@
   // ---------------- mock exam (with visual junction questions) ----------------
   let exam = null, tick = null;
   KF.examLock = () => exam && exam.running;
+  // Every mock covers all five official areas (Trafikverket publishes no per-area quota, so these are
+  // our own minimums), keeps admin questions (ad) and sign pictures to a sensible share, and fills the rest at random.
+  const MIN_FULL = { fm: 6, mi: 4, ts: 8, pf: 6, tr: 0 }, MIN_SHORT = { fm: 1, mi: 1, ts: 1, pf: 1, tr: 0 };
+  const areaOf = (id) => KF.QBY[id].ar || 'tr';
+  function pickExam(pool, n, full) {
+    const min = full ? MIN_FULL : MIN_SHORT, cap = { ad: full ? 2 : 1, sign: full ? 10 : 3 };
+    const got = [], used = { ad: 0, sign: 0 }, take = (id) => { got.push(id); if (areaOf(id) === 'ad') used.ad++; if (KF.QBY[id].isSign) used.sign++; };
+    const left = KF.shuffle(pool);
+    Object.keys(min).forEach(a => left.filter(id => areaOf(id) === a && !KF.QBY[id].isSign).slice(0, min[a]).forEach(take));
+    const chosen = new Set(got);
+    for (const id of left) {
+      if (got.length >= n) break;
+      if (chosen.has(id) || (areaOf(id) === 'ad' && used.ad >= cap.ad) || (KF.QBY[id].isSign && used.sign >= cap.sign)) continue;
+      chosen.add(id); take(id);
+    }
+    // Small pools (early levels): rather a full test than strict caps.
+    for (const id of left) { if (got.length >= n) break; if (!chosen.has(id)) { chosen.add(id); take(id); } }
+    return got.slice(0, n);
+  }
+  KF.pickExam = pickExam;
   function newExam(full) {
     const n = full ? 70 : 20, nj = full ? 5 : 2;
-    const ids = KF.shuffle(full ? Object.keys(KF.QBY) : KF.openIds(P())).slice(0, n - nj);
+    const ids = pickExam(full ? Object.keys(KF.QBY) : KF.openIds(P()), n - nj, full);
     const items = KF.shuffle(ids.map(KF.item).concat(Array.from({ length: nj }, () => KF.jxItem())));
     const test = full ? new Set(KF.shuffle([...Array(n).keys()]).slice(0, 5)) : new Set();
     return { full, items, test, i: 0, flags: new Set(), end: Date.now() + (full ? 50 : 15) * 60000, running: true, result: null };
