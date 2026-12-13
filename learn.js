@@ -63,10 +63,10 @@
       const s = KF_SIGN[b.dataset.s];
       KF.modal(`<div class="qsign" style="width:170px;height:170px">${s.svg}</div><h2 class="center">${esc(s.n[lang])}</h2>${lang !== 'sv' ? `<p class="qsv center" lang="sv">${esc(s.n.sv)}</p>` : ''}<p>${esc(s.m[lang])}</p>
         <p><b>${esc(tr(T('Exempel', 'Ejemplo', 'Example')))}:</b> ${esc(tr(EX[s.id] || s.ex))}</p>
-        <div class="row"><button class="ghost" id="say-sv">${esc(t('listen'))} · SV</button>${lang !== 'sv' ? `<button class="ghost" id="say-l">${esc(t('listen'))} · ${lang.toUpperCase()}</button>` : ''}<span class="grow"></span><button class="pri" id="sg-x">${esc(t('close'))}</button></div>`, (m, close) => {
+        <div class="row"><button class="ghost" id="say-l">🔊 ${esc(t('listen'))}</button>${P().showSv && lang !== 'sv' ? `<button class="ghost" id="say-sv">🇸🇪 ${esc(t('listenSv'))}</button>` : ''}<span class="grow"></span><button class="pri" id="sg-x">${esc(t('close'))}</button></div>`, (m, close) => {
         m.querySelector('#sg-x').onclick = () => { KF.hush(); close(); };
-        m.querySelector('#say-sv').onclick = () => { KF.hush(); KF.speak(s.n.sv + '. ' + s.m.sv, 'sv'); };
-        const sl = m.querySelector('#say-l'); if (sl) sl.onclick = () => { KF.hush(); KF.speak(s.n[lang] + '. ' + s.m[lang] + ' ' + tr(EX[s.id] || s.ex)); };
+        const ss = m.querySelector('#say-sv'); if (ss) ss.onclick = () => { KF.hush(); KF.speak(s.n.sv + '. ' + s.m.sv, 'sv'); };
+        m.querySelector('#say-l').onclick = () => { KF.hush(); KF.speak(s.n[lang] + '. ' + s.m[lang] + ' ' + tr(EX[s.id] || s.ex), lang); };
       });
     });
     const quiz = (ids) => KF.startQuiz({ title: t('signQuiz'), items: KF.shuffle(ids).slice(0, 10).map(KF.item), back: 'signs' });
@@ -193,15 +193,16 @@
   V.tutor = () => {
     const lang = L();
     let on = false, i = 0, items = KF.shuffle(KF.openIds(P()).filter(id => !KF.QBY[id].isSign)).slice(0, 15).map(KF.item);
-    $('#main').innerHTML = `<div class="wrap">${sub(tr(T('Röstcoach', 'Tutor por voz', 'Voice tutor')), tr(T('Frågan läses på svenska, sedan svaret och förklaringen på ditt språk. Perfekt som passagerare.', 'La pregunta se lee en sueco y luego la respuesta y la explicación en tu idioma. Ideal como pasajero.', 'The question is read in Swedish, then the answer and explanation in your language. Ideal as a passenger.')))}
+    $('#main').innerHTML = `<div class="wrap">${sub(tr(T('Röstcoach', 'Tutor por voz', 'Voice tutor')), tr(P().showSv ? T('Frågan läses på svenska, sedan svaret och förklaringen på ditt språk. Perfekt som passagerare.', 'La pregunta se lee en sueco y luego la respuesta y la explicación en tu idioma. Ideal como pasajero.', 'The question is read in Swedish, then the answer and explanation in your language. Ideal as a passenger.') : T('Frågan, svaret och förklaringen läses på ditt språk. Perfekt som passagerare.', 'La pregunta, la respuesta y la explicación se leen en tu idioma. Ideal como pasajero.', 'The question, answer and explanation are read in your language. Ideal as a passenger.')))}
       <div class="card center"><p class="eyebrow" id="tu-n"></p><p class="qtext" id="tu-q" lang="sv"></p><p id="tu-a" style="font-weight:800;color:var(--ok)"></p><p id="tu-e" class="small"></p>
         <div class="row center"><button class="acc" id="tu-go">${esc(t('play'))}</button><button class="ghost" id="tu-skip">${esc(t('next'))}</button></div></div>
       <p class="small" style="margin-top:12px">${esc(tr(T('Uppläsningen använder telefonens inbyggda röster. Svenska röster finns i iPhone under Inställningar › Hjälpmedel › Uppläst innehåll.', 'La lectura usa las voces del teléfono. En el iPhone puedes añadir voces suecas en Ajustes › Accesibilidad › Contenido leído.', 'Narration uses the phone\'s built-in voices. On iPhone add Swedish voices in Settings › Accessibility › Spoken Content.')))}</p></div>`;
-    const show = () => { const it = items[i]; $('#tu-n').textContent = `${i + 1} / ${items.length}`; $('#tu-q').textContent = it.v.sv.q; $('#tu-a').textContent = ''; $('#tu-e').textContent = ''; };
+    const show = () => { const it = items[i]; $('#tu-n').textContent = `${i + 1} / ${items.length}`; $('#tu-q').textContent = it.v[P().showSv ? 'sv' : lang].q; $('#tu-q').lang = P().showSv ? 'sv' : lang; $('#tu-a').textContent = ''; $('#tu-e').textContent = ''; };
     const run = () => {
       if (!on) return; const it = items[i];
       show();
-      KF.speak(it.v.sv.q, 'sv', () => setTimeout(() => {
+      const ql = P().showSv ? 'sv' : lang;
+      KF.speak(it.v[ql].q, ql, () => setTimeout(() => {
         if (!on) return; $('#tu-a').textContent = it.v[lang].opts[0];
         KF.speak(it.v[lang].opts[0], lang, () => { if (!on) return; $('#tu-e').textContent = it.v[lang].ex; KF.speak(it.v[lang].ex, lang, () => setTimeout(() => { if (!on) return; i = (i + 1) % items.length; run(); }, 1200)); });
       }, 2500));
