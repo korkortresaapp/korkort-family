@@ -8,7 +8,7 @@
     const tile = (go, ic, n, s) => `<button class="tile" data-go="${go}"><svg viewBox="0 0 34 34" aria-hidden="true">${KF.TILE[ic]}</svg><span>${esc(n)}<br><small>${esc(s)}</small></span></button>`;
     $('#main').innerHTML = `<div class="wrap"><h1>${esc(t('navLearn'))}</h1><p>${esc(tr(T('Lär dig genom att se, lyssna och prova – inte genom att läsa sidor av teori.', 'Aprende viendo, escuchando y probando, no leyendo páginas de teoría.', 'Learn by seeing, listening and trying, not by reading pages of theory.')))}</p>
       <div class="tiles">
-        ${tile('signs', 'signs', t('navSigns'), tr(T('22 märken, ljud, exempel', '22 señales, voz, ejemplos', '22 signs, voice, examples')))}
+        ${tile('signs', 'signs', t('navSigns'), tr(T(`${KF_SIGNS.length} märken, ljud, exempel`, `${KF_SIGNS.length} señales, voz, ejemplos`, `${KF_SIGNS.length} signs, voice, examples`)))}
         ${tile('cross', 'cross', t('navCross'), tr(T('Animerat + oändlig träning', 'Animados + entrenador infinito', 'Animated + endless trainer')))}
         ${tile('video', 'play', t('navVideo'), tr(T('6 animerade filmer', '6 vídeos animados', '6 animated videos')))}
         ${tile('lab', 'lab', tr(T('Labbet', 'Laboratorio', 'Driving lab')), tr(T('Stoppsträcka och avstånd', 'Frenado y distancia', 'Stopping and gaps')))}
@@ -60,11 +60,11 @@
     document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
       const s = KF_SIGN[b.dataset.s];
       KF.modal(`<div class="qsign" style="width:170px;height:170px">${s.svg}</div><h2 class="center">${esc(s.n[lang])}</h2>${lang !== 'sv' ? `<p class="qsv center" lang="sv">${esc(s.n.sv)}</p>` : ''}<p>${esc(s.m[lang])}</p>
-        <p><b>${esc(tr(T('Exempel', 'Ejemplo', 'Example')))}:</b> ${esc(tr(EX[s.id]))}</p>
+        <p><b>${esc(tr(T('Exempel', 'Ejemplo', 'Example')))}:</b> ${esc(tr(EX[s.id] || s.ex))}</p>
         <div class="row"><button class="ghost" id="say-sv">${esc(t('listen'))} · SV</button>${lang !== 'sv' ? `<button class="ghost" id="say-l">${esc(t('listen'))} · ${lang.toUpperCase()}</button>` : ''}<span class="grow"></span><button class="pri" id="sg-x">${esc(t('close'))}</button></div>`, (m, close) => {
         m.querySelector('#sg-x').onclick = () => { KF.hush(); close(); };
         m.querySelector('#say-sv').onclick = () => { KF.hush(); KF.speak(s.n.sv + '. ' + s.m.sv, 'sv'); };
-        const sl = m.querySelector('#say-l'); if (sl) sl.onclick = () => { KF.hush(); KF.speak(s.n[lang] + '. ' + s.m[lang] + ' ' + tr(EX[s.id])); };
+        const sl = m.querySelector('#say-l'); if (sl) sl.onclick = () => { KF.hush(); KF.speak(s.n[lang] + '. ' + s.m[lang] + ' ' + tr(EX[s.id] || s.ex)); };
       });
     });
     const quiz = (ids) => KF.startQuiz({ title: t('signQuiz'), items: KF.shuffle(ids).slice(0, 10).map(KF.item), back: 'signs' });
