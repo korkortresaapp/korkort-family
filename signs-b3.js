@@ -40,7 +40,7 @@
       ex: T('Före avfarter och vägarbeten på motorvägar.', 'Antes de salidas y obras en autopistas.', 'Before exits and roadworks on motorways.') },
     // A22 Varning för flerfärgssignal
     { id: 'warnSignals', cat: 'warn', svg: tri(`<rect x="41" y="38" width="18" height="42" rx="4" stroke="none"/><circle cx="50" cy="46" r="5" fill="${R}" stroke="none"/><circle cx="50" cy="59" r="5" fill="${Y}" stroke="none"/><circle cx="50" cy="72" r="5" fill="#1f9d55" stroke="none"/>`),
-      n: T('Varning för trafiksignal', 'Peligro: semáforo', 'Warning: traffic signals'),
+      n: T('Varning för flerfärgssignal', 'Peligro: semáforo', 'Warning: traffic signals'),
       m: T('Trafiken längre fram regleras med trafiksignal. Var beredd att stanna.', 'Más adelante el tráfico está regulado por semáforo. Prepárate para parar.', 'Traffic ahead is controlled by signals. Be ready to stop.'),
       ex: T('Före en signal som är svår att se i tid, t.ex. efter en kurva.', 'Antes de un semáforo que se ve tarde, p. ej. tras una curva.', 'Before a signal that is hard to see in time, e.g. after a bend.') },
     // A28 Varning för vägkorsning
@@ -48,9 +48,9 @@
       n: T('Varning för vägkorsning', 'Peligro: intersección', 'Warning: crossroads'),
       m: T('En korsning där de vanliga reglerna gäller kommer, ofta högerregeln. Var beredd att väja för trafik från höger.', 'Se acerca un cruce con las normas generales, a menudo la prioridad a la derecha. Prepárate para ceder a quien viene por la derecha.', 'A junction with the normal rules is ahead, often the right-hand rule. Be ready to give way to traffic from the right.'),
       ex: T('Korsningar på landsbygden utan huvudled.', 'Cruces rurales sin vía prioritaria.', 'Rural junctions without a priority road.') },
-    // A29 Varning för korsning där trafikanter på anslutande väg har väjningsplikt
+    // A29 Varning för vägkorsning där trafikanter på anslutande väg har väjningsplikt eller stopplikt
     { id: 'warnSide', cat: 'warn', svg: tri(`<rect x="45" y="36" width="10" height="44" stroke="none"/><rect x="28" y="56" width="44" height="5" stroke="none"/>`),
-      n: T('Varning för korsning där anslutande trafik har väjningsplikt', 'Peligro: cruce donde ceden los de la vía lateral', 'Warning: junction where side roads give way'),
+      n: T('Varning för vägkorsning där anslutande väg har väjnings- eller stopplikt', 'Peligro: cruce donde ceden los de la vía lateral', 'Warning: junction where side roads give way'),
       m: T('En korsning kommer där trafiken från de anslutande vägarna har väjnings- eller stopplikt. Håll ändå koll – alla väjer inte.', 'Se acerca un cruce donde los de las vías laterales deben ceder o parar. Aun así, vigila: no todos lo hacen.', 'A junction is ahead where traffic from the side roads must give way or stop. Still watch out – not everyone does.'),
       ex: T('Korsningar längs en större väg.', 'Cruces a lo largo de una carretera principal.', 'Junctions along a larger road.') },
     // C27 Förbud mot omkörning

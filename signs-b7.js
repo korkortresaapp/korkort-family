@@ -24,14 +24,14 @@
       n: T('Varning för sidvind', 'Peligro: viento lateral', 'Warning: side wind'),
       m: T('Stark sidvind förekommer ofta här. Håll stadigt i ratten och sänk farten, särskilt med släp.', 'Aquí suele haber fuerte viento lateral. Sujeta bien el volante y reduce, sobre todo con remolque.', 'Strong side winds are common here. Hold the wheel firmly and slow down, especially with a trailer.'),
       ex: T('Broar och öppna slätter.', 'Puentes y llanuras abiertas.', 'Bridges and open plains.') },
-    // A3 Varning för brant nedförslutning
+    // A3 Varning för nedförslutning
     { id: 'warnSteep', cat: 'warn', svg: tri(`<polygon points="22,80 78,80 22,52" stroke="none"/><text x="58" y="66" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" stroke="none" text-anchor="middle">10%</text>`),
-      n: T('Varning för brant nedförslutning', 'Peligro: bajada pronunciada', 'Warning: steep descent'),
+      n: T('Varning för nedförslutning', 'Peligro: bajada pronunciada', 'Warning: steep descent'),
       m: T('En brant nedförsbacke kommer. Siffran visar lutningen i procent. Använd lägre växel och motorbroms.', 'Se acerca una bajada fuerte. La cifra indica la pendiente en porcentaje. Usa una marcha corta y el freno motor.', 'A steep downhill is ahead. The number is the gradient in percent. Use a lower gear and engine braking.'),
       ex: T('Backar i bergs- och fjällområden.', 'Cuestas en zonas de montaña.', 'Hills in mountain areas.') },
-    // A17 Varning för korsande skidåkare
+    // A17 Varning för skidåkare
     { id: 'warnSki', cat: 'warn', svg: tri(`${person(50, 62, 1)}<path d="M30 78 L70 72" stroke-width="3"/><path d="M38 52 L32 76 M62 54 L66 74" stroke-width="2"/>`),
-      n: T('Varning för korsande skidåkare', 'Peligro: cruce de esquiadores', 'Warning: skiers crossing'),
+      n: T('Varning för skidåkare', 'Peligro: esquiadores', 'Warning: skiers'),
       m: T('Skidåkare korsar ofta vägen eller rör sig på den här. Sänk farten och var beredd att stanna.', 'Aquí los esquiadores suelen cruzar o estar en la vía. Reduce y prepárate para parar.', 'Skiers often cross or are on the road here. Slow down and be ready to stop.'),
       ex: T('Nära skidspår och skidanläggningar.', 'Cerca de pistas de esquí de fondo y estaciones.', 'Near ski trails and resorts.') },
     // A12 Varning för stenras
@@ -56,7 +56,7 @@
       ex: T('I korsningar där det är förbjudet att svänga.', 'En cruces donde está prohibido girar.', 'At junctions where turning is not allowed.') },
     // D2 Påbjuden körbana
     { id: 'mandPass', cat: 'mand', svg: blueC(`<path d="M34 30 L60 62" stroke="${W}" stroke-width="10"/><polygon points="50,68 72,76 68,54" fill="${W}"/>`),
-      n: T('Påbjuden körbana (passera till höger)', 'Paso obligatorio (por la derecha)', 'Pass this side (keep right)'),
+      n: T('Påbjuden körbana', 'Paso obligatorio (por la derecha)', 'Pass this side (keep right)'),
       m: T('Du får bara köra förbi märket på den sida pilen visar, ofta förbi en refug.', 'Solo puedes pasar la señal por el lado que indica la flecha, a menudo junto a una isleta.', 'You may only pass the sign on the side the arrow shows, often at a traffic island.'),
       ex: T('På refuger vid övergångsställen.', 'En isletas junto a pasos de peatones.', 'On islands at pedestrian crossings.') }
   ];
