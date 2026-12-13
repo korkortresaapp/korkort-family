@@ -68,7 +68,9 @@ window.KF = (() => {
     r.ans = {}; for (const k of new Set([...Object.keys(a.ans || {}), ...Object.keys(b.ans || {})])) { const x = (a.ans || {})[k], y = (b.ans || {})[k]; if (!x || !y) { r.ans[k] = x || y; continue; }
       // Counters come from the copy with more answers; the review schedule from the latest answer,
       // so a wrong answer on another phone brings the question back sooner.
-      const c = x[0] + x[1] >= y[0] + y[1] ? x : y, s = (y[5] || 0) > (x[5] || 0) ? y : x;
+      // Ties are broken the same way whichever copy comes first, so both phones end up equal.
+      const tot = (v) => [v[0] + v[1], v[0], v[5] || 0], gt = (u, v) => { for (let n = 0; n < 3; n++) if (u[n] !== v[n]) return u[n] > v[n]; return false; };
+      const c = gt(tot(y), tot(x)) ? y : x, s = (y[5] || 0) > (x[5] || 0) || ((y[5] || 0) === (x[5] || 0) && JSON.stringify(y) > JSON.stringify(x)) ? y : x;
       r.ans[k] = [c[0], c[1], ...s.slice(2)]; }
     const ex = {}; [...(a.exams || []), ...(b.exams || [])].forEach(e => ex[e.d] = e); r.exams = Object.values(ex).sort((x, y) => x.d - y.d).slice(-60);
     r.badges = Object.assign({}, b.badges, a.badges);
