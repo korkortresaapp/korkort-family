@@ -294,3 +294,18 @@ button.talking{animation:ping 1s ease-out infinite;outline:3px solid var(--pri);
 .linkbtn { background: none; min-height: 0; padding: 0; border-radius: 0; font-weight: 700; text-decoration: underline; color: var(--pri); font-size: inherit; }
 a.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border-radius: 16px; font-weight: 800; text-decoration: none; color: inherit; background: var(--t1); }
 a.btn.ghost { background: transparent; border: 2px solid var(--line); }
+/* parking: steering slider + two big pedals */
+.wheelrow { display: flex; align-items: center; gap: 10px; max-width: 520px; margin: 10px auto 0; font-size: 22px; }
+.wheelrow input[type=range] { flex: 1; height: 44px; accent-color: var(--pri); }
+.wheelrow button { font-size: 15px; }
+.pad.two { grid-template-columns: 1fr 1fr; margin-top: 8px; }
+.pad.two button { min-height: 56px; }
+/* family statistics */
+.statsum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 14px; }
+.statsum div { background: var(--card, #fff); border-radius: 18px; padding: 12px; text-align: center; border: 2px solid var(--line); }
+.statsum b { display: block; font-size: 1.6em; font-family: Fredoka, Nunito, sans-serif; }
+.statsum span { font-size: .8em; opacity: .8; }
+.sbars { width: 100%; height: 64px; margin: 10px 0 4px; display: block; }
+.sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+.sgrid div { display: flex; flex-direction: column; }
+.sgrid span { font-size: .78em; opacity: .75; }

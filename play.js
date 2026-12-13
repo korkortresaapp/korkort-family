@@ -78,55 +78,97 @@
   };
 
   // ---------------- virtual parking (top view) ----------------
+  // The steering wheel stays where you leave it (slider), and you hold Forward or Reverse to roll, like a
+  // real car at walking pace. Dashed lines show where the car will go with the wheel as it is.
   let parkMode = 'bay';
+  const PARK = {
+    bay: { spot: { x: 262, y: 64, len: 62, wid: 40, a: 90 }, parked: [[202, 64, 90], [322, 64, 90], [142, 64, 90]], start: { x: 60, y: 236, a: 0 }, view: [0, 270],
+      steps: [T('Kör fram tills rutan är lite bakom dig.', 'Avanza hasta dejar la plaza un poco atrás.', 'Drive on until the bay is slightly behind you.'),
+        T('Vrid ratten åt vänster och kör sakta in.', 'Gira el volante a la izquierda y entra despacio.', 'Turn the wheel left and drive in slowly.'),
+        T('Räta upp ratten när bilen är rak och stanna i rutan.', 'Endereza el volante cuando el coche esté recto y para dentro.', 'Straighten the wheel when the car is straight and stop inside.')] },
+    par: { spot: { x: 224, y: 354, len: 84, wid: 32, a: 0 }, parked: [[150, 352, 0], [298, 352, 0]], start: { x: 300, y: 312, a: 0 }, view: [200, 400],
+      steps: [T('Stanna bredvid bilen framför rutan, med ungefär en halv meters avstånd.', 'Para junto al coche de delante del hueco, a medio metro.', 'Stop beside the car in front of the gap, about half a metre away.'),
+        T('Vrid ratten helt åt höger och backa tills bilen står snett (cirka 45°).', 'Gira el volante del todo a la derecha y retrocede hasta quedar en diagonal (unos 45°).', 'Turn the wheel fully right and reverse until the car is at an angle (about 45°).'),
+        T('Räta upp ratten och backa rakt tills fronten passerat bilen framför.', 'Endereza el volante y retrocede recto hasta que el morro pase el coche de delante.', 'Straighten the wheel and reverse until your front clears the car ahead.'),
+        T('Vrid ratten helt åt vänster och backa in tills bilen är rak.', 'Gira el volante del todo a la izquierda y retrocede hasta quedar recto.', 'Turn the wheel fully left and reverse until the car is straight.'),
+        T('Räta upp ratten och justera framåt så du står mitt i luckan.', 'Endereza y avanza un poco para quedar en el centro del hueco.', 'Straighten up and pull forward to the middle of the gap.')] }
+  };
   V.park = () => {
-    const p = P();
-    const W = 400, H = 400, CL = 44, CW = 22;
-    const spot = parkMode === 'bay' ? { x: 260, y: 66, w: 36, h: 62, a: 90 } : { x: 210, y: 352, w: 74, h: 30, a: 0 };
-    const parked = parkMode === 'bay' ? [[200, 66, 90], [320, 66, 90], [140, 66, 90]] : [[110, 352, 0], [310, 352, 0]];
-    let car = parkMode === 'bay' ? { x: 70, y: 250, a: 0, v: 0, s: 0 } : { x: 300, y: 300, a: 0, v: 0, s: 0 };
-    let keys = { f: 0, b: 0, l: 0, r: 0 }, bumps = 0, won = false, last = 0;
-    $('#main').innerHTML = `<div class="wrap">${KF.sub(tr(T('Parkering', 'Aparcamiento virtual', 'Virtual parking')), tr(T('Håll in knapparna för att köra och styra. Parkera i den gröna rutan.', 'Mantén pulsados los botones para avanzar y girar. Aparca en la plaza verde.', 'Hold the buttons to drive and steer. Park in the green bay.')), 'play')}
+    const p = P(), cfg = PARK[parkMode], spot = cfg.spot, parked = cfg.parked;
+    const W = 400, H = 400, CL = 44, CW = 22, WB = 28, MAXS = 36;
+    const car = { ...cfg.start, v: 0 };
+    let steer = 0, keys = { f: 0, b: 0 }, bumps = 0, won = false, last = 0, flips = 0, lastDir = 0;
+    $('#main').innerHTML = `<div class="wrap">${KF.sub(tr(T('Parkering', 'Aparcamiento virtual', 'Virtual parking')), tr(T('Ratten med reglaget, håll in Fram eller Back. Strecken visar vart bilen åker.', 'Volante con la barra; mantén pulsado Adelante o Atrás. Las rayas muestran por dónde irá.', 'Wheel with the slider; hold Forward or Reverse. The dashes show where the car goes.')), 'play')}
       <div class="seg" style="max-width:520px;margin:0 auto 10px"><button id="pm-b" aria-pressed="${parkMode === 'bay'}">${esc(tr(T('Rutparkering', 'En batería', 'Bay')))}</button><button id="pm-p" aria-pressed="${parkMode === 'par'}">${esc(tr(T('Fickparkering', 'En línea', 'Parallel')))}</button></div>
-      <svg class="stage" id="ps" viewBox="0 0 ${W} ${H}" style="background:#4f5663"></svg>
-      <p class="cap" id="pmsg"></p>
-      <div class="pad"><button data-k="l">◀ ${esc(tr(T('Vänster', 'Izq.', 'Left')))}</button><button data-k="f" class="acc">▲ ${esc(tr(T('Fram', 'Adelante', 'Forward')))}</button><button data-k="b">▼ ${esc(tr(T('Back', 'Atrás', 'Reverse')))}</button><button data-k="r">${esc(tr(T('Höger', 'Der.', 'Right')))} ▶</button></div>
-      <p class="small center">${esc(tr(T('Tips: backa in för bättre sikt när du kör ut.', 'Consejo: entrar marcha atrás te da mejor visibilidad al salir.', 'Tip: reversing in gives a better view when you leave.')))}</p></div>`;
+      <svg class="stage" id="ps" viewBox="0 ${cfg.view[0]} ${W} ${cfg.view[1] - cfg.view[0]}" style="background:#4f5663;aspect-ratio:${W}/${cfg.view[1] - cfg.view[0]}"></svg>
+      <div class="wheelrow"><span aria-hidden="true">⟲</span><input type="range" id="pst" min="-${MAXS}" max="${MAXS}" step="1" value="0" aria-label="${esc(tr(T('Ratt', 'Volante', 'Steering wheel')))}"><span aria-hidden="true">⟳</span><button class="ghost" id="pctr">${esc(tr(T('Rakt', 'Recto', 'Straight')))}</button></div>
+      <div class="pad two"><button data-k="b">▼ ${esc(tr(T('Back', 'Atrás', 'Reverse')))}</button><button data-k="f" class="acc">▲ ${esc(tr(T('Fram', 'Adelante', 'Forward')))}</button></div>
+      <p class="cap" id="pmsg" aria-live="polite"></p>
+      <div class="card"><h3>${esc(tr(T('Så gör du', 'Cómo hacerlo', 'How to do it')))}</h3><ol class="small" style="margin:0;padding-left:1.2em">${cfg.steps.map(x => `<li>${esc(tr(x))}</li>`).join('')}</ol>
+        <div class="row" style="margin-top:8px"><button class="ghost" id="preset">↺ ${esc(tr(T('Börja om', 'Empezar otra vez', 'Start again')))}</button></div></div></div>`;
     $('#pm-b').onclick = () => { parkMode = 'bay'; V.park(); }; $('#pm-p').onclick = () => { parkMode = 'par'; V.park(); };
-    const svg = $('#ps'), msg = $('#pmsg');
-    const rect = (x, y, w, h, a, fill, extra = '') => `<g transform="translate(${x} ${y}) rotate(${a})"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="5" fill="${fill}" ${extra}/></g>`;
-    const corners = (c) => { const ca = Math.cos(c.a * Math.PI / 180), sa = Math.sin(c.a * Math.PI / 180); return [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([i, j]) => [c.x + ca * i * CL / 2 - sa * j * CW / 2, c.y + sa * i * CL / 2 + ca * j * CW / 2]); };
-    const inside = (pt, r) => { const ca = Math.cos(-r.a * Math.PI / 180), sa = Math.sin(-r.a * Math.PI / 180), dx = pt[0] - r.x, dy = pt[1] - r.y, lx = dx * ca - dy * sa, ly = dx * sa + dy * ca; return Math.abs(lx) <= r.h / 2 && Math.abs(ly) <= r.w / 2; };
+    $('#preset').onclick = () => V.park();
+    const svg = $('#ps'), msg = $('#pmsg'), sl = $('#pst');
+    const setSteer = (v) => { steer = Math.max(-MAXS, Math.min(MAXS, v)); sl.value = steer; };
+    sl.oninput = () => { steer = +sl.value; }; $('#pctr').onclick = () => setSteer(0);
+    const rad = (d) => d * Math.PI / 180;
+    // A box is centre x,y, heading a (degrees), length along the heading and width across it.
+    const corners = (b) => { const c = Math.cos(rad(b.a)), s = Math.sin(rad(b.a)); return [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([i, j]) => [b.x + c * i * b.len / 2 - s * j * b.wid / 2, b.y + s * i * b.len / 2 + c * j * b.wid / 2]); };
+    const inside = (pt, b) => { const c = Math.cos(rad(-b.a)), s = Math.sin(rad(-b.a)), dx = pt[0] - b.x, dy = pt[1] - b.y; return Math.abs(dx * c - dy * s) <= b.len / 2 && Math.abs(dx * s + dy * c) <= b.wid / 2; };
+    const box = (b, fill, extra = '') => `<g transform="translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.a.toFixed(1)})"><rect x="${-b.len / 2}" y="${-b.wid / 2}" width="${b.len}" height="${b.wid}" rx="4" fill="${fill}" ${extra}/></g>`;
+    const me = () => ({ x: car.x, y: car.y, a: car.a, len: CL, wid: CW });
+    // Bicycle model around the rear axle (WB/2 behind the centre), so the car turns like a real one.
+    function move(c, v, st, dt) {
+      const ra = rad(c.a), rx = c.x - Math.cos(ra) * WB / 2, ry = c.y - Math.sin(ra) * WB / 2;
+      const na = c.a + v / WB * Math.tan(rad(st)) * dt * 57.2958, nra = rad(na), mid = (ra + nra) / 2;
+      const nrx = rx + Math.cos(mid) * v * dt, nry = ry + Math.sin(mid) * v * dt;
+      return { x: nrx + Math.cos(nra) * WB / 2, y: nry + Math.sin(nra) * WB / 2, a: na };
+    }
+    const pathD = (dir) => { let c = { x: car.x, y: car.y, a: car.a }, d = `M${c.x.toFixed(1)} ${c.y.toFixed(1)}`; for (let i = 0; i < 30; i++) { c = move(c, dir * 30, steer, 0.1); d += ` L${c.x.toFixed(1)} ${c.y.toFixed(1)}`; } return d; };
     function draw() {
-      let s = `<rect x="0" y="0" width="${W}" height="110" fill="#5f6775"/><rect x="0" y="322" width="${W}" height="60" fill="#5f6775"/><rect x="0" y="382" width="${W}" height="18" fill="#c9c3b8"/><rect x="0" y="0" width="${W}" height="14" fill="#c9c3b8"/>`;
-      if (parkMode === 'bay') for (let x = 110; x <= 350; x += 60) s += `<rect x="${x - 1}" y="30" width="3" height="80" fill="#fff"/>`;
-      s += rect(spot.x, spot.y, spot.h, spot.w, spot.a, 'rgba(200,242,108,.35)', 'stroke="#c8f26c" stroke-width="3" stroke-dasharray="6 5"');
+      let s = `<rect x="0" y="0" width="${W}" height="14" fill="#c9c3b8"/><rect x="0" y="14" width="${W}" height="100" fill="#5f6775"/><rect x="0" y="330" width="${W}" height="52" fill="#5f6775"/><rect x="0" y="382" width="${W}" height="18" fill="#c9c3b8"/>`;
+      for (let x = 0; x < W; x += 34) s += `<rect x="${x}" y="221" width="18" height="3" fill="rgba(255,255,255,.6)"/>`;
+      if (parkMode === 'bay') for (let x = 112; x <= 352; x += 60) s += `<rect x="${x - 1}" y="28" width="3" height="76" fill="#fff"/>`;
+      else s += `<rect x="0" y="333" width="${W}" height="2" fill="rgba(255,255,255,.55)"/>`;
+      s += box(spot, won ? 'rgba(126,224,161,.55)' : 'rgba(200,242,108,.28)', 'stroke="#c8f26c" stroke-width="3" stroke-dasharray="7 5"');
       parked.forEach(([x, y, a], i) => { s += KF_G.car(x, y, a, ['#1d9bd6', '#ff8a3d', '#5c6b7a'][i % 3], '', {}).replace(/<g transform="rotate[^]*?<\/g><\/g>$/, '</g>'); });
-      s += `<g transform="translate(${car.x.toFixed(1)} ${car.y.toFixed(1)}) rotate(${car.a.toFixed(1)})"><rect x="-22" y="-11" width="44" height="22" rx="7" fill="${p.car.paint}" stroke="#1f1f29" stroke-width="2"/><rect x="4" y="-9" width="10" height="18" rx="3" fill="#cfe8ff"/><rect x="-16" y="-8" width="6" height="16" rx="2" fill="#cfe8ff" opacity=".7"/><rect x="18" y="-9" width="4" height="5" fill="#fff3b0"/><rect x="18" y="4" width="4" height="5" fill="#fff3b0"/></g>`;
+      s += `<path d="${pathD(1)}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 6" opacity=".75"/><path d="${pathD(-1)}" fill="none" stroke="#ffb347" stroke-width="2.5" stroke-dasharray="5 6" opacity=".85"/>`;
+      const wf = (y) => `<g transform="translate(13 ${y}) rotate(${steer})"><rect x="-5" y="-2.5" width="10" height="5" rx="2" fill="#111"/></g>`;
+      s += `<g transform="translate(${car.x.toFixed(1)} ${car.y.toFixed(1)}) rotate(${car.a.toFixed(1)})">${wf(-11)}${wf(11)}<rect x="-18" y="-13.5" width="9" height="5" rx="2" fill="#111"/><rect x="-18" y="8.5" width="9" height="5" rx="2" fill="#111"/>
+        <rect x="-22" y="-11" width="44" height="22" rx="7" fill="${p.car.paint}" stroke="#1f1f29" stroke-width="2"/><rect x="4" y="-9" width="10" height="18" rx="3" fill="#cfe8ff"/><rect x="-16" y="-8" width="6" height="16" rx="2" fill="#cfe8ff" opacity=".7"/>
+        <rect x="18" y="-9" width="4" height="5" fill="#fff3b0"/><rect x="18" y="4" width="4" height="5" fill="#fff3b0"/>${car.v < -1 ? '<rect x="-23" y="-9" width="3" height="5" fill="#fff"/><rect x="-23" y="4" width="3" height="5" fill="#fff"/>' : ''}</g>`;
       svg.innerHTML = s;
     }
+    const aligned = () => { const d = Math.abs(((car.a - spot.a) % 180 + 540) % 180 - 90); return 90 - d; }; // 0 = parallel to the spot
     function stepF(now) {
       const dt = Math.min(0.05, last ? (now - last) / 1000 : 0); last = now;
-      const target = keys.f ? 70 : keys.b ? -45 : 0;
-      car.v += (target - car.v) * Math.min(1, dt * 4);
-      car.s = (keys.l ? -34 : keys.r ? 34 : 0);
-      const prev = { ...car };
-      car.a += car.v / 40 * Math.tan(car.s * Math.PI / 180) * dt * 57.3;
-      car.x += Math.cos(car.a * Math.PI / 180) * car.v * dt; car.y += Math.sin(car.a * Math.PI / 180) * car.v * dt;
-      const cs = corners(car);
-      const hitCar = parked.some(([x, y, a]) => cs.some(pt => inside(pt, { x, y, a, h: CL, w: CW })));
-      if (hitCar || cs.some(([x, y]) => x < 0 || x > W || y < 14 || y > 382)) { Object.assign(car, prev, { v: 0 }); if (hitCar) { bumps++; msg.textContent = tr(T('Pling! Försiktigt – backa och försök igen.', '¡Toc! Con cuidado: retrocede y vuelve a intentarlo.', 'Bump! Easy – back up and try again.')); } }
-      const inSpot = cs.every(pt => inside(pt, { x: spot.x, y: spot.y, a: spot.a, h: spot.h, w: spot.w }));
-      if (inSpot && Math.abs(car.v) < 6 && !won) {
-        won = true; p.parks++; KF.addXp(20); KF.addWeek(2); KF.markDay(); KF.touch(); KF.badges();
-        msg.textContent = tr(T('Snyggt parkerat!', '¡Bien aparcado!', 'Nicely parked!')) + (bumps ? '' : ' ' + tr(T('Utan en enda knuff.', 'Sin un solo toque.', 'Without a single bump.')));
+      const target = keys.f ? 34 : keys.b ? -26 : 0;
+      car.v += (target - car.v) * Math.min(1, dt * 5);
+      if (Math.abs(car.v) < 0.3 && !keys.f && !keys.b) car.v = 0;
+      const dir = Math.sign(target); if (dir && dir !== lastDir) { if (lastDir) flips++; lastDir = dir; }
+      if (car.v && !won) {
+        const n = move(car, car.v, steer, dt), cs = corners({ ...n, len: CL, wid: CW });
+        const hit = parked.some(([x, y, a]) => { const o = { x, y, a, len: 40, wid: 22 }; return cs.some(pt => inside(pt, o)) || corners(o).some(pt => inside(pt, { ...n, len: CL, wid: CW })); });
+        const out = cs.some(([x, y]) => x < 2 || x > W - 2 || y < Math.max(14, cfg.view[0] + 2) || y > Math.min(382, cfg.view[1] - 2));
+        if (hit || out) { car.v = 0; keys.f = keys.b = 0; if (hit) { bumps++; msg.textContent = tr(T('Pling! Du nuddade en bil. Backa lite och försök igen.', '¡Toc! Has tocado un coche. Retrocede un poco y vuelve a intentarlo.', 'Bump! You touched a car. Back up a little and try again.')); } else msg.textContent = tr(T('Trottoarkant! Kör åt andra hållet.', '¡Bordillo! Muévete en la otra dirección.', 'Kerb! Drive the other way.')); }
+        else Object.assign(car, n);
+      }
+      const inSpot = corners(me()).every(pt => inside(pt, spot));
+      if (!won) {
+        if (inSpot && Math.abs(car.v) < 2 && aligned() <= 10) {
+          won = true; keys.f = keys.b = 0; p.parks++; KF.addXp(20); KF.addWeek(2); KF.markDay(); KF.touch(); KF.badges();
+          const stars = bumps ? 1 : flips <= (parkMode === 'par' ? 3 : 1) ? 3 : 2;
+          msg.textContent = '⭐'.repeat(stars) + ' ' + tr(T('Snyggt parkerat!', '¡Bien aparcado!', 'Nicely parked!')) + ' ' + (bumps ? tr(T(`${bumps} knuffar.`, `${bumps} toques.`, `${bumps} bumps.`)) : tr(T('Utan en enda knuff.', 'Sin un solo toque.', 'Without a single bump.')));
+        } else if (!car.v && inSpot) msg.textContent = tr(T(`Nästan! Räta upp bilen (${Math.round(aligned())}° snett).`, `¡Casi! Endereza el coche (${Math.round(aligned())}° torcido).`, `Almost! Straighten the car (${Math.round(aligned())}° off).`));
+        else if (!car.v && !msg.textContent) msg.textContent = tr(T('Bilen ska stå helt inne i den gröna rutan, rak.', 'El coche tiene que quedar entero dentro de la zona verde, recto.', 'The whole car must be inside the green area, straight.'));
       }
       draw(); if (a === KF.anim()) a.raf = requestAnimationFrame(stepF);
     }
     const a = KF.setAnim({ raf: requestAnimationFrame(stepF) });
+    KF.parkDebug = { car, setSteer, keys, get won() { return won; } }; // used by tests only
     draw();
     document.querySelectorAll('[data-k]').forEach(b => {
-      const k = b.dataset.k, on = (e) => { e.preventDefault(); keys[k] = 1; if (k === 'f') keys.b = 0; if (k === 'b') keys.f = 0; }, off = () => { keys[k] = 0; };
+      const k = b.dataset.k, on = (e) => { e.preventDefault(); if (won) return; keys[k] = 1; keys[k === 'f' ? 'b' : 'f'] = 0; msg.textContent = ''; }, off = () => { keys[k] = 0; };
       b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
       b.addEventListener('contextmenu', e => e.preventDefault());
     });
