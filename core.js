@@ -351,12 +351,13 @@ window.KF = (() => {
   // ---------------- navigation ----------------
   const V = {};
   let route = 'home', anim = null;
+  // Bottom bar: line icons (stroke), current tab gets a soft pill.
   const ICON = {
-    home: '<path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3 Z" fill="currentColor"/>',
-    learn: '<path d="M2 5 Q7 3 12 6 Q17 3 22 5 V19 Q17 17 12 20 Q7 17 2 19 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 6 V20" stroke="currentColor" stroke-width="2"/>',
-    play: '<rect x="2" y="7" width="20" height="12" rx="6" fill="currentColor"/><path d="M7 11 v4 M5 13 h4" stroke="var(--card)" stroke-width="2"/><circle cx="16" cy="12" r="1.4" fill="var(--card)"/><circle cx="18" cy="14.5" r="1.4" fill="var(--card)"/>',
-    family: '<circle cx="8" cy="8" r="3.5" fill="currentColor"/><circle cx="17" cy="9" r="3" fill="currentColor"/><path d="M1.5 20 Q2 13 8 13 Q14 13 14.5 20 Z M13 20 Q14 14 17 14 Q22 14 22.5 20 Z" fill="currentColor"/>',
-    me: '<path d="M3 15 L5 9 Q6 7 8 7 H16 Q18 7 19 9 L21 15 V19 H3 Z" fill="currentColor"/><circle cx="7" cy="19" r="2.4" fill="var(--card)" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="19" r="2.4" fill="var(--card)" stroke="currentColor" stroke-width="2"/>'
+    home: '<path d="M4 11 L12 4 L20 11 V20 H14.5 V14.5 H9.5 V20 H4 Z"/>',
+    learn: '<path d="M3 5.5 Q7.5 3.5 12 6.5 Q16.5 3.5 21 5.5 V19 Q16.5 17 12 20 Q7.5 17 3 19 Z M12 6.5 V20"/>',
+    play: '<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5 V14.5 M5.5 12.5 H9.5 M15.5 11.5 h.01 M18 13.5 h.01"/>',
+    family: '<circle cx="8.5" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3 20 Q3.5 13.5 8.5 13.5 Q13.5 13.5 14 20 M14.5 14.5 Q15.5 14 16.5 14 Q20.5 14 21 20"/>',
+    me: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5 Q5 14 12 14 Q19 14 19.5 20.5"/>'
   };
   const TABS = [['home', 'navHome'], ['learn', 'navLearn'], ['play', 'navPlay'], ['family', 'navFamily'], ['me', 'navMe']];
   const TABOF = { signs: 'learn', cross: 'learn', video: 'learn', lab: 'learn', tutor: 'learn', road: 'home', err: 'play', haz: 'play', park: 'play', exam: 'play', battle: 'family', rewards: 'family', sources: 'me', profiles: 'me' };
@@ -370,7 +371,7 @@ window.KF = (() => {
     LANGS.forEach(l => $('#l-' + l).setAttribute('aria-pressed', String(L() === l)));
     $('#who').innerHTML = S.cur == null ? `<span class="av" style="background:var(--pri)">?</span>` : `${avatar(S.cur)}<span>${esc(pname(S.cur))}</span>`;
     const tab = TABOF[route] || route;
-    $('#tabs').innerHTML = TABS.map(([r, k]) => `<button data-go="${r}" ${tab === r ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[r]}</svg>${esc(t(k))}</button>`).join('');
+    $('#tabs').innerHTML = TABS.map(([r, k]) => `<button data-go="${r}" ${tab === r ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[r]}</svg>${esc(t(k))}</button>`).join('');
     $('#tabs').style.display = S.cur == null ? 'none' : '';
   }
   function render() {
