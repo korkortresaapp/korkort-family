@@ -10,7 +10,7 @@ window.KF = (() => {
   const LANGS = ['sv', 'es', 'en'];
   const VOICE = { sv: 'sv-SE', es: 'es-ES', en: 'en-GB' };
   const T = (sv, es, en) => ({ sv, es, en });
-  const COLORS = ['#7650e8', '#2f76e8', '#d95f84', '#1a8a4a', '#ff8a3d', '#e63946'];
+  const COLORS = ['#7650e8', '#2f76e8', '#d95f84', '#1a8a4a', '#ff8a3d', '#e63946', '#0f9fb5', '#b5179e', '#6a994e', '#f4a261'];
   const PALS = {
     lavender: { n: 'Lavender Pop', c: ['#7650e8', '#c8f26c', '#f4f1ff', '#2a2150'] },
     ocean: { n: 'Ocean Vibes', c: ['#2f76e8', '#66e3d5', '#eef5ff', '#17324f'] },
@@ -18,14 +18,14 @@ window.KF = (() => {
     midnight: { n: 'Midnight Neon', c: ['#1c2033', '#c2f55c', '#8068ff', '#f3f3f8'] },
     sverige: { n: 'Sverige', c: ['#0a4ea2', '#ffcd00', '#ffffff', '#10213f'] }
   };
-  const DEFPAL = ['lavender', 'ocean', 'peach', 'midnight', 'sverige', 'lavender'];
-  const N = 6; // profiles per family
+  const DEFPAL = ['lavender', 'ocean', 'peach', 'midnight', 'sverige', 'lavender', 'ocean', 'peach', 'sverige', 'midnight'];
+  const N = 10; // profiles per family (grandparents and friends too)
 
   // ---------------- state ----------------
   const KEY = 'korkortFamily.v1';
   const blank = (i) => ({ name: '', color: COLORS[i], pal: DEFPAL[i], lang: 'es', showSv: false, xp: 0, best: {}, failed: {}, ans: {}, exams: [], badges: {}, days: [], vids: {}, cross: {}, signOk: 0,
     run: 0, bestRun: 0, fixed: 0, jx: 0, err: {}, haz: {}, parks: 0, daily: {}, week: {}, wins: 0, real: 0,
-    car: { v: 0, paint: '#ff5d8f', rims: 0, plate: 'KRK 123' }, parent: false, mt: 0, t: 0, rz: 0 });
+    car: { v: 0, paint: '#ff5d8f', rims: 0, plate: 'KRK 123' }, emo: '', parent: false, mt: 0, t: 0, rz: 0 });
   const S = { cur: null, lang: 'es', profiles: [...Array(N).keys()].map(blank), fam: { rewards: null, pin: '', given: {}, t: 0 } };
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -49,7 +49,7 @@ window.KF = (() => {
   function resetProfile(i, keepName = true) {
     try { localStorage.setItem(KEY + '.beforeReset.' + i, JSON.stringify(S.profiles[i])); } catch (e) { }
     const o = S.profiles[i], n = blank(i);
-    if (keepName) ['name', 'color', 'pal', 'lang', 'showSv', 'parent'].forEach(k => n[k] = o[k]);
+    if (keepName) ['name', 'emo', 'color', 'pal', 'lang', 'showSv', 'parent'].forEach(k => n[k] = o[k]);
     n.rz = Date.now(); n.mt = n.rz; S.profiles[i] = n;
     if (!keepName && S.cur === i) S.cur = null;
     touch(i);
@@ -74,7 +74,7 @@ window.KF = (() => {
   }
 
   // ---------------- family sync (Firebase, free plan) ----------------
-  // The family shares a secret code. Data lives in Firestore at families/{code}/docs/{p0..p5, fam},
+  // The family shares a secret code. Data lives in Firestore at families/{code}/docs/{p0..p9, fam},
   // each doc { p: JSON string, t: time }. localStorage stays the offline copy, and merge() means
   // progress only grows, so nothing earned is ever lost. Without firebase-config.js values, the app
   // simply saves on this phone as before.
@@ -246,7 +246,8 @@ window.KF = (() => {
     try { const s = window.speechSynthesis; if (!s) { onend && onend(); return; } const u = new SpeechSynthesisUtterance(text); u.lang = VOICE[lang]; u.rate = 0.95; if (onend) u.onend = onend; s.speak(u); } catch (e) { onend && onend(); }
   }
   const hush = () => { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) { } };
-  const avatar = (i, size) => `<span class="av" style="background:${S.profiles[i].color}${size ? `;width:${size}px;height:${size}px;font-size:${Math.round(size / 2.2)}px` : ''}">${esc(pname(i).trim().charAt(0).toUpperCase() || '?')}</span>`;
+  const EMO = ['🦊', '🐼', '🦄', '🐯', '🐸', '🐨', '🦉', '🐙', '🦁', '🐧'];
+  const avatar = (i, size) => { const p = S.profiles[i], e = p.emo || (used(p) ? '' : EMO[i % EMO.length]); return `<span class="av${e ? ' emo' : ''}" style="background:${p.color}${size ? `;width:${size}px;height:${size}px;font-size:${Math.round(size / (e ? 1.7 : 2.2))}px` : ''}">${e ? e : esc(pname(i).trim().charAt(0).toUpperCase() || '?')}</span>`; };
   const srcLink = (k) => { const s = KF_SOURCES[k] || KF_SOURCES.FYS; return `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.n)}</a>`; };
   const signImg = (q, cls = 'qsign') => q.sign ? `<div class="${cls}">${KF_SIGN[q.sign].svg}</div>` : q.scene ? `<svg class="stage" viewBox="0 0 400 400" style="max-width:340px;margin-bottom:10px">${KF_crossRenderer(q.scene)(null)}</svg>` : '';
   const star = (x, y, s, on) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -12 l3.5 7 8 1 -6 5.5 1.6 8 -7.1 -4 -7.1 4 1.6 -8 -6 -5.5 8 -1z" fill="${on ? 'var(--acc)' : 'rgba(127,127,127,.3)'}"/>`;
@@ -338,7 +339,7 @@ window.KF = (() => {
     render(); setTimeout(() => Sync.init(), 0);
   }
 
-  return { merge, resetProfile, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf,
+  return { merge, resetProfile, EMO, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf,
     QBY, SIGNQ, item, jxItem, record, markDay, addWeek, addXp, totals, accLv, toast, modal, speak, hush, avatar, srcLink, signImg, star, startQuiz, optList, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
     get quiz() { return quiz; }, set quiz(q) { quiz = q; }, get route() { return route; } };
 })();

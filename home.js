@@ -133,28 +133,63 @@
 
   // ---------------- profiles ----------------
   V.profiles = () => {
-    $('#main').innerHTML = `<div class="wrap"><h1>${esc(t('pickProfile'))}</h1><p>${esc(t('tagline'))}</p>
-      <div class="pgrid">${S.profiles.map((p, i) => `<div class="pcard ${S.cur === i ? 'sel' : ''}">${KF.avatar(i)}<b>${esc(KF.pname(i))}</b>
-        <span class="small">${esc(LEVELS[KF.curLevel(p) - 1].n)} · ${p.xp} XP</span>
-        <button class="pri" data-pick="${i}" style="width:100%">${esc(t('start'))}</button><button class="ghost" data-edit="${i}" style="width:100%">${esc(t('edit'))}</button></div>`).join('')}</div>
+    const list = S.profiles.map((p, i) => i).filter(i => KF.used(S.profiles[i]));
+    const free = S.profiles.findIndex(p => !KF.used(p));
+    const card = (i) => {
+      const p = S.profiles[i], lv = KF.curLevel(p), pal = (KF.PALS[p.pal] || KF.PALS.lavender).c;
+      const best = VEH.filter(v => v.lv === 1 || KF.passed(p, v.lv)).pop();
+      return `<div class="pcard ${S.cur === i ? 'sel' : ''}" style="--c1:${p.color};--c2:${pal[1]}">
+        <button class="pgo" data-pick="${i}" aria-label="${esc(t('start'))} ${esc(KF.pname(i))}">
+          ${KF.avatar(i, 66)}<b>${esc(KF.pname(i))}</b>
+          <span class="plv">${esc(t('level'))} ${lv} · ${esc(LEVELS[lv - 1].n)}</span>
+          <span class="pveh">${vehicle(best.kind, p.car.paint, p.car.rims)}</span>
+          <span class="pxp">⭐ ${p.xp} XP</span></button>
+        <button class="pedit" data-edit="${i}" aria-label="${esc(t('edit'))}">✏️</button></div>`;
+    };
+    $('#main').innerHTML = `<div class="wrap">
+      <section class="hero phero"><h1>${esc(t('pickProfile'))}</h1><p>${esc(t('tagline'))}</p>${scene(['mini', 'bike', 'sport'])}</section>
+      <div class="pgrid">${list.map(card).join('')}
+        ${free >= 0 ? `<button class="pcard padd${list.length ? '' : ' wide'}" id="p-add"><span class="plus">+</span><b>${esc(tr(T('Ny spelare', 'Añadir jugador', 'Add player')))}</b><span class="plv">${esc(tr(T(`Upp till ${KF.N} personer`, `Hasta ${KF.N} personas`, `Up to ${KF.N} people`)))}</span></button>` : ''}</div>
       <div style="margin-top:16px">${KF.famCard()}</div></div>`;
     KF.bindFam(() => V.profiles());
     document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { S.cur = +b.dataset.pick; KF.saveLocal(); KF.go('home'); });
     document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editProfile(+b.dataset.edit));
+    const add = $('#p-add'); if (add) add.onclick = () => editProfile(free, true);
   };
-  function editProfile(i) {
-    const p = S.profiles[i]; let col = p.color;
-    KF.modal(`<h2>${esc(t('edit'))}</h2>
-      <label for="pf-name">${esc(t('name'))}</label><input id="pf-name" maxlength="20" autocomplete="off">
-      <label>${esc(t('color'))}</label><div class="swatches">${['#7650e8', '#2f76e8', '#d95f84', '#1a8a4a', '#ff8a3d', '#e63946'].map(c => `<button data-c="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${c === col}"></button>`).join('')}</div>
+  // Animated road scene for the headers: sun, clouds, hills, road and bouncing vehicles.
+  function scene(kinds, paint) {
+    const cars = kinds.map((k, n) => `<g class="drive d${n}"><svg x="${30 + n * 120}" y="62" width="96" height="53" viewBox="0 0 200 110">${vehicle(k, paint || ['#ff5d8f', '#ffd166', '#4cc9f0'][n % 3], 0).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g>`).join('');
+    return `<svg class="scene" viewBox="0 0 400 130" aria-hidden="true">
+      <circle cx="350" cy="30" r="18" fill="var(--acc)"/><g class="cloud c1" fill="#fff" opacity=".55"><ellipse cx="60" cy="26" rx="26" ry="9"/><ellipse cx="74" cy="20" rx="15" ry="9"/></g>
+      <g class="cloud c2" fill="#fff" opacity=".4"><ellipse cx="230" cy="40" rx="22" ry="7"/><ellipse cx="242" cy="35" rx="12" ry="7"/></g>
+      <path d="M0 92 Q60 58 130 86 Q200 54 270 84 Q340 60 400 82 V130 H0 Z" fill="rgba(255,255,255,.16)"/>
+      <rect x="0" y="104" width="400" height="26" fill="rgba(20,16,50,.55)"/><line class="lane" x1="0" y1="117" x2="400" y2="117" stroke="#fff" stroke-width="3" stroke-dasharray="18 14" opacity=".8"/>
+      ${cars}</svg>`;
+  }
+  KF.scene = scene;
+  const EMOJIS = ['🦊', '🐼', '🦄', '🐯', '🐸', '🐨', '🦉', '🐙', '🦁', '🐧', '🐶', '🐱', '🐰', '🐻', '🐵', '🐢', '🦋', '🐝', '🌸', '⚡', '🚗', '🏎️', '👵', '👴', '😎', '🤩', '🌟', '🎧', '⚽', '🎨'];
+  function editProfile(i, isNew = false) {
+    const p = S.profiles[i]; let col = p.color, emo = p.emo || KF.EMO[i % KF.EMO.length], pal = p.pal;
+    KF.modal(`<h2>${esc(isNew ? tr(T('Ny spelare', 'Nuevo jugador', 'New player')) : t('edit'))}</h2>
+      <label for="pf-name">${esc(t('name'))}</label><input id="pf-name" maxlength="20" autocomplete="off" placeholder="${esc(tr(T('Namn eller smeknamn', 'Nombre o apodo', 'Name or nickname')))}">
+      <label>${esc(tr(T('Din figur', 'Tu personaje', 'Your character')))}</label><div class="emos">${EMOJIS.map(e => `<button data-e="${e}" aria-pressed="${e === emo}">${e}</button>`).join('')}</div>
+      <label>${esc(t('color'))}</label><div class="swatches">${KF.COLORS.map(c => `<button data-c="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${c === col}"></button>`).join('')}</div>
+      <label>${esc(tr(T('Färgtema', 'Paleta de colores', 'Colour theme')))}</label><div class="pals mini">${Object.entries(KF.PALS).map(([k, v]) => `<button class="pal" data-pl="${k}" aria-pressed="${pal === k}"><span>${v.c.map(c => `<i style="background:${c}"></i>`).join('')}</span>${esc(v.n)}</button>`).join('')}</div>
       <label for="pf-lang">${esc(t('language'))}</label><select id="pf-lang">${KF.LANGS.map(l => `<option value="${l}" ${p.lang === l ? 'selected' : ''}>${KF_I18N[l].langName}</option>`).join('')}</select>
       <label class="row" style="font-weight:700"><input type="checkbox" id="pf-sv" style="width:auto" ${p.showSv ? 'checked' : ''}> ${esc(t('showSv'))}</label>
       <label class="row" style="font-weight:700"><input type="checkbox" id="pf-par" style="width:auto" ${p.parent ? 'checked' : ''}> ${esc(tr(T('Förälder (kan ställa in familjepriser)', 'Madre/padre (configura los premios familiares)', 'Parent (sets family rewards)')))}</label>
-      <div class="row" style="margin-top:16px"><button class="pri grow" id="pf-save">${esc(t('save'))}</button><button class="ghost" id="pf-x">${esc(t('cancel'))}</button></div>`, (m, close) => {
-      m.querySelector('#pf-name').value = p.name;
-      m.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { col = b.dataset.c; m.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+      <div class="row" style="margin-top:16px"><button class="pri grow" id="pf-save">${esc(isNew ? tr(T('Kör!', '¡Vamos!', "Let's go!")) : t('save'))}</button><button class="ghost" id="pf-x">${esc(t('cancel'))}</button></div>`, (m, close) => {
+      const nameIn = m.querySelector('#pf-name'); nameIn.value = p.name;
+      const pick = (sel, attr, set) => m.querySelectorAll(`[${sel}]`).forEach(b => b.onclick = () => { set(b.getAttribute(sel)); m.querySelectorAll(`[${sel}]`).forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+      pick('data-e', 0, v => emo = v); pick('data-c', 0, v => col = v); pick('data-pl', 0, v => pal = v);
       m.querySelector('#pf-x').onclick = close;
-      m.querySelector('#pf-save').onclick = () => { p.name = m.querySelector('#pf-name').value.trim().slice(0, 20); p.color = col; p.lang = m.querySelector('#pf-lang').value; p.showSv = m.querySelector('#pf-sv').checked; p.parent = m.querySelector('#pf-par').checked; p.mt = Date.now(); KF.touch(i); close(); KF.render(); };
+      m.querySelector('#pf-save').onclick = () => {
+        const name = nameIn.value.trim().slice(0, 20);
+        if (isNew && !name) { nameIn.focus(); KF.toast(tr(T('Skriv ett namn', 'Escribe un nombre', 'Type a name'))); return; }
+        Object.assign(p, { name, emo, color: col, pal, lang: m.querySelector('#pf-lang').value, showSv: m.querySelector('#pf-sv').checked, parent: m.querySelector('#pf-par').checked, mt: Date.now() });
+        KF.touch(i); close();
+        if (isNew) { S.cur = i; KF.saveLocal(); KF.go('home'); } else KF.render();
+      };
     });
   }
   KF.editProfile = editProfile;
@@ -181,26 +216,60 @@
   KF.levelProgress = levelProgress;
   // Adaptive tip: the weakest topic gets a visual activity.
   const TIPACT = { 2: ['signs', T('Vägmärken', 'Señales', 'Signs')], 3: ['signs', T('Vägmärken', 'Señales', 'Signs')], 4: ['cross', T('Korsningar', 'Cruces', 'Junctions')], 5: ['lab', T('Bromslabbet', 'Laboratorio de frenado', 'Braking lab')], 6: ['err', T('Hitta felet', 'Detecta el error', 'Spot the error')], 7: ['park', T('Parkering', 'Aparcamiento', 'Parking')], 8: ['video', T('Filmer', 'Vídeos', 'Videos')], 9: ['haz', T('Hitta faran', 'Encuentra el peligro', 'Find the danger')], 10: ['haz', T('Hitta faran', 'Encuentra el peligro', 'Find the danger')] };
+  // Colourful illustrated icons for the home tiles (viewBox 0 0 60 60).
+  const ILL = {
+    road: '<path d="M4 52 Q16 30 30 34 Q44 38 56 22 V56 H4Z" fill="#7bd389"/><path d="M22 56 L28 14 H32 L38 56Z" fill="#4a4a5e"/><path d="M30 18 V24 M30 30 V37 M30 43 V52" stroke="#ffd166" stroke-width="2.4"/><path d="M34 6 V16" stroke="#2a2150" stroke-width="2"/><path d="M34 6 H46 L42 9 L46 12 H34Z" fill="#ff5d8f"/>',
+    signs: '<path d="M30 5 L56 51 H4Z" fill="#fff" stroke="#e63946" stroke-width="6" stroke-linejoin="round"/><path d="M30 5 L56 51 H4Z" fill="#ffd166" transform="translate(7.5 10) scale(.75)"/><rect x="27.5" y="21" width="5" height="16" rx="2" fill="#1f1f29"/><circle cx="30" cy="43" r="3" fill="#1f1f29"/>',
+    cross: '<rect x="4" y="4" width="52" height="52" rx="12" fill="#7bd389"/><rect x="22" y="4" width="16" height="52" fill="#4a4a5e"/><rect x="4" y="22" width="52" height="16" fill="#4a4a5e"/><path d="M30 6 V20 M30 40 V54 M6 30 H20 M40 30 H54" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 3"/><rect x="31" y="41" width="6" height="11" rx="2" fill="#7650e8"/><rect x="41" y="23" width="11" height="6" rx="2" fill="#ff8a3d"/>',
+    family: '<circle cx="18" cy="20" r="8" fill="#ffb4a2"/><circle cx="42" cy="20" r="8" fill="#e0a370"/><circle cx="30" cy="30" r="6" fill="#f6c28b"/><path d="M6 54 Q6 32 18 32 Q30 32 30 54Z" fill="#7650e8"/><path d="M30 54 Q30 32 42 32 Q54 32 54 54Z" fill="#2f76e8"/><path d="M20 54 Q20 40 30 40 Q40 40 40 54Z" fill="#ff5d8f"/>',
+    lab: '<path d="M6 44 A24 24 0 0 1 54 44" fill="none" stroke="#e5e1fa" stroke-width="9" stroke-linecap="round"/><path d="M6 44 A24 24 0 0 1 22 22" fill="none" stroke="#7bd389" stroke-width="9" stroke-linecap="round"/><path d="M22 22 A24 24 0 0 1 42 23" fill="none" stroke="#ffd166" stroke-width="9"/><path d="M42 23 A24 24 0 0 1 54 44" fill="none" stroke="#e63946" stroke-width="9" stroke-linecap="round"/><path d="M30 44 L44 28" stroke="#2a2150" stroke-width="4" stroke-linecap="round"/><circle cx="30" cy="44" r="5" fill="#2a2150"/>',
+    exam: '<rect x="10" y="8" width="40" height="48" rx="7" fill="#fff" stroke="#2a2150" stroke-width="3"/><rect x="21" y="4" width="18" height="9" rx="3" fill="#7650e8"/><path d="M17 26 l4 4 7 -8 M17 42 l4 4 7 -8" stroke="#1a8a4a" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M32 27 H43 M32 43 H43" stroke="#c9c3e8" stroke-width="3.4" stroke-linecap="round"/>',
+    play: '<rect x="4" y="16" width="52" height="30" rx="15" fill="#7650e8"/><path d="M17 25 V37 M11 31 H23" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="27" r="3.6" fill="#ffd166"/><circle cx="46" cy="34" r="3.6" fill="#ff5d8f"/>'
+  };
+  KF.ILL = ILL;
+  const btile = (go, ic, name, sub, cls) => `<button class="btile ${cls}" data-go="${go}"><span class="bub"><svg viewBox="0 0 60 60" aria-hidden="true">${ILL[ic]}</svg></span><span class="bt">${esc(name)}</span><small>${esc(sub)}</small></button>`;
+  const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  function streak(p) { const d = new Date(); if (!p.days.includes(dk(d))) d.setDate(d.getDate() - 1); let n = 0; while (p.days.includes(dk(d))) { n++; d.setDate(d.getDate() - 1); } return n; }
+  KF.streak = streak;
   V.home = () => {
     const p = P(), lv = KF.curLevel(p), L1 = LEVELS[lv - 1], pc = levelProgress(p, lv);
     let weak = null;
     for (let q = 1; q <= 10; q++) { const a = KF.accLv(p, q); if (a.n >= 4 && a.pc < 75 && (!weak || a.pc < weak.pc)) weak = { q, pc: a.pc }; }
-    const doneToday = p.daily[KF.today()] != null;
+    const doneToday = p.daily[KF.today()] != null, st = streak(p), wk = p.week[KF.weekKey()] || 0;
+    const unlockedV = VEH.filter(v => KF.passed(p, v.lv) || v.lv === 1), car = (VEH[p.car.v] && unlockedV.includes(VEH[p.car.v])) ? VEH[p.car.v] : unlockedV[unlockedV.length - 1];
+    const act = KF.active(), cup = act.map(i => ({ i, pts: S.profiles[i].week[KF.weekKey()] || 0 })).sort((a, b) => b.pts - a.pts), pos = cup.findIndex(c => c.i === S.cur) + 1;
+    const rw = KF.rewardFor && KF.rewardFor(lv);
+    // mini Road to Körkort trail
+    const trail = LEVELS.map((l, k) => { const x = 18 + k * 36, y = k % 2 ? 40 : 24, n = k + 1, done = KF.passed(p, n), cur = n === lv;
+      return `${cur ? `<circle class="cur" cx="${x}" cy="${y}" r="15" fill="none" stroke="var(--acc)" stroke-width="4"/>` : ''}<circle cx="${x}" cy="${y}" r="11" fill="${done ? 'var(--pri)' : cur ? 'var(--card)' : 'var(--line)'}" stroke="var(--card)" stroke-width="3"/>
+        ${done ? `<path d="M${x - 5} ${y} l3.5 3.5 6.5 -7" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>` : `<text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="800" fill="${cur ? 'var(--pri)' : 'var(--soft)'}" font-family="Nunito,sans-serif">${n}</text>`}`; }).join('');
+    const path = LEVELS.map((l, k) => `${k ? 'L' : 'M'}${18 + k * 36} ${k % 2 ? 40 : 24}`).join(' ');
     $('#main').innerHTML = `<div class="wrap">
-      <h1>${esc(t('hi'))}, ${esc(KF.pname(S.cur))}!</h1>
-      <div class="lvcard"><div><div class="small" style="color:inherit;opacity:.85">${esc(t('level'))} ${lv}</div><div class="big">${esc(L1.n)}</div><div>${p.xp} XP · ${esc(tr(L1.m))}</div></div>${ring(pc)}
-        <button class="acc" id="h-daily">${esc(doneToday ? tr(T('Fortsätt träna', 'Seguir entrenando', 'Keep training')) : tr(T('Starta dagens träning', 'Empezar el entrenamiento de hoy', "Start today's training")))} →</button></div>
+      <section class="hero">
+        <div class="hero-head"><div><div class="eyebrow">${esc(t('level'))} ${lv} · ${esc(L1.n)}</div><h1>${esc(t('hi'))}, ${esc(KF.pname(S.cur))}! 👋</h1></div>${ring(pc)}</div>
+        ${scene([car.kind], p.car.paint)}
+        <div class="chips"><span>🔥 ${st} ${esc(st === 1 ? tr(T('dag i rad', 'día seguido', 'day streak')) : tr(T('dagar i rad', 'días seguidos', 'day streak')))}</span><span>⭐ ${p.xp} XP</span>${act.length > 1 ? `<span>🏆 #${pos} ${esc(tr(T('i familjen', 'en la familia', 'in the family')))}</span>` : ''}</div>
+        <button class="acc go" id="h-daily">${doneToday ? '💪 ' + esc(tr(T('Fortsätt träna', 'Seguir entrenando', 'Keep training'))) : '▶ ' + esc(tr(T('Dagens utmaning', 'Reto de hoy', "Today's challenge"))) + ' <small>+20 XP</small>'}</button>
+      </section>
       ${weak ? `<button class="tip" data-go="${TIPACT[weak.q][0]}" style="width:100%;text-align:start"><svg viewBox="0 0 60 60">${ICONS.bulb}</svg><span><b>${esc(tr(T('Tips för dig', 'Para ti', 'For you')))}:</b> ${esc(tr(T('öva', 'practica', 'practise')))} “${esc(KF_I18N[L()].lvlNames[weak.q - 1])}” ${esc(tr(T('med', 'con', 'with')))} ${esc(tr(TIPACT[weak.q][1]))} (${weak.pc} %)</span></button>` : ''}
-      <div class="tiles">
-        ${tile('road', 'road', 'Road to Körkort', tr(T('10 nivåer', '10 niveles', '10 levels')))}
-        ${tile('signs', 'signs', t('navSigns'), tr(T('Bibliotek med ljud', 'Biblioteca con voz', 'Library with voice')))}
-        ${tile('cross', 'cross', t('navCross'), tr(T('Oändliga varianter', 'Variantes infinitas', 'Endless variants')))}
-        ${tile('family', 'family', t('navFamily'), tr(T('Battle och Sunday Cup', 'Batallas y Sunday Cup', 'Battles and Sunday Cup')))}
-        ${tile('lab', 'lab', tr(T('Labbet', 'Laboratorio', 'Driving lab')), tr(T('Stoppsträcka', 'Distancia de frenado', 'Stopping distance')))}
-        ${tile('exam', 'exam', t('navExam'), '70 · 52/65 · 50 min')}
-      </div></div>`;
+      <button class="trail" data-go="road"><span class="trail-h"><b>Road to Körkort</b><span>${esc(tr(T('Se alla', 'Ver todo', 'See all')))} →</span></span>
+        <svg viewBox="0 0 360 64" aria-hidden="true"><path d="${path}" fill="none" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>${trail}</svg>
+        <span class="small">${esc(tr(T('Nästa pris', 'Próximo premio', 'Next prize')))}: <b>${esc(tr(VNAME[L1.veh]))}</b>${rw ? ` · 🎁 ${esc(rw)}` : ''}</span></button>
+      <h2 class="sec">${esc(tr(T('Vad vill du göra?', '¿Qué te apetece?', 'What do you fancy?')))}</h2>
+      <div class="btiles">
+        ${btile('signs', 'signs', t('navSigns'), tr(T('Bibliotek med ljud', 'Biblioteca con voz', 'Library with voice')), 'b1')}
+        ${btile('cross', 'cross', t('navCross'), tr(T('Vem kör först?', '¿Quién pasa primero?', 'Who goes first?')), 'b2')}
+        ${btile('play', 'play', tr(T('Spela', 'Jugar', 'Play')), tr(T('Hitta felet, faror, parkering', 'Detecta el error, peligros, aparcar', 'Spot the error, hazards, parking')), 'b3')}
+        ${btile('lab', 'lab', tr(T('Labbet', 'Laboratorio', 'Driving lab')), tr(T('Hur långt för att stanna?', '¿Cuánto para frenar?', 'How far to stop?')), 'b4')}
+        ${btile('exam', 'exam', t('navExam'), tr(T('Som det riktiga provet', 'Como el examen real', 'Like the real test')), 'b5')}
+        ${btile('family', 'family', t('navFamily'), tr(T('Battle och Sunday Cup', 'Batallas y Sunday Cup', 'Battles and Sunday Cup')), 'b6')}
+      </div>
+      ${act.length > 1 ? `<button class="card podium" data-go="family"><span class="trail-h"><b>Sunday Cup</b><span>${esc(tr(T('Veckans poäng', 'Puntos de la semana', 'Points this week')))}</span></span>
+        ${cup.slice(0, 3).map((c, k) => `<span class="prow">${['🥇', '🥈', '🥉'][k]} ${KF.avatar(c.i, 30)}<span class="pn">${esc(KF.pname(c.i))}</span><span class="bar"><i style="width:${Math.round(100 * c.pts / Math.max(1, cup[0].pts))}%;background:${S.profiles[c.i].color}"></i></span><b>${c.pts}</b></span>`).join('')}</button>` : ''}
+      </div>`;
     $('#h-daily').onclick = () => KF.daily();
   };
+
 
   // ---------------- Road to Körkort ----------------
   V.road = () => {

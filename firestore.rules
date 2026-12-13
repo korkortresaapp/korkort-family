@@ -7,7 +7,7 @@ service cloud.firestore {
       allow read: if request.auth != null && fam.matches('^[A-Z2-9]{16}$');
       allow create, update: if request.auth != null
         && fam.matches('^[A-Z2-9]{16}$')
-        && doc in ['p0', 'p1', 'p2', 'p3', 'p4', 'p5', 'fam']
+        && doc.matches('^(p[0-9]|fam)$')
         && request.resource.data.keys().hasOnly(['p', 't'])
         && request.resource.data.p is string
         && request.resource.data.p.size() < 300000

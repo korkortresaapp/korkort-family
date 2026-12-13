@@ -41,7 +41,7 @@ service cloud.firestore {
       allow read: if request.auth != null && fam.matches('^[A-Z2-9]{16}$');
       allow create, update: if request.auth != null
         && fam.matches('^[A-Z2-9]{16}$')
-        && doc in ['p0', 'p1', 'p2', 'p3', 'p4', 'p5', 'fam']
+        && doc.matches('^(p[0-9]|fam)$')
         && request.resource.data.keys().hasOnly(['p', 't'])
         && request.resource.data.p is string
         && request.resource.data.p.size() < 300000
@@ -54,6 +54,6 @@ service cloud.firestore {
 ## Para quien programe (ChatGPT u otra persona)
 
 - La configuración va en `firebase-config.js` (`window.KF_FIREBASE = { ... }`). Con `null`, la app guarda solo en el teléfono.
-- Datos: `families/{código}/docs/{p0..p5, fam}`, cada documento `{ p: JSON, t: hora }`. La lógica está en `core.js` (Sync, merge, resetProfile).
+- Datos: `families/{código}/docs/{p0..p9, fam}`, cada documento `{ p: JSON, t: hora }`. La lógica está en `core.js` (Sync, merge, resetProfile).
 - La fusión solo suma progreso (máximos). "Empezar de cero" guarda `rz` (hora del reinicio): gana el reinicio más reciente, y solo afecta a ese perfil.
 - Si cambias archivos, sube `VERSION` en `sw.js`.
