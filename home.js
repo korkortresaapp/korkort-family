@@ -379,7 +379,7 @@
     document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { p.car.v = +b.dataset.v; p.mt = Date.now(); KF.touch(); V.me(); });
     document.querySelectorAll('[data-paint]').forEach(b => b.onclick = () => { p.car.paint = b.dataset.paint; p.mt = Date.now(); KF.touch(); V.me(); });
     document.querySelectorAll('[data-rim]').forEach(b => b.onclick = () => { p.car.rims = +b.dataset.rim; p.mt = Date.now(); KF.touch(); V.me(); });
-    document.querySelectorAll('[data-pal]').forEach(b => b.onclick = () => { p.pal = b.dataset.pal; p.mt = Date.now(); KF.touch(); KF.chrome(); V.me(); });
+    document.querySelectorAll('button[data-pal]').forEach(b => b.onclick = () => { p.pal = b.dataset.pal; p.mt = Date.now(); KF.touch(); KF.chrome(); V.me(); });
     $('#me-edit').onclick = () => editProfile(S.cur);
     const real = $('#me-real'); if (real) real.onclick = () => KF.modal(`<h2>Körkort Hero</h2><p>${esc(tr(T('Grattis! Bekräfta att du klarat det riktiga kunskapsprovet hos Trafikverket.', '¡Enhorabuena! Confirma que has aprobado el examen teórico real en Trafikverket.', 'Congratulations! Confirm that you passed the real knowledge test at Trafikverket.')))}</p><div class="row"><button class="pri grow" id="r-y">${esc(t('yes'))}</button><button class="ghost" id="r-n">${esc(t('cancel'))}</button></div>`, (m, close) => { m.querySelector('#r-n').onclick = close; m.querySelector('#r-y').onclick = () => { p.real = 1; KF.touch(); KF.badges(); close(); V.me(); }; });
     $('#b-copy').onclick = () => {
