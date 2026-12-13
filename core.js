@@ -242,10 +242,44 @@ window.KF = (() => {
     m.addEventListener('click', e => { if (e.target === m) m.remove(); });
     document.body.appendChild(m); bind && bind(m, () => m.remove()); return m;
   }
-  function speak(text, lang = L(), onend) {
-    try { const s = window.speechSynthesis; if (!s) { onend && onend(); return; } const u = new SpeechSynthesisUtterance(text); u.lang = VOICE[lang]; u.rate = 0.95; if (onend) u.onend = onend; s.speak(u); } catch (e) { onend && onend(); }
+  // Text to speech. iOS Safari needs: a kept reference to the utterance, a short pause after cancel()
+  // before the next speak(), voices that load late, and the ring/silent switch off.
+  let curU = null, voices = [], lastCancel = 0, hinted = false, unlockBusy = false;
+  const SS = () => window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
+  const loadVoices = () => { try { voices = SS() ? SS().getVoices() || [] : []; } catch (e) { } };
+  if (SS()) { loadVoices(); try { SS().addEventListener('voiceschanged', loadVoices); } catch (e) { } }
+  const pickVoice = (code) => { const l = code.toLowerCase(), b = l.slice(0, 2), n = (v) => String(v.lang || '').toLowerCase().replace('_', '-');
+    return voices.find(v => n(v) === l && v.localService) || voices.find(v => n(v) === l) || voices.find(v => n(v).startsWith(b)); };
+  const sayHint = (msg) => toast(msg || tr(T('Hör du inget? Stäng av ljudlöst läge på iPhone och höj volymen.', '¿No se oye? Quita el modo silencio del iPhone y sube el volumen.', "Can't hear it? Turn off silent mode on the iPhone and raise the volume.")), '🔊 ');
+  // Visible "reading aloud" pill with a stop button, plus a pulsing state on the button that started it.
+  let lastBtn = null, talkBtn = null;
+  document.addEventListener('pointerdown', (e) => { lastBtn = e.target.closest && e.target.closest('button'); }, true);
+  function talking(on) {
+    if (talkBtn) talkBtn.classList.remove('talking'); talkBtn = null;
+    let pill = document.getElementById('saypill');
+    if (!on) { if (pill) pill.remove(); return; }
+    if (lastBtn && document.body.contains(lastBtn)) { talkBtn = lastBtn; talkBtn.classList.add('talking'); }
+    if (!pill) { pill = document.createElement('div'); pill.id = 'saypill'; pill.innerHTML = '<span class="wave"><i></i><i></i><i></i></span><span></span><button type="button">■</button>'; document.body.appendChild(pill); pill.querySelector('button').onclick = () => hush(); }
+    pill.querySelector('span:nth-child(2)').textContent = tr(T('Läser upp…', 'Leyendo en voz alta…', 'Reading aloud…'));
+    pill.querySelector('button').setAttribute('aria-label', tr(T('Stoppa', 'Parar', 'Stop')));
   }
-  const hush = () => { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) { } };
+  function speak(text, lang = L(), onend) {
+    const s = SS();
+    if (!s) { sayHint(tr(T('Den här webbläsaren kan inte läsa upp text.', 'Este navegador no puede leer en voz alta.', 'This browser cannot read aloud.'))); onend && onend(); return; }
+    if (!voices.length) loadVoices();
+    const u = new SpeechSynthesisUtterance(String(text)); u.lang = VOICE[lang]; u.rate = 0.95;
+    const v = pickVoice(VOICE[lang]); if (v) u.voice = v;
+    curU = u;
+    u.onend = () => { if (curU === u) curU = null; onend && onend(); setTimeout(() => { if (!curU) talking(false); }, onend ? 1500 : 0); };
+    u.onerror = (e) => { if (curU === u) { curU = null; talking(false); } if (e && e.error !== 'interrupted' && e.error !== 'canceled') sayHint(); };
+    const go = () => { try { if (s.paused) s.resume(); s.speak(u); talking(true); } catch (e) { sayHint(); } };
+    if ((s.speaking || s.pending) && !unlockBusy) { s.cancel(); lastCancel = Date.now(); }
+    if (Date.now() - lastCancel < 120) setTimeout(go, 120); else go();
+    if (!hinted) { hinted = true; sayHint(); } // we cannot detect the silent switch, so say it once per visit
+  }
+  // First tap anywhere unlocks speech on iOS, so later speak() calls (also after a delay) are allowed.
+  function unlockSpeech() { const s = SS(); if (!s) return; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; unlockBusy = true; u.onend = u.onerror = () => { unlockBusy = false; }; setTimeout(() => { unlockBusy = false; }, 1500); s.speak(u); } catch (e) { unlockBusy = false; } }
+  const hush = () => { const s = SS(); if (s && (s.speaking || s.pending)) { try { s.cancel(); lastCancel = Date.now(); } catch (e) { } } curU = null; talking(false); };
   const EMO = ['🦊', '🐼', '🦄', '🐯', '🐸', '🐨', '🦉', '🐙', '🦁', '🐧'];
   const avatar = (i, size) => { const p = S.profiles[i], e = p.emo || (used(p) ? '' : EMO[i % EMO.length]); return `<span class="av${e ? ' emo' : ''}" style="background:${p.color}${size ? `;width:${size}px;height:${size}px;font-size:${Math.round(size / (e ? 1.7 : 2.2))}px` : ''}">${e ? e : esc(pname(i).trim().charAt(0).toUpperCase() || '?')}</span>`; };
   const srcLink = (k) => { const s = KF_SOURCES[k] || KF_SOURCES.FYS; return `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.n)}</a>`; };
@@ -330,6 +364,8 @@ window.KF = (() => {
   function soft() { if (['home', 'family', 'me', 'profiles', 'road'].includes(route) && !document.querySelector('.modal')) { chrome(); V[route](); status(); } }
   function start() {
     window.addEventListener('hashchange', render);
+    document.addEventListener('touchstart', () => { }, { passive: true }); // lets iOS show :active (pressed) styles
+    document.addEventListener('touchend', unlockSpeech, { once: true }); document.addEventListener('click', unlockSpeech, { once: true });
     document.addEventListener('click', (e) => {
       const b = e.target.closest('button,[data-go]'); if (!b) return;
       if (b.dataset.lang) { if (S.cur == null) S.lang = b.dataset.lang; else { P().lang = b.dataset.lang; P().mt = Date.now(); touch(); } saveLocal(); if (route === 'quiz') { chrome(); quizView(); } else if (route === 'exam') { chrome(); V.exam(); } else render(); return; }
