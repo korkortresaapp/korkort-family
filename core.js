@@ -261,7 +261,7 @@ window.KF = (() => {
   // ---------------- questions ----------------
   const QBY = {};
   KF_QUESTIONS.forEach(q => QBY[q.id] = q);
-  const SIGNQ = KF_SIGNS.map(s => ({ id: 's_' + s.id, lv: 2, src: 'VMF', sign: s.id, isSign: true }));
+  const SIGNQ = KF_SIGNS.map(s => ({ id: 's_' + s.id, lv: s.lv || 2, src: 'VMF', sign: s.id, isSign: true }));
   SIGNQ.forEach(q => QBY[q.id] = q);
   // Progressive unlock: a question opens when the player reaches the game level that teaches its topic.
   // Earlier questions stay open for review. The full mock exam uses every question.
