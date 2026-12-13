@@ -207,20 +207,25 @@
   V.tutor = () => {
     const lang = L();
     let on = false, i = 0, items = KF.shuffle(KF.openIds(P()).filter(id => !KF.QBY[id].isSign)).slice(0, 15).map(KF.item);
-    $('#main').innerHTML = `<div class="wrap">${sub(tr(T('Röstcoach', 'Tutor por voz', 'Voice tutor')), tr(P().showSv ? T('Frågan läses på svenska, sedan svaret och förklaringen på ditt språk. Perfekt som passagerare.', 'La pregunta se lee en sueco y luego la respuesta y la explicación en tu idioma. Ideal como pasajero.', 'The question is read in Swedish, then the answer and explanation in your language. Ideal as a passenger.') : T('Frågan, svaret och förklaringen läses på ditt språk. Perfekt som passagerare.', 'La pregunta, la respuesta y la explicación se leen en tu idioma. Ideal como pasajero.', 'The question, answer and explanation are read in your language. Ideal as a passenger.')))}
-      <div class="card center"><p class="eyebrow" id="tu-n"></p><p class="qtext" id="tu-q" lang="sv"></p><p id="tu-a" style="font-weight:800;color:var(--ok)"></p><p id="tu-e" class="small"></p>
+    // Everything is read in the profile's language. Swedish is optional (a switch here), never the default.
+    let svQ = !!P().tutSv && lang !== 'sv';
+    $('#main').innerHTML = `<div class="wrap">${sub(tr(T('Röstcoach', 'Tutor por voz', 'Voice tutor')), tr(T('Frågan, svaret och förklaringen läses på ditt språk. Perfekt som passagerare.', 'La pregunta, la respuesta y la explicación se leen en tu idioma. Ideal como pasajero.', 'The question, answer and explanation are read in your language. Ideal as a passenger.')))}
+      ${lang !== 'sv' ? `<label class="row" style="font-weight:700;margin:0 0 10px;flex-wrap:nowrap;gap:10px;align-items:center"><input type="checkbox" id="tu-sv" style="width:22px;height:22px;flex:none" ${svQ ? 'checked' : ''}> <span>🇸🇪 ${esc(tr(T('Läs också frågan på svenska (som i provet)', 'Leer también la pregunta en sueco (como en el examen)', 'Also read the question in Swedish (as in the test)')))}</span></label>` : ''}
+      <div class="card center"><p class="eyebrow" id="tu-n"></p><p class="qtext" id="tu-q"></p><p class="qsv" id="tu-qsv" lang="sv"></p><p id="tu-a" style="font-weight:800;color:var(--ok)"></p><p id="tu-e" class="small"></p>
         <div class="row center"><button class="acc" id="tu-go">${esc(t('play'))}</button><button class="ghost" id="tu-skip">${esc(t('next'))}</button></div></div>
-      <p class="small" style="margin-top:12px">${esc(tr(T('Uppläsningen använder telefonens inbyggda röster. Svenska röster finns i iPhone under Inställningar › Hjälpmedel › Uppläst innehåll.', 'La lectura usa las voces del teléfono. En el iPhone puedes añadir voces suecas en Ajustes › Accesibilidad › Contenido leído.', 'Narration uses the phone\'s built-in voices. On iPhone add Swedish voices in Settings › Accessibility › Spoken Content.')))}</p></div>`;
-    const show = () => { const it = items[i]; $('#tu-n').textContent = `${i + 1} / ${items.length}`; $('#tu-q').textContent = it.v[P().showSv ? 'sv' : lang].q; $('#tu-q').lang = P().showSv ? 'sv' : lang; $('#tu-a').textContent = ''; $('#tu-e').textContent = ''; };
+      <p class="small" style="margin-top:12px">${esc(tr(T('Uppläsningen använder telefonens inbyggda röster. Röster för fler språk finns i iPhone under Inställningar › Hjälpmedel › Uppläst innehåll › Röster.', 'La lectura usa las voces del teléfono. En el iPhone puedes añadir voces en Ajustes › Accesibilidad › Contenido leído › Voces.', 'Narration uses the phone\'s built-in voices. On iPhone add voices in Settings › Accessibility › Spoken Content › Voices.')))}</p></div>`;
+    const show = () => { const it = items[i]; $('#tu-n').textContent = `${i + 1} / ${items.length}`; $('#tu-q').textContent = it.v[lang].q; $('#tu-q').lang = lang; $('#tu-qsv').textContent = svQ ? it.v.sv.q : ''; $('#tu-a').textContent = ''; $('#tu-e').textContent = ''; };
+    let gen = 0; // each start or skip begins a new reading; callbacks of an older one stop
     const run = () => {
-      if (!on) return; const it = items[i];
+      if (!on) return; const it = items[i], g = ++gen, live = () => on && g === gen;
       show();
-      const ql = P().showSv ? 'sv' : lang;
-      KF.speak(it.v[ql].q, ql, () => setTimeout(() => {
-        if (!on) return; $('#tu-a').textContent = it.v[lang].opts[0];
-        KF.speak(it.v[lang].opts[0], lang, () => { if (!on) return; $('#tu-e').textContent = it.v[lang].ex; KF.speak(it.v[lang].ex, lang, () => setTimeout(() => { if (!on) return; i = (i + 1) % items.length; run(); }, 1200)); });
+      const ask = (then) => svQ ? KF.speak(it.v.sv.q, 'sv', () => { if (live()) KF.speak(it.v[lang].q, lang, then); }) : KF.speak(it.v[lang].q, lang, then);
+      ask(() => setTimeout(() => {
+        if (!live()) return; $('#tu-a').textContent = it.v[lang].opts[0];
+        KF.speak(it.v[lang].opts[0], lang, () => { if (!live()) return; $('#tu-e').textContent = it.v[lang].ex; KF.speak(it.v[lang].ex, lang, () => setTimeout(() => { if (!live()) return; i = (i + 1) % items.length; run(); }, 1200)); });
       }, 2500));
     };
+    if ($('#tu-sv')) $('#tu-sv').onchange = (e) => { svQ = e.target.checked; P().tutSv = svQ; KF.saveLocal(); show(); };
     const a = KF.setAnim({ stop: () => { on = false; } });
     show();
     $('#tu-go').onclick = () => { on = !on; $('#tu-go').textContent = on ? t('pause') : t('play'); KF.hush(); if (on) { KF.markDay(); KF.touch(); run(); } };
