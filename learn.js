@@ -190,7 +190,7 @@
   // ---------------- voice tutor / travel mode ----------------
   V.tutor = () => {
     const lang = L();
-    let on = false, i = 0, items = KF.shuffle(KF_QUESTIONS.map(q => q.id)).slice(0, 15).map(KF.item);
+    let on = false, i = 0, items = KF.shuffle(KF.openIds(P()).filter(id => !KF.QBY[id].isSign)).slice(0, 15).map(KF.item);
     $('#main').innerHTML = `<div class="wrap">${sub(tr(T('Röstcoach', 'Tutor por voz', 'Voice tutor')), tr(T('Frågan läses på svenska, sedan svaret och förklaringen på ditt språk. Perfekt som passagerare.', 'La pregunta se lee en sueco y luego la respuesta y la explicación en tu idioma. Ideal como pasajero.', 'The question is read in Swedish, then the answer and explanation in your language. Ideal as a passenger.')))}
       <div class="card center"><p class="eyebrow" id="tu-n"></p><p class="qtext" id="tu-q" lang="sv"></p><p id="tu-a" style="font-weight:800;color:var(--ok)"></p><p id="tu-e" class="small"></p>
         <div class="row center"><button class="acc" id="tu-go">${esc(t('play'))}</button><button class="ghost" id="tu-skip">${esc(t('next'))}</button></div></div>
