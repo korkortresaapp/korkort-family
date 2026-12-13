@@ -68,7 +68,9 @@ window.KF = (() => {
     r.ans = {}; for (const k of new Set([...Object.keys(a.ans || {}), ...Object.keys(b.ans || {})])) { const x = (a.ans || {})[k], y = (b.ans || {})[k]; if (!x || !y) { r.ans[k] = x || y; continue; }
       // Counters come from the copy with more answers; the review schedule from the latest answer,
       // so a wrong answer on another phone brings the question back sooner.
-      const c = x[0] + x[1] >= y[0] + y[1] ? x : y, s = (y[5] || 0) > (x[5] || 0) ? y : x;
+      // Ties are broken the same way whichever copy comes first, so both phones end up equal.
+      const tot = (v) => [v[0] + v[1], v[0], v[5] || 0], gt = (u, v) => { for (let n = 0; n < 3; n++) if (u[n] !== v[n]) return u[n] > v[n]; return false; };
+      const c = gt(tot(y), tot(x)) ? y : x, s = (y[5] || 0) > (x[5] || 0) || ((y[5] || 0) === (x[5] || 0) && JSON.stringify(y) > JSON.stringify(x)) ? y : x;
       r.ans[k] = [c[0], c[1], ...s.slice(2)]; }
     const ex = {}; [...(a.exams || []), ...(b.exams || [])].forEach(e => ex[e.d] = e); r.exams = Object.values(ex).sort((x, y) => x.d - y.d).slice(-60);
     r.badges = Object.assign({}, b.badges, a.badges);
@@ -327,8 +329,11 @@ window.KF = (() => {
       <div class="qhead"><span>${esc(Q.title)}</span><span>${Q.i + 1} / ${Q.items.length}</span></div><div class="prog"><i style="width:${100 * Q.i / Q.items.length}%"></i></div>
       ${signImg(it.q)}<p class="qtext">${esc(v.q)}</p>${sv}<div class="opts">${optList(it, lang, reveal)}</div>
       ${reveal ? `<div class="fb"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(v.ex)}</p>${P().showSv && lang !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.ex)}</p>` : ''}<p class="small">${esc(t('source'))}: ${srcLink(it.q.src)}</p></div>` : ''}
-      <div class="row" style="margin-top:14px"><button class="ghost" id="qz-say">${esc(t('listen'))}</button><span class="grow"></span>${reveal ? `<button class="pri" id="qz-next">${esc(t('next'))}</button>` : ''}</div></div>`;
-    $('#qz-say').onclick = () => { hush(); speak(v.q + '. ' + it.order.map((oi, k) => 'ABCD'[k] + ': ' + v.opts[oi]).join('. ') + (reveal ? '. ' + v.ex : '')); };
+      <div class="row" style="margin-top:14px"><button class="ghost" id="qz-say">🔊 ${esc(t('listen'))}</button>${P().showSv && lang !== 'sv' ? `<button class="ghost" id="qz-sv">🇸🇪 ${esc(t('listenSv'))}</button>` : ''}<span class="grow"></span>${reveal ? `<button class="pri" id="qz-next">${esc(t('next'))}</button>` : ''}</div></div>`;
+    // Listen = always the language chosen in the app; Swedish only as an extra button when "also show in Swedish" is on.
+    const sayIn = (l) => { const w = it.v[l]; hush(); speak(w.q + (/[.?!]$/.test(w.q) ? ' ' : '. ') + it.order.map((oi, k) => 'ABCD'[k] + ': ' + w.opts[oi]).join('. ') + (reveal ? '. ' + w.ex : ''), l); };
+    $('#qz-say').onclick = () => sayIn(lang);
+    const qsv = $('#qz-sv'); if (qsv) qsv.onclick = () => sayIn('sv');
     if (!reveal) main.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       it.pick = +b.dataset.oi; const ok = it.pick === 0; if (ok) Q.right++;
       if (!Q.noRecord) record(it.id, ok); addXp(ok ? 10 : 2); if (it.q.isSign && ok) P().signOk++;

@@ -1,6 +1,6 @@
 // Körkort Family: funciona sin conexión. Cambia VERSION cada vez que publiques cambios, y el mismo número en los ?v= de index.html.
-const VERSION = 'kf-pwa-22';
-const FILES = ['./', 'index.html', 'styles.css', 'i18n.js', 'signs.js', 'signs-b3.js', 'signs-b7.js', 'questions.js', 'questions-b1.js', 'questions-b2.js', 'questions-b3.js', 'questions-b4.js', 'questions-b5.js', 'questions-b6.js', 'questions-b7.js', 'areas.js', 'scenes.js', 'scenes2.js',
+const VERSION = 'kf-pwa-26';
+const FILES = ['./', 'index.html', 'styles.css', 'i18n.js', 'signs.js', 'signs-b3.js', 'signs-b7.js', 'questions.js', 'questions-b1.js', 'questions-b2.js', 'questions-b3.js', 'questions-b4.js', 'questions-b5.js', 'questions-b6.js', 'questions-b7.js', 'questions-b8.js', 'areas.js', 'scenes.js', 'scenes2.js',
   'firebase-config.js', 'core.js', 'home.js', 'learn.js', 'play.js', 'family.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/logo-mark.png', 'icons/logo-full.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -8,8 +8,8 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin === location.origin) {
-    // Red primero (para ver cambios), caché si no hay conexión.
-    e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put(e.request, c)); return r; })
+    // Red primero, sin la caché HTTP del navegador (para ver cambios), caché propia si no hay conexión.
+    e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put(e.request, c)); return r; })
       .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html'))));
   } else if (/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname) || (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/'))) {
     // Tipografías y librería de Firebase: caché primero.

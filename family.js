@@ -33,6 +33,7 @@
         <button class="tile" data-go="road"><svg viewBox="0 0 34 34">${KF.TILE.road}</svg><span>Boss Level<br><small>${esc(tr(T('Lås upp nästa nivå', 'Desbloquea el siguiente nivel', 'Unlock the next level')))}</small></span></button>
       </div>
       <p class="small" style="margin-top:8px">${esc(tr(T('Spelas på en telefon som ni skickar runt. Poängen räknas på förbättring också, så alla kan vinna.', 'Se juega en un móvil que os vais pasando. También cuenta la mejora personal, así todos pueden ganar.', 'Played on one phone you pass around. Personal improvement counts too, so everyone can win.')))}</p>
+      ${P().parent && !S.fam.pin ? `<div class="card" style="margin-top:16px;border:2px solid var(--acc)"><p style="font-weight:800">🔒 ${esc(tr(T('Skapa en föräldra-PIN så att bara ni föräldrar kan ge förälderrollen och ändra priserna.', 'Crea un PIN de padres para que solo vosotros podáis dar el rol de madre/padre y cambiar los premios.', 'Create a parent PIN so only parents can give the parent role and change the prizes.')))}</p><button class="pri" id="rw-pin">${esc(tr(T('Skapa PIN', 'Crear PIN', 'Create PIN')))}</button></div>` : ''}
       <div class="card" style="margin-top:16px"><div class="row"><h2 class="grow" style="margin:0">Family Rewards</h2><button class="ghost" id="rw-edit">${esc(t('edit'))}</button></div>
         <p class="small">${esc(tr(T('Riktiga priser som föräldrarna bestämmer. Inga betalningar sker automatiskt.', 'Premios reales que configuran los padres. No se hace ningún pago automático.', 'Real prizes set by the parents. No payments happen automatically.')))}</p>
         ${rewards().length ? rewards().filter(r => r.text).map(r => `<div class="reward"><span class="eyebrow">${esc(t('level'))} ${r.lv}</span><span>${esc(r.text)}</span><span class="small">${S.profiles.filter(p => KF.passed(p, r.lv)).map((p, i) => esc(p.name || (t('player') + ' ' + (S.profiles.indexOf(p) + 1)))).join(', ')}</span></div>`).join('')
@@ -40,26 +41,25 @@
           : `<p>${esc(tr(T('Inga priser än. En förälder kan lägga till dem.', 'Aún no hay premios. Una madre o un padre puede añadirlos.', 'No prizes yet. A parent can add them.')))}</p>`}</div></div>`;
     document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setup(b.dataset.mode));
     $('#rw-edit').onclick = editRewards;
+    if ($('#rw-pin')) $('#rw-pin').onclick = () => KF.setPin(() => V.family());
   };
 
   function editRewards() {
     const p = P();
     if (!p.parent) return KF.toast(tr(T('Bara en förälderprofil kan ändra priser (Jag › Ändra).', 'Solo un perfil de madre/padre puede editar premios (Yo › Editar).', 'Only a parent profile can edit prizes (Me › Edit).')));
-    const ask = (after) => S.fam.pin ? KF.modal(`<h2>PIN</h2><input id="pin" inputmode="numeric" maxlength="4" class="field"><div class="row" style="margin-top:12px"><button class="pri grow" id="pin-ok">OK</button><button class="ghost" id="pin-x">${esc(t('cancel'))}</button></div>`, (m, close) => {
-      m.querySelector('#pin-x').onclick = close; m.querySelector('#pin-ok').onclick = () => { if (m.querySelector('#pin').value === S.fam.pin) { close(); after(); } else KF.toast('PIN ✗'); };
-    }) : after();
+    const ask = (after) => S.fam.pin ? KF.askPin(after) : KF.setPin(after); // a PIN is required from now on
     ask(() => {
       const list = (S.fam.rewards || SAMPLE).map(r => ({ ...r }));
       KF.modal(`<h2>Family Rewards</h2><p class="small">${esc(tr(T('Lämna tomt för ingen belöning. Exemplen kan ändras.', 'Deja en blanco si no hay premio. Los ejemplos se pueden cambiar.', 'Leave empty for no prize. The examples can be changed.')))}</p>
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(lv => `<div class="reward" style="grid-template-columns:4.2em minmax(0,1fr)"><span class="eyebrow">${esc(t('level'))} ${lv}</span><input data-rl="${lv}" maxlength="60"></div>`).join('')}
-        <label for="newpin">${esc(tr(T('Föräldra-PIN (4 siffror, valfritt)', 'PIN de padres (4 cifras, opcional)', 'Parent PIN (4 digits, optional)')))}</label><input id="newpin" inputmode="numeric" maxlength="4">
+        <label for="newpin">${esc(tr(T('Föräldra-PIN (4 siffror)', 'PIN de padres (4 cifras)', 'Parent PIN (4 digits)')))}</label><input id="newpin" inputmode="numeric" maxlength="4">
         <div class="row" style="margin-top:14px"><button class="pri grow" id="rw-save">${esc(t('save'))}</button><button class="ghost" id="rw-x">${esc(t('cancel'))}</button></div>`, (m, close) => {
         m.querySelectorAll('[data-rl]').forEach(inp => { const r = list.find(x => x.lv === +inp.dataset.rl); inp.value = r ? r.text : ''; });
         m.querySelector('#newpin').value = S.fam.pin || '';
         m.querySelector('#rw-x').onclick = close;
         m.querySelector('#rw-save').onclick = () => {
           S.fam.rewards = [...m.querySelectorAll('[data-rl]')].map(inp => ({ lv: +inp.dataset.rl, text: inp.value.trim().slice(0, 60) })).filter(r => r.text);
-          const pin = m.querySelector('#newpin').value.replace(/\D/g, '').slice(0, 4); S.fam.pin = pin.length === 4 ? pin : '';
+          const pin = m.querySelector('#newpin').value.replace(/\D/g, '').slice(0, 4); if (pin.length === 4) S.fam.pin = pin; // the PIN can be changed, never removed
           KF.touchFam(); close(); V.family();
         };
       });

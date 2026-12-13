@@ -276,3 +276,5 @@ button.talking{animation:ping 1s ease-out infinite;outline:3px solid var(--pri);
 .chev{font-size:28px;color:var(--soft);line-height:1}
 :root[data-pal=midnight] .qtile{color:color-mix(in srgb,currentColor 45%,#fff)}
 .phero .biglogo{float:right;width:92px;height:92px;border-radius:22px;margin:0 0 6px 10px;box-shadow:0 8px 18px -8px rgba(0,0,0,.45)}
+.upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:70;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 6px 6px 18px;font-weight:800;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);white-space:nowrap}
+.upd button{background:var(--acc);color:var(--on-acc);border-radius:999px;min-height:40px;padding:6px 16px}
