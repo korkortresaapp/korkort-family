@@ -302,6 +302,7 @@
     const bossTxt = lv === 9 ? tr(T('Boss: klara ett helt provtest (52 av 65).', 'Boss: aprueba un simulacro completo (52 de 65).', 'Boss: pass a full mock test (52 of 65).')) : lv === 10 ? tr(T('Boss: 20 blandade frågor, minst 90 %.', 'Boss: 20 preguntas variadas, al menos 90 %.', 'Boss: 20 mixed questions, at least 90 %.')) : tr(T('Boss: minst 80 % rätt för att låsa upp nästa nivå. Försök hur många gånger du vill.', 'Boss: al menos 80 % para desbloquear el siguiente nivel. Puedes intentarlo las veces que quieras.', 'Boss: at least 80 % to unlock the next level. Try as often as you like.'));
     KF.modal(`<p class="eyebrow">${esc(t('level'))} ${lv} / 10</p><h2>${esc(L1.n)}</h2><p>${esc(tr(L1.m))}</p>
       <div class="garage" style="max-width:220px;margin:0 auto 10px">${vehicle(L1.veh, p.car.paint, p.car.rims)}</div>
+      ${KF.levelIds(lv).length ? `<p class="small center">${esc(tr(T(`${KF.levelIds(lv).length} frågor i den här nivån`, `${KF.levelIds(lv).length} preguntas en este nivel`, `${KF.levelIds(lv).length} questions in this level`)))}</p>` : ''}
       <p class="small center">${esc(tr(T('Pris', 'Premio', 'Prize')))}: ${esc(tr(VNAME[L1.veh]))}${rw ? ' · ' + esc(rw) : ''}</p>
       ${ok ? `<p style="font-weight:800">${esc(tr(T('Lär dig först, visuellt:', 'Aprende primero, viendo:', 'Learn first, visually:')))}</p><div class="row">${links}</div>
         <p style="margin-top:12px">${esc(bossTxt)}${best ? ` ${esc(tr(T('Bästa', 'Mejor', 'Best')))}: ${best} %` : ''}</p>
@@ -323,6 +324,10 @@
         return KF.shuffle(pool.slice(0, 9)).map(KF.item).concat([KF.jxItem(), KF.jxItem(), KF.jxItem()]);
       }
       const ids = KF.shuffle(KF.levelIds(lv)).slice(0, 12); const its = ids.map(KF.item);
+      if (lv > 1) { // review: 3 questions from earlier levels, weakest first
+        const own = new Set(KF.levelIds(lv)), rev = KF.openUpTo(lv - 1).filter(id => !own.has(id) && !KF.QBY[id].isSign).sort((a, b) => { const x = p.ans[a] || [0, 0], y = p.ans[b] || [0, 0]; return (y[1] - y[0]) - (x[1] - x[0]) || Math.random() - .5; });
+        its.push(...KF.shuffle(rev.slice(0, 8)).slice(0, 3).map(KF.item));
+      }
       if (lv === 2) its.push(...KF.shuffle(KF.SIGNQ).slice(0, 4).map(q => KF.item(q.id)));
       if (lv === 3) its.push(KF.jxItem(), KF.jxItem(), KF.jxItem());
       return KF.shuffle(its);

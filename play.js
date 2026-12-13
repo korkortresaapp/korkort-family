@@ -19,7 +19,7 @@
   // Daily challenge: 5 questions picked from the date, so the family gets the same set.
   function seeded(seed) { let x = 0; for (const c of seed) x = (x * 31 + c.charCodeAt(0)) >>> 0; return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; }
   KF.daily = () => {
-    const d = KF.today(), r = seeded(d), ids = Object.keys(KF.QBY).sort();
+    const d = KF.today(), r = seeded(d), ids = KF.openIds(P()).sort();
     const pick = []; while (pick.length < 5) { const id = ids[Math.floor(r() * ids.length)]; if (!pick.includes(id)) pick.push(id); }
     KF.startQuiz({ title: tr(T('Dagens utmaning', 'Reto diario', 'Daily challenge')), items: pick.map(KF.item), back: 'home', onSave: (pct) => {
       const p = P(); if (p.daily[d] == null) { KF.addWeek(5); KF.addXp(20); } p.daily[d] = Math.max(p.daily[d] || 0, pct);
@@ -137,7 +137,7 @@
   KF.examLock = () => exam && exam.running;
   function newExam(full) {
     const n = full ? 70 : 20, nj = full ? 5 : 2;
-    const ids = KF.shuffle(Object.keys(KF.QBY)).slice(0, n - nj);
+    const ids = KF.shuffle(full ? Object.keys(KF.QBY) : KF.openIds(P())).slice(0, n - nj);
     const items = KF.shuffle(ids.map(KF.item).concat(Array.from({ length: nj }, () => KF.jxItem())));
     const test = full ? new Set(KF.shuffle([...Array(n).keys()]).slice(0, 5)) : new Set();
     return { full, items, test, i: 0, flags: new Set(), end: Date.now() + (full ? 50 : 15) * 60000, running: true, result: null };
@@ -145,12 +145,14 @@
   V.exam = () => {
     const lang = L(); clearInterval(tick);
     if (!exam) {
+      const fullOk = KF.unlocked(P(), 9), nOpen = KF.openIds(P()).length, nAll = Object.keys(KF.QBY).length;
       $('#main').innerHTML = `<div class="wrap">${KF.sub(t('examTitle'), t('examIntro'), 'play')}
         <div class="lvcard"><div><div class="big">70 · 52/65 · 50 min</div><div>${esc(tr(T('Med bildfrågor: vägmärken och korsningar.', 'Con preguntas visuales: señales y cruces.', 'With picture questions: signs and junctions.')))}</div></div><span></span>
-          <button class="acc" id="ex-full">${esc(t('examStart'))}</button></div>
+          ${fullOk ? `<button class="acc" id="ex-full">${esc(t('examStart'))}</button>` : `<span class="small">🔒 ${esc(tr(T('Öppnas på nivå 9 (Exam Challenger)', 'Se abre en el nivel 9 (Exam Challenger)', 'Opens at level 9 (Exam Challenger)')))}</span>`}</div>
+        <p class="small" style="margin-top:8px">${esc(tr(T(`Frågor upplåsta: ${nOpen} av ${nAll}. Fler öppnas för varje nivå du klarar.`, `Preguntas desbloqueadas: ${nOpen} de ${nAll}. Se abren más con cada nivel que superas.`, `Questions unlocked: ${nOpen} of ${nAll}. More open with every level you pass.`)))}</p>
         <div class="row" style="margin-top:12px"><button class="ghost" id="ex-short">${esc(t('examShort'))}</button></div>
         <p class="small" style="margin-top:12px">${esc(t('source'))}: ${KF.srcLink('TVP')}</p></div>`;
-      $('#ex-full').onclick = () => { exam = newExam(true); V.exam(); };
+      if (fullOk) $('#ex-full').onclick = () => { exam = newExam(true); V.exam(); };
       $('#ex-short').onclick = () => { exam = newExam(false); V.exam(); };
       return;
     }

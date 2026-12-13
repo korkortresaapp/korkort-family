@@ -199,6 +199,11 @@ window.KF = (() => {
   KF_QUESTIONS.forEach(q => QBY[q.id] = q);
   const SIGNQ = KF_SIGNS.map(s => ({ id: 's_' + s.id, lv: 2, src: 'VMF', sign: s.id, isSign: true }));
   SIGNQ.forEach(q => QBY[q.id] = q);
+  // Progressive unlock: a question opens when the player reaches the game level that teaches its topic.
+  // Earlier questions stay open for review. The full mock exam uses every question.
+  const TOPIC_LV = {}; LEVELS.forEach((L1, i) => { if (Array.isArray(L1.q)) L1.q.forEach(tp => { if (!TOPIC_LV[tp]) TOPIC_LV[tp] = i + 1; }); });
+  const openUpTo = (lv) => Object.keys(QBY).filter(id => (TOPIC_LV[QBY[id].lv] || 1) <= lv);
+  const openIds = (p) => openUpTo(curLevel(p));
   function item(id) {
     const q = QBY[id], v = {};
     if (q.isSign) {
@@ -376,6 +381,6 @@ window.KF = (() => {
   }
 
   return { merge, resetProfile, EMO, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf,
-    QBY, SIGNQ, item, jxItem, record, markDay, addWeek, addXp, totals, accLv, toast, modal, speak, hush, avatar, srcLink, signImg, star, startQuiz, optList, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
+    QBY, SIGNQ, openUpTo, openIds, item, jxItem, record, markDay, addWeek, addXp, totals, accLv, toast, modal, speak, hush, avatar, srcLink, signImg, star, startQuiz, optList, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
     get quiz() { return quiz; }, set quiz(q) { quiz = q; }, get route() { return route; } };
 })();

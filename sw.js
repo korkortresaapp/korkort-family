@@ -1,6 +1,6 @@
 // Körkort Family: funciona sin conexión. Cambia VERSION cada vez que publiques cambios.
 const VERSION = 'kf-pwa-5';
-const FILES = ['./', 'index.html', 'styles.css', 'i18n.js', 'signs.js', 'questions.js', 'scenes.js', 'scenes2.js',
+const FILES = ['./', 'index.html', 'styles.css', 'i18n.js', 'signs.js', 'signs-b3.js', 'questions.js', 'questions-b1.js', 'questions-b2.js', 'questions-b3.js', 'scenes.js', 'scenes2.js',
   'firebase-config.js', 'core.js', 'home.js', 'learn.js', 'play.js', 'family.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

@@ -84,7 +84,7 @@
         if (players.length < 2 || (mode === 'duel' && players.length !== 2)) return KF.toast(tr(T(mode === 'duel' ? 'Välj exakt 2 spelare' : 'Välj minst 2 spelare', mode === 'duel' ? 'Elige exactamente 2 jugadores' : 'Elige al menos 2 jugadores', mode === 'duel' ? 'Pick exactly 2 players' : 'Pick at least 2 players')));
         if (mode === 'team' && new Set(players.map(i => team[i])).size < 2) return KF.toast(tr(T('Båda lagen behöver spelare', 'Los dos equipos necesitan jugadores', 'Both teams need players')));
         close();
-        const ids = KF.shuffle(Object.keys(KF.QBY)).slice(0, 9);
+        const ids = KF.shuffle(KF.openUpTo(Math.min(...players.map(i => KF.curLevel(KF.S.profiles[i]))))).slice(0, 9);
         const jx = KF.jxItem();
         KF.battle = { mode, title, players, team, ids, jx, k: 0, res: {} };
         handoff();
