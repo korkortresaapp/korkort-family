@@ -10,7 +10,7 @@ window.KF = (() => {
   const LANGS = ['sv', 'es', 'en'];
   const VOICE = { sv: 'sv-SE', es: 'es-ES', en: 'en-GB' };
   const T = (sv, es, en) => ({ sv, es, en });
-  const COLORS = ['#7650e8', '#2f76e8', '#d95f84', '#1a8a4a'];
+  const COLORS = ['#7650e8', '#2f76e8', '#d95f84', '#1a8a4a', '#ff8a3d', '#e63946'];
   const PALS = {
     lavender: { n: 'Lavender Pop', c: ['#7650e8', '#c8f26c', '#f4f1ff', '#2a2150'] },
     ocean: { n: 'Ocean Vibes', c: ['#2f76e8', '#66e3d5', '#eef5ff', '#17324f'] },
@@ -18,19 +18,20 @@ window.KF = (() => {
     midnight: { n: 'Midnight Neon', c: ['#1c2033', '#c2f55c', '#8068ff', '#f3f3f8'] },
     sverige: { n: 'Sverige', c: ['#0a4ea2', '#ffcd00', '#ffffff', '#10213f'] }
   };
-  const DEFPAL = ['lavender', 'ocean', 'peach', 'midnight'];
+  const DEFPAL = ['lavender', 'ocean', 'peach', 'midnight', 'sverige', 'lavender'];
+  const N = 6; // profiles per family
 
   // ---------------- state ----------------
   const KEY = 'korkortFamily.v1';
   const blank = (i) => ({ name: '', color: COLORS[i], pal: DEFPAL[i], lang: 'es', showSv: false, xp: 0, best: {}, failed: {}, ans: {}, exams: [], badges: {}, days: [], vids: {}, cross: {}, signOk: 0,
     run: 0, bestRun: 0, fixed: 0, jx: 0, err: {}, haz: {}, parks: 0, daily: {}, week: {}, wins: 0, real: 0,
-    car: { v: 0, paint: '#ff5d8f', rims: 0, plate: 'KRK 123' }, parent: false, mt: 0, t: 0 });
-  const S = { cur: null, lang: 'es', profiles: [0, 1, 2, 3].map(blank), fam: { rewards: null, pin: '', given: {}, t: 0 } };
+    car: { v: 0, paint: '#ff5d8f', rims: 0, plate: 'KRK 123' }, parent: false, mt: 0, t: 0, rz: 0 });
+  const S = { cur: null, lang: 'es', profiles: [...Array(N).keys()].map(blank), fam: { rewards: null, pin: '', given: {}, t: 0 } };
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (d && Array.isArray(d.profiles)) {
       S.cur = d.cur ?? null; S.lang = d.lang || 'es';
-      d.profiles.forEach((p, i) => { if (i < 4) S.profiles[i] = Object.assign(blank(i), p, { car: Object.assign(blank(i).car, p.car || {}) }); });
+      d.profiles.forEach((p, i) => { if (i < N) S.profiles[i] = Object.assign(blank(i), p, { car: Object.assign(blank(i).car, p.car || {}) }); });
       if (d.fam) S.fam = Object.assign(S.fam, d.fam);
     }
   } catch (e) { }
@@ -38,14 +39,28 @@ window.KF = (() => {
   const L = () => (S.cur == null ? S.lang : P().lang);
   const t = (k) => (KF_I18N[L()][k] ?? KF_I18N.en[k] ?? k);
   const tr = (o) => (o ? (o[L()] ?? o.en) : '');
+  // A profile someone has really used (named or with progress).
+  const used = (p) => !!(p && (p.name || p.xp > 0 || Object.keys(p.ans || {}).length));
+  const active = () => { const a = S.profiles.map((p, i) => i).filter(i => used(S.profiles[i]) || i === S.cur); return a.length ? a : [0, 1, 2, 3]; };
   const pname = (i) => S.profiles[i].name || (t('player') + ' ' + (i + 1));
   function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
   function touch(i = S.cur) { S.profiles[i].t = Date.now(); saveLocal(); Sync.dirty('p' + i); }
+  // Start one profile from zero. keepName: keep name, colour, language and theme. Other profiles are not touched.
+  function resetProfile(i, keepName = true) {
+    try { localStorage.setItem(KEY + '.beforeReset.' + i, JSON.stringify(S.profiles[i])); } catch (e) { }
+    const o = S.profiles[i], n = blank(i);
+    if (keepName) ['name', 'color', 'pal', 'lang', 'showSv', 'parent'].forEach(k => n[k] = o[k]);
+    n.rz = Date.now(); n.mt = n.rz; S.profiles[i] = n;
+    if (!keepName && S.cur === i) S.cur = null;
+    touch(i);
+  }
   function touchFam() { S.fam.t = Date.now(); saveLocal(); Sync.dirty('fam'); }
 
   // Merge two copies of one profile: progress only grows, nothing earned is ever lost.
   function merge(a, b) {
     if (!a) return b; if (!b) return a;
+    // "Start from zero": the newest reset wins, so a reset on one phone reaches the others.
+    if ((a.rz || 0) !== (b.rz || 0)) return JSON.parse(JSON.stringify((a.rz || 0) > (b.rz || 0) ? a : b));
     const r = JSON.parse(JSON.stringify((b.mt || 0) > (a.mt || 0) ? b : a));
     ['xp', 'signOk', 'bestRun', 'fixed', 'jx', 'parks', 'wins', 'real'].forEach(k => r[k] = Math.max(a[k] || 0, b[k] || 0));
     const maxMap = (k) => { r[k] = {}; for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) r[k][x] = Math.max((a[k] || {})[x] || 0, (b[k] || {})[x] || 0); };
@@ -58,44 +73,106 @@ window.KF = (() => {
     return r;
   }
 
-  // Optional sync through the Claude Artifact database (only inside Claude). Docs: family/p0..p3 and family/fam.
+  // ---------------- family sync (Firebase, free plan) ----------------
+  // The family shares a secret code. Data lives in Firestore at families/{code}/docs/{p0..p5, fam},
+  // each doc { p: JSON string, t: time }. localStorage stays the offline copy, and merge() means
+  // progress only grows, so nothing earned is ever lost. Without firebase-config.js values, the app
+  // simply saves on this phone as before.
+  const CODEKEY = 'korkortFamily.code', FBV = '13.5.0';
+  const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const normCode = (c) => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').split('').filter(ch => ABC.includes(ch)).join('');
+  const fmtCode = (c) => c.replace(/(.{4})(?=.)/g, '$1-');
+  const normProfile = (i, p) => Object.assign(blank(i), p, { car: Object.assign(blank(i).car, (p && p.car) || {}) });
   const Sync = (() => {
-    let db = null, ready = {}, pending = new Set(), timer = null, busy = false, on = false, ro = false;
-    const ids = ['p0', 'p1', 'p2', 'p3', 'fam'];
-    const local = (id) => id === 'fam' ? S.fam : S.profiles[+id[1]];
+    let fb = null, ready = false, pending = new Set(), timer = null, busy = false, on = false, unsub = null;
+    let code = ''; try { code = normCode(localStorage.getItem(CODEKEY)); } catch (e) { }
+    const ids = () => [...S.profiles.map((_, i) => 'p' + i), 'fam'];
+    const local = (id) => id === 'fam' ? S.fam : S.profiles[+id.slice(1)];
+    const configured = () => !!(window.KF_FIREBASE && window.KF_FIREBASE.apiKey && window.KF_FIREBASE.projectId);
+    async function lib() {
+      if (fb) return fb;
+      if (!configured()) throw new Error('noconfig');
+      const base = 'https://www.gstatic.com/firebasejs/' + FBV + '/';
+      const [A, Au, F] = await Promise.all(['app', 'auth', 'firestore'].map(m => import(base + 'firebase-' + m + '.js')));
+      const app = A.initializeApp(window.KF_FIREBASE), auth = Au.getAuth(app), db = F.getFirestore(app);
+      const emu = window.KF_FIREBASE_EMU; // only used by tests
+      if (emu) { Au.connectAuthEmulator(auth, 'http://' + emu.auth, { disableWarnings: true }); F.connectFirestoreEmulator(db, emu.host, emu.port); }
+      await auth.authStateReady(); if (!auth.currentUser) await Au.signInAnonymously(auth);
+      fb = { F, db }; return fb;
+    }
+    const col = (c) => fb.F.collection(fb.db, 'families', c, 'docs');
+    const put = (c, id) => fb.F.setDoc(fb.F.doc(fb.db, 'families', c, 'docs', id), { p: JSON.stringify(local(id)), t: Date.now() });
     function apply(id, remote) {
       if (id === 'fam') { if ((remote.t || 0) > (S.fam.t || 0)) { S.fam = Object.assign(S.fam, remote); return true; } if ((remote.t || 0) < (S.fam.t || 0)) pending.add(id); return false; }
-      const i = +id[1], before = JSON.stringify(S.profiles[i]);
-      const rem = Object.assign(blank(i), remote, { car: Object.assign(blank(i).car, remote.car || {}) });
-      const m = merge(S.profiles[i], rem);
+      const i = +id.slice(1); if (!(i >= 0 && i < N)) return false;
+      const before = JSON.stringify(S.profiles[i]), rem = normProfile(i, remote), m = merge(S.profiles[i], rem);
       if (JSON.stringify(m) !== JSON.stringify(rem)) pending.add(id);
       if (JSON.stringify(m) !== before) { S.profiles[i] = m; return true; }
       return false;
     }
-    async function init() {
+    async function listen() {
+      if (!code || !configured()) { on = false; status(); return; }
       try {
-        if (!window.claude || typeof window.claude.use !== 'function') return;
-        db = await window.claude.use('db'); if (!db) return;
-        on = true; status();
-        ids.forEach(id => db.doc('family/' + id).onSnapshot(snap => {
-          if (snap.metadata && snap.metadata.fromCache) return;
-          ready[id] = true;
-          if (snap.exists) { let r = null; try { r = JSON.parse(snap.data().p); } catch (e) { } if (r && apply(id, r)) { saveLocal(); KF.soft(); } }
-          else if (local(id).t) pending.add(id);
+        await lib(); unsub && unsub(); ready = false;
+        unsub = fb.F.onSnapshot(col(code), { includeMetadataChanges: true }, snap => {
+          if (snap.metadata.fromCache) { on = false; status(); return; }
+          let changed = false; const seen = new Set();
+          snap.forEach(d => { seen.add(d.id); let r = null; try { r = JSON.parse(d.data().p); } catch (e) { } if (r && ids().includes(d.id) && apply(d.id, r)) changed = true; });
+          ids().forEach(id => { if (!seen.has(id) && (id === 'fam' || used(local(id)))) pending.add(id); });
+          ready = true; on = true; status();
+          if (changed) { saveLocal(); KF.soft(); }
           kick();
-        }, () => { on = false; status(); }));
-      } catch (e) { on = false; }
+        }, () => { on = false; status(); });
+      } catch (e) { on = false; status(); setTimeout(listen, 60000); }
     }
-    function kick() { clearTimeout(timer); timer = setTimeout(flush, 1800); }
+    function kick(ms = 1500) { clearTimeout(timer); timer = setTimeout(flush, ms); }
     async function flush() {
-      if (!db || busy || ro) return; busy = true;
-      try { for (const id of [...pending]) { if (!ready[id]) continue; pending.delete(id); await db.doc('family/' + id).set({ p: JSON.stringify(local(id)), t: Date.now() }); } }
-      catch (e) { if (e && e.code === 'invalid_argument') { ro = true; on = false; status(); } }
-      busy = false; if ([...pending].some(id => ready[id])) kick();
+      if (!fb || !ready || busy || !code) return; busy = true;
+      let failed = false;
+      for (const id of [...pending]) { pending.delete(id); try { await put(code, id); } catch (e) { pending.add(id); failed = true; break; } }
+      busy = false; if (pending.size) kick(failed ? 30000 : 1500);
     }
-    return { init, dirty(id) { pending.add(id); if (db) kick(); }, get on() { return on && !ro; } };
+    function genCode() { const b = new Uint8Array(16); crypto.getRandomValues(b); return [...b].map(x => ABC[x % 32]).join(''); }
+    // First phone: make a new family code and upload this phone's profiles.
+    async function create() {
+      await lib(); const c = genCode();
+      await Promise.all(ids().filter(id => id === 'fam' || used(local(id))).map(id => put(c, id)));
+      code = c; localStorage.setItem(CODEKEY, c); listen(); return fmtCode(c);
+    }
+    // Other phones: join with the code. Local profiles go to the family profile with the same name,
+    // otherwise to a free place. Nothing is deleted: a copy of this phone's data is kept first.
+    async function join(raw) {
+      const c = normCode(raw); if (c.length !== 16) throw new Error('badcode');
+      await lib();
+      const snap = await fb.F.getDocsFromServer(col(c));
+      if (snap.empty) throw new Error('notfound');
+      const rem = {}; snap.forEach(d => { try { rem[d.id] = JSON.parse(d.data().p); } catch (e) { } });
+      try { localStorage.setItem(KEY + '.beforeJoin', JSON.stringify(S)); } catch (e) { }
+      if (rem.fam && (rem.fam.t || 0) >= (S.fam.t || 0)) S.fam = Object.assign(S.fam, rem.fam);
+      const R = S.profiles.map((_, i) => rem['p' + i] ? normProfile(i, rem['p' + i]) : blank(i));
+      const nm = (p) => (p.name || '').trim().toLowerCase();
+      const target = new Set(), map = {}, left = [];
+      S.profiles.forEach((p, i) => {
+        if (!used(p)) return;
+        let j = nm(p) ? R.findIndex((r, k) => !target.has(k) && used(r) && nm(r) === nm(p)) : -1;
+        if (j < 0) j = R.findIndex((r, k) => !target.has(k) && !used(r));
+        if (j < 0) { left.push(p); return; }
+        target.add(j); map[i] = j; R[j] = merge(R[j], p); R[j].t = Date.now();
+      });
+      if (left.length) try { localStorage.setItem(KEY + '.left', JSON.stringify(left)); } catch (e) { }
+      S.profiles = R; S.cur = S.cur != null && map[S.cur] != null ? map[S.cur] : null;
+      Object.values(map).forEach(j => pending.add('p' + j)); pending.add('fam');
+      code = c; localStorage.setItem(CODEKEY, c); saveLocal(); listen();
+      return { joined: Object.keys(map).length, left: left.length };
+    }
+    function leave() { unsub && unsub(); unsub = null; code = ''; ready = false; on = false; localStorage.removeItem(CODEKEY); status(); }
+    return {
+      init: listen, create, join, leave, configured,
+      dirty(id) { pending.add(id); if (fb && ready) kick(); },
+      get on() { return on; }, get linked() { return !!code; }, get code() { return code ? fmtCode(code) : ''; }
+    };
   })();
-  function status() { document.querySelectorAll('.syncstat').forEach(el => el.textContent = Sync.on ? t('syncOn') : t('syncOff')); }
+  function status() { document.querySelectorAll('.syncstat').forEach(el => el.textContent = Sync.on ? t('syncOn') : Sync.linked ? t('syncWait') : t('syncOff')); }
 
   // ---------------- levels ("Road to Körkort") ----------------
   // q: which question levels from questions.js feed this level's Boss test.
@@ -261,7 +338,7 @@ window.KF = (() => {
     render(); setTimeout(() => Sync.init(), 0);
   }
 
-  return { merge, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf,
+  return { merge, resetProfile, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf,
     QBY, SIGNQ, item, jxItem, record, markDay, addWeek, addXp, totals, accLv, toast, modal, speak, hush, avatar, srcLink, signImg, star, startQuiz, optList, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
     get quiz() { return quiz; }, set quiz(q) { quiz = q; }, get route() { return route; } };
 })();

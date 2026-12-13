@@ -77,13 +77,68 @@
   };
   KF.BADGES = BADGES; KF.badgeSvg = badgeSvg;
 
+  // ---------------- family sync card ----------------
+  const FT = {
+    title: T('Familjens telefoner', 'Teléfonos de la familia', 'Family phones'),
+    intro: T('Koppla ihop familjens telefoner så delar ni profiler, poäng och Sunday Cup. Inget som ni har vunnit försvinner.', 'Conecta los teléfonos de la familia para compartir perfiles, puntos y la Sunday Cup. No se pierde nada de lo ganado.', 'Link the family phones to share profiles, points and the Sunday Cup. Nothing you have earned is lost.'),
+    create: T('Skapa familj (första telefonen)', 'Crear familia (primer teléfono)', 'Create family (first phone)'),
+    join: T('Jag har en familjekod', 'Tengo un código familiar', 'I have a family code'),
+    show: T('Visa familjekoden', 'Ver el código familiar', 'Show the family code'),
+    leave: T('Koppla bort den här telefonen', 'Desconectar este teléfono', 'Unlink this phone'),
+    codeInfo: T('Skriv koden i de andra telefonerna: Jag > Familjens telefoner > Jag har en familjekod. Dela den bara med familjen.', 'Escribe este código en los otros teléfonos: Yo > Teléfonos de la familia > Tengo un código familiar. Compártelo solo con la familia.', 'Type this code on the other phones: Me > Family phones > I have a family code. Share it with family only.'),
+    createQ: T('Gör detta bara på EN telefon. De andra ansluter sedan med koden.', 'Haz esto solo en UN teléfono. Los demás se unen después con el código.', 'Do this on ONE phone only. The others then join with the code.'),
+    codeLbl: T('Familjekod (16 tecken)', 'Código familiar (16 caracteres)', 'Family code (16 characters)'),
+    joined: T('Klart! Telefonen är kopplad till familjen.', '¡Listo! El teléfono está conectado a la familia.', 'Done! The phone is linked to the family.'),
+    left: T('Det fanns inte plats för alla profiler. En kopia finns kvar i den här telefonen.', 'No había sitio para todos los perfiles. Queda una copia en este teléfono.', 'There was no room for every profile. A copy stays on this phone.'),
+    bad: T('Koden ska ha 16 tecken. Kontrollera den.', 'El código debe tener 16 caracteres. Revísalo.', 'The code must have 16 characters. Please check it.'),
+    nf: T('Hittade ingen familj med den koden.', 'No encontramos ninguna familia con ese código.', 'No family found with that code.'),
+    off: T('Ingen anslutning. Försök igen när du har internet.', 'Sin conexión. Inténtalo cuando tengas internet.', 'No connection. Try again when you are online.'),
+    leaveQ: T('Telefonen slutar synka. Allt som redan sparats här finns kvar.', 'El teléfono deja de sincronizar. Todo lo guardado aquí se queda.', 'This phone stops syncing. Everything saved here stays.'),
+    soon: T('Synkning mellan telefoner aktiveras snart.', 'La sincronización entre teléfonos se activará pronto.', 'Syncing between phones will be switched on soon.')
+  };
+  KF.famCard = () => `<div class="card" id="famsync"><h3>${esc(tr(FT.title))}</h3><p class="small syncstat"></p>
+    ${!KF.Sync.configured() ? `<p class="small">${esc(tr(FT.soon))}</p>` : KF.Sync.linked
+      ? `<div class="row"><button class="ghost" id="fs-show">${esc(tr(FT.show))}</button><button class="ghost" id="fs-leave">${esc(tr(FT.leave))}</button></div>`
+      : `<p>${esc(tr(FT.intro))}</p><div class="row"><button class="pri" id="fs-join">${esc(tr(FT.join))}</button><button class="ghost" id="fs-new">${esc(tr(FT.create))}</button></div>`}</div>`;
+  function showCode(code) {
+    KF.modal(`<h2>${esc(tr(FT.title))}</h2><p>${esc(tr(FT.codeInfo))}</p><div class="famcode" id="fs-code"></div>
+      <div class="row" style="margin-top:12px"><button class="pri" id="fs-copy">${esc(t('copy'))}</button><button class="ghost" id="fs-x">${esc(t('close'))}</button></div>`, (m, close) => {
+      m.querySelector('#fs-code').textContent = code;
+      m.querySelector('#fs-copy').onclick = () => { try { navigator.clipboard.writeText(code).then(() => KF.toast(t('copied'))); } catch (e) { } };
+      m.querySelector('#fs-x').onclick = close;
+    });
+  }
+  const errMsg = (e) => tr(e && e.message === 'badcode' ? FT.bad : e && e.message === 'notfound' ? FT.nf : FT.off);
+  KF.bindFam = (after) => {
+    const b = (id) => document.getElementById(id);
+    if (b('fs-show')) b('fs-show').onclick = () => showCode(KF.Sync.code);
+    if (b('fs-leave')) b('fs-leave').onclick = () => KF.modal(`<h2>${esc(tr(FT.leave))}</h2><p>${esc(tr(FT.leaveQ))}</p><div class="row"><button class="pri grow" id="l-y">OK</button><button class="ghost" id="l-n">${esc(t('cancel'))}</button></div>`, (m, close) => {
+      m.querySelector('#l-n').onclick = close; m.querySelector('#l-y').onclick = () => { KF.Sync.leave(); close(); after(); };
+    });
+    if (b('fs-new')) b('fs-new').onclick = () => KF.modal(`<h2>${esc(tr(FT.create))}</h2><p>${esc(tr(FT.createQ))}</p><div class="row"><button class="pri grow" id="c-y">OK</button><button class="ghost" id="c-n">${esc(t('cancel'))}</button></div>`, (m, close) => {
+      m.querySelector('#c-n').onclick = close;
+      m.querySelector('#c-y').onclick = async (e) => { e.target.disabled = true; try { const code = await KF.Sync.create(); close(); after(); showCode(code); } catch (err) { e.target.disabled = false; KF.toast(errMsg(err)); } };
+    });
+    if (b('fs-join')) b('fs-join').onclick = () => KF.modal(`<h2>${esc(tr(FT.join))}</h2><label for="fs-in">${esc(tr(FT.codeLbl))}</label><input id="fs-in" class="field" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX">
+      <div class="row" style="margin-top:12px"><button class="pri grow" id="j-y">OK</button><button class="ghost" id="j-n">${esc(t('cancel'))}</button></div>`, (m, close) => {
+      m.querySelector('#j-n').onclick = close;
+      m.querySelector('#j-y').onclick = async (e) => {
+        e.target.disabled = true;
+        try { const r = await KF.Sync.join(m.querySelector('#fs-in').value); close(); KF.toast(tr(FT.joined)); if (r.left) KF.modal(`<p>${esc(tr(FT.left))}</p>`); KF.render(); }
+        catch (err) { e.target.disabled = false; KF.toast(errMsg(err)); }
+      };
+    });
+    KF.status();
+  };
+
   // ---------------- profiles ----------------
   V.profiles = () => {
     $('#main').innerHTML = `<div class="wrap"><h1>${esc(t('pickProfile'))}</h1><p>${esc(t('tagline'))}</p>
       <div class="pgrid">${S.profiles.map((p, i) => `<div class="pcard ${S.cur === i ? 'sel' : ''}">${KF.avatar(i)}<b>${esc(KF.pname(i))}</b>
         <span class="small">${esc(LEVELS[KF.curLevel(p) - 1].n)} · ${p.xp} XP</span>
         <button class="pri" data-pick="${i}" style="width:100%">${esc(t('start'))}</button><button class="ghost" data-edit="${i}" style="width:100%">${esc(t('edit'))}</button></div>`).join('')}</div>
-      <p class="small syncstat" style="margin-top:16px"></p></div>`;
+      <div style="margin-top:16px">${KF.famCard()}</div></div>`;
+    KF.bindFam(() => V.profiles());
     document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { S.cur = +b.dataset.pick; KF.saveLocal(); KF.go('home'); });
     document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editProfile(+b.dataset.edit));
   };
@@ -234,8 +289,18 @@
       <h2 style="margin-top:22px">${esc(tr(T('Färgtema', 'Paleta de colores', 'Colour theme')))}</h2>
       <div class="pals">${Object.entries(KF.PALS).map(([k, v]) => `<button class="pal" data-pal="${k}" aria-pressed="${p.pal === k}"><span>${v.c.map(c => `<i style="background:${c};border:1px solid rgba(0,0,0,.08)"></i>`).join('')}</span>${esc(v.n)}</button>`).join('')}</div>
       <div class="card" style="margin-top:18px"><h3>${esc(t('progress'))}</h3>${KF_I18N[L()].lvlNames.map((n, k) => { const a = KF.accLv(p, k + 1); return `<div class="brow"><span>${esc(n)}</span><div class="bar"><i style="width:${a.pc || 0}%"></i></div><b>${a.pc == null ? '–' : a.pc + ' %'}</b></div>`; }).join('')}</div>
-      <div class="card"><h3>${esc(t('backup'))}</h3><p class="small syncstat"></p><p>${esc(t('backupIntro'))}</p><div class="row"><button id="b-copy">${esc(t('copy'))}</button><button class="ghost" id="b-rest">${esc(t('restore'))}</button></div></div>
-      <div class="row" style="margin-top:14px"><button class="ghost" data-go="profiles">${esc(tr(T('Byt profil', 'Cambiar de perfil', 'Switch profile')))}</button><button class="ghost" id="me-edit">${esc(t('edit'))}</button><button class="ghost" data-go="sources">${esc(t('sources'))}</button></div></div>`;
+      ${KF.famCard()}
+      <div class="card"><h3>${esc(t('backup'))}</h3><p>${esc(t('backupIntro'))}</p><div class="row"><button id="b-copy">${esc(t('copy'))}</button><button class="ghost" id="b-rest">${esc(t('restore'))}</button></div></div>
+      <div class="row" style="margin-top:14px"><button class="ghost" data-go="profiles">${esc(tr(T('Byt profil', 'Cambiar de perfil', 'Switch profile')))}</button><button class="ghost" id="me-edit">${esc(t('edit'))}</button><button class="ghost" data-go="sources">${esc(t('sources'))}</button></div>
+      <div class="card" style="margin-top:18px"><h3>${esc(tr(T('Börja om från noll', 'Empezar de cero', 'Start from zero')))}</h3><p class="small">${esc(tr(T('Raderar bara den här profilens framsteg. De andra profilerna påverkas inte.', 'Borra solo el progreso de este perfil. Los demás perfiles no se tocan.', 'Clears only this profile\'s progress. The other profiles are not touched.')))}</p><button class="ghost" id="me-reset" style="color:var(--bad)">${esc(tr(T('Börja om från noll', 'Empezar de cero', 'Start from zero')))}</button></div></div>`;
+    KF.bindFam(() => V.me());
+    $('#me-reset').onclick = () => KF.modal(`<h2>${esc(tr(T('Börja om från noll?', '¿Empezar de cero?', 'Start from zero?')))}</h2>
+      <p>${esc(tr(T('XP, nivåer, garage, prestationer och statistik för', 'Se borrarán XP, niveles, garaje, logros y estadísticas de', 'XP, levels, garage, achievements and stats will be cleared for')))} <b>${esc(KF.pname(S.cur))}</b>. ${esc(tr(T('Det går inte att ångra.', 'No se puede deshacer.', 'This cannot be undone.')))}</p>
+      <label class="row" style="font-weight:700"><input type="checkbox" id="rz-name" style="width:auto"> ${esc(tr(T('Radera även namnet (platsen blir ledig)', 'Borrar también el nombre (el hueco queda libre)', 'Also clear the name (frees the place)')))}</label>
+      <div class="row" style="margin-top:14px"><button class="pri grow" id="rz-y" style="background:var(--bad)">${esc(tr(T('Ja, börja om', 'Sí, empezar de cero', 'Yes, start over')))}</button><button class="ghost" id="rz-n">${esc(t('cancel'))}</button></div>`, (m, close) => {
+      m.querySelector('#rz-n').onclick = close;
+      m.querySelector('#rz-y').onclick = () => { const wipe = m.querySelector('#rz-name').checked; KF.resetProfile(S.cur, !wipe); close(); KF.toast(tr(T('Klart, ny start!', '¡Listo, empiezas de cero!', 'Done, fresh start!'))); wipe ? KF.go('profiles') : KF.render(); };
+    });
     const pl = $('#plate'); pl.value = p.car.plate; pl.onchange = () => { p.car.plate = pl.value.toUpperCase().replace(/[^A-ZÅÄÖ0-9 ]/g, '').slice(0, 7); p.mt = Date.now(); KF.touch(); V.me(); };
     document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { p.car.v = +b.dataset.v; p.mt = Date.now(); KF.touch(); V.me(); });
     document.querySelectorAll('[data-paint]').forEach(b => b.onclick = () => { p.car.paint = b.dataset.paint; p.mt = Date.now(); KF.touch(); V.me(); });
@@ -253,7 +318,7 @@
     };
     $('#b-rest').onclick = () => KF.modal(`<h2>${esc(t('restore'))}</h2><textarea id="rs" rows="6"></textarea><div class="row" style="margin-top:12px"><button class="pri" id="rs-ok">${esc(t('restore'))}</button><button class="ghost" id="rs-x">${esc(t('cancel'))}</button></div>`, (m, close) => {
       m.querySelector('#rs-x').onclick = close;
-      m.querySelector('#rs-ok').onclick = () => { try { const d = JSON.parse(decodeURIComponent(escape(atob(m.querySelector('#rs').value.trim())))); if (!Array.isArray(d.profiles)) throw 0; d.profiles.slice(0, 4).forEach((q, i) => { S.profiles[i] = KF.merge ? KF.merge(S.profiles[i], q) : S.profiles[i]; KF.touch(i); }); close(); KF.toast(t('restoreOk')); KF.render(); } catch (e) { KF.toast(t('restoreBad')); } };
+      m.querySelector('#rs-ok').onclick = () => { try { const d = JSON.parse(decodeURIComponent(escape(atob(m.querySelector('#rs').value.trim())))); if (!Array.isArray(d.profiles)) throw 0; d.profiles.slice(0, KF.N).forEach((q, i) => { S.profiles[i] = KF.merge ? KF.merge(S.profiles[i], q) : S.profiles[i]; KF.touch(i); }); close(); KF.toast(t('restoreOk')); KF.render(); } catch (e) { KF.toast(t('restoreBad')); } };
     });
   };
 

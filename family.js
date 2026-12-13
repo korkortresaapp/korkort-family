@@ -12,10 +12,10 @@
   const weekDays = (p) => { const w = KF.weekKey(); return p.days.filter(d => d >= w).length; };
 
   V.family = () => {
-    const w = KF.weekKey(), list = S.profiles.map((p, i) => ({ i, pts: weekPts(p), days: weekDays(p), xp: p.xp, lv: KF.curLevel(p) }));
+    const w = KF.weekKey(), list = KF.active().map(i => { const p = S.profiles[i]; return { i, pts: weekPts(p), days: weekDays(p), xp: p.xp, lv: KF.curLevel(p) }; });
     const cup = list.slice().sort((a, b) => b.pts - a.pts), maxP = Math.max(1, ...cup.map(c => c.pts));
     const prevW = KF.weekKey(new Date(Date.now() - 7 * 864e5));
-    const prevTop = S.profiles.map((p, i) => ({ i, pts: weekPts(p, prevW) })).sort((a, b) => b.pts - a.pts)[0];
+    const prevTop = KF.active().map(i => ({ i, pts: weekPts(S.profiles[i], prevW) })).sort((a, b) => b.pts - a.pts)[0];
     // last week's cup winner gets Family Champion (once, on their own device)
     if (prevTop && prevTop.pts > 0 && prevTop.i === S.cur && !P().badges['cup' + prevW]) { P().badges['cup' + prevW] = KF.today(); P().wins++; KF.touch(); KF.badges(); }
     const isSunday = new Date().getDay() === 0;
@@ -68,7 +68,7 @@
 
   // ---------------- pass-the-phone battles ----------------
   function setup(mode) {
-    const sel = new Set(mode === 'duel' ? [S.cur, (S.cur + 1) % 4] : [0, 1, 2, 3]);
+    const act = KF.active(), sel = new Set(mode === 'duel' ? [S.cur, act.find(i => i !== S.cur) ?? (S.cur + 1) % KF.N] : act);
     const team = S.profiles.map(p => p.parent ? 'A' : 'B');
     const draw = (m) => {
       m.querySelector('#who-list').innerHTML = S.profiles.map((p, i) => `<div class="row" style="margin:6px 0"><label class="row grow" style="font-weight:800;margin:0"><input type="checkbox" data-pi="${i}" style="width:24px;height:24px" ${sel.has(i) ? 'checked' : ''}> ${KF.avatar(i, 28)} ${esc(KF.pname(i))}</label>${mode === 'team' ? `<div class="seg" style="width:120px"><button data-team="${i}" data-t="A" aria-pressed="${team[i] === 'A'}">A</button><button data-team="${i}" data-t="B" aria-pressed="${team[i] === 'B'}">B</button></div>` : ''}</div>`).join('');

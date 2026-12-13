@@ -1,7 +1,7 @@
 // Körkort Family: funciona sin conexión. Cambia VERSION cada vez que publiques cambios.
-const VERSION = 'kf-pwa-1';
+const VERSION = 'kf-pwa-2';
 const FILES = ['./', 'index.html', 'styles.css', 'i18n.js', 'signs.js', 'questions.js', 'scenes.js', 'scenes2.js',
-  'core.js', 'home.js', 'learn.js', 'play.js', 'family.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+  'firebase-config.js', 'core.js', 'home.js', 'learn.js', 'play.js', 'family.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
@@ -11,8 +11,8 @@ self.addEventListener('fetch', e => {
     // Red primero (para ver cambios), caché si no hay conexión.
     e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put(e.request, c)); return r; })
       .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html'))));
-  } else if (/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
-    // Tipografías: caché primero.
+  } else if (/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname) || (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/'))) {
+    // Tipografías y librería de Firebase: caché primero.
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => { const c = res.clone(); caches.open(VERSION).then(x => x.put(e.request, c)); return res; })));
   }
 });
