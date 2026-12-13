@@ -72,7 +72,8 @@
     return (t) => {
       let s = bg;
       actors.forEach((a, i) => {
-        const p = G.at(R[i], keyD(a.keys, t)), fl = Math.floor(t * 3) % 2 === 0;
+        const dd = keyD(a.keys, t); if (a.kind !== 'ped' && dd >= R[i].L - 1) return;
+        const p = G.at(R[i], dd), fl = Math.floor(t * 3) % 2 === 0;
         if (a.kind === 'ped') s += G.walker(p.x, p.y, a.id, t * 5);
         else s += G.car(p.x, p.y, p.a, a.col, a.id, { blink: a.blink && t > (a.blinkFrom || 0) ? a.blink : null, flash: fl, siren: a.siren });
       });
@@ -101,7 +102,7 @@
       q: T('Vad glömmer bil A?', '¿Qué olvida el coche A?', 'What does car A forget?'),
       opts: [T('Att blinka höger innan utfarten', 'Poner el intermitente derecho antes de salir', 'To signal right before the exit'), T('Att köra medurs', 'Circular en sentido horario', 'To drive clockwise'), T('Att stanna mitt i cirkulationen', 'Pararse dentro de la glorieta', 'To stop inside the roundabout')],
       ex: T('Visa med blinkers åt höger när du ska lämna cirkulationsplatsen.', 'Indica con el intermitente derecho cuando vas a salir de la glorieta.', 'Signal right when you are about to leave the roundabout.'), src: 'TF' },
-    { id: 'overtake', dur: 5, draw: scripted(G.junction(zebraS), [{ id: 'P', kind: 'ped', pts: [[140, 262], [141, 262]], keys: [[0, 0]] }, { id: 'B', from: 'S', to: 'N', col: '#1d9bd6', keys: [[0, 90], [5, 150]] }, { id: 'A', pts: [[215, 440], [215, 380], [185, 330], [185, 220], [215, 170], [215, -40]], col: '#e63946', blink: 'L', keys: [[0, 0], [4, 520]] }]),
+    { id: 'overtake', dur: 5, draw: scripted(G.junction(zebraS), [{ id: 'P', kind: 'ped', pts: [[140, 262], [141, 262]], keys: [[0, 0]] }, { id: 'B', from: 'S', to: 'N', col: '#1d9bd6', keys: [[0, 118], [5, 168]] }, { id: 'A', pts: [[215, 440], [215, 380], [185, 330], [185, 220], [215, 170], [215, -40]], col: '#e63946', blink: 'L', keys: [[0, 0], [4, 520]] }]),
       q: T('Vad gör bil A fel?', '¿Qué hace mal el coche A?', 'What does car A do wrong?'),
       opts: [T('Kör om strax före ett övergångsställe', 'Adelanta justo antes de un paso de peatones', 'It overtakes just before a pedestrian crossing'), T('Kör för långsamt', 'Va demasiado despacio', 'It drives too slowly'), T('Blinkar vänster', 'Pone el intermitente izquierdo', 'It signals left')],
       ex: T('B saktar in, kanske för en gående. Omkörning strax före och på obevakat övergångsställe är förbjuden.', 'B frena, quizá por un peatón. Está prohibido adelantar justo antes o sobre un paso sin semáforo.', 'B slows down, maybe for a pedestrian. Overtaking just before or on an uncontrolled crossing is forbidden.'), src: 'TF' }

@@ -66,7 +66,7 @@
     '¿Cómo es una señal de advertencia sueca?|Triángulo amarillo con borde rojo|Círculo azul con símbolo blanco|Octógono rojo#Las señales de advertencia suecas son triángulos amarillos con borde rojo y símbolo negro.',
     'What does a Swedish warning sign look like?|Yellow triangle with red border|Blue circle with white symbol|Red octagon#Swedish warning signs are yellow triangles with a red border and a black symbol.');
   q(2, 'VMF', 'warnPed',
-    'Vad varnar märket för?|Ett övergångsställe längre fram|En gågata|Ett busshållplats#Märket varnar för ett övergångsställe. Var beredd att stanna för gående.',
+    'Vad varnar märket för?|Ett övergångsställe längre fram|En gågata|En busshållplats#Märket varnar för ett övergångsställe. Var beredd att stanna för gående.',
     '¿De qué advierte la señal?|De un paso de peatones más adelante|De una calle peatonal|De una parada de autobús#La señal advierte de un paso de peatones. Prepárate para detenerte.',
     'What does the sign warn about?|A pedestrian crossing ahead|A pedestrian street|A bus stop#The sign warns of a pedestrian crossing. Be ready to stop for people crossing.');
   q(2, 'VMF', 'warnWork',
@@ -165,7 +165,7 @@
     'What is the highest speed limit that can be signed on Swedish roads?|120 km/h|130 km/h|110 km/h#Swedish limits go in steps from 30 to 120 km/h. 120 is the highest, on some motorways.');
   q(5, 'FYS', null,
     'Vilket tidsavstånd rekommenderas minst till bilen framför vid torrt väglag?|Cirka 3 sekunder|Cirka 1 sekund|Cirka 0,5 sekunder#Tresekundersregeln är en vanlig rekommendation. Öka avståndet i mörker, regn och halka.',
-    '¿Qué distancia en tiempo se recomienda como mínimo con el coche de delante en firme seco?|Unos 3 segundos|Unos 1 segundo|Medio segundo#La regla de los tres segundos es una recomendación habitual. Auméntala de noche, con lluvia o hielo.',
+    '¿Qué distancia en tiempo se recomienda como mínimo con el coche de delante en firme seco?|Unos 3 segundos|Alrededor de 1 segundo|Medio segundo#La regla de los tres segundos es una recomendación habitual. Auméntala de noche, con lluvia o hielo.',
     'What minimum time gap to the car in front is recommended on a dry road?|About 3 seconds|About 1 second|Half a second#The three-second rule is a common recommendation. Increase it in darkness, rain or ice.');
   q(5, 'FYS', null,
     'Du kör i 90 km/h och reagerar på 1 sekund. Hur långt hinner bilen innan du börjar bromsa?|Cirka 25 meter|Cirka 9 meter|Cirka 90 meter#90 km/h är 25 meter per sekund (90 / 3,6). På en sekunds reaktionstid hinner du alltså 25 meter.',
@@ -285,7 +285,7 @@
     'At what blood alcohol level is it drink driving (rattfylleri)?|0.2 per mille|0.5 per mille|0.8 per mille#The limit for drink driving is 0.2 per mille alcohol in the blood.');
   q(9, 'TVA', null,
     'Vid vilken alkoholhalt räknas det alltid som grovt rattfylleri?|1,0 promille eller mer|0,5 promille|2,0 promille#Minst 1,0 promille i blodet är grovt rattfylleri. Det kan också bli grovt vid lägre halt om föraren är avsevärt påverkad.',
-    '¿A partir de qué tasa es siempre conducción gravemente ebria (grovt rattfylleri)?|1,0 por mil o más|0,5 por mil|2,0 por mil#Con 1,0 por mil o más es grovt rattfylleri. También puede serlo con menos si el conductor está claramente afectado.',
+    '¿A partir de qué tasa es siempre alcoholemia grave al volante (grovt rattfylleri)?|1,0 por mil o más|0,5 por mil|2,0 por mil#Con 1,0 por mil o más es grovt rattfylleri. También puede serlo con menos si el conductor está claramente afectado.',
     'From what level is it always gross drink driving?|1.0 per mille or more|0.5 per mille|2.0 per mille#1.0 per mille or more is gross drink driving. It can also be gross at lower levels if the driver is clearly affected.');
   q(9, 'TVA', null,
     'Vad gäller för narkotika i blodet när du kör?|Nollgräns – all förekomst är förbjuden, utom ordinerade läkemedel|Samma gräns som alkohol|Det är tillåtet i små mängder#För narkotika gäller nollgräns. Undantag gäller läkemedel som tagits enligt läkares ordination.',
