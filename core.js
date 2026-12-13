@@ -84,6 +84,8 @@ window.KF = (() => {
       r.ans[k] = [c[0], c[1], ...s.slice(2)]; }
     const ex = {}; [...(a.exams || []), ...(b.exams || [])].forEach(e => ex[e.d] = e); r.exams = Object.values(ex).sort((x, y) => x.d - y.d).slice(-60);
     r.badges = Object.assign({}, b.badges, a.badges);
+    // Chosen prizes: the first choice of each level is kept, whichever phone made it.
+    r.rwc = {}; for (const k of new Set([...Object.keys(a.rwc || {}), ...Object.keys(b.rwc || {})])) { const x = (a.rwc || {})[k], y = (b.rwc || {})[k]; r.rwc[k] = !x ? y : !y ? x : (y.d || 0) < (x.d || 0) ? y : x; }
     r.days = [...new Set([...(a.days || []), ...(b.days || [])])].sort().slice(-400);
     r.t = Math.max(a.t || 0, b.t || 0); r.mt = Math.max(a.mt || 0, b.mt || 0);
     return r;

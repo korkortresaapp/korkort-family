@@ -13,7 +13,26 @@
   const rewards = () => S.fam.rewards || [];
   // A prize is written once and shown in each person's language (tx.sv/es/en); text is the original.
   const rtext = (r) => (r.tx && r.tx[KF.L()]) || r.text || '';
-  KF.rewardFor = (lv) => { const r = rewards().find(x => x.lv === lv && x.text); return r ? rtext(r) : ''; };
+  // A level can have several prize options; whoever passes it picks one (p.rwc[lv], a copy, so it is kept
+  // even if the parents change the list later).
+  const opts = (lv) => rewards().filter(x => x.lv === lv && x.text);
+  const chosen = (p, lv) => (p.rwc || {})[lv];
+  KF.rewardFor = (lv, p = P()) => { const c = chosen(p, lv); return c ? rtext(c) : opts(lv).map(rtext).join(' / '); };
+  KF.rewardPending = (p = P()) => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(lv => KF.passed(p, lv) && opts(lv).length > 1 && !chosen(p, lv));
+  KF.pickReward = (lv, after) => {
+    const o = opts(lv); if (o.length < 2) return after && after();
+    KF.modal(`<h2>🎁 ${esc(tr(T('Välj ditt pris', 'Elige tu premio', 'Choose your prize')))}</h2><p>${esc(t('level'))} ${lv} · ${esc(KF.LEVELS[lv - 1].n)}</p>
+      <div>${o.map((r, i) => `<button class="card" data-pk="${i}" style="width:100%;text-align:start;font-weight:800;margin:6px 0">🎁 ${esc(rtext(r))}</button>`).join('')}</div>
+      <p class="small">${esc(tr(T('Ditt val sparas och föräldrarna ser det.', 'Tu elección se guarda y tus padres la verán.', 'Your choice is saved and your parents will see it.')))}</p>
+      <button class="ghost" id="pk-x">${esc(tr(T('Välj senare', 'Elegir más tarde', 'Choose later')))}</button>`, (m, close) => {
+      m.querySelector('#pk-x').onclick = () => { close(); after && after(); };
+      m.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => {
+        const p = P(), r = o[+b.dataset.pk]; p.rwc = p.rwc || {};
+        p.rwc[lv] = { text: r.text, src: r.src, tx: { ...(r.tx || {}) }, d: Date.now() }; p.mt = Date.now(); KF.touch();
+        close(); KF.toast('🎁 ' + rtext(r)); KF.sfx && KF.sfx('badge'); after ? after() : KF.soft();
+      });
+    });
+  };
   // Free machine translation (MyMemory, no key, no cost). Only the prize text is sent. null if it fails.
   async function translate(text, from, to) {
     if (!/[a-zà-öø-ÿ]{3}/i.test(text.replace(/\b(kr|sek)\b/gi, ''))) return text; // amounts like "50 kr" stay as they are
@@ -25,7 +44,8 @@
       return new DOMParser().parseFromString(out, 'text/html').documentElement.textContent.trim().slice(0, 60) || null;
     } catch (e) { return null; }
   }
-  const kr = (list) => list.reduce((s, r) => { const m = String(r.text).match(/(\d[\d\s]*)\s*(kr|sek)/i); return s + (m ? +m[1].replace(/\s/g, '') : 0); }, 0);
+  const krOf = (r) => { const m = String(r.text).match(/(\d[\d\s]*)\s*(kr|sek)/i); return m ? +m[1].replace(/\s/g, '') : 0; };
+  const kr = (list) => [...new Set(list.map(r => r.lv))].reduce((s, lv) => s + Math.max(...list.filter(r => r.lv === lv).map(krOf)), 0); // the dearest option per level
 
   const weekPts = (p, w = KF.weekKey()) => p.week[w] || 0;
   const weekDays = (p) => { const w = KF.weekKey(); return p.days.filter(d => d >= w).length; };
@@ -56,7 +76,7 @@
       ${P().parent ? `<button class="card statbtn" id="st-open" style="margin-top:16px;width:100%;text-align:start"><b>📊 ${esc(tr(T('Familjens statistik', 'Estadísticas de la familia', 'Family statistics')))}</b><br><span class="small">${esc(tr(T('Bara för föräldrar: vem övar, hur mycket och var det går trögt.', 'Solo para padres: quién practica, cuánto y dónde les cuesta.', 'Parents only: who practises, how much, and where it is hard.')))}</span></button>` : ''}
       <div class="card" style="margin-top:16px"><div class="row"><h2 class="grow" style="margin:0">Family Rewards</h2><button class="ghost" id="rw-edit">${esc(t('edit'))}</button></div>
         <p class="small">${esc(tr(T('Riktiga priser som föräldrarna bestämmer. Inga betalningar sker automatiskt.', 'Premios reales que configuran los padres. No se hace ningún pago automático.', 'Real prizes set by the parents. No payments happen automatically.')))}</p>
-        ${rewards().length ? rewards().filter(r => r.text).map(r => `<div class="reward"><span class="eyebrow">${esc(t('level'))} ${r.lv}</span><span>${esc(rtext(r))}</span><span class="small">${S.profiles.filter(p => KF.passed(p, r.lv)).map((p, i) => esc(p.name || (t('player') + ' ' + (S.profiles.indexOf(p) + 1)))).join(', ')}</span></div>`).join('')
+        ${rewards().length ? [...new Set(rewards().filter(r => r.text).map(r => r.lv))].sort((a, b) => a - b).map(lv => `<div class="reward"><span class="eyebrow">${esc(t('level'))} ${lv}</span><span>${opts(lv).map(r => esc(rtext(r))).join('<br>')}</span><span class="small">${S.profiles.map((p, i) => [p, i]).filter(([p]) => KF.used(p) && KF.passed(p, lv)).map(([p, i]) => { const c = chosen(p, lv), many = opts(lv).length > 1; return esc(KF.pname(i)) + (c ? ': <b>' + esc(rtext(c)) + '</b>' : many ? ' (' + esc(tr(T('väljer', 'por elegir', 'to choose'))) + ')' : ''); }).join('<br>')}</span></div>`).join('')
           + `<p class="small">${esc(tr(T('Budget för pengapriser', 'Presupuesto de premios en dinero', 'Budget for money prizes')))}: <b>${kr(rewards())} SEK</b> ${esc(tr(T('per person', 'por persona', 'per person')))}</p>`
           : `<p>${esc(tr(T('Inga priser än. En förälder kan lägga till dem.', 'Aún no hay premios. Una madre o un padre puede añadirlos.', 'No prizes yet. A parent can add them.')))}</p>`}</div></div>`;
     document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setup(b.dataset.mode));
@@ -112,17 +132,27 @@
       KF.modal(`<h2>Family Rewards</h2><p class="small">${esc(tr(T('Lämna tomt för ingen belöning. Exemplen kan ändras.', 'Deja en blanco si no hay premio. Los ejemplos se pueden cambiar.', 'Leave empty for no prize. The examples can be changed.')))}</p>
         <p class="small">🌍 ${esc(tr(T('Skriv på ditt språk: priserna översätts automatiskt till svenska, spanska och engelska. Tryck på ett språk för att se eller rätta översättningen.', 'Escribe en tu idioma: los premios se traducen solos a sueco, español e inglés. Pulsa un idioma para ver o corregir la traducción.', 'Write in your language: prizes are translated automatically into Swedish, Spanish and English. Tap a language to see or fix the translation.')))}</p>
         <div class="seg" id="rw-lang" style="margin:8px 0">${['sv', 'es', 'en'].map(l => `<button data-rwl="${l}">${l.toUpperCase()}</button>`).join('')}</div>
-        ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(lv => `<div class="reward" style="grid-template-columns:4.2em minmax(0,1fr)"><span class="eyebrow">${esc(t('level'))} ${lv}</span><input data-rl="${lv}" maxlength="60"></div>`).join('')}
+        <p class="small">🎁 ${esc(tr(T('Du kan ge flera alternativ per nivå (＋). Då väljer den som klarar nivån ett av dem.', 'Puedes poner varias opciones por nivel (＋). Así, quien supere el nivel elige una.', 'You can give several options per level (＋). Whoever passes the level then picks one.')))}</p>
+        <div id="rw-rows"></div>
         <details style="margin-top:12px"><summary style="font-weight:800;cursor:pointer">🔒 ${esc(tr(T('Byt föräldra-PIN', 'Cambiar el PIN de padres', 'Change the parent PIN')))}</summary>
         <p class="small">${esc(tr(T('PIN:en visas aldrig. Lämna tomt för att behålla den.', 'El PIN nunca se muestra. Déjalo vacío para mantener el actual.', 'The PIN is never shown. Leave empty to keep the current one.')))}</p>
         <label for="oldpin">${esc(tr(T('Nuvarande PIN', 'PIN actual', 'Current PIN')))}</label><input id="oldpin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" class="field">
         <label for="newpin">${esc(tr(T('Ny PIN (4 siffror)', 'PIN nuevo (4 cifras)', 'New PIN (4 digits)')))}</label><input id="newpin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" class="field"></details>
         <div class="row" style="margin-top:14px"><button class="pri grow" id="rw-save">${esc(t('save'))}</button><button class="ghost" id="rw-x">${esc(t('cancel'))}</button></div>`, (m, close) => {
-        // W[lv][lang]: what the sheet shows; O: the same before editing, to see what the parent changed.
-        const LG = ['sv', 'es', 'en'], W = {}, O = {}; let el = LG.includes(KF.L()) ? KF.L() : 'es';
-        for (let lv = 1; lv <= 10; lv++) { const r = list.find(x => x.lv === lv); W[lv] = {}; LG.forEach(l => W[lv][l] = r ? ((r.tx && r.tx[l]) || r.text || '') : ''); O[lv] = { ...W[lv] }; }
-        const keep = () => m.querySelectorAll('[data-rl]').forEach(inp => { W[+inp.dataset.rl][el] = inp.value.trim().slice(0, 60); });
-        const fill = () => { m.querySelectorAll('[data-rl]').forEach(inp => { inp.value = W[+inp.dataset.rl][el]; }); m.querySelectorAll('[data-rwl]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rwl === el)); };
+        // One item per prize option: w[lang] is what the sheet shows, o the same before editing (to see what changed).
+        const LG = ['sv', 'es', 'en']; let el = LG.includes(KF.L()) ? KF.L() : 'es';
+        const item = (lv, r) => { const w = {}; LG.forEach(l => w[l] = r ? ((r.tx && r.tx[l]) || r.text || '') : ''); return { lv, old: r || null, w, o: { ...w } }; };
+        const items = list.map(r => item(r.lv, r));
+        for (let lv = 1; lv <= 10; lv++) if (!items.some(x => x.lv === lv)) items.push(item(lv));
+        const keep = () => m.querySelectorAll('[data-ri]').forEach(inp => { items[+inp.dataset.ri].w[el] = inp.value.trim().slice(0, 60); });
+        const fill = () => {
+          m.querySelector('#rw-rows').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(lv => `<div class="reward" style="grid-template-columns:4.2em minmax(0,1fr) 2.6em;align-items:start"><span class="eyebrow" style="padding-top:12px">${esc(t('level'))} ${lv}</span>
+            <div>${items.map((x, i) => x.lv === lv ? `<input data-ri="${i}" maxlength="60" style="margin-bottom:6px">` : '').join('')}</div>
+            <button class="ghost" data-add="${lv}" aria-label="${esc(tr(T('Lägg till alternativ', 'Añadir opción', 'Add option')))}" style="padding:8px 0">＋</button></div>`).join('');
+          m.querySelectorAll('[data-ri]').forEach(inp => { inp.value = items[+inp.dataset.ri].w[el]; });
+          m.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { keep(); items.push(item(+b.dataset.add)); fill(); const all = m.querySelectorAll('[data-ri]'); const n = [...all].find(x => +x.dataset.ri === items.length - 1); n && n.focus(); });
+          m.querySelectorAll('[data-rwl]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rwl === el));
+        };
         m.querySelectorAll('[data-rwl]').forEach(b => b.onclick = () => { keep(); el = b.dataset.rwl; fill(); });
         fill();
         m.querySelector('#rw-x').onclick = close;
@@ -137,9 +167,9 @@
           oldEl.value = ''; newEl.value = '';
           keep(); const jobs = [];
           S.fam.rewards = [];
-          for (let lv = 1; lv <= 10; lv++) {
+          for (const { lv, old, w, o } of [...items].sort((a, b) => a.lv - b.lv)) {
             // Editing the original (or a new prize) translates it again; editing another language is a correction and is kept.
-            const w = W[lv], old = list.find(x => x.lv === lv), ch = LG.filter(l => w[l] !== O[lv][l]);
+            const ch = LG.filter(l => w[l] !== o[l]);
             const src = !old || !old.src || ch.includes(old.src) ? (ch.includes(el) ? el : ch[0]) : null;
             if (src && !w[src]) continue; // the parent emptied it: no prize for this level
             if (!LG.some(l => w[l])) continue;
