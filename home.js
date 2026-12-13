@@ -117,6 +117,7 @@
         p.badges[k] = KF.today(); KF.touch();
         const rw = KF.rewardFor && KF.rewardFor(lv);
         setTimeout(() => KF.toast(`${LEVELS[lv - 1].n}! ${tr(VNAME[LEVELS[lv - 1].veh])}${rw ? ' · ' + rw : ''}`, vehicle(LEVELS[lv - 1].veh, p.car.paint, p.car.rims)), got.length ? 3500 : 0);
+        if (KF.rewardPending && KF.rewardPending(p).includes(lv)) setTimeout(() => { if (!document.querySelector('.modal')) KF.pickReward(lv); }, got.length ? 6500 : 3000);
       }
     }
   };
@@ -268,23 +269,23 @@
   };
   const pinBox = (title, text) => `<h2>${esc(title)}</h2><p>${esc(text)}</p><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" class="field">
     <div class="row" style="margin-top:12px"><button class="pri grow" id="pin-ok">OK</button><button class="ghost" id="pin-x">${esc(t('cancel'))}</button></div>`;
-  KF.askPin = (after) => S.fam.pin ? KF.modal(pinBox(tr(PT.pin), tr(PT.ask)), (m, close) => {
+  KF.askPin = (after) => KF.hasPin() ? KF.modal(pinBox(tr(PT.pin), tr(PT.ask)), (m, close) => {
     const inp = m.querySelector('#pin'); setTimeout(() => inp.focus(), 50);
     m.querySelector('#pin-x').onclick = close;
-    m.querySelector('#pin-ok').onclick = () => { if (inp.value === S.fam.pin) { close(); after(); } else { inp.value = ''; KF.toast('PIN ✗'); } };
+    m.querySelector('#pin-ok').onclick = async () => { const ok = await KF.checkPin(inp.value); inp.value = ''; if (ok) { close(); after(); } else KF.toast('PIN ✗'); };
   }) : after();
   KF.setPin = (after) => KF.modal(pinBox(tr(PT.pin), tr(PT.make)), (m, close) => {
     const inp = m.querySelector('#pin'); setTimeout(() => inp.focus(), 50);
     m.querySelector('#pin-x').onclick = close;
-    m.querySelector('#pin-ok').onclick = () => {
+    m.querySelector('#pin-ok').onclick = async () => {
       const v = inp.value.replace(/\D/g, ''); if (v.length !== 4) return KF.toast(tr(PT.four));
-      S.fam.pin = v; KF.touchFam(); close(); after && after();
+      inp.value = ''; await KF.savePin(v); close(); after && after();
     };
   });
   // Ask before changing the parent flag of profile i to `want`; calls ok() when allowed.
   KF.guardParent = (i, want, ok) => {
     const other = S.profiles.some((q, k) => k !== i && KF.used(q) && q.parent);
-    if (S.fam.pin) return KF.askPin(ok);
+    if (KF.hasPin()) return KF.askPin(ok);
     if (other) return KF.toast(tr(PT.noPin));
     if (want) return KF.setPin(ok);
     ok();
@@ -381,9 +382,11 @@
     const track = LEVELS.map((l, k) => { const n = k + 1, done = KF.passed(p, n), cur = n === lv;
       return `<span class="st ${done ? 'done' : cur ? 'cur' : ''}" aria-label="${esc(t('level'))} ${n}">${done ? '<svg viewBox="0 0 16 16"><path d="M3.5 8.5 l3 3 6 -7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' : n}</span>`; }).join('<i></i>');
     const rd = readiness(p), AR = KF_AREAS_N;
+    const pend = KF.rewardPending ? KF.rewardPending(p) : [];
     $('#main').innerHTML = `<div class="wrap home2">
       <div class="greet"><div><h1>${esc(t('hi'))}, ${esc(KF.pname(S.cur))}!</h1><p>${esc(tr(T('Redo för nästa steg?', '¿Listo para el siguiente paso?', 'Ready for the next step?')))}</p></div>
         <span class="streak">🔥 ${st} ${esc(st === 1 ? tr(T('dag', 'día', 'day')) : tr(T('dagar', 'días', 'days')))}</span></div>
+      ${pend.length ? `<button class="card nextrow" id="h-pick" style="border:2px solid var(--acc)"><span class="nv" style="font-size:26px">🎁</span><span><b>${esc(tr(T('Välj ditt pris', 'Elige tu premio', 'Choose your prize')))}</b><span class="small">${esc(t('level'))} ${pend[0]} · ${esc(tr(T('Föräldrarna har gett dig flera alternativ', 'Tus padres te dan varias opciones', 'Your parents gave you several options')))}</span></span><span class="chev">›</span></button>` : ''}
       <section class="hero lvhero">
         <div class="hero-head"><div><div class="eyebrow">${esc(t('level'))} ${lv} · ${esc(L1.n)}</div><h2>${esc(tr(T('Din körkortsresa', 'Tu ruta al carné', 'Your road to the licence')))}</h2>
           <p>${esc(tr(T('Nästa mål', 'Siguiente objetivo', 'Next goal')))}: ${esc(tr(L1.m))}</p></div>${ring(pc)}</div>
@@ -412,6 +415,7 @@
         ${cup.slice(0, 3).map((c, k) => `<span class="prow">${['🥇', '🥈', '🥉'][k]} ${KF.avatar(c.i, 30)}<span class="pn">${esc(KF.pname(c.i))}</span><span class="bar"><i style="width:${Math.round(100 * c.pts / Math.max(1, cup[0].pts))}%;background:${S.profiles[c.i].color}"></i></span><b>${c.pts}</b></span>`).join('')}</button>` : ''}
       </div>`;
     $('#h-go').onclick = () => levelSheet(lv);
+    if ($('#h-pick')) $('#h-pick').onclick = () => KF.pickReward(pend[0]);
     $('#h-daily').onclick = () => KF.daily();
   };
 
@@ -559,7 +563,7 @@
     $('#me-edit').onclick = () => editProfile(S.cur);
     const real = $('#me-real'); if (real) real.onclick = () => KF.modal(`<h2>Körkort Hero</h2><p>${esc(tr(T('Grattis! Bekräfta att du klarat det riktiga kunskapsprovet hos Trafikverket.', '¡Enhorabuena! Confirma que has aprobado el examen teórico real en Trafikverket.', 'Congratulations! Confirm that you passed the real knowledge test at Trafikverket.')))}</p><div class="row"><button class="pri grow" id="r-y">${esc(t('yes'))}</button><button class="ghost" id="r-n">${esc(t('cancel'))}</button></div>`, (m, close) => { m.querySelector('#r-n').onclick = close; m.querySelector('#r-y').onclick = () => { p.real = 1; KF.touch(); KF.badges(); close(); V.me(); }; });
     $('#b-copy').onclick = () => {
-      const code = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify({ cur: S.cur, lang: S.lang, profiles: S.profiles })))); // no family data (PIN) in backup codes
       KF.modal(`<h2>${esc(t('backup'))}</h2><textarea id="bk" rows="6" readonly></textarea><div class="row" style="margin-top:12px"><button class="pri" id="bk-c">${esc(t('copy'))}</button><button class="ghost" id="bk-x">${esc(t('close'))}</button></div>`, (m, close) => {
         const ta = m.querySelector('#bk'); ta.value = code;
         m.querySelector('#bk-c').onclick = () => { try { navigator.clipboard.writeText(code).then(() => KF.toast(t('copied')), () => ta.select()); } catch (e) { ta.select(); } };

@@ -55,6 +55,16 @@ window.KF = (() => {
     touch(i);
   }
   function touchFam() { S.fam.t = Date.now(); saveLocal(); Sync.dirty('fam'); }
+  // Parent PIN: only a salted hash (fam.ph) is stored and synced, never the digits, so no screen,
+  // backup code or synced copy can show it. Older versions kept the digits in fam.pin: fixPin() replaces them.
+  const hasPin = () => !!(S.fam.ph || S.fam.pin);
+  async function pinHash(v) {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('korkort-family-parent-pin|' + v));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+  async function checkPin(v) { v = String(v || ''); if (!/^\d{4}$/.test(v)) return false; if (S.fam.pin) return v === S.fam.pin; return !!S.fam.ph && (await pinHash(v)) === S.fam.ph; }
+  async function savePin(v) { S.fam.ph = await pinHash(v); S.fam.pin = ''; touchFam(); }
+  async function fixPin() { if (!S.fam.pin) return; const v = S.fam.pin; try { const h = await pinHash(v); if (S.fam.pin === v) { S.fam.ph = h; S.fam.pin = ''; touchFam(); } } catch (e) { } }
 
   // Merge two copies of one profile: progress only grows, nothing earned is ever lost.
   function merge(a, b) {
@@ -74,6 +84,8 @@ window.KF = (() => {
       r.ans[k] = [c[0], c[1], ...s.slice(2)]; }
     const ex = {}; [...(a.exams || []), ...(b.exams || [])].forEach(e => ex[e.d] = e); r.exams = Object.values(ex).sort((x, y) => x.d - y.d).slice(-60);
     r.badges = Object.assign({}, b.badges, a.badges);
+    // Chosen prizes: the first choice of each level is kept, whichever phone made it.
+    r.rwc = {}; for (const k of new Set([...Object.keys(a.rwc || {}), ...Object.keys(b.rwc || {})])) { const x = (a.rwc || {})[k], y = (b.rwc || {})[k]; r.rwc[k] = !x ? y : !y ? x : (y.d || 0) < (x.d || 0) ? y : x; }
     r.days = [...new Set([...(a.days || []), ...(b.days || [])])].sort().slice(-400);
     r.t = Math.max(a.t || 0, b.t || 0); r.mt = Math.max(a.mt || 0, b.mt || 0);
     return r;
@@ -110,7 +122,7 @@ window.KF = (() => {
     const col = (c) => fb.F.collection(fb.db, 'families', c, 'docs');
     const put = (c, id) => fb.F.setDoc(fb.F.doc(fb.db, 'families', c, 'docs', id), { p: JSON.stringify(local(id)), t: Date.now() });
     function apply(id, remote) {
-      if (id === 'fam') { if ((remote.t || 0) > (S.fam.t || 0)) { S.fam = Object.assign(S.fam, remote); return true; } if ((remote.t || 0) < (S.fam.t || 0)) pending.add(id); return false; }
+      if (id === 'fam') { if ((remote.t || 0) > (S.fam.t || 0)) { S.fam = Object.assign(S.fam, remote); fixPin(); return true; } if ((remote.t || 0) < (S.fam.t || 0)) pending.add(id); return false; }
       const i = +id.slice(1); if (!(i >= 0 && i < N)) return false;
       const before = JSON.stringify(S.profiles[i]), rem = normProfile(i, remote), m = merge(S.profiles[i], rem); migrateLv(m);
       if (JSON.stringify(m) !== JSON.stringify(rem)) pending.add(id);
@@ -155,7 +167,7 @@ window.KF = (() => {
       if (snap.empty) throw new Error('notfound');
       const rem = {}; snap.forEach(d => { try { rem[d.id] = JSON.parse(d.data().p); } catch (e) { } });
       try { localStorage.setItem(KEY + '.beforeJoin', JSON.stringify(S)); } catch (e) { }
-      if (rem.fam && (rem.fam.t || 0) >= (S.fam.t || 0)) S.fam = Object.assign(S.fam, rem.fam);
+      if (rem.fam && (rem.fam.t || 0) >= (S.fam.t || 0)) { S.fam = Object.assign(S.fam, rem.fam); fixPin(); }
       const R = S.profiles.map((_, i) => rem['p' + i] ? normProfile(i, rem['p' + i]) : blank(i));
       const nm = (p) => (p.name || '').trim().toLowerCase();
       const target = new Set(), map = {}, left = [];
@@ -451,7 +463,7 @@ window.KF = (() => {
   }
   function soft() { if (['home', 'family', 'me', 'profiles', 'road'].includes(route) && !document.querySelector('.modal')) { chrome(); V[route](); status(); } }
   function start() {
-    S.profiles.forEach(migrateLv);
+    S.profiles.forEach(migrateLv); fixPin();
     window.addEventListener('hashchange', render);
     document.addEventListener('touchstart', () => { }, { passive: true }); // lets iOS show :active (pressed) styles
     document.addEventListener('touchend', unlockSpeech, { once: true }); document.addEventListener('click', unlockSpeech, { once: true });
@@ -464,7 +476,7 @@ window.KF = (() => {
     render(); setTimeout(() => Sync.init(), 0);
   }
 
-  return { top, merge, resetProfile, EMO, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf, req, mastered, winLevel, levelPool,
+  return { top, merge, resetProfile, EMO, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, hasPin, checkPin, savePin, fixPin, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf, req, mastered, winLevel, levelPool,
     QBY, SIGNQ, dueIds, openUpTo, openIds, free, item, jxItem, record, markDay, addWeek, addXp, totals, accLv, toast, modal, speak, hush, avatar, srcLink, signImg, photoImg, star, startQuiz, optList, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
     get quiz() { return quiz; }, set quiz(q) { quiz = q; }, get route() { return route; } };
 })();

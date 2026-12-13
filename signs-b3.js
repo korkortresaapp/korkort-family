@@ -66,17 +66,17 @@
     // D4 Påbjuden cykelbana
     { id: 'cyclePath', cat: 'mand', svg: blueC(bike(50, 52, 1.2, W)),
       n: T('Påbjuden cykelbana', 'Carril bici obligatorio', 'Mandatory cycle path'),
-      m: T('Banan är till för cyklister (och normalt moped klass II). Bilar får inte köra här.', 'La vía es para ciclistas (y normalmente ciclomotores clase II). Los coches no pueden circular.', 'The path is for cyclists (and normally class II mopeds). Cars may not drive here.'),
+      m: T('Banan är till för cyklister och moped klass II. Är mopeden inte tillåten anges det på en tilläggstavla. Bilar får inte köra här.', 'La vía es para ciclistas y ciclomotores clase II. Si el ciclomotor no está permitido, lo indica una placa complementaria. Los coches no pueden circular.', 'The path is for cyclists and class II mopeds. If mopeds are not allowed, an extra plate says so. Cars may not drive here.'),
       ex: T('Separata cykelbanor bredvid gatan.', 'Carriles bici separados junto a la calle.', 'Separate cycle paths beside the street.') },
     // D5 Påbjuden gångbana
     { id: 'footPath', cat: 'mand', svg: blueC(person(50, 56, 1.6, W)),
       n: T('Påbjuden gångbana', 'Vía peatonal obligatoria', 'Mandatory footpath'),
-      m: T('Banan är bara till för gående.', 'La vía es solo para peatones.', 'The path is for pedestrians only.'),
+      m: T('Banan är till för gående. Saknas cykelbana får barn cykla här till och med det år de fyller åtta (trafikförordningen 3 kap. 12 a §).', 'La vía es para peatones. Si no hay carril bici, los niños pueden ir en bici por ella hasta el año en que cumplen ocho (trafikförordningen cap. 3, § 12 a).', 'The path is for pedestrians. If there is no cycle path, children may cycle here up to the year they turn eight (Traffic Ordinance ch. 3 s. 12 a).'),
       ex: T('Gångvägar i parker och bostadsområden.', 'Caminos peatonales en parques y barrios.', 'Footpaths in parks and housing areas.') },
     // E1 Motorväg
     { id: 'motorway', cat: 'info', svg: blueS(`<g fill="${W}"><polygon points="20,86 36,40 42,40 32,86"/><polygon points="80,86 64,40 58,40 68,86"/><rect x="47" y="58" width="6" height="12"/><rect x="47" y="76" width="6" height="10"/><rect x="22" y="22" width="56" height="8" rx="2"/><rect x="30" y="30" width="6" height="12"/><rect x="64" y="30" width="6" height="12"/></g>`),
       n: T('Motorväg', 'Autopista', 'Motorway'),
-      m: T('Motorvägens regler börjar: inte vända, backa eller stanna utom på markerade platser, och bara fordon som får och kan köra minst 40 km/h.', 'Empiezan las normas de autopista: no dar la vuelta, ni marcha atrás, ni parar salvo en zonas señalizadas; solo vehículos que pueden ir a 40 km/h o más.', 'Motorway rules begin: no turning, reversing or stopping except at marked places, and only vehicles that may and can do at least 40 km/h.'),
+      m: T('Motorvägens regler börjar: inte vända, backa eller stanna utom på markerade platser. Bara motorfordon som är byggda för och får köras i minst 40 km/h; moped klass I är förbjuden (trafikförordningen 9 kap. 1 §).', 'Empiezan las normas de autopista: no dar la vuelta, ni marcha atrás, ni parar salvo en zonas señalizadas. Solo vehículos de motor fabricados y autorizados para ir al menos a 40 km/h; los ciclomotores de clase I están prohibidos (trafikförordningen cap. 9, § 1).', 'Motorway rules begin: no turning, reversing or stopping except at marked places. Only motor vehicles built and allowed to do at least 40 km/h; class I mopeds are banned (Traffic Ordinance ch. 9 s. 1).'),
       ex: T('Vid påfarten till motorvägen.', 'En la entrada de la autopista.', 'At the motorway slip road.') },
     // E2 Motorväg upphör
     { id: 'motorwayEnd', cat: 'info', svg: blueS(`<g fill="${W}"><polygon points="20,86 36,40 42,40 32,86"/><polygon points="80,86 64,40 58,40 68,86"/><rect x="47" y="58" width="6" height="12"/><rect x="47" y="76" width="6" height="10"/><rect x="22" y="22" width="56" height="8" rx="2"/><rect x="30" y="30" width="6" height="12"/><rect x="64" y="30" width="6" height="12"/></g><line x1="12" y1="88" x2="88" y2="12" stroke="${R}" stroke-width="8"/>`),
@@ -86,7 +86,7 @@
     // E3 Motortrafikled
     { id: 'motortraf', cat: 'info', svg: blueS(`<g fill="${W}"><path d="M18 62 Q20 50 32 48 L40 38 Q44 34 52 34 L66 34 Q72 34 76 42 L80 48 Q84 50 84 62 Z"/><circle cx="32" cy="64" r="8"/><circle cx="70" cy="64" r="8"/></g><circle cx="32" cy="64" r="4" fill="${B}"/><circle cx="70" cy="64" r="4" fill="${B}"/>`),
       n: T('Motortrafikled', 'Motortrafikled (vía para automóviles)', 'Expressway (motortrafikled)'),
-      m: T('I stort sett motorvägens regler gäller, men vägen kan ha mötande trafik utan mittremsa.', 'Rigen casi las mismas normas que en autopista, pero puede haber tráfico en sentido contrario sin mediana.', 'Mostly motorway rules apply, but the road may have oncoming traffic without a central reserve.'),
+      m: T('I stort sett motorvägens regler gäller, även vilka fordon som får köra här (inte moped klass I), men vägen kan ha mötande trafik utan mittremsa (trafikförordningen 9 kap. 2 §).', 'Rigen casi las mismas normas que en autopista, también qué vehículos pueden circular (no los ciclomotores de clase I), pero puede haber tráfico de frente sin mediana (trafikförordningen cap. 9, § 2).', 'Mostly motorway rules apply, including which vehicles may use it (no class I mopeds), but there may be oncoming traffic without a central reserve (Traffic Ordinance ch. 9 s. 2).'),
       ex: T('Större vägar utanför städer.', 'Carreteras importantes fuera de las ciudades.', 'Major roads outside towns.') },
     // E9 Gångfartsområde
     { id: 'gangfart', cat: 'info', svg: blueS(`<g fill="${W}"><polygon points="58,40 74,28 90,40 90,58 58,58"/><rect x="64" y="46" width="8" height="12" fill="${B}"/><rect x="12" y="78" width="78" height="4"/></g>${person(30, 62, 1.4, W)}${person(48, 68, 0.9, W)}<circle cx="60" cy="72" r="4" fill="${W}"/>`),
@@ -96,7 +96,7 @@
     // E17 Återvändsväg
     { id: 'deadEnd', cat: 'info', svg: blueS(`<rect x="43" y="34" width="14" height="52" fill="${W}"/><rect x="24" y="18" width="52" height="14" fill="${R}"/>`),
       n: T('Återvändsväg', 'Calle sin salida', 'Dead end'),
-      m: T('Vägen leder inte vidare. Du måste vända och köra tillbaka samma väg.', 'La vía no tiene salida. Tendrás que dar la vuelta y volver por el mismo camino.', 'The road has no through route. You will have to turn and come back the same way.'),
+      m: T('Genomfart är inte möjlig: med bil måste du vända och köra tillbaka. En symbol på märket kan visa att cykel och moped klass II kan komma vidare.', 'No hay salida: en coche tendrás que dar la vuelta y volver. Un símbolo en la señal puede indicar que las bicis y ciclomotores clase II sí pueden pasar.', 'No through route: by car you must turn and come back. A symbol on the sign can show that cycles and class II mopeds can get through.'),
       ex: T('Infarter till bostadsområden.', 'Entradas a urbanizaciones.', 'Entrances to housing areas.') },
     // E18 Mötesplats
     { id: 'meeting', cat: 'info', svg: blueS(`<text x="50" y="72" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="58" fill="${W}">M</text>`),
