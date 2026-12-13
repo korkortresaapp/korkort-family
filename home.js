@@ -131,7 +131,7 @@
     show: T('Visa familjekoden', 'Ver el código familiar', 'Show the family code'),
     leave: T('Koppla bort den här telefonen', 'Desconectar este teléfono', 'Unlink this phone'),
     codeInfo: T('Skriv koden i de andra telefonerna: Jag > Familjens telefoner > Jag har en familjekod. Dela den bara med familjen.', 'Escribe este código en los otros teléfonos: Yo > Teléfonos de la familia > Tengo un código familiar. Compártelo solo con la familia.', 'Type this code on the other phones: Me > Family phones > I have a family code. Share it with family only.'),
-    createQ: T('Gör detta bara på EN telefon. De andra ansluter sedan med koden.', 'Haz esto solo en UN teléfono. Los demás se unen después con el código.', 'Do this on ONE phone only. The others then join with the code.'),
+    createQ: T('Gör detta bara på EN telefon (oftast förälderns). Har någon i familjen redan skapat familjen? Tryck Avbryt och välj ”Jag har en familjekod”, annars hamnar du i en egen, separat familj.', 'Haz esto solo en UN teléfono (normalmente el de la madre o el padre). ¿Alguien de tu familia ya la creó? Pulsa Cancelar y elige «Tengo un código familiar»; si no, quedarás en una familia aparte.', 'Do this on ONE phone only (usually a parent\'s). Has someone in your family already created it? Tap Cancel and choose “I have a family code”, or you will end up in a separate family.'),
     codeLbl: T('Familjekod (16 tecken)', 'Código familiar (16 caracteres)', 'Family code (16 characters)'),
     joined: T('Klart! Telefonen är kopplad till familjen.', '¡Listo! El teléfono está conectado a la familia.', 'Done! The phone is linked to the family.'),
     left: T('Det fanns inte plats för alla profiler. En kopia finns kvar i den här telefonen.', 'No había sitio para todos los perfiles. Queda una copia en este teléfono.', 'There was no room for every profile. A copy stays on this phone.'),
@@ -213,6 +213,38 @@
   }
   KF.scene = scene;
   const EMOJIS = ['🦊', '🐼', '🦄', '🐯', '🐸', '🐨', '🦉', '🐙', '🦁', '🐧', '🐶', '🐱', '🐰', '🐻', '🐵', '🐢', '🦋', '🐝', '🌸', '⚡', '🚗', '🏎️', '👵', '👴', '😎', '🤩', '🌟', '🎧', '⚽', '🎨'];
+  // Parent role: only someone who knows the parent PIN can give or take it. The first parent must create the PIN.
+  const PT = {
+    pin: T('Föräldra-PIN', 'PIN de padres', 'Parent PIN'),
+    ask: T('Skriv föräldrarnas PIN (4 siffror).', 'Escribe el PIN de padres (4 cifras).', 'Type the parent PIN (4 digits).'),
+    make: T('Välj en PIN med 4 siffror. Den behövs för att göra någon till förälder och för att ändra familjepriserna. Berätta den inte för barnen.', 'Elige un PIN de 4 cifras. Hará falta para dar el rol de madre/padre y para cambiar los premios. No se lo digas a tus hijos.', 'Choose a 4-digit PIN. It is needed to make someone a parent and to change the prizes. Do not tell the kids.'),
+    four: T('PIN:en ska ha 4 siffror.', 'El PIN debe tener 4 cifras.', 'The PIN must have 4 digits.'),
+    lock: T('🔒 Kräver föräldrarnas PIN', '🔒 Requiere el PIN de padres', '🔒 Needs the parent PIN'),
+    noPin: T('Bara en förälder kan göra det. Förälder: tryck först på Skapa PIN under Familj.', 'Solo una madre/padre puede hacerlo. Madre/padre: pulsa primero «Crear PIN» en Familia.', 'Only a parent can do this. Parent: first tap Create PIN in Family.')
+  };
+  const pinBox = (title, text) => `<h2>${esc(title)}</h2><p>${esc(text)}</p><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" class="field">
+    <div class="row" style="margin-top:12px"><button class="pri grow" id="pin-ok">OK</button><button class="ghost" id="pin-x">${esc(t('cancel'))}</button></div>`;
+  KF.askPin = (after) => S.fam.pin ? KF.modal(pinBox(tr(PT.pin), tr(PT.ask)), (m, close) => {
+    const inp = m.querySelector('#pin'); setTimeout(() => inp.focus(), 50);
+    m.querySelector('#pin-x').onclick = close;
+    m.querySelector('#pin-ok').onclick = () => { if (inp.value === S.fam.pin) { close(); after(); } else { inp.value = ''; KF.toast('PIN ✗'); } };
+  }) : after();
+  KF.setPin = (after) => KF.modal(pinBox(tr(PT.pin), tr(PT.make)), (m, close) => {
+    const inp = m.querySelector('#pin'); setTimeout(() => inp.focus(), 50);
+    m.querySelector('#pin-x').onclick = close;
+    m.querySelector('#pin-ok').onclick = () => {
+      const v = inp.value.replace(/\D/g, ''); if (v.length !== 4) return KF.toast(tr(PT.four));
+      S.fam.pin = v; KF.touchFam(); close(); after && after();
+    };
+  });
+  // Ask before changing the parent flag of profile i to `want`; calls ok() when allowed.
+  KF.guardParent = (i, want, ok) => {
+    const other = S.profiles.some((q, k) => k !== i && KF.used(q) && q.parent);
+    if (S.fam.pin) return KF.askPin(ok);
+    if (other) return KF.toast(tr(PT.noPin));
+    if (want) return KF.setPin(ok);
+    ok();
+  };
   function editProfile(i, isNew = false) {
     const p = S.profiles[i]; let col = p.color, emo = p.emo || KF.EMO[i % KF.EMO.length], pal = p.pal;
     KF.modal(`<h2>${esc(isNew ? tr(T('Ny spelare', 'Nuevo jugador', 'New player')) : t('edit'))}</h2>
@@ -223,11 +255,14 @@
       <label for="pf-lang">${esc(t('language'))}</label><select id="pf-lang">${KF.LANGS.map(l => `<option value="${l}" ${p.lang === l ? 'selected' : ''}>${KF_I18N[l].langName}</option>`).join('')}</select>
       <label class="row" style="font-weight:700"><input type="checkbox" id="pf-sv" style="width:auto" ${p.showSv ? 'checked' : ''}> ${esc(t('showSv'))}</label>
       <label class="row" style="font-weight:700"><input type="checkbox" id="pf-par" style="width:auto" ${p.parent ? 'checked' : ''}> ${esc(tr(T('Förälder (kan ställa in familjepriser)', 'Madre/padre (configura los premios familiares)', 'Parent (sets family rewards)')))}</label>
+      <p class="small" style="margin:-4px 0 0">${esc(tr(PT.lock))}</p>
       <div class="row" style="margin-top:16px"><button class="pri grow" id="pf-save">${esc(isNew ? tr(T('Kör!', '¡Vamos!', "Let's go!")) : t('save'))}</button><button class="ghost" id="pf-x">${esc(t('cancel'))}</button></div>`, (m, close) => {
       const nameIn = m.querySelector('#pf-name'); nameIn.value = p.name;
       const pick = (sel, attr, set) => m.querySelectorAll(`[${sel}]`).forEach(b => b.onclick = () => { set(b.getAttribute(sel)); m.querySelectorAll(`[${sel}]`).forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
       pick('data-e', 0, v => emo = v); pick('data-c', 0, v => col = v); pick('data-pl', 0, v => pal = v);
       m.querySelector('#pf-x').onclick = close;
+      const par = m.querySelector('#pf-par');
+      par.onchange = () => { const want = par.checked; par.checked = !want; KF.guardParent(i, want, () => { par.checked = want; }); };
       m.querySelector('#pf-save').onclick = () => {
         const name = nameIn.value.trim().slice(0, 20);
         if (isNew && !name) { nameIn.focus(); KF.toast(tr(T('Skriv ett namn', 'Escribe un nombre', 'Type a name'))); return; }
