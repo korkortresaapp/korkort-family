@@ -1,0 +1,213 @@
+// Körkort Family – learn by seeing: hub, sign library, junction trainer, videos, driving lab, voice/travel tutor.
+(() => {
+  const { $, esc, T, tr, t, P, L, V } = KF;
+  const sub = (title, intro, back = 'learn') => `<div class="row" style="margin-bottom:6px"><button class="ghost" data-go="${back}" aria-label="${esc(t('close'))}">←</button><h1 style="margin:0">${esc(title)}</h1></div>${intro ? `<p>${esc(intro)}</p>` : ''}`;
+  KF.sub = sub;
+
+  V.learn = () => {
+    const tile = (go, ic, n, s) => `<button class="tile" data-go="${go}"><svg viewBox="0 0 34 34" aria-hidden="true">${KF.TILE[ic]}</svg><span>${esc(n)}<br><small>${esc(s)}</small></span></button>`;
+    $('#main').innerHTML = `<div class="wrap"><h1>${esc(t('navLearn'))}</h1><p>${esc(tr(T('Lär dig genom att se, lyssna och prova – inte genom att läsa sidor av teori.', 'Aprende viendo, escuchando y probando, no leyendo páginas de teoría.', 'Learn by seeing, listening and trying, not by reading pages of theory.')))}</p>
+      <div class="tiles">
+        ${tile('signs', 'signs', t('navSigns'), tr(T('22 märken, ljud, exempel', '22 señales, voz, ejemplos', '22 signs, voice, examples')))}
+        ${tile('cross', 'cross', t('navCross'), tr(T('Animerat + oändlig träning', 'Animados + entrenador infinito', 'Animated + endless trainer')))}
+        ${tile('video', 'play', t('navVideo'), tr(T('6 animerade filmer', '6 vídeos animados', '6 animated videos')))}
+        ${tile('lab', 'lab', tr(T('Labbet', 'Laboratorio', 'Driving lab')), tr(T('Stoppsträcka och avstånd', 'Frenado y distancia', 'Stopping and gaps')))}
+        ${tile('tutor', 'ear', tr(T('Röstcoach', 'Tutor por voz', 'Voice tutor')), tr(T('Lyssna som passagerare', 'Escucha como pasajero', 'Listen as a passenger')))}
+        <button class="tile" id="weak"><svg viewBox="0 0 60 60" style="width:34px;height:34px">${'<path d="M30 6 Q48 6 48 24 Q48 34 38 40 V46 H22 V40 Q12 34 12 24 Q12 6 30 6Z" fill="currentColor"/>'}</svg><span>${esc(t('practiceWeak'))}<br><small>${esc(tr(T('Anpassat efter dig', 'Adaptado a ti', 'Adapted to you')))}</small></span></button>
+      </div></div>`;
+    $('#weak').onclick = () => {
+      const p = P(); const weak = Object.entries(p.ans).filter(([id, a]) => KF.QBY[id] && (a[2] === 0 || a[1] > a[0])).map(([id]) => id);
+      if (!weak.length) return KF.toast(t('noWeak'));
+      KF.startQuiz({ title: t('practiceWeak'), items: KF.shuffle(weak).slice(0, 10).map(KF.item), back: 'learn' });
+    };
+  };
+
+  // ---------------- sign library ----------------
+  const EX = {
+    yield: T('Vid utfart från en mindre väg till en större.', 'Al salir de una calle pequeña a una vía principal.', 'Leaving a small road onto a bigger one.'),
+    stop: T('Korsningar med dålig sikt eller nära järnväg.', 'Cruces con mala visibilidad o cerca del tren.', 'Junctions with poor view or near railways.'),
+    main: T('Genomfartsvägar genom en tätort.', 'Calles principales que atraviesan un pueblo.', 'Through roads across a town.'),
+    mainEnd: T('När genomfartsvägen tar slut i ett bostadsområde.', 'Cuando la vía principal entra en un barrio.', 'Where the through road enters a residential area.'),
+    moose: T('Skogsvägar, ofta med viltstängsel som tar slut.', 'Carreteras con bosque, donde acaba la valla de fauna.', 'Forest roads, often where wildlife fences end.'),
+    warnPed: T('Före ett övergångsställe du inte ser än.', 'Antes de un paso de peatones que aún no ves.', 'Before a crossing you cannot see yet.'),
+    warnKids: T('Nära skolor och lekplatser.', 'Cerca de colegios y parques.', 'Near schools and playgrounds.'),
+    warnWork: T('Vid vägarbete, ofta med sänkt hastighet.', 'En obras, a menudo con velocidad reducida.', 'At roadworks, often with a lower limit.'),
+    warnSlip: T('Broar och vägavsnitt som lätt blir hala.', 'Puentes y tramos que se hielan fácilmente.', 'Bridges and stretches that ice up easily.'),
+    warnCurve: T('Före en skarp kurva på landsväg.', 'Antes de una curva cerrada en carretera.', 'Before a sharp bend on a country road.'),
+    noEntry: T('I slutet av en enkelriktad gata.', 'Al final de una calle de sentido único.', 'At the end of a one-way street.'),
+    noVeh: T('Gågator och parkvägar.', 'Calles peatonales y caminos de parque.', 'Pedestrian streets and park paths.'),
+    speed30: T('Utanför skolor och i bostadsområden.', 'Frente a colegios y en barrios.', 'Outside schools and in residential areas.'),
+    speed70: T('Landsvägar utanför tätort.', 'Carreteras fuera de poblado.', 'Country roads outside towns.'),
+    noLeft: T('I korsningar där vänstersväng är farlig.', 'En cruces donde girar a la izquierda es peligroso.', 'At junctions where left turns are dangerous.'),
+    noPark: T('Smala gator där parkerade bilar skulle stoppa trafiken.', 'Calles estrechas donde un coche aparcado molestaría.', 'Narrow streets where parked cars would block traffic.'),
+    noStop: T('Vid busshållplatser och smala passager.', 'En paradas de autobús y pasos estrechos.', 'At bus stops and narrow passages.'),
+    round: T('Vid infarten till varje cirkulationsplats.', 'En la entrada de cada glorieta.', 'At the entrance of every roundabout.'),
+    keepRight: T('På refuger mitt i vägen.', 'En isletas en medio de la calzada.', 'On traffic islands in the road.'),
+    parking: T('Parkeringsplatser och parkeringshus.', 'Aparcamientos y parkings.', 'Car parks and garages.'),
+    oneway: T('Gator där trafiken bara går åt ett håll.', 'Calles con un solo sentido.', 'Streets with traffic in one direction only.'),
+    crossing: T('Vid själva övergångsstället.', 'Justo en el paso de peatones.', 'At the crossing itself.')
+  };
+  let signCat = 'warn';
+  V.signs = () => {
+    const lang = L(), cats = ['warn', 'yield', 'prohib', 'mand', 'info'];
+    const list = KF_SIGNS.filter(s => s.cat === signCat);
+    $('#main').innerHTML = `<div class="wrap">${sub(t('signsTitle'), t('signsIntro'))}
+      <div class="pills">${cats.map(c => `<button data-cat="${c}" aria-pressed="${c === signCat}">${esc(t('cat_' + c))}</button>`).join('')}</div>
+      <div class="signgrid" style="margin-top:10px">${list.map(s => `<button class="signbtn" data-s="${s.id}">${s.svg}<span>${esc(s.n[lang])}</span></button>`).join('')}</div>
+      <div class="row" style="margin-top:16px"><button class="pri" id="sq">${esc(tr(T('Testa den här gruppen', 'Pon a prueba este grupo', 'Test this group')))}</button><button class="ghost" id="sqa">${esc(t('signQuiz'))}: ${esc(tr(T('alla', 'todas', 'all')))}</button></div>
+      <p class="small" style="margin-top:16px">${esc(t('source'))}: ${KF.srcLink('TSV')} · ${KF.srcLink('VMF')}</p></div>`;
+    document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { signCat = b.dataset.cat; V.signs(); });
+    document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+      const s = KF_SIGN[b.dataset.s];
+      KF.modal(`<div class="qsign" style="width:170px;height:170px">${s.svg}</div><h2 class="center">${esc(s.n[lang])}</h2>${lang !== 'sv' ? `<p class="qsv center" lang="sv">${esc(s.n.sv)}</p>` : ''}<p>${esc(s.m[lang])}</p>
+        <p><b>${esc(tr(T('Exempel', 'Ejemplo', 'Example')))}:</b> ${esc(tr(EX[s.id]))}</p>
+        <div class="row"><button class="ghost" id="say-sv">${esc(t('listen'))} · SV</button>${lang !== 'sv' ? `<button class="ghost" id="say-l">${esc(t('listen'))} · ${lang.toUpperCase()}</button>` : ''}<span class="grow"></span><button class="pri" id="sg-x">${esc(t('close'))}</button></div>`, (m, close) => {
+        m.querySelector('#sg-x').onclick = () => { KF.hush(); close(); };
+        m.querySelector('#say-sv').onclick = () => { KF.hush(); KF.speak(s.n.sv + '. ' + s.m.sv, 'sv'); };
+        const sl = m.querySelector('#say-l'); if (sl) sl.onclick = () => { KF.hush(); KF.speak(s.n[lang] + '. ' + s.m[lang] + ' ' + tr(EX[s.id])); };
+      });
+    });
+    const quiz = (ids) => KF.startQuiz({ title: t('signQuiz'), items: KF.shuffle(ids).slice(0, 10).map(KF.item), back: 'signs' });
+    $('#sq').onclick = () => quiz(list.map(s => 's_' + s.id));
+    $('#sqa').onclick = () => quiz(KF.SIGNQ.map(q => q.id));
+  };
+
+  // ---------------- junctions: 8 explained scenarios + endless generated trainer ----------------
+  let crossIdx = 0, genMode = false, genSc = null, genStreak = 0;
+  V.cross = () => {
+    const lang = L(), p = P();
+    const sc = genMode ? (genSc || (genSc = KF_genJunction())) : KF_CROSS[crossIdx];
+    const draw = KF_crossRenderer(sc);
+    const label = (a) => a.kind === 'ped' ? t('pedestrian') : a.kind === 'bike' ? t('cyclist') : t('car');
+    $('#main').innerHTML = `<div class="wrap">${sub(t('crossTitle'), t('crossIntro'))}
+      <div class="seg" style="max-width:520px;margin:0 auto 10px"><button id="m-fix" aria-pressed="${!genMode}">${esc(tr(T('8 förklarade', '8 explicados', '8 explained')))}</button><button id="m-gen" aria-pressed="${genMode}">${esc(tr(T('Oändlig träning', 'Entrenamiento infinito', 'Endless trainer')))}</button></div>
+      ${genMode ? `<p class="center small">${esc(tr(T('Nya fordon, skyltar och riktningar varje gång.', 'Vehículos, señales y direcciones nuevos cada vez.', 'New vehicles, signs and directions every time.')))} ${esc(tr(T('Rätt i rad', 'Aciertos seguidos', 'Right in a row')))}: <b>${genStreak}</b></p>`
+        : `<div class="pills">${KF_CROSS.map((c, i) => `<button data-ci="${i}" aria-pressed="${i === crossIdx}">${p.cross[c.id] ? '✓ ' : ''}${i + 1}. ${esc(c.title[lang])}</button>`).join('')}</div>`}
+      <svg class="stage" id="cx" viewBox="0 0 400 400" role="img" aria-label="${esc(sc.title[lang])}">${draw(null)}</svg>
+      <p class="cap">${esc(t('whoFirst'))}</p>
+      <div class="pickrow">${sc.actors.map(a => `<button class="pri" data-a="${a.id}" style="${a.col ? `background:${a.col};color:#fff` : ''}">${esc(label(a))} ${a.id}</button>`).join('')}</div>
+      <div id="cx-fb"></div></div>`;
+    const pp = document.querySelector('.pills [aria-pressed=true]'); if (pp) pp.scrollIntoView({ inline: 'center', block: 'nearest' });
+    $('#m-fix').onclick = () => { genMode = false; V.cross(); };
+    $('#m-gen').onclick = () => { genMode = true; genSc = null; V.cross(); };
+    document.querySelectorAll('[data-ci]').forEach(b => b.onclick = () => { crossIdx = +b.dataset.ci; V.cross(); });
+    const svg = $('#cx');
+    const play = () => {
+      const t0 = performance.now(), dur = sc.order.length * 1.8 + 3.2, a = KF.setAnim({ raf: 0 });
+      const step = (now) => { const s = (now - t0) / 1000; svg.innerHTML = draw(Math.min(s, dur)); if (s < dur && a === KF.anim()) a.raf = requestAnimationFrame(step); };
+      a.raf = requestAnimationFrame(step);
+    };
+    document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+      const ok = sc.order[0].includes(b.dataset.a);
+      if (genMode) { KF.record('jx', ok); genStreak = ok ? genStreak + 1 : 0; KF.addXp(ok ? 10 : 2); }
+      else { if (ok && !p.cross[sc.id]) { p.cross[sc.id] = 1; KF.addXp(15); } KF.markDay(); if (ok) KF.addWeek(1); }
+      KF.touch(); KF.badges();
+      document.querySelectorAll('[data-a]').forEach(x => { x.disabled = !sc.order[0].includes(x.dataset.a); });
+      $('#cx-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:0 auto"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(sc.ex[lang])}</p><p class="small">${esc(t('source'))}: ${KF.srcLink(sc.src)}</p>
+        <div class="row"><button class="ghost" id="cx-re">${esc(t('replay'))}</button><button class="ghost" id="cx-say">${esc(t('listen'))}</button><span class="grow"></span>${genMode || crossIdx < KF_CROSS.length - 1 ? `<button class="pri" id="cx-next">${esc(t('next'))}</button>` : ''}</div></div>`;
+      $('#cx-re').onclick = play; $('#cx-say').onclick = () => { KF.hush(); KF.speak(sc.ex[lang]); };
+      const n = $('#cx-next'); if (n) n.onclick = () => { if (genMode) genSc = KF_genJunction(); else crossIdx++; V.cross(); window.scrollTo(0, 0); };
+      play();
+    });
+  };
+
+  // ---------------- explainer videos ----------------
+  V.video = () => {
+    const lang = L(), p = P();
+    let vi = KF_VIDEOS.findIndex(v => v.id === KF.vidId); if (vi < 0) vi = 0;
+    const v = KF_VIDEOS[vi], opt = { kmh: 50, ice: false };
+    let narr = false, t0 = 0, playing = false, lastCap = -1, elapsed = 0;
+    $('#main').innerHTML = `<div class="wrap">${sub(t('videoTitle'), t('videoIntro'))}
+      <div class="pills">${KF_VIDEOS.map((x, i) => `<button data-vi="${x.id}" aria-pressed="${i === vi}">${p.vids[x.id] ? '✓ ' : ''}${esc(x.title[lang])}</button>`).join('')}</div>
+      <svg class="vstage" id="vs" viewBox="0 0 400 220" role="img" aria-label="${esc(v.title[lang])}" style="margin-top:8px">${v.draw(0, opt)}</svg>
+      <p class="cap" id="vc" aria-live="polite">${esc(v.caps[0][1][lang])}</p>
+      ${v.controls === 'speed' ? `<div class="pickrow" id="vsp">${[30, 50, 70, 90].map(k => `<button class="${k === 50 ? 'pri' : 'ghost'}" style="min-width:64px" data-k="${k}">${k}</button>`).join('')}<button class="ghost" style="min-width:64px" id="vice">${esc(tr(T('Halka', 'Hielo', 'Ice')))}</button></div>` : ''}
+      <div class="row center"><button class="acc" id="vp">${esc(t('play'))}</button><label class="row" style="font-weight:800"><input type="checkbox" id="vn" style="width:22px;height:22px"> ${esc(t('narration'))}</label></div>
+      <div class="card" style="margin-top:22px"><h3>${esc(t('officialLinks'))}</h3><p class="small">${esc(tr(T('Gratis officiellt material. Öppnas på respektive webbplats.', 'Material oficial gratuito. Se abre en la web de cada organismo.', 'Free official material. Opens on each agency site.')))}</p><ul class="src">
+        <li><a href="https://www.trafikverket.se/korkort/korkortsprov/personbil-och-latt-lastbil/kunskapsprov-b/" target="_blank" rel="noopener">Trafikverket – Kunskapsprov B</a></li>
+        <li><a href="https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/vagmarken/om-vagmarken/" target="_blank" rel="noopener">Transportstyrelsen – Om vägmärken</a></li>
+        <li><a href="https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/hastighetsgranser-pa-vag" target="_blank" rel="noopener">Trafikverket – Hastighetsgränser på väg</a></li>
+        <li><a href="https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsregler/dack/vinterdack/" target="_blank" rel="noopener">Transportstyrelsen – Vinterdäck</a></li></ul></div></div>`;
+    const svg = $('#vs'), cap = $('#vc'), btn = $('#vp');
+    const pp = document.querySelector('.pills [aria-pressed=true]'); if (pp) pp.scrollIntoView({ inline: 'center', block: 'nearest' });
+    document.querySelectorAll('[data-vi]').forEach(b => b.onclick = () => { KF.vidId = b.dataset.vi; V.video(); });
+    const capAt = (s) => { let k = 0; v.caps.forEach((c, i) => { if (s >= c[0]) k = i; }); return k; };
+    let a = null;
+    function frame(now) {
+      const s = elapsed + (now - t0) / 1000;
+      svg.innerHTML = v.draw(Math.min(s, v.dur), opt);
+      const k = capAt(s); if (k !== lastCap) { lastCap = k; cap.textContent = v.caps[k][1][lang]; if (narr) { KF.hush(); KF.speak(v.caps[k][1][lang]); } }
+      if (s < v.dur && playing && a === KF.anim()) a.raf = requestAnimationFrame(frame);
+      else if (s >= v.dur) { playing = false; elapsed = 0; btn.textContent = t('replay'); if (!p.vids[v.id]) { p.vids[v.id] = 1; KF.addXp(10); KF.markDay(); KF.touch(); KF.badges(); } }
+    }
+    function start() { a = KF.setAnim({ raf: 0 }); playing = true; lastCap = -1; t0 = performance.now(); btn.textContent = t('pause'); a.raf = requestAnimationFrame(frame); }
+    btn.onclick = () => { if (playing) { playing = false; elapsed += (performance.now() - t0) / 1000; btn.textContent = t('play'); KF.hush(); return; } start(); };
+    $('#vn').onchange = (e) => { narr = e.target.checked; if (narr) KF.speak(cap.textContent); };
+    const sp = $('#vsp');
+    if (sp) sp.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { opt.kmh = +b.dataset.k; sp.querySelectorAll('[data-k]').forEach(x => x.className = x === b ? 'pri' : 'ghost'); elapsed = 0; start(); });
+    const ice = $('#vice'); if (ice) ice.onclick = () => { opt.ice = !opt.ice; ice.className = opt.ice ? 'pri' : 'ghost'; elapsed = 0; start(); };
+  };
+
+  // ---------------- driving lab ----------------
+  const SURF = { dry: [7.8, T('Torrt', 'Seco', 'Dry')], wet: [5, T('Vått', 'Mojado', 'Wet')], ice: [1.5, T('Is', 'Hielo', 'Ice')] };
+  let lab = { kmh: 70, surf: 'dry', gap: 3 };
+  V.lab = () => {
+    const lang = L();
+    $('#main').innerHTML = `<div class="wrap">${sub(tr(T('Körlabbet', 'Laboratorio de conducción', 'Driving lab')), tr(T('Dra i reglagen och se vad som händer.', 'Mueve los controles y mira qué pasa.', 'Move the controls and see what happens.')))}
+      <div class="card"><h2>${esc(tr(T('Hur långt behöver du för att stanna?', '¿Cuánto necesitas para detenerte?', 'How far do you need to stop?')))}</h2>
+        <div class="row"><span class="grow small">${esc(tr(T('Hastighet', 'Velocidad', 'Speed')))}</span><span class="big" id="lk">${lab.kmh} km/h</span></div>
+        <input type="range" id="lr" min="30" max="120" step="10" value="${lab.kmh}" aria-label="km/h">
+        <div class="seg" style="margin:10px 0">${Object.entries(SURF).map(([k, v]) => `<button data-surf="${k}" aria-pressed="${lab.surf === k}">${esc(tr(v[1]))}</button>`).join('')}</div>
+        <svg id="lsvg" viewBox="0 0 400 110" style="width:100%;display:block;border-radius:18px;overflow:hidden"></svg>
+        <div class="brow" style="grid-template-columns:1.2em minmax(0,1fr) auto"><i style="width:14px;height:14px;border-radius:50%;background:#a993ff;display:block"></i><span>${esc(tr(T('Reaktionssträcka (1 s)', 'Distancia de reacción (1 s)', 'Reaction distance (1 s)')))}</span><b id="lr1"></b></div>
+        <div class="brow" style="grid-template-columns:1.2em minmax(0,1fr) auto"><i style="width:14px;height:14px;border-radius:50%;background:#ffbb80;display:block"></i><span>${esc(tr(T('Bromssträcka', 'Distancia de frenado', 'Braking distance')))}</span><b id="lr2"></b></div>
+        <p class="small" style="margin-bottom:0">${esc(tr(T('Total stoppsträcka', 'Distancia total estimada', 'Total stopping distance')))}</p><div class="big" id="ltot"></div>
+        <p class="small">${esc(tr(T('Förenklad modell med 1 sekunds reaktionstid. Verklig sträcka beror på bil, däck, lutning och väglag.', 'Modelo educativo aproximado con un segundo de reacción. La distancia real depende del vehículo, los neumáticos, la pendiente y el firme.', 'Simplified model with a 1-second reaction time. Real distances depend on the car, tyres, slope and road.')))}</p></div>
+      <div class="card"><h2>${esc(tr(T('Avstånd till bilen framför', 'Distancia con el coche de delante', 'Gap to the car in front')))}</h2>
+        <div class="seg">${[1, 2, 3, 4].map(s => `<button data-gap="${s}" aria-pressed="${lab.gap === s}">${s} s</button>`).join('')}</div>
+        <p style="margin-top:10px">${esc(tr(T('Vid', 'A', 'At')))} <b id="g1"></b>: <span class="big" id="g2" style="font-size:32px"></span></p>
+        <p class="small" id="g3"></p></div></div>`;
+    const draw = () => {
+      const v = lab.kmh / 3.6, a = SURF[lab.surf][0], dr = v, db = v * v / (2 * a), tot = dr + db, max = Math.max(120, Math.ceil(tot / 20) * 20);
+      const sx = (m) => 20 + m * 360 / max;
+      let s = `<rect width="400" height="110" fill="${lab.surf === 'ice' ? '#cfe0ee' : lab.surf === 'wet' ? '#566070' : '#4f5663'}"/>`;
+      for (let x = 0; x < 400; x += 36) s += `<rect x="${x}" y="58" width="20" height="3" fill="#fff" opacity=".8"/>`;
+      s += `<rect x="${sx(0)}" y="70" width="${(sx(dr) - sx(0)).toFixed(1)}" height="12" fill="#a993ff"/><rect x="${sx(dr)}" y="70" width="${(sx(tot) - sx(dr)).toFixed(1)}" height="12" fill="#ffbb80"/>`;
+      s += `<line x1="${sx(tot)}" y1="18" x2="${sx(tot)}" y2="84" stroke="#fff" stroke-width="3"/>` + KF_G.car(sx(tot) - 22, 36, 0, 'var(--pri)', '', {}).replace(/<g transform="rotate[^]*?<\/g><\/g>$/, '</g>');
+      s += `<text x="20" y="102" fill="#fff" font-size="13" font-family="Nunito">0 m</text><text x="380" y="102" fill="#fff" font-size="13" text-anchor="end" font-family="Nunito">${max} m</text>`;
+      $('#lsvg').innerHTML = s;
+      const f = (x) => x.toLocaleString(KF.VOICE[lang], { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + ' m';
+      $('#lk').textContent = lab.kmh + ' km/h'; $('#lr1').textContent = f(dr); $('#lr2').textContent = f(db); $('#ltot').textContent = f(tot);
+      $('#g1').textContent = lab.kmh + ' km/h'; $('#g2').textContent = Math.round(v * lab.gap) + ' m';
+      $('#g3').textContent = lab.gap < 3 ? tr(T('Under 3 sekunder: för nära för de flesta förhållanden.', 'Menos de 3 segundos: demasiado cerca en la mayoría de casos.', 'Under 3 seconds: too close in most conditions.')) : tr(T('3 sekunder eller mer: rekommenderat. Öka i mörker, regn och halka.', '3 segundos o más: lo recomendado. Auméntalo de noche, con lluvia o hielo.', '3 seconds or more: recommended. Increase in darkness, rain or ice.'));
+    };
+    $('#lr').oninput = (e) => { lab.kmh = +e.target.value; draw(); };
+    document.querySelectorAll('[data-surf]').forEach(b => b.onclick = () => { lab.surf = b.dataset.surf; document.querySelectorAll('[data-surf]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); });
+    document.querySelectorAll('[data-gap]').forEach(b => b.onclick = () => { lab.gap = +b.dataset.gap; document.querySelectorAll('[data-gap]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); });
+    draw(); KF.markDay();
+  };
+
+  // ---------------- voice tutor / travel mode ----------------
+  V.tutor = () => {
+    const lang = L();
+    let on = false, i = 0, items = KF.shuffle(KF_QUESTIONS.map(q => q.id)).slice(0, 15).map(KF.item);
+    $('#main').innerHTML = `<div class="wrap">${sub(tr(T('Röstcoach', 'Tutor por voz', 'Voice tutor')), tr(T('Frågan läses på svenska, sedan svaret och förklaringen på ditt språk. Perfekt som passagerare.', 'La pregunta se lee en sueco y luego la respuesta y la explicación en tu idioma. Ideal como pasajero.', 'The question is read in Swedish, then the answer and explanation in your language. Ideal as a passenger.')))}
+      <div class="card center"><p class="eyebrow" id="tu-n"></p><p class="qtext" id="tu-q" lang="sv"></p><p id="tu-a" style="font-weight:800;color:var(--ok)"></p><p id="tu-e" class="small"></p>
+        <div class="row center"><button class="acc" id="tu-go">${esc(t('play'))}</button><button class="ghost" id="tu-skip">${esc(t('next'))}</button></div></div>
+      <p class="small" style="margin-top:12px">${esc(tr(T('Uppläsningen använder telefonens inbyggda röster. Svenska röster finns i iPhone under Inställningar › Hjälpmedel › Uppläst innehåll.', 'La lectura usa las voces del teléfono. En el iPhone puedes añadir voces suecas en Ajustes › Accesibilidad › Contenido leído.', 'Narration uses the phone\'s built-in voices. On iPhone add Swedish voices in Settings › Accessibility › Spoken Content.')))}</p></div>`;
+    const show = () => { const it = items[i]; $('#tu-n').textContent = `${i + 1} / ${items.length}`; $('#tu-q').textContent = it.v.sv.q; $('#tu-a').textContent = ''; $('#tu-e').textContent = ''; };
+    const run = () => {
+      if (!on) return; const it = items[i];
+      show();
+      KF.speak(it.v.sv.q, 'sv', () => setTimeout(() => {
+        if (!on) return; $('#tu-a').textContent = it.v[lang].opts[0];
+        KF.speak(it.v[lang].opts[0], lang, () => { if (!on) return; $('#tu-e').textContent = it.v[lang].ex; KF.speak(it.v[lang].ex, lang, () => setTimeout(() => { if (!on) return; i = (i + 1) % items.length; run(); }, 1200)); });
+      }, 2500));
+    };
+    const a = KF.setAnim({ stop: () => { on = false; } });
+    show();
+    $('#tu-go').onclick = () => { on = !on; $('#tu-go').textContent = on ? t('pause') : t('play'); KF.hush(); if (on) { KF.markDay(); KF.touch(); run(); } };
+    $('#tu-skip').onclick = () => { KF.hush(); i = (i + 1) % items.length; if (on) run(); else show(); };
+    void a;
+  };
+})();

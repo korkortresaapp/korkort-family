@@ -1,0 +1,267 @@
+// Körkort Family – core: state, saving/sync, shared helpers, quiz engine, navigation.
+// Other files (home.js, learn.js, play.js, family.js) add views to KF.V. KF.start() runs last.
+window.KF = (() => {
+  const $ = (s) => document.querySelector(s);
+  const esc = (v) => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const dkey = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const today = () => dkey(new Date());
+  const weekKey = (d = new Date()) => { const x = new Date(d); const wd = (x.getDay() + 6) % 7; x.setDate(x.getDate() - wd); return dkey(x); };
+  const LANGS = ['sv', 'es', 'en'];
+  const VOICE = { sv: 'sv-SE', es: 'es-ES', en: 'en-GB' };
+  const T = (sv, es, en) => ({ sv, es, en });
+  const COLORS = ['#7650e8', '#2f76e8', '#d95f84', '#1a8a4a'];
+  const PALS = {
+    lavender: { n: 'Lavender Pop', c: ['#7650e8', '#c8f26c', '#f4f1ff', '#2a2150'] },
+    ocean: { n: 'Ocean Vibes', c: ['#2f76e8', '#66e3d5', '#eef5ff', '#17324f'] },
+    peach: { n: 'Peach Club', c: ['#ef7fa0', '#ffbb80', '#fff4ee', '#6f3a55'] },
+    midnight: { n: 'Midnight Neon', c: ['#1c2033', '#c2f55c', '#8068ff', '#f3f3f8'] },
+    sverige: { n: 'Sverige', c: ['#0a4ea2', '#ffcd00', '#ffffff', '#10213f'] }
+  };
+  const DEFPAL = ['lavender', 'ocean', 'peach', 'midnight'];
+
+  // ---------------- state ----------------
+  const KEY = 'korkortFamily.v1';
+  const blank = (i) => ({ name: '', color: COLORS[i], pal: DEFPAL[i], lang: 'es', showSv: false, xp: 0, best: {}, failed: {}, ans: {}, exams: [], badges: {}, days: [], vids: {}, cross: {}, signOk: 0,
+    run: 0, bestRun: 0, fixed: 0, jx: 0, err: {}, haz: {}, parks: 0, daily: {}, week: {}, wins: 0, real: 0,
+    car: { v: 0, paint: '#ff5d8f', rims: 0, plate: 'KRK 123' }, parent: false, mt: 0, t: 0 });
+  const S = { cur: null, lang: 'es', profiles: [0, 1, 2, 3].map(blank), fam: { rewards: null, pin: '', given: {}, t: 0 } };
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (d && Array.isArray(d.profiles)) {
+      S.cur = d.cur ?? null; S.lang = d.lang || 'es';
+      d.profiles.forEach((p, i) => { if (i < 4) S.profiles[i] = Object.assign(blank(i), p, { car: Object.assign(blank(i).car, p.car || {}) }); });
+      if (d.fam) S.fam = Object.assign(S.fam, d.fam);
+    }
+  } catch (e) { }
+  const P = () => S.profiles[S.cur ?? 0];
+  const L = () => (S.cur == null ? S.lang : P().lang);
+  const t = (k) => (KF_I18N[L()][k] ?? KF_I18N.en[k] ?? k);
+  const tr = (o) => (o ? (o[L()] ?? o.en) : '');
+  const pname = (i) => S.profiles[i].name || (t('player') + ' ' + (i + 1));
+  function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+  function touch(i = S.cur) { S.profiles[i].t = Date.now(); saveLocal(); Sync.dirty('p' + i); }
+  function touchFam() { S.fam.t = Date.now(); saveLocal(); Sync.dirty('fam'); }
+
+  // Merge two copies of one profile: progress only grows, nothing earned is ever lost.
+  function merge(a, b) {
+    if (!a) return b; if (!b) return a;
+    const r = JSON.parse(JSON.stringify((b.mt || 0) > (a.mt || 0) ? b : a));
+    ['xp', 'signOk', 'bestRun', 'fixed', 'jx', 'parks', 'wins', 'real'].forEach(k => r[k] = Math.max(a[k] || 0, b[k] || 0));
+    const maxMap = (k) => { r[k] = {}; for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) r[k][x] = Math.max((a[k] || {})[x] || 0, (b[k] || {})[x] || 0); };
+    ['best', 'failed', 'daily', 'week', 'err', 'haz', 'vids', 'cross'].forEach(maxMap);
+    r.ans = {}; for (const k of new Set([...Object.keys(a.ans || {}), ...Object.keys(b.ans || {})])) { const x = (a.ans || {})[k], y = (b.ans || {})[k]; r.ans[k] = !x ? y : !y ? x : (x[0] + x[1] >= y[0] + y[1] ? x : y); }
+    const ex = {}; [...(a.exams || []), ...(b.exams || [])].forEach(e => ex[e.d] = e); r.exams = Object.values(ex).sort((x, y) => x.d - y.d).slice(-60);
+    r.badges = Object.assign({}, b.badges, a.badges);
+    r.days = [...new Set([...(a.days || []), ...(b.days || [])])].sort().slice(-400);
+    r.t = Math.max(a.t || 0, b.t || 0); r.mt = Math.max(a.mt || 0, b.mt || 0);
+    return r;
+  }
+
+  // Optional sync through the Claude Artifact database (only inside Claude). Docs: family/p0..p3 and family/fam.
+  const Sync = (() => {
+    let db = null, ready = {}, pending = new Set(), timer = null, busy = false, on = false, ro = false;
+    const ids = ['p0', 'p1', 'p2', 'p3', 'fam'];
+    const local = (id) => id === 'fam' ? S.fam : S.profiles[+id[1]];
+    function apply(id, remote) {
+      if (id === 'fam') { if ((remote.t || 0) > (S.fam.t || 0)) { S.fam = Object.assign(S.fam, remote); return true; } if ((remote.t || 0) < (S.fam.t || 0)) pending.add(id); return false; }
+      const i = +id[1], before = JSON.stringify(S.profiles[i]);
+      const rem = Object.assign(blank(i), remote, { car: Object.assign(blank(i).car, remote.car || {}) });
+      const m = merge(S.profiles[i], rem);
+      if (JSON.stringify(m) !== JSON.stringify(rem)) pending.add(id);
+      if (JSON.stringify(m) !== before) { S.profiles[i] = m; return true; }
+      return false;
+    }
+    async function init() {
+      try {
+        if (!window.claude || typeof window.claude.use !== 'function') return;
+        db = await window.claude.use('db'); if (!db) return;
+        on = true; status();
+        ids.forEach(id => db.doc('family/' + id).onSnapshot(snap => {
+          if (snap.metadata && snap.metadata.fromCache) return;
+          ready[id] = true;
+          if (snap.exists) { let r = null; try { r = JSON.parse(snap.data().p); } catch (e) { } if (r && apply(id, r)) { saveLocal(); KF.soft(); } }
+          else if (local(id).t) pending.add(id);
+          kick();
+        }, () => { on = false; status(); }));
+      } catch (e) { on = false; }
+    }
+    function kick() { clearTimeout(timer); timer = setTimeout(flush, 1800); }
+    async function flush() {
+      if (!db || busy || ro) return; busy = true;
+      try { for (const id of [...pending]) { if (!ready[id]) continue; pending.delete(id); await db.doc('family/' + id).set({ p: JSON.stringify(local(id)), t: Date.now() }); } }
+      catch (e) { if (e && e.code === 'invalid_argument') { ro = true; on = false; status(); } }
+      busy = false; if ([...pending].some(id => ready[id])) kick();
+    }
+    return { init, dirty(id) { pending.add(id); if (db) kick(); }, get on() { return on && !ro; } };
+  })();
+  function status() { document.querySelectorAll('.syncstat').forEach(el => el.textContent = Sync.on ? t('syncOn') : t('syncOff')); }
+
+  // ---------------- levels ("Road to Körkort") ----------------
+  // q: which question levels from questions.js feed this level's Boss test.
+  const LEVELS = [
+    { n: 'Rookie', m: T('Grundregler och ansvar', 'Normas básicas', 'Basic rules'), q: [1], veh: 'bike', learn: ['signs'] },
+    { n: 'Sign Hunter', m: T('Vägmärken', 'Señales de tráfico', 'Road signs'), q: [2, 3], veh: 'scooter', learn: ['signs', 'signquiz'] },
+    { n: 'City Explorer', m: T('Korsningar och företräde', 'Cruces y prioridades', 'Junctions and priority'), q: [4], veh: 'mini', learn: ['cross', 'gen'] },
+    { n: 'Traffic Hero', m: T('Stad, parkering och cirkulation', 'Ciudad, aparcar y glorietas', 'City, parking and roundabouts'), q: [7], veh: 'paint', learn: ['err', 'park', 'video:round'] },
+    { n: 'Road Master', m: T('Fart, avstånd och motorväg', 'Velocidad, distancia y autopista', 'Speed, distance and motorways'), q: [5, 6], veh: 'sport', learn: ['lab', 'video:zip', 'video:gap'] },
+    { n: 'Winter Warrior', m: T('Snö, is och mörker', 'Nieve, hielo y oscuridad', 'Snow, ice and darkness'), q: [8], veh: 'suv', learn: ['lab', 'video:dark'] },
+    { n: 'Safety Expert', m: T('Säkerhet och risker', 'Seguridad y riesgos', 'Safety and risks'), q: [9, 10], veh: 'ev', learn: ['haz', 'video:blind'] },
+    { n: 'Pro Driver', m: T('Svåra situationer, blandat', 'Situaciones complejas, mezcla', 'Complex situations, mixed'), q: 'mix', veh: 'premium', learn: ['gen', 'err', 'haz'] },
+    { n: 'Exam Challenger', m: T('Klara ett helt provtest', 'Aprobar un simulacro completo', 'Pass a full mock test'), q: 'exam', veh: 'garage', learn: ['exam'] },
+    { n: 'Körkort Champion', m: T('Mästare på teorin: 20 frågor, 90 %', 'Dominio de la teoría: 20 preguntas, 90 %', 'Theory master: 20 questions, 90 %'), q: 'final', veh: 'trophy', learn: ['exam'] }
+  ];
+  const levelIds = (lv) => { const q = LEVELS[lv - 1].q; return Array.isArray(q) ? KF_QUESTIONS.filter(x => q.includes(x.lv)).map(x => x.id) : []; };
+  const passed = (p, lv) => lv === 9 ? p.exams.some(e => e.full && e.pass) || (p.best[9] || 0) >= 80 : (p.best[lv] || 0) >= (lv === 10 ? 90 : 80);
+  const unlocked = (p, lv) => lv === 1 || passed(p, lv - 1);
+  const curLevel = (p) => { for (let l = 1; l <= 10; l++) if (!passed(p, l)) return l; return 10; };
+  const starsOf = (pct) => pct >= 100 ? 3 : pct >= 80 ? 2 : pct >= 60 ? 1 : 0;
+
+  // ---------------- questions ----------------
+  const QBY = {};
+  KF_QUESTIONS.forEach(q => QBY[q.id] = q);
+  const SIGNQ = KF_SIGNS.map(s => ({ id: 's_' + s.id, lv: 2, src: 'VMF', sign: s.id, isSign: true }));
+  SIGNQ.forEach(q => QBY[q.id] = q);
+  function item(id) {
+    const q = QBY[id], v = {};
+    if (q.isSign) {
+      const s = KF_SIGN[q.sign], others = shuffle(KF_SIGNS.filter(x => x.id !== s.id)).slice(0, 3);
+      LANGS.forEach(l => v[l] = { q: KF_I18N[l].whatSign, opts: [s.n[l], ...others.map(o => o.n[l])], ex: s.m[l] });
+    } else LANGS.forEach(l => { const [m, ex] = q.t[l].split('#'); const p = m.split('|'); v[l] = { q: p[0], opts: p.slice(1), ex }; });
+    return { id, q, v, order: shuffle([...Array(v.es.opts.length).keys()]), pick: null };
+  }
+  // A generated junction as a quiz item ("visual question").
+  function jxItem() {
+    const sc = KF_genJunction(), first = sc.order[0][0], v = {};
+    const o = { sv: ['Bil A kör först', 'Bil B kör först', 'Den som kom först'], es: ['Pasa primero el coche A', 'Pasa primero el coche B', 'El que llegó antes'], en: ['Car A goes first', 'Car B goes first', 'Whoever arrived first'] };
+    LANGS.forEach(l => v[l] = { q: KF_I18N[l].whoFirst, opts: first === 'A' ? [o[l][0], o[l][1], o[l][2]] : [o[l][1], o[l][0], o[l][2]], ex: sc.ex[l] });
+    return { id: 'jx', q: { src: sc.src, scene: sc, lv: 3 }, v, order: shuffle([0, 1, 2]), pick: null };
+  }
+  function record(id, ok) {
+    const p = P(); if (id === 'jx') { if (ok) p.jx++; } else {
+      const a = p.ans[id] || [0, 0, 1];
+      if (ok && a[1] > 0 && a[2] === 0) p.fixed++;
+      ok ? a[0]++ : a[1]++; a[2] = ok ? 1 : 0; p.ans[id] = a;
+    }
+    p.run = ok ? p.run + 1 : 0; p.bestRun = Math.max(p.bestRun, p.run);
+    if (ok) addWeek(1);
+    markDay();
+  }
+  function markDay() { const p = P(), d = today(); if (!p.days.includes(d)) p.days.push(d); }
+  function addWeek(n) { const p = P(), w = weekKey(); p.week[w] = (p.week[w] || 0) + n; }
+  const addXp = (n) => { P().xp += n; };
+  const totals = (p) => { let r = 0, w = 0; Object.values(p.ans).forEach(a => { r += a[0]; w += a[1]; }); return { r, w, n: r + w, acc: r + w ? Math.round(100 * r / (r + w)) : 0 }; };
+  const accLv = (p, qlv) => { let r = 0, w = 0; KF_QUESTIONS.filter(q => q.lv === qlv).forEach(q => { const a = p.ans[q.id]; if (a) { r += a[0]; w += a[1]; } }); return { r, w, n: r + w, pc: r + w ? Math.round(100 * r / (r + w)) : null }; };
+
+  // ---------------- UI helpers ----------------
+  let toastT;
+  function toast(msg, icon = '') {
+    document.querySelectorAll('.toast').forEach(e => e.remove());
+    const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = icon + '<span></span>'; d.querySelector('span').textContent = msg;
+    document.body.appendChild(d); clearTimeout(toastT); toastT = setTimeout(() => d.remove(), 3400);
+  }
+  function modal(html, bind) {
+    const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
+    m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+    document.body.appendChild(m); bind && bind(m, () => m.remove()); return m;
+  }
+  function speak(text, lang = L(), onend) {
+    try { const s = window.speechSynthesis; if (!s) { onend && onend(); return; } const u = new SpeechSynthesisUtterance(text); u.lang = VOICE[lang]; u.rate = 0.95; if (onend) u.onend = onend; s.speak(u); } catch (e) { onend && onend(); }
+  }
+  const hush = () => { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) { } };
+  const avatar = (i, size) => `<span class="av" style="background:${S.profiles[i].color}${size ? `;width:${size}px;height:${size}px;font-size:${Math.round(size / 2.2)}px` : ''}">${esc(pname(i).trim().charAt(0).toUpperCase() || '?')}</span>`;
+  const srcLink = (k) => { const s = KF_SOURCES[k] || KF_SOURCES.FYS; return `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.n)}</a>`; };
+  const signImg = (q, cls = 'qsign') => q.sign ? `<div class="${cls}">${KF_SIGN[q.sign].svg}</div>` : q.scene ? `<svg class="stage" viewBox="0 0 400 400" style="max-width:340px;margin-bottom:10px">${KF_crossRenderer(q.scene)(null)}</svg>` : '';
+  const star = (x, y, s, on) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -12 l3.5 7 8 1 -6 5.5 1.6 8 -7.1 -4 -7.1 4 1.6 -8 -6 -5.5 8 -1z" fill="${on ? 'var(--acc)' : 'rgba(127,127,127,.3)'}"/>`;
+
+  // ---------------- practice quiz (instant feedback) ----------------
+  let quiz = null;
+  function startQuiz(cfg) { quiz = Object.assign({ i: 0, right: 0, done: false }, cfg); go('quiz'); }
+  function optList(it, lang, reveal) {
+    const v = it.v[lang];
+    return it.order.map((oi, k) => {
+      let c = 'opt'; if (it.pick === oi) c += ' sel';
+      if (reveal) { if (oi === 0) c += ' ok'; else if (it.pick === oi) c += ' no'; }
+      return `<button class="${c}" data-oi="${oi}" ${reveal ? 'aria-disabled="true"' : ''}><span class="k">${'ABCD'[k]}</span><span>${esc(v.opts[oi])}</span></button>`;
+    }).join('');
+  }
+  function quizView() {
+    const Q = quiz, lang = L(), main = $('#main');
+    if (Q.done) { const pct = Math.round(100 * Q.right / Q.items.length); Q.onDone ? Q.onDone(pct, Q) : quizEnd(pct, Q); return; }
+    const it = Q.items[Q.i], v = it.v[lang], reveal = it.pick != null, ok = it.pick === 0;
+    const sv = P().showSv && lang !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.q)}</p>` : '';
+    main.innerHTML = `<div class="wrap qcard">
+      <div class="qhead"><span>${esc(Q.title)}</span><span>${Q.i + 1} / ${Q.items.length}</span></div><div class="prog"><i style="width:${100 * Q.i / Q.items.length}%"></i></div>
+      ${signImg(it.q)}<p class="qtext">${esc(v.q)}</p>${sv}<div class="opts">${optList(it, lang, reveal)}</div>
+      ${reveal ? `<div class="fb"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(v.ex)}</p>${P().showSv && lang !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.ex)}</p>` : ''}<p class="small">${esc(t('source'))}: ${srcLink(it.q.src)}</p></div>` : ''}
+      <div class="row" style="margin-top:14px"><button class="ghost" id="qz-say">${esc(t('listen'))}</button><span class="grow"></span>${reveal ? `<button class="pri" id="qz-next">${esc(t('next'))}</button>` : ''}</div></div>`;
+    $('#qz-say').onclick = () => { hush(); speak(v.q + '. ' + it.order.map((oi, k) => 'ABCD'[k] + ': ' + v.opts[oi]).join('. ') + (reveal ? '. ' + v.ex : '')); };
+    if (!reveal) main.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      it.pick = +b.dataset.oi; const ok = it.pick === 0; if (ok) Q.right++;
+      if (!Q.noRecord) record(it.id, ok); addXp(ok ? 10 : 2); if (it.q.isSign && ok) P().signOk++;
+      touch(); KF.badges(); quizView();
+    });
+    else $('#qz-next').onclick = () => { Q.i++; if (Q.i >= Q.items.length) Q.done = true; quizView(); window.scrollTo(0, 0); };
+  }
+  function quizEnd(pct, Q) {
+    const main = $('#main'); let extra = '';
+    if (!Q.saved) { Q.saved = true; if (Q.onSave) extra = Q.onSave(pct) || ''; touch(); KF.badges(); }
+    else if (Q.extra) extra = Q.extra;
+    Q.extra = extra;
+    const st = starsOf(pct);
+    main.innerHTML = `<div class="wrap qcard"><div class="result"><h2>${esc(Q.title)}</h2><b>${pct} %</b><p>${Q.right} / ${Q.items.length}</p>
+      <svg viewBox="0 0 120 40" width="180" aria-label="${st}">${[0, 1, 2].map(k => star(20 + k * 40, 20, 1.2, k < st)).join('')}</svg>${extra}</div>
+      <div class="row center" style="margin-top:16px"><button class="pri" id="qz-again">${esc(t('retry'))}</button><button class="ghost" data-go="${Q.back || 'home'}">${esc(t('continue'))}</button></div></div>`;
+    $('#qz-again').onclick = () => startQuiz(Object.assign({}, Q, { items: Q.remake ? Q.remake() : Q.items.map(i => item(i.id)), saved: false, extra: '' }));
+  }
+
+  // ---------------- navigation ----------------
+  const V = {};
+  let route = 'home', anim = null;
+  const ICON = {
+    home: '<path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3 Z" fill="currentColor"/>',
+    learn: '<path d="M2 5 Q7 3 12 6 Q17 3 22 5 V19 Q17 17 12 20 Q7 17 2 19 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 6 V20" stroke="currentColor" stroke-width="2"/>',
+    play: '<rect x="2" y="7" width="20" height="12" rx="6" fill="currentColor"/><path d="M7 11 v4 M5 13 h4" stroke="var(--card)" stroke-width="2"/><circle cx="16" cy="12" r="1.4" fill="var(--card)"/><circle cx="18" cy="14.5" r="1.4" fill="var(--card)"/>',
+    family: '<circle cx="8" cy="8" r="3.5" fill="currentColor"/><circle cx="17" cy="9" r="3" fill="currentColor"/><path d="M1.5 20 Q2 13 8 13 Q14 13 14.5 20 Z M13 20 Q14 14 17 14 Q22 14 22.5 20 Z" fill="currentColor"/>',
+    me: '<path d="M3 15 L5 9 Q6 7 8 7 H16 Q18 7 19 9 L21 15 V19 H3 Z" fill="currentColor"/><circle cx="7" cy="19" r="2.4" fill="var(--card)" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="19" r="2.4" fill="var(--card)" stroke="currentColor" stroke-width="2"/>'
+  };
+  const TABS = [['home', 'navHome'], ['learn', 'navLearn'], ['play', 'navPlay'], ['family', 'navFamily'], ['me', 'navMe']];
+  const TABOF = { signs: 'learn', cross: 'learn', video: 'learn', lab: 'learn', tutor: 'learn', road: 'home', err: 'play', haz: 'play', park: 'play', exam: 'play', battle: 'family', rewards: 'family', sources: 'me', profiles: 'me' };
+  function stopAnim() { if (anim) { cancelAnimationFrame(anim.raf); clearInterval(anim.iv); anim.stop && anim.stop(); anim = null; } hush(); }
+  function setAnim(a) { stopAnim(); anim = a; return a; }
+  function go(r) { if (location.hash.slice(1) !== r) location.hash = r; else render(); }
+  function applyPal() { document.documentElement.dataset.pal = S.cur == null ? 'lavender' : P().pal; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); }
+  function chrome() {
+    applyPal(); document.documentElement.lang = L();
+    LANGS.forEach(l => $('#l-' + l).setAttribute('aria-pressed', String(L() === l)));
+    $('#who').innerHTML = S.cur == null ? `<span class="av" style="background:var(--pri)">?</span>` : `${avatar(S.cur)}<span>${esc(pname(S.cur))}</span>`;
+    const tab = TABOF[route] || route;
+    $('#tabs').innerHTML = TABS.map(([r, k]) => `<button data-go="${r}" ${tab === r ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[r]}</svg>${esc(t(k))}</button>`).join('');
+    $('#tabs').style.display = S.cur == null ? 'none' : '';
+  }
+  function render() {
+    stopAnim();
+    let r = location.hash.slice(1) || 'home';
+    if (S.cur == null) r = 'profiles';
+    if (r === 'quiz' && !quiz) r = 'home';
+    if (KF.examLock && KF.examLock() && r !== 'exam') r = 'exam';
+    route = r; chrome();
+    (r === 'quiz' ? quizView : (V[r] || V.home))();
+    window.scrollTo(0, 0); status();
+  }
+  function soft() { if (['home', 'family', 'me', 'profiles', 'road'].includes(route) && !document.querySelector('.modal')) { chrome(); V[route](); status(); } }
+  function start() {
+    window.addEventListener('hashchange', render);
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('button,[data-go]'); if (!b) return;
+      if (b.dataset.lang) { if (S.cur == null) S.lang = b.dataset.lang; else { P().lang = b.dataset.lang; P().mt = Date.now(); touch(); } saveLocal(); if (route === 'quiz') { chrome(); quizView(); } else if (route === 'exam') { chrome(); V.exam(); } else render(); return; }
+      if (b.dataset.go) { go(b.dataset.go); return; }
+      if (b.id === 'who') go('profiles');
+    });
+    render(); setTimeout(() => Sync.init(), 0);
+  }
+
+  return { merge, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf,
+    QBY, SIGNQ, item, jxItem, record, markDay, addWeek, addXp, totals, accLv, toast, modal, speak, hush, avatar, srcLink, signImg, star, startQuiz, optList, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
+    get quiz() { return quiz; }, set quiz(q) { quiz = q; }, get route() { return route; } };
+})();

@@ -1,0 +1,272 @@
+// Animated junction scenarios and explainer "videos" (drawn live as SVG, no video files).
+// Right-hand traffic. Junction drawing: viewBox 0 0 400 400, roads cross at the centre.
+(function () {
+  const C = { road: '#3d4450', line: '#f4f4f4', grass: '#6fbf73', walk: '#fff' };
+
+  // ---- geometry helpers ----
+  const lane = {
+    S: { s: [215, 430], e: [215, 245] }, N: { s: [185, -30], e: [185, 155] },
+    W: { s: [-30, 215], e: [155, 215] }, E: { s: [430, 185], e: [245, 185] }
+  };
+  const exitL = {
+    N: { s: [215, 155], e: [215, -40] }, S: { s: [185, 245], e: [185, 440] },
+    W: { s: [155, 185], e: [-40, 185] }, E: { s: [245, 215], e: [440, 215] }
+  };
+  function route(from, to) {
+    const a = lane[from], b = exitL[to];
+    const vert = (k) => k === 'N' || k === 'S';
+    let ctrl;
+    if (vert(from) !== vert(to)) ctrl = vert(from) ? [a.e[0], b.s[1]] : [b.s[0], a.e[1]];
+    else ctrl = [(a.e[0] + b.s[0]) / 2, (a.e[1] + b.s[1]) / 2];
+    const pts = [a.s, a.e];
+    for (let i = 1; i <= 12; i++) {
+      const t = i / 12, u = 1 - t;
+      pts.push([u * u * a.e[0] + 2 * u * t * ctrl[0] + t * t * b.s[0], u * u * a.e[1] + 2 * u * t * ctrl[1] + t * t * b.s[1]]);
+    }
+    pts.push(b.e);
+    return poly(pts);
+  }
+  function poly(pts) {
+    const seg = []; let L = 0;
+    for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); L += d; }
+    return { pts, seg, L, stop: Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) };
+  }
+  function at(r, d) {
+    d = Math.max(0, Math.min(r.L, d));
+    for (let i = 0; i < r.seg.length; i++) {
+      if (d <= r.seg[i] || i === r.seg.length - 1) {
+        const f = r.seg[i] ? d / r.seg[i] : 0, p = r.pts[i], q = r.pts[i + 1];
+        return { x: p[0] + (q[0] - p[0]) * f, y: p[1] + (q[1] - p[1]) * f, a: Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI };
+      }
+      d -= r.seg[i];
+    }
+  }
+
+  // ---- sprites ----
+  function car(x, y, ang, col, label, opt = {}) {
+    const blue = opt.siren ? `<rect x="-3" y="-9" width="6" height="18" rx="2" fill="${opt.flash ? '#3aa0ff' : '#1a3d8f'}"/>` : '';
+    const blink = opt.blink ? `<circle cx="16" cy="${opt.blink === 'L' ? -9 : 9}" r="3.4" fill="${opt.flash ? '#ffb000' : '#7a5a00'}"/>` : '';
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})">
+      <ellipse cx="2" cy="3" rx="22" ry="13" fill="rgba(0,0,0,.25)"/>
+      <rect x="-20" y="-11" width="40" height="22" rx="7" fill="${col}"/>
+      <rect x="2" y="-9" width="10" height="18" rx="3" fill="rgba(255,255,255,.55)"/>
+      <rect x="-15" y="-9" width="7" height="18" rx="2" fill="rgba(255,255,255,.35)"/>${blue}${blink}
+      <g transform="rotate(${(-ang).toFixed(1)})"><circle r="10" cx="0" cy="-22" fill="#fff" stroke="${col}" stroke-width="2.5"/><text x="0" y="-18" text-anchor="middle" font-size="12" font-weight="800" fill="#111" font-family="Arial,sans-serif">${label}</text></g></g>`;
+  }
+  function walker(x, y, label, phase) {
+    const s = Math.sin(phase) * 5;
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle cx="0" cy="-12" r="5" fill="#ffd8b0" stroke="#222" stroke-width="1.5"/>
+      <path d="M0 -7 L0 6 M0 6 L${s} 16 M0 6 L${-s} 16 M0 -4 L${-s} 4 M0 -4 L${s} 4" stroke="#222" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <circle r="10" cx="0" cy="-30" fill="#fff" stroke="#e2007a" stroke-width="2.5"/><text x="0" y="-26" text-anchor="middle" font-size="12" font-weight="800" fill="#111" font-family="Arial,sans-serif">${label}</text></g>`;
+  }
+  function bike(x, y, ang, label) {
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})"><rect x="-12" y="-2" width="24" height="4" rx="2" fill="#222"/><circle cx="-10" cy="0" r="5" fill="none" stroke="#222" stroke-width="2"/><circle cx="10" cy="0" r="5" fill="none" stroke="#222" stroke-width="2"/><circle cx="0" cy="0" r="5" fill="#ff7a00"/>
+      <g transform="rotate(${(-ang).toFixed(1)})"><circle r="10" cx="0" cy="-20" fill="#fff" stroke="#ff7a00" stroke-width="2.5"/><text x="0" y="-16" text-anchor="middle" font-size="12" font-weight="800" fill="#111" font-family="Arial,sans-serif">${label}</text></g></g>`;
+  }
+  function junction(extra = '') {
+    let dash = '';
+    for (let i = 0; i < 400; i += 26) {
+      if (i < 150 || i > 240) { dash += `<rect x="198" y="${i}" width="4" height="13" fill="${C.line}"/><rect x="${i}" y="198" width="13" height="4" fill="${C.line}"/>`; }
+    }
+    return `<rect width="400" height="400" fill="${C.grass}"/>
+      <circle cx="40" cy="40" r="26" fill="#4f9d55"/><circle cx="360" cy="40" r="22" fill="#4f9d55"/><circle cx="40" cy="360" r="22" fill="#4f9d55"/><rect x="300" y="300" width="70" height="60" rx="6" fill="#e0c9a6"/><polygon points="295,302 335,270 375,302" fill="#b5523b"/>
+      <rect x="160" y="0" width="80" height="400" fill="${C.road}"/><rect x="0" y="160" width="400" height="80" fill="${C.road}"/>${dash}${extra}`;
+  }
+  const signAt = (id, x, y, s = 34) => `<g transform="translate(${x} ${y})"><rect x="-1.5" y="${s / 2}" width="3" height="18" fill="#777"/><svg x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" viewBox="0 0 100 100">${KF_SIGN[id].svg.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g>`;
+  const zebra = (side) => {
+    let z = '';
+    if (side === 'S') for (let x = 164; x < 238; x += 12) z += `<rect x="${x}" y="250" width="7" height="22" fill="${C.walk}"/>`;
+    return z;
+  };
+  const bikeLane = `<rect x="240" y="245" width="14" height="155" fill="#b8473f"/><rect x="254" y="245" width="2" height="155" fill="#fff"/>`;
+
+  // ---- junction scenarios ----
+  // actors: {id, kind:'car'|'ped'|'bike', from, to, col, siren}; order: groups of ids in the right order.
+  const T = (sv, es, en) => ({ sv, es, en });
+  const CROSS = [
+    { id: 'right', title: T('Högerregeln', 'La regla de la derecha', 'The right-hand rule'),
+      bg: junction(), actors: [{ id: 'A', from: 'S', to: 'N', col: '#e63946' }, { id: 'B', from: 'E', to: 'W', col: '#1d6fdc' }],
+      order: [['B'], ['A']],
+      ex: T('Inga skyltar eller signaler: högerregeln gäller. B kommer från A:s högra sida, så A väjer.', 'Sin señales ni semáforos rige la regla de la derecha. B viene por la derecha de A, así que A cede.', 'No signs or signals: the right-hand rule applies. B comes from A\'s right, so A gives way.'), src: 'TF' },
+    { id: 'yield', title: T('Väjningsplikt slår högerregeln', 'El ceda el paso manda sobre la regla de la derecha', 'Give way beats the right-hand rule'),
+      bg: junction(signAt('yield', 262, 268)), actors: [{ id: 'A', from: 'S', to: 'N', col: '#e63946', blink: 0 }, { id: 'B', from: 'W', to: 'E', col: '#1d6fdc' }],
+      order: [['B'], ['A']],
+      ex: T('A har märket väjningsplikt. Därför väjer A för B, trots att B kommer från vänster.', 'A tiene la señal de ceda el paso. Por eso A cede a B, aunque B venga por la izquierda.', 'A has a give way sign, so A gives way to B even though B comes from the left.'), src: 'VMF' },
+    { id: 'left', title: T('Vänstersväng mot mötande', 'Giro a la izquierda con tráfico de frente', 'Turning left across oncoming traffic'),
+      bg: junction(), actors: [{ id: 'A', from: 'S', to: 'W', col: '#e63946', blink: 'L' }, { id: 'B', from: 'N', to: 'S', col: '#1d6fdc' }],
+      order: [['B'], ['A']],
+      ex: T('A svänger vänster och korsar B:s väg. Den som svänger vänster väjer för mötande trafik.', 'A gira a la izquierda y cruza la trayectoria de B. Quien gira a la izquierda cede al que viene de frente.', 'A turns left across B\'s path. When turning left you give way to oncoming traffic.'), src: 'TF' },
+    { id: 'ped', title: T('Övergångsställe', 'Paso de peatones', 'Pedestrian crossing'),
+      bg: junction(zebra('S') + signAt('crossing', 140, 262, 30)), actors: [{ id: 'A', from: 'S', to: 'N', col: '#e63946', wait: 120 }, { id: 'P', kind: 'ped', path: [[140, 262], [262, 262]] }],
+      order: [['P'], ['A']],
+      ex: T('Vid obevakat övergångsställe ska föraren väja för gående som är på väg ut eller går över.', 'En un paso sin semáforo el conductor cede a los peatones que cruzan o van a cruzar.', 'At an uncontrolled crossing the driver gives way to pedestrians crossing or about to.'), src: 'TF' },
+    { id: 'siren', title: T('Utryckningsfordon', 'Vehículo de emergencia', 'Emergency vehicle'),
+      bg: junction(), actors: [{ id: 'A', from: 'S', to: 'N', col: '#e63946' }, { id: 'B', from: 'W', to: 'E', col: '#f4f4f4', siren: true }],
+      order: [['B'], ['A']],
+      ex: T('B är ett utryckningsfordon med blåljus och siren. Alla ska lämna fri väg, även A som annars hade haft företräde.', 'B es un vehículo de emergencia con luces azules y sirena. Todos deben dejarle paso, también A, que tendría preferencia.', 'B is an emergency vehicle with blue lights and siren. Everyone makes way, even A who would otherwise have priority.'), src: 'TF' },
+    { id: 'three', title: T('Tre bilar, högerregeln', 'Tres coches, regla de la derecha', 'Three cars, right-hand rule'),
+      bg: junction(), actors: [{ id: 'A', from: 'S', to: 'N', col: '#e63946' }, { id: 'B', from: 'W', to: 'E', col: '#1d6fdc' }, { id: 'C', from: 'N', to: 'S', col: '#2a9d4b' }],
+      order: [['A'], ['B'], ['C']],
+      ex: T('A har ingen till höger och kör först. B har A till höger och kör sedan. C har B till höger och kör sist.', 'A no tiene a nadie a su derecha y pasa primero. B tenía a A a su derecha y pasa después. C tenía a B a su derecha y pasa el último.', 'A has nobody on the right and goes first. B had A on its right and goes next. C had B on its right and goes last.'), src: 'TF' },
+    { id: 'stop', title: T('Stopplikt', 'Stop', 'Stop sign'),
+      bg: junction(signAt('stop', 262, 268)), actors: [{ id: 'A', from: 'S', to: 'E', col: '#e63946', blink: 'R' }, { id: 'B', from: 'W', to: 'E', col: '#1d6fdc' }],
+      order: [['B'], ['A']],
+      ex: T('A har stopplikt: stanna helt vid linjen och väj sedan för B, som kör in i samma körfält.', 'A tiene un stop: debe detenerse por completo y ceder a B, que va al mismo carril.', 'A has a stop sign: stop fully at the line, then give way to B, who heads into the same lane.'), src: 'VMF' },
+    { id: 'bike', title: T('Högersväng och cyklist', 'Giro a la derecha y ciclista', 'Right turn and cyclist'),
+      bg: junction(bikeLane), actors: [{ id: 'A', from: 'S', to: 'E', col: '#e63946', blink: 'R' }, { id: 'K', kind: 'bike', path: [[247, 420], [247, -30]] }],
+      order: [['K'], ['A']],
+      ex: T('A svänger höger och korsar cykelbanan. Cyklisten K som kör rakt fram har företräde. Kolla döda vinkeln!', 'A gira a la derecha y cruza el carril bici. El ciclista K que sigue recto tiene preferencia. ¡Mira el ángulo muerto!', 'A turns right across the cycle lane. Cyclist K going straight has priority. Check your blind spot!'), src: 'TF' }
+  ];
+
+  // Build a renderer for one scenario. t = seconds since play (null = waiting state).
+  function crossRenderer(sc) {
+    const R = {};
+    sc.actors.forEach(a => {
+      if (a.kind === 'ped' || a.kind === 'bike') R[a.id] = poly(a.path);
+      else R[a.id] = route(a.from, a.to);
+    });
+    const SPEED = 120; // px per second
+    return function (t) {
+      let s = sc.bg;
+      const groupOf = {}; sc.order.forEach((g, i) => g.forEach(id => groupOf[id] = i));
+      const flash = Math.floor((t || performance.now() / 1000) * 3) % 2 === 0;
+      sc.actors.forEach(a => {
+        const r = R[a.id], slow = a.kind === 'ped' ? 0.35 : a.kind === 'bike' ? 0.7 : 1;
+        let d;
+        if (a.kind === 'ped' || a.kind === 'bike') d = a.kind === 'bike' ? r.L * 0.2 : 0;
+        else d = a.wait != null ? a.wait : r.stop - 18;
+        if (t != null) {
+          const start = groupOf[a.id] * 1.8;
+          if (t > start) d += (t - start) * SPEED * slow;
+        }
+        if (a.kind === 'ped') {
+          const p = at(r, d); s += walker(p.x, p.y, a.id, d / 6);
+        } else if (a.kind === 'bike') {
+          const p = at(r, d); s += bike(p.x, p.y, p.a, a.id);
+        } else {
+          const p = at(r, d); s += car(p.x, p.y, p.a, a.col, a.id, { siren: a.siren, blink: a.blink, flash });
+        }
+      });
+      return s;
+    };
+  }
+
+  // ---- explainer videos ----
+  // Each video: {id, title, dur (s), caps:[[from s, T()]], draw(t, opt) -> svg inner (viewBox 0 0 400 220)}
+  const sky = (c1, c2) => `<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="400" height="220" fill="url(#sk)"/>`;
+  const sideCar = (x, y, col, s = 1) => `<g transform="translate(${x.toFixed(1)} ${y}) scale(${s})"><path d="M-30 0 L-30 -12 L-18 -14 L-8 -26 L14 -26 L24 -14 L32 -11 L32 0 Z" fill="${col}"/><path d="M-5 -23 L12 -23 L19 -14 L-14 -14 Z" fill="#cfe8ff"/><circle cx="-17" cy="1" r="7" fill="#222"/><circle cx="19" cy="1" r="7" fill="#222"/><circle cx="-17" cy="1" r="3" fill="#aaa"/><circle cx="19" cy="1" r="3" fill="#aaa"/></g>`;
+  const ball = (x, y) => `<circle cx="${x}" cy="${y}" r="8" fill="#ff3d6e"/><path d="M${x - 8} ${y} Q${x} ${y - 6} ${x + 8} ${y}" stroke="#fff" stroke-width="2" fill="none"/>`;
+
+  const VIDEOS = [
+    { id: 'stop', title: T('Stoppsträcka', 'Distancia de detención', 'Stopping distance'), dur: 9, controls: 'speed',
+      caps: [[0, T('En boll rullar ut 30 meter framför bilen.', 'Una pelota sale rodando 30 metros delante del coche.', 'A ball rolls out 30 metres ahead of the car.')],
+             [1.5, T('Reaktionssträcka (orange): under cirka 1 sekund kör bilen vidare i full fart.', 'Distancia de reacción (naranja): durante 1 segundo el coche sigue a la misma velocidad.', 'Reaction distance (orange): for about 1 second the car keeps full speed.')],
+             [3.5, T('Bromssträcka (röd): växer med farten i kvadrat. Testa 30, 50, 70 och 90 km/h, och halka.', 'Distancia de frenado (rojo): crece con el cuadrado de la velocidad. Prueba 30, 50, 70 y 90 km/h, y hielo.', 'Braking distance (red): grows with speed squared. Try 30, 50, 70 and 90 km/h, and ice.')]],
+      draw(t, o) {
+        const v = o.kmh / 3.6, a = o.ice ? 2 : 7, dr = v * 1, db = v * v / (2 * a), tb = v / a;
+        const pxm = 4.4, x0 = 30, hz = x0 + 30 * pxm;
+        const t0 = Math.max(0, t - 1.2); // ball appears at t=1.2
+        let d;
+        if (t < 1.2) d = -v * (1.2 - t); else if (t0 < 1) d = v * t0; else { const tt = Math.min(t0 - 1, tb); d = dr + v * tt - a * tt * tt / 2; }
+        const cx = x0 + d * pxm, hit = (dr + db) > 30;
+        let s = sky(o.ice ? '#cfe3f5' : '#9fd6ff', o.ice ? '#eef6ff' : '#e8f6ff') + `<rect y="150" width="400" height="70" fill="${o.ice ? '#c9d6e3' : '#4a515c'}"/><rect y="148" width="400" height="4" fill="#2f7d3a"/>`;
+        for (let i = 0; i < 400; i += 40) s += `<rect x="${i}" y="183" width="22" height="3" fill="#fff"/>`;
+        if (t >= 1.2) {
+          s += `<rect x="${x0}" y="196" width="${(Math.min(d, dr) * pxm).toFixed(1)}" height="10" fill="#ff9f1c"/>`;
+          if (d > dr) s += `<rect x="${x0 + dr * pxm}" y="196" width="${((d - dr) * pxm).toFixed(1)}" height="10" fill="#e63946"/>`;
+          s += ball(hz + Math.min(30, (t - 1.2) * 14), 172);
+        }
+        s += `<line x1="${hz}" y1="150" x2="${hz}" y2="214" stroke="#fff" stroke-dasharray="4 4"/><text x="${hz + 4}" y="214" font-size="12" fill="#fff" font-family="Nunito,Arial">30 m</text>`;
+        s += sideCar(cx - 32, 178, '#e63946', 0.9);
+        const done = t0 >= 1 + tb;
+        s += `<g font-family="Nunito,Arial" font-weight="800"><rect x="10" y="10" width="190" height="60" rx="10" fill="rgba(255,255,255,.9)"/><text x="20" y="32" font-size="15" fill="#0a4ea2">${o.kmh} km/h${o.ice ? ' · is' : ''}</text>
+          <text x="20" y="52" font-size="13" fill="#333">${Math.round(dr)} m + ${Math.round(db)} m = ${Math.round(dr + db)} m</text>
+          ${done ? `<text x="20" y="66" font-size="12" fill="${hit ? '#e63946' : '#1a7f37'}">${hit ? '✗' : '✓'}</text>` : ''}</g>`;
+        return s;
+      } },
+    { id: 'blind', title: T('Döda vinkeln', 'El ángulo muerto', 'The blind spot'), dur: 10,
+      caps: [[0, T('Backspeglarna visar mycket, men inte allt.', 'Los retrovisores muestran mucho, pero no todo.', 'The mirrors show a lot, but not everything.')],
+             [3, T('I de röda zonerna syns en bil eller cyklist inte i speglarna: döda vinkeln.', 'En las zonas rojas un coche o ciclista no se ve en los espejos: es el ángulo muerto.', 'In the red zones a car or cyclist is not visible in the mirrors: the blind spot.')],
+             [6.5, T('Gör alltid en axelkoll – vrid huvudet – innan du byter körfält eller svänger.', 'Mira siempre por encima del hombro antes de cambiar de carril o girar.', 'Always look over your shoulder before changing lanes or turning.')]],
+      draw(t) {
+        let s = `<rect width="400" height="220" fill="#4a515c"/><rect y="0" width="400" height="6" fill="#2f7d3a"/><rect y="214" width="400" height="6" fill="#2f7d3a"/>`;
+        for (let i = -40; i < 440; i += 50) s += `<rect x="${(i - (t * 60) % 50).toFixed(1)}" y="108" width="28" height="4" fill="#fff"/>`;
+        const cy = 160, cx = 200;
+        if (t > 1) s += `<path d="M${cx - 8} ${cy - 14} L${cx - 140} ${cy - 80} L${cx - 140} ${cy - 40} Z" fill="rgba(80,220,120,.35)"/><path d="M${cx - 8} ${cy + 14} L${cx - 140} ${cy + 60} L${cx - 140} ${cy + 30} Z" fill="rgba(80,220,120,.35)"/>`;
+        if (t > 3) s += `<rect x="${cx - 60}" y="${cy - 82}" width="60" height="44" rx="6" fill="rgba(230,57,70,.45)" ${t % 1 < .5 ? '' : 'opacity=".75"'}/>`;
+        const ox = cx - 220 + Math.min(t, 9) * 24;
+        s += car(ox, cy - 60, 0, '#1d6fdc', 'B');
+        s += car(cx, cy, 0, '#e63946', 'A');
+        if (t > 6.5) s += `<path d="M${cx + 4} ${cy - 2} q -30 -40 -60 -48" stroke="#ffcd00" stroke-width="4" fill="none" stroke-dasharray="6 5"/><circle cx="${cx + 4}" cy="${cy - 2}" r="6" fill="#ffcd00"/>`;
+        return s;
+      } },
+    { id: 'zip', title: T('Blixtlåsprincipen', 'El principio de la cremallera', 'The zip merge'), dur: 10,
+      caps: [[0, T('Två körfält blir ett. Kör i båda körfälten ända fram.', 'Dos carriles se convierten en uno. Usa ambos carriles hasta el final.', 'Two lanes become one. Use both lanes all the way.')],
+             [3.5, T('Bilarna byter in växelvis, en från varje körfält – som ett blixtlås.', 'Los coches se incorporan alternándose, uno de cada carril, como una cremallera.', 'Cars merge alternately, one from each lane – like a zip.')],
+             [7, T('Den som kör i det fortsatta körfältet ska underlätta. Det ger jämnare och kortare köer.', 'Quien va por el carril que sigue debe facilitar. Así las colas son más cortas y fluidas.', 'Drivers in the continuing lane must make room. It gives shorter, smoother queues.')]],
+      draw(t) {
+        let s = `<rect width="400" height="220" fill="#6fbf73"/><path d="M0 50 L240 50 L320 80 L400 80 L400 140 L0 140 Z" fill="#4a515c"/><rect x="0" y="94" width="240" height="3" fill="#fff" stroke-dasharray="1"/>`;
+        for (let i = 0; i < 240; i += 30) s += `<rect x="${i}" y="94" width="16" height="3" fill="#fff"/>`;
+        s += `<polygon points="244,56 262,62 244,68" fill="#ffcd00"/>`;
+        const cars = [];
+        for (let k = 0; k < 8; k++) {
+          const top = k % 2 === 0, start = -40 - k * 46 + t * 52;
+          let x = start, y = top ? 74 : 118;
+          if (x > 230) { const f = Math.min(1, (x - 230) / 70); y = top ? 74 + f * 36 : 118 - f * 8; }
+          if (x > 300) y = 110;
+          cars.push(car(x, y, 0, top ? '#1d6fdc' : '#e63946', top ? 'B' : 'A'));
+        }
+        return s + cars.join('');
+      } },
+    { id: 'gap', title: T('Tresekundersregeln', 'La regla de los tres segundos', 'The three-second rule'), dur: 9,
+      caps: [[0, T('Välj en punkt, t.ex. en stolpe. När bilen framför passerar den börjar du räkna.', 'Elige un punto, por ejemplo un poste. Cuando el coche de delante lo pase, empieza a contar.', 'Pick a point, e.g. a post. Start counting when the car ahead passes it.')],
+             [3, T('Tjugoett, tjugotvå, tjugotre…', 'Uno, dos, tres…', 'One thousand one, two, three…')],
+             [6, T('Når du punkten före tre sekunder? Öka avståndet. I mörker, regn och halka: ännu mer.', '¿Llegas al punto antes de tres segundos? Aumenta la distancia. De noche, con lluvia o hielo: aún más.', 'Reach the point before three seconds? Drop back. In darkness, rain or ice: even more.')]],
+      draw(t) {
+        let s = sky('#9fd6ff', '#e8f6ff') + `<rect y="150" width="400" height="70" fill="#4a515c"/><rect y="148" width="400" height="4" fill="#2f7d3a"/>`;
+        const post = 230; s += `<rect x="${post}" y="96" width="6" height="56" fill="#ddd"/><rect x="${post - 6}" y="92" width="18" height="10" fill="#ffcd00"/>`;
+        const lead = 120 + t * 40, me = lead - 120;
+        s += sideCar(lead, 178, '#1d6fdc', .85) + sideCar(me, 178, '#e63946', .85);
+        const tPass = (post - 120) / 40;
+        if (t > tPass) { const c = Math.min(3, t - tPass); s += `<g font-family="Fredoka,Nunito,Arial" font-weight="700"><rect x="150" y="20" width="100" height="56" rx="14" fill="#0a4ea2"/><text x="200" y="60" font-size="34" text-anchor="middle" fill="#fff">${c.toFixed(1)} s</text></g>`; }
+        return s;
+      } },
+    { id: 'round', title: T('Cirkulationsplats', 'Glorieta', 'Roundabout'), dur: 10,
+      caps: [[0, T('Väj för trafiken som redan är i cirkulationsplatsen (märket väjningsplikt).', 'Cede el paso al tráfico que ya está en la glorieta (señal de ceda el paso).', 'Give way to traffic already in the roundabout (give way sign).')],
+             [3.5, T('Kör moturs runt mitten.', 'Circula en sentido antihorario.', 'Drive anticlockwise around the centre.')],
+             [5.4, T('Blinka höger strax innan du kör ut, så vet andra vad du ska göra.', 'Pon el intermitente derecho justo antes de salir para avisar a los demás.', 'Signal right just before your exit so others know what you will do.')]],
+      draw(t) {
+        let s = `<rect width="400" height="220" fill="#6fbf73"/><rect x="170" y="0" width="60" height="220" fill="#4a515c"/><rect x="0" y="80" width="400" height="60" fill="#4a515c"/><circle cx="200" cy="110" r="72" fill="#4a515c"/><circle cx="200" cy="110" r="34" fill="#5fae64" stroke="#ddd" stroke-width="4"/>`;
+        s += signAt('yield', 245, 172, 26);
+        let x, y, a, blink = null;
+        if (t < 3) { x = 215; y = 230 - t * 22; a = -90; }
+        else if (t < 6.7) { const th = 74 - (t - 3) * 40, rad = th * Math.PI / 180; x = 200 + 53 * Math.cos(rad); y = 110 + 53 * Math.sin(rad); a = th - 90; }
+        else { x = 215; y = 57 - (t - 6.7) * 40; a = -90; }
+        if (t > 5.4 && t < 7.4 && !(arguments[1] && arguments[1].noBlink)) blink = 'R';
+        s += car(x, y, a, '#e63946', 'A', { blink, flash: Math.floor(t * 3) % 2 === 0 });
+        const thB = 140 - t * 45;
+        if (thB > 15) { const r = thB * Math.PI / 180; s += car(200 + 53 * Math.cos(r), 110 + 53 * Math.sin(r), thB - 90, '#1d6fdc', 'B'); }
+        else s += car(251 + (t - 2.78) * 60, 125, 0, '#1d6fdc', 'B');
+        return s;
+      } },
+    { id: 'dark', title: T('Synas i mörker', 'Ser visto de noche', 'Being seen in the dark'), dur: 9,
+      caps: [[0, T('I mörker ser föraren bara det halvljuset når. Mörka kläder syns mycket sent.', 'De noche el conductor solo ve lo que alcanza la luz de cruce. La ropa oscura se ve muy tarde.', 'At night the driver only sees what the dipped beam reaches. Dark clothes are seen very late.')],
+             [4, T('Med reflex syns den gående mycket tidigare. Som förare: sänk farten och var beredd.', 'Con reflectante el peatón se ve mucho antes. Como conductor: reduce y prepárate.', 'With a reflector the pedestrian is seen much earlier. As a driver: slow down and be ready.')]],
+      draw(t) {
+        let s = `<rect width="400" height="220" fill="#0b1430"/><circle cx="340" cy="34" r="14" fill="#f2f2d0"/><rect y="150" width="400" height="70" fill="#1d2230"/>`;
+        s += `<path d="M70 168 L330 140 L330 200 Z" fill="rgba(255,240,170,.22)"/>`;
+        s += sideCar(40, 178, '#e63946', .85);
+        const refl = t > 4;
+        const px = 300;
+        const lit = refl ? 1 : Math.max(0, Math.min(1, (t - 2.5) / 1.5));
+        s += `<g transform="translate(${px} 160)" opacity="${refl ? 1 : (0.15 + lit * 0.4).toFixed(2)}"><circle cx="0" cy="-14" r="6" fill="#555"/><rect x="-5" y="-8" width="10" height="22" fill="#333"/><rect x="-5" y="14" width="4" height="14" fill="#333"/><rect x="1" y="14" width="4" height="14" fill="#333"/></g>`;
+        if (refl) s += `<circle cx="${px + 6}" cy="166" r="5" fill="#eaffff"/><circle cx="${px + 6}" cy="166" r="${8 + (t * 8 % 6)}" fill="none" stroke="#eaffff" stroke-width="1.5" opacity=".7"/>`;
+        return s;
+      } }
+  ];
+
+  window.KF_G = { route, poly, at, car, walker, bike, junction, signAt, zebra, sideCar, sky, lane };
+  window.KF_CROSS = CROSS;
+  window.KF_crossRenderer = crossRenderer;
+  window.KF_VIDEOS = VIDEOS;
+})();
