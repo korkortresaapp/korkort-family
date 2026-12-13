@@ -45,22 +45,34 @@
     road: '<path d="M22 56 L28 4 H32 L38 56 Z" fill="#5c6b7a"/><path d="M30 8 V16 M30 24 V32 M30 40 V48" stroke="#ffd166" stroke-width="2.5"/>'
   };
   const BADGES = [
-    { id: 'first', ic: 'road', n: T('Första steget', 'Primer paso', 'First step'), d: T('Svara på din första fråga', 'Responde tu primera pregunta', 'Answer your first question'), f: p => KF.totals(p).n + p.jx >= 1 },
-    { id: 'onfire', ic: 'fire', n: T('On Fire', 'On Fire', 'On Fire'), d: T('Plugga 7 olika dagar', 'Estudia 7 días distintos', 'Study on 7 different days'), f: p => p.days.length >= 7 },
-    { id: 'perfect10', ic: 'target', n: T('Perfect 10', 'Perfect 10', 'Perfect 10'), d: T('10 rätt i rad', '10 aciertos seguidos', '10 correct in a row'), f: p => p.bestRun >= 10 },
-    { id: 'signgenius', ic: 'light', n: T('Sign Genius', 'Sign Genius', 'Sign Genius'), d: T('Alla vägmärken rätt minst en gång', 'Acierta todas las señales al menos una vez', 'Get every sign right at least once'), f: p => KF.SIGNQ.every(q => (p.ans[q.id] || [0])[0] > 0) },
+    { id: 'first', pr: p => [Math.min(KF.totals(p).n + p.jx, 1), 1], ic: 'road', n: T('Första steget', 'Primer paso', 'First step'), d: T('Svara på din första fråga', 'Responde tu primera pregunta', 'Answer your first question'), f: p => KF.totals(p).n + p.jx >= 1 },
+    { id: 'onfire', pr: p => [p.days.length, 7], ic: 'fire', n: T('On Fire', 'On Fire', 'On Fire'), d: T('Plugga 7 olika dagar', 'Estudia 7 días distintos', 'Study on 7 different days'), f: p => p.days.length >= 7 },
+    { id: 'perfect10', pr: p => [p.bestRun, 10], ic: 'target', n: T('Perfect 10', 'Perfect 10', 'Perfect 10'), d: T('10 rätt i rad', '10 aciertos seguidos', '10 correct in a row'), f: p => p.bestRun >= 10 },
+    { id: 'signgenius', pr: p => [KF.SIGNQ.filter(q => (p.ans[q.id] || [0])[0] > 0).length, KF.SIGNQ.length], ic: 'light', n: T('Sign Genius', 'Sign Genius', 'Sign Genius'), d: T('Alla vägmärken rätt minst en gång', 'Acierta todas las señales al menos una vez', 'Get every sign right at least once'), f: p => KF.SIGNQ.every(q => (p.ans[q.id] || [0])[0] > 0) },
     { id: 'icequeen', ic: 'snow', n: T('Ice Queen', 'Ice Queen', 'Ice Queen'), d: T('100 % på nivå 6 (vinter)', '100 % en el nivel 6 (invierno)', '100 % on level 6 (winter)'), f: p => (p.best[6] || 0) >= 100 },
-    { id: 'brain', ic: 'bulb', n: T('Brain Power', 'Brain Power', 'Brain Power'), d: T('Rätta 50 fel', 'Corrige 50 errores', 'Fix 50 mistakes'), f: p => p.fixed >= 50 },
+    { id: 'brain', pr: p => [p.fixed, 50], ic: 'bulb', n: T('Brain Power', 'Brain Power', 'Brain Power'), d: T('Rätta 50 fel', 'Corrige 50 errores', 'Fix 50 mistakes'), f: p => p.fixed >= 50 },
     { id: 'champ', ic: 'crown', n: T('Family Champion', 'Family Champion', 'Family Champion'), d: T('Vinn en familjebattle eller Sunday Cup', 'Gana una batalla familiar o la Sunday Cup', 'Win a family battle or the Sunday Cup'), f: p => p.wins >= 1 },
     { id: 'comeback', ic: 'star', n: T('Comeback', 'Comeback', 'Comeback'), d: T('Klara en nivå du missat förut', 'Supera un nivel que antes no pasaste', 'Pass a level you missed before'), f: p => Object.keys(p.failed).some(l => KF.passed(p, +l)) },
-    { id: 'examready', ic: 'medal', n: T('Exam Ready', 'Exam Ready', 'Exam Ready'), d: T('5 godkända provtester', '5 simulacros aprobados', '5 passed mock tests'), f: p => p.exams.filter(e => e.full && e.pass).length >= 5 },
+    { id: 'examready', pr: p => [p.exams.filter(e => e.full && e.pass).length, 5], ic: 'medal', n: T('Exam Ready', 'Exam Ready', 'Exam Ready'), d: T('5 godkända provtester', '5 simulacros aprobados', '5 passed mock tests'), f: p => p.exams.filter(e => e.full && e.pass).length >= 5 },
     { id: 'hero', ic: 'trophy', n: T('Körkort Hero', 'Körkort Hero', 'Körkort Hero'), d: T('Klara det riktiga teoriprovet', 'Aprueba el examen teórico real', 'Pass the real theory test'), f: p => p.real >= 1 },
-    { id: 'junction', ic: 'cross', n: T('Korsningsproffs', 'Pro de los cruces', 'Junction pro'), d: T('20 korsningar rätt', '20 cruces acertados', '20 junctions right'), f: p => p.jx + Object.keys(p.cross).length >= 20 },
+    { id: 'junction', pr: p => [p.jx + Object.keys(p.cross).length, 20], ic: 'cross', n: T('Korsningsproffs', 'Pro de los cruces', 'Junction pro'), d: T('20 korsningar rätt', '20 cruces acertados', '20 junctions right'), f: p => p.jx + Object.keys(p.cross).length >= 20 },
     { id: 'detective', ic: 'eye', n: T('Detektiv', 'Detective', 'Detective'), d: T('Hitta alla fel och faror', 'Encuentra todos los errores y peligros', 'Find every error and danger'), f: p => KF_ERR.every(e => p.err[e.id]) && KF_HAZ.every(h => p.haz[h.id]) },
-    { id: 'parker', ic: 'p', n: T('Parkeringsess', 'As del aparcamiento', 'Parking ace'), d: T('Parkera 3 gånger', 'Aparca 3 veces', 'Park 3 times'), f: p => p.parks >= 3 },
+    { id: 'parker', pr: p => [p.parks, 3], ic: 'p', n: T('Parkeringsess', 'As del aparcamiento', 'Parking ace'), d: T('Parkera 3 gånger', 'Aparca 3 veces', 'Park 3 times'), f: p => p.parks >= 3 },
     { id: 'film', ic: 'film', n: T('Filmfantast', 'Cinéfilo', 'Film fan'), d: T('Se alla filmer', 'Mira todos los vídeos', 'Watch every video'), f: p => KF_VIDEOS.every(v => p.vids[v.id]) }
   ];
-  const badgeSvg = (b, on) => `<svg viewBox="0 0 60 60" aria-hidden="true" style="${on ? '' : 'filter:grayscale(1)'}">${ICONS[b.ic]}</svg>`;
+  // Achievement medal: coloured ring with a shine, the icon on a white face; locked medals are grey with a padlock.
+  const MEDAL = { first: ['#7650e8', '#b39dff'], onfire: ['#ff5f3d', '#ffb347'], perfect10: ['#e63946', '#ff8fa3'], signgenius: ['#1a8a4a', '#7ee0a1'],
+    icequeen: ['#2f9be8', '#9fe3ff'], brain: ['#f2a900', '#ffe08a'], champ: ['#b5179e', '#f28bd8'], comeback: ['#ff8a3d', '#ffd166'],
+    examready: ['#2f76e8', '#8fb8ff'], hero: ['#d4a017', '#fff0a8'], junction: ['#0f9fb5', '#8ff0e0'], detective: ['#5b4bd6', '#c2b8ff'], parker: ['#2f76e8', '#a8d1ff'] };
+  const badgeSvg = (b, on) => {
+    const [c1, c2] = on ? (MEDAL[b.id] || ['#7650e8', '#c8f26c']) : ['#b9b4cc', '#e4e1ee'], g = 'md-' + b.id + (on ? 1 : 0);
+    return `<svg viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs>
+      ${on ? `<path d="M24 58 L16 78 L28 72 L32 80 L38 62Z M56 58 L64 78 L52 72 L48 80 L42 62Z" fill="${c1}" opacity=".85"/>` : ''}
+      <circle cx="40" cy="38" r="34" fill="url(#${g})"/><circle cx="40" cy="38" r="26" fill="#fff"/>
+      <path d="M14 30 A28 28 0 0 1 36 10" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".55"/>
+      <g transform="translate(20 18) scale(.6667)" style="${on ? '' : 'filter:grayscale(1);opacity:.45'}">${ICONS[b.ic]}</g>
+      ${on ? '' : '<circle cx="62" cy="60" r="12" fill="#6b6390"/><rect x="56" y="59" width="12" height="9" rx="2" fill="#fff"/><path d="M58.5 59 V56 A3.5 3.5 0 0 1 65.5 56 V59" stroke="#fff" stroke-width="2.2" fill="none"/>'}</svg>`;
+  };
   KF.badges = () => {
     const p = KF.P(); const got = BADGES.filter(b => !p.badges[b.id] && b.f(p));
     got.forEach(b => p.badges[b.id] = KF.today());
@@ -254,7 +266,7 @@
       ${weak ? `<button class="tip" data-go="${TIPACT[weak.q][0]}" style="width:100%;text-align:start"><svg viewBox="0 0 60 60">${ICONS.bulb}</svg><span><b>${esc(tr(T('Tips för dig', 'Para ti', 'For you')))}:</b> ${esc(tr(T('öva', 'practica', 'practise')))} “${esc(KF_I18N[L()].lvlNames[weak.q - 1])}” ${esc(tr(T('med', 'con', 'with')))} ${esc(tr(TIPACT[weak.q][1]))} (${weak.pc} %)</span></button>` : ''}
       <button class="trail" data-go="road"><span class="trail-h"><b>Road to Körkort</b><span>${esc(tr(T('Se alla', 'Ver todo', 'See all')))} →</span></span>
         <svg viewBox="0 0 360 64" aria-hidden="true"><path d="${path}" fill="none" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>${trail}</svg>
-        <span class="small">${esc(tr(T('Nästa pris', 'Próximo premio', 'Next prize')))}: <b>${esc(tr(VNAME[L1.veh]))}</b>${rw ? ` · 🎁 ${esc(rw)}` : ''}</span></button>
+        <span class="small">${esc(tr(T('Nästa pris', 'Próximo premio', 'Next prize')))}: <b>${esc(tr(VNAME[(VEH.find(v => v.lv > 1 && !KF.passed(p, v.lv)) || { kind: L1.veh }).kind]))}</b>${rw ? ` · 🎁 ${esc(rw)}` : ''}</span></button>
       <h2 class="sec">${esc(tr(T('Vad vill du göra?', '¿Qué te apetece?', 'What do you fancy?')))}</h2>
       <div class="btiles">
         ${btile('signs', 'signs', t('navSigns'), tr(T('Bibliotek med ljud', 'Biblioteca con voz', 'Library with voice')), 'b1')}
@@ -366,7 +378,9 @@
         <h3 style="margin-top:14px">${esc(tr(T('Fälgar', 'Llantas', 'Rims')))}</h3><p class="small">${esc(tr(T(`Låses upp med XP (poäng för varje svar). Du har ${p.xp} XP.`, `Se desbloquean con XP (puntos que ganas al responder). Tienes ${p.xp} XP.`, `Unlocked with XP (points you earn by answering). You have ${p.xp} XP.`)))}</p><div class="row">${['Silver', 'Gold', 'Black'].map((n, i) => `<button class="${p.car.rims === i ? 'pri' : 'ghost'}" data-rim="${i}" ${rimsOk[i] ? '' : 'disabled'}>${n}${rimsOk[i] ? '' : ` · ${[0, 300, 800][i]} XP`}</button>`).join('')}</div>
         <label style="display:block;font-weight:800;margin-top:14px" for="plate">${esc(tr(T('Påhittad registreringsskylt', 'Matrícula ficticia', 'Made-up number plate')))}</label><input id="plate" class="field" maxlength="7" style="max-width:200px;text-transform:uppercase"></div>
       <h2 style="margin-top:22px">${esc(tr(T('Prestationer', 'Logros', 'Achievements')))}</h2>
-      <div class="badges">${BADGES.map(b => `<div class="badge ${p.badges[b.id] ? 'on' : ''}">${badgeSvg(b, !!p.badges[b.id])}<b>${esc(tr(b.n))}</b>${esc(tr(b.d))}</div>`).join('')}</div>
+      <p class="small">${esc(tr(T(`${BADGES.filter(b => p.badges[b.id]).length} av ${BADGES.length} vunna. Det du vunnit förlorar du aldrig.`, `${BADGES.filter(b => p.badges[b.id]).length} de ${BADGES.length} conseguidos. Lo que ganas no se pierde nunca.`, `${BADGES.filter(b => p.badges[b.id]).length} of ${BADGES.length} earned. What you earn is never lost.`)))}</p>
+      <div class="badges">${BADGES.map(b => { const on = !!p.badges[b.id], pr = !on && b.pr ? b.pr(p) : null, cur = pr ? Math.min(pr[0], pr[1]) : 0;
+        return `<div class="badge ${on ? 'on' : ''}">${badgeSvg(b, on)}<b>${esc(tr(b.n))}</b><span>${esc(tr(b.d))}</span>${pr && pr[1] > 1 ? `<div class="bar mini" aria-label="${cur}/${pr[1]}"><i style="width:${Math.round(100 * cur / pr[1])}%"></i></div><span class="small">${cur} / ${pr[1]}</span>` : ''}</div>`; }).join('')}</div>
       ${p.real ? '' : `<button class="ghost" id="me-real" style="margin-top:10px">${esc(tr(T('Jag klarade det riktiga teoriprovet!', '¡Aprobé el examen teórico real!', 'I passed the real theory test!')))}</button>`}
       <h2 style="margin-top:22px">${esc(tr(T('Färgtema', 'Paleta de colores', 'Colour theme')))}</h2>
       <div class="pals">${Object.entries(KF.PALS).map(([k, v]) => `<button class="pal" data-pal="${k}" aria-pressed="${p.pal === k}"><span>${v.c.map(c => `<i style="background:${c};border:1px solid rgba(0,0,0,.08)"></i>`).join('')}</span>${esc(v.n)}</button>`).join('')}</div>
