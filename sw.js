@@ -1,5 +1,5 @@
 // Körkort Family: funciona sin conexión. Cambia VERSION cada vez que publiques cambios, y el mismo número en los ?v= de index.html.
-const VERSION = 'kf-pwa-28';
+const VERSION = 'kf-pwa-29';
 const FILES = ['./', 'index.html', 'privacy.html', 'styles.css', 'fonts.css', 'fonts/fredoka-latin.woff2', 'fonts/fredoka-latin-ext.woff2', 'fonts/nunito-latin.woff2', 'fonts/nunito-latin-ext.woff2', 'i18n.js', 'signs.js', 'signs-b3.js', 'signs-b7.js', 'questions.js', 'questions-b1.js', 'questions-b2.js', 'questions-b3.js', 'questions-b4.js', 'questions-b5.js', 'questions-b6.js', 'questions-b7.js', 'questions-b8.js', 'areas.js', 'theory.js', 'scenes.js', 'scenes2.js',
   'firebase-config.js', 'core.js', 'home.js', 'learn.js', 'play.js', 'family.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/logo-mark.png', 'icons/logo-full.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

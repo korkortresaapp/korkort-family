@@ -359,6 +359,7 @@
   // Per area: share of answered questions whose latest answer was right; overall = mean of the 5 areas.
   const KF_AREAS_N = { fm: T('Fordon och manövrering', 'Vehículo y maniobras', 'Vehicle and handling'), mi: T('Miljö', 'Medio ambiente', 'Environment'), ts: T('Trafiksäkerhet', 'Seguridad vial', 'Road safety'), tr: T('Trafikregler', 'Normas de tráfico', 'Traffic rules'), pf: T('Personliga förutsättningar', 'Factores personales', 'Personal factors') };
   KF.AREAS_N = KF_AREAS_N;
+  KF.readiness = (p) => readiness(p);
   function readiness(p) {
     const by = { fm: [0, 0], mi: [0, 0], ts: [0, 0], tr: [0, 0], pf: [0, 0] }; let n = 0;
     Object.entries(p.ans).forEach(([id, a]) => { const q = KF.QBY[id]; if (!q) return; const ar = q.ar || 'tr'; if (!by[ar]) return; n++; by[ar][0]++; if (a[2] === 1) by[ar][1]++; });
