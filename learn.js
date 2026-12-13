@@ -12,6 +12,7 @@
         ${tile('cross', 'cross', t('navCross'), tr(T('Animerat + oändlig träning', 'Animados + entrenador infinito', 'Animated + endless trainer')))}
         ${tile('video', 'play', t('navVideo'), tr(T('6 animerade filmer', '6 vídeos animados', '6 animated videos')))}
         ${tile('theory', 'exam', tr(T('Teori på 2 min', 'Teoría en 2 min', 'Theory in 2 min')), tr(T('5 områden, med bilder', '5 áreas, ilustradas', '5 areas, illustrated')))}
+        ${tile('photos', 'photo', tr(T('Riktiga bilder', 'Fotos reales', 'Real photos')), tr(T('Riktiga trafiksituationer', 'Situaciones de tráfico reales', 'Real traffic situations')))}
         ${tile('lab', 'lab', tr(T('Labbet', 'Laboratorio', 'Driving lab')), tr(T('Stoppsträcka och avstånd', 'Frenado y distancia', 'Stopping and gaps')))}
         ${tile('tutor', 'ear', tr(T('Röstcoach', 'Tutor por voz', 'Voice tutor')), tr(T('Lyssna som passagerare', 'Escucha como pasajero', 'Listen as a passenger')))}
         <button class="tile" id="weak"><svg viewBox="0 0 60 60" style="width:34px;height:34px">${'<path d="M30 6 Q48 6 48 24 Q48 34 38 40 V46 H22 V40 Q12 34 12 24 Q12 6 30 6Z" fill="currentColor"/>'}</svg><span>${esc(t('practiceWeak'))}<br><small>${esc(KF.dueIds(P()).length ? tr(T(`${KF.dueIds(P()).length} att repetera i dag`, `${KF.dueIds(P()).length} para repasar hoy`, `${KF.dueIds(P()).length} to review today`)) : tr(T('Anpassat efter dig', 'Adaptado a ti', 'Adapted to you')))}</small></span></button>
@@ -23,6 +24,18 @@
       if (!weak.length) return KF.toast(t('noWeak'));
       KF.startQuiz({ title: t('practiceWeak'), items: KF.shuffle(weak).map(KF.item), back: 'learn' });
     };
+  };
+
+  // ---------------- real photos ----------------
+  // Photo questions follow the same level unlocking as everything else; locked ones are counted, not shown.
+  V.photos = () => {
+    const all = KF_QUESTIONS.filter(q => q.ph), open = new Set(KF.openIds(P())), ok = all.filter(q => open.has(q.id));
+    if (!ok.length) {
+      let lv = 2; while (lv < 10 && !all.some(q => KF.openUpTo(lv).includes(q.id))) lv++;
+      KF.toast(tr(T(`De första bilderna låses upp på nivå ${lv}.`, `Las primeras fotos se desbloquean en el nivel ${lv}.`, `The first photos unlock at level ${lv}.`))); location.hash = 'learn'; return;
+    }
+    const left = all.length - ok.length;
+    KF.startQuiz({ title: tr(T('Riktiga bilder', 'Fotos reales', 'Real photos')) + (left ? ` · ${ok.length}/${all.length}` : ''), items: KF.shuffle(ok.map(q => q.id)).slice(0, 10).map(KF.item), back: 'learn' });
   };
 
   // ---------------- sign library ----------------
