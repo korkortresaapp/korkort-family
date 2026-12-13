@@ -1,0 +1,43 @@
+// Körkort Family – official knowledge-test area of each question (Trafikverket, B: the test covers
+// fordonskännedom/manövrering (fm), miljö (mi), trafiksäkerhet (ts), trafikregler (tr) and personliga förutsättningar (pf)).
+// ad = licence/test administration, outside the five areas. Signs (s_..) and generated junctions count as tr.
+// Classified by ChatGPT, reviewed by Claude: docs/chatgpt-audit/areas.csv on branch chatgpt-audit (Dec 2026).
+// A question's main aim decides its area, not its game level. Add every new question id here.
+(function () {
+  const AREAS = {
+    tr: 'q5 q8 q9 q10 q11 q12 q14 q15 q16 q17 q18 q19 q20 q21 q22 q23' +
+      ' q24 q25 q26 q27 q28 q29 q30 q31 q32 q33 q34 q37 q41 q42 q43 q44' +
+      ' q45 q46 q48 q49 q50 q51 q52 q53 q54 q55 q56 q57 q58 q59 q60 q62' +
+      ' q74 q75 b1_20 b1_21 b1_41 b1_42 b1_44 b1_45 b1_47 b1_48 b1_49 b1_50 b1_56 b1_57 b1_60 b1_63' +
+      ' b1_64 b1_65 b1_67 b1_68 b1_69 b1_70 b1_73 b1_74 b1_75 b1_76 b1_77 b1_78 b1_79 b1_80 b2_01 b2_02' +
+      ' b2_03 b2_04 b2_05 b2_06 b2_07 b2_08 b2_09 b2_10 b2_11 b2_12 b2_13 b2_14 b2_15 b2_16 b2_17 b2_18' +
+      ' b2_19 b2_20 b2_21 b2_22 b2_23 b2_24 b2_25 b2_26 b2_27 b2_28 b2_29 b2_30 b2_31 b2_32 b2_33 b2_34' +
+      ' b2_35 b2_36 b2_37 b2_38 b2_39 b2_40 b2_41 b2_42 b2_43 b2_44 b2_45 b2_46 b2_47 b2_48 b2_49 b2_50' +
+      ' b2_51 b2_52 b2_53 b2_54 b2_62 b2_63 b2_65 b3_01 b3_02 b3_03 b3_04 b3_05 b3_06 b3_07 b3_08 b3_09' +
+      ' b3_10 b3_11 b3_12 b3_13 b3_14 b3_15 b3_16 b3_17 b3_18 b3_19 b4_01 b4_02 b4_03 b4_04 b4_05 b4_06' +
+      ' b4_07 b4_08 b4_09 b4_11 b4_12 b4_13 b4_14 b4_15 b4_16 b4_17 b4_18 b4_19 b4_20 b4_21 b4_22 b4_30' +
+      ' b4_42 b5_01 b5_02 b5_03 b5_04 b5_05 b5_06 b5_07 b5_08 b5_09 b5_10 b5_11 b5_12 b5_13 b5_14 b5_15' +
+      ' b5_16 b5_17 b5_18 b5_19 b5_20 b5_21 b5_22 b5_23 b5_24 b5_25 b5_26 b5_27 b5_28 b5_30 b5_31 b5_32' +
+      ' b5_33 b5_35 b6_14 b6_32 b7_01 b7_02 b7_04 b7_05 b7_06 b7_07 b7_08 b7_09 b7_10 b7_11 b7_12 b7_16' +
+      ' b7_17 b7_24',
+    ts: 'q13 q35 q36 q38 q39 q40 q47 q63 q64 q70 q71 q72 q73 q76 q80 b1_08' +
+      ' b1_19 b1_36 b1_37 b1_38 b1_39 b1_40 b1_43 b1_46 b1_51 b1_52 b1_53 b1_59 b1_61 b1_62 b2_55 b2_56' +
+      ' b2_57 b2_58 b3_20 b3_21 b3_22 b3_23 b3_24 b3_25 b3_26 b3_27 b3_28 b3_29 b3_30 b3_31 b3_32 b3_33' +
+      ' b3_34 b3_35 b3_36 b3_37 b3_38 b3_39 b3_40 b3_42 b3_43 b3_44 b3_45 b4_10 b4_23 b4_24 b4_25 b4_26' +
+      ' b4_27 b4_28 b4_29 b4_31 b4_32 b4_33 b4_39 b5_34 b5_37 b5_39 b5_40 b5_41 b5_43 b5_44 b5_46 b6_06' +
+      ' b6_09 b6_10 b6_23 b6_24 b6_25 b6_26 b6_27 b6_28 b6_29 b6_30 b6_31 b6_33 b6_34 b7_03 b7_13 b7_14' +
+      ' b7_15 b7_18 b7_22 b7_25',
+    fm: 'q61 b1_05 b1_22 b1_23 b1_24 b1_25 b1_26 b1_27 b1_54 b1_55 b1_58 b1_66 b1_71 b1_72 b4_34 b4_35' +
+      ' b4_36 b5_42 b5_45 b6_05 b6_07 b6_08 b6_11 b6_12 b6_13 b6_15 b7_19 b7_23',
+    mi: 'q77 q78 q79 b1_28 b1_29 b1_30 b1_31 b1_32 b1_33 b1_34 b1_35 b4_37 b4_38 b4_40 b6_35 b6_36' +
+      ' b6_37',
+    pf: 'q6 q65 q66 q67 q68 q69 b1_01 b1_02 b1_03 b1_04 b1_06 b1_07 b1_10 b1_11 b1_12 b1_13' +
+      ' b1_14 b1_15 b1_16 b1_17 b1_18 b3_41 b5_36 b5_38 b6_16 b6_17 b6_18 b6_19 b6_20 b6_21 b6_22 b7_20' +
+      ' b7_21',
+    ad: 'q1 q2 q3 q4 q7 b1_09 b2_59 b2_60 b2_61 b2_64 b4_41 b5_47 b5_48 b6_01 b6_02 b6_03' +
+      ' b6_04',
+  };
+  const by = {}; Object.entries(AREAS).forEach(([a, s]) => s.split(' ').forEach(id => by[id] = a));
+  window.KF_QUESTIONS.forEach(q => q.ar = by[q.id] || 'tr');
+  window.KF_AREAS = ['fm', 'mi', 'ts', 'tr', 'pf'];
+})();
