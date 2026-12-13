@@ -290,3 +290,7 @@ button.talking{animation:ping 1s ease-out infinite;outline:3px solid var(--pri);
 .thpts li::before { content: counter(th); grid-row: span 2; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--t1), var(--t2)); }
 .thpts li span { font-weight: 600; line-height: 1.4; }
 .thpts li small { opacity: .75; font-size: .78em; margin-top: 2px; }
+/* beta: link-style button and button-looking links */
+.linkbtn { background: none; min-height: 0; padding: 0; border-radius: 0; font-weight: 700; text-decoration: underline; color: var(--pri); font-size: inherit; }
+a.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border-radius: 16px; font-weight: 800; text-decoration: none; color: inherit; background: var(--t1); }
+a.btn.ghost { background: transparent; border: 2px solid var(--line); }

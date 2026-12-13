@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Körkort Family – Privacidad · Integritet · Privacy</title>
+<link rel="icon" type="image/png" href="icons/icon-192.png?v=3">
+<link rel="stylesheet" href="fonts.css">
+<style>
+  :root { --pri: #7650e8; --ink: #241a4d; --soft: #f4f1ff; --line: #e2dcfb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Nunito, system-ui, sans-serif; color: var(--ink); background: var(--soft); line-height: 1.55; }
+  main { max-width: 720px; margin: 0 auto; padding: 20px 18px 60px; }
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  header img { width: 44px; height: 44px; border-radius: 12px; }
+  h1, h2 { font-family: Fredoka, Nunito, sans-serif; line-height: 1.2; }
+  h1 { font-size: 1.6rem; margin: 0; }
+  h2 { font-size: 1.15rem; margin: 22px 0 6px; }
+  nav { display: flex; gap: 8px; margin: 16px 0; flex-wrap: wrap; }
+  nav a, .back { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: 22px; background: #fff; border: 2px solid var(--line); color: var(--ink); font-weight: 800; text-decoration: none; }
+  nav a[aria-current] { background: var(--pri); border-color: var(--pri); color: #fff; }
+  section { background: #fff; border-radius: 22px; padding: 6px 20px 18px; box-shadow: 0 6px 24px -14px rgba(60, 30, 140, .35); }
+  section[hidden] { display: none; }
+  .note { background: #fff6d8; border-radius: 14px; padding: 10px 14px; font-weight: 700; }
+  ul { padding-left: 1.2em; } li { margin: 4px 0; }
+  a { color: var(--pri); }
+  .small { font-size: .88em; opacity: .8; }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="icons/logo-mark.png" alt=""><h1>Körkort Family</h1></header>
+  <nav><a href="#es" data-l="es">Español</a><a href="#sv" data-l="sv">Svenska</a><a href="#en" data-l="en">English</a></nav>
+
+  <section id="es" lang="es">
+    <h2>Privacidad y condiciones</h2>
+    <p class="note">Körkort Family es una app de práctica independiente. No es material oficial de Trafikverket ni de Transportstyrelsen, y no está vinculada a ellos. Las normas pueden cambiar: consulta siempre las fuentes oficiales.</p>
+    <p class="small">Versión beta. Última actualización: 13 de diciembre de 2026.</p>
+
+    <h2>Qué datos se guardan y dónde</h2>
+    <ul>
+      <li><b>En tu teléfono</b> (memoria del navegador): perfiles (nombre o apodo, emoji, color, idioma), progreso, premios y el PIN de padres. Si no conectas una familia, nada de esto sale del teléfono.</li>
+      <li><b>Si conectas la familia</b>: una copia de esos mismos datos se guarda en Google Firebase (base de datos Firestore, región europe-north1, Finlandia, dentro de la UE), bajo vuestro código familiar de 16 caracteres. Quien tenga el código puede ver y cambiar esos datos: compártelo solo con tu familia.</li>
+      <li><b>Inicio de sesión anónimo</b>: Firebase da a cada dispositivo un identificador aleatorio. No pedimos email, teléfono ni nombre real. Te recomendamos usar apodos.</li>
+      <li><b>Estadísticas anónimas</b>: una vez al día, cada dispositivo suma 1 al contador de ese día (y 1 al total de instalaciones la primera vez). Solo se guardan esos números; no se guarda quién ni qué dispositivo. Puedes desactivarlo en <i>Yo › Beta</i>.</li>
+      <li><b>Opiniones e informes de errores</b>: el texto que escribas, el tipo de mensaje, el idioma, la versión de la app y, si reportas una pregunta, su número. No escribas datos personales.</li>
+    </ul>
+
+    <h2>Para qué</h2>
+    <p>Solo para que la app funcione (sincronizar el progreso entre los teléfonos de la familia) y para mejorarla durante la beta. No hay publicidad, no vendemos datos y no se comparten con nadie más.</p>
+
+    <h2>Proveedores técnicos</h2>
+    <ul>
+      <li><b>GitHub Pages</b> aloja la app. Como cualquier servidor web, puede registrar datos técnicos de la conexión, como la dirección IP.</li>
+      <li><b>Google Firebase</b> guarda los datos de la familia, las estadísticas y las opiniones, y la app descarga sus bibliotecas de gstatic.com.</li>
+      <li>Las fuentes tipográficas se sirven desde la propia app; no se cargan desde Google Fonts.</li>
+    </ul>
+
+    <h2>Menores</h2>
+    <p>La app está pensada para familias. Si quien la usa tiene menos de 13 años, debe configurarla su madre, padre o tutor.</p>
+
+    <h2>Cuánto tiempo</h2>
+    <p>Los datos de la familia en la nube se conservan hasta que los borres. Las opiniones se conservan como máximo hasta el final de la beta y, en todo caso, no más de 12 meses. Los contadores son solo números agregados.</p>
+
+    <h2>Tus derechos y cómo borrar datos</h2>
+    <ul>
+      <li><b>Ver y copiar</b> tus datos: <i>Yo › Copia de seguridad</i>.</li>
+      <li><b>Corregir</b>: <i>Yo › Editar</i>.</li>
+      <li><b>Borrar</b> el progreso de un perfil: <i>Yo › Empezar de cero</i>.</li>
+      <li><b>Borrar los datos de la familia en la nube</b>: <i>Yo › Teléfonos de la familia › Borrar los datos de la familia en la nube</i>. Desconecta también los demás teléfonos.</li>
+      <li><b>Borrar todo lo del teléfono</b>: elimina la app o los datos del sitio en el navegador.</li>
+      <li><b>No enviar estadísticas</b>: desactívalo en <i>Yo › Beta</i>.</li>
+    </ul>
+    <p>Para cualquier consulta, usa <i>Enviar opinión</i> en la app. Si crees que tus datos no se tratan bien, puedes reclamar ante la autoridad sueca de protección de datos, <a href="https://www.imy.se/" target="_blank" rel="noopener">IMY</a>.</p>
+  </section>
+
+  <section id="sv" lang="sv" hidden>
+    <h2>Integritet och villkor</h2>
+    <p class="note">Körkort Family är en fristående övningsapp. Den är inte officiellt material från Trafikverket eller Transportstyrelsen och har ingen koppling till dem. Regler kan ändras: kontrollera alltid de officiella källorna.</p>
+    <p class="small">Betaversion. Senast uppdaterad: 13 december 2026.</p>
+
+    <h2>Vilka uppgifter sparas och var</h2>
+    <ul>
+      <li><b>I din telefon</b> (webbläsarens minne): profiler (namn eller smeknamn, emoji, färg, språk), framsteg, priser och föräldra-PIN. Om du inte kopplar ihop en familj lämnar inget av detta telefonen.</li>
+      <li><b>Om du kopplar ihop familjen</b>: en kopia av samma uppgifter sparas i Google Firebase (databasen Firestore, region europe-north1, Finland, inom EU) under er familjekod på 16 tecken. Den som har koden kan se och ändra uppgifterna: dela den bara med familjen.</li>
+      <li><b>Anonym inloggning</b>: Firebase ger varje enhet ett slumpmässigt id. Vi frågar inte efter e-post, telefonnummer eller riktigt namn. Använd gärna smeknamn.</li>
+      <li><b>Anonym statistik</b>: en gång om dagen lägger varje enhet till 1 i dagens räknare (och 1 i totalen för installationer första gången). Bara siffrorna sparas, inte vem eller vilken enhet. Du kan stänga av det under <i>Jag › Beta</i>.</li>
+      <li><b>Åsikter och felrapporter</b>: texten du skriver, typ av meddelande, språk, appens version och, om du rapporterar en fråga, dess nummer. Skriv inga personuppgifter.</li>
+    </ul>
+
+    <h2>Varför</h2>
+    <p>Bara för att appen ska fungera (synka framsteg mellan familjens telefoner) och för att förbättra den under betan. Ingen reklam, vi säljer inga uppgifter och delar dem inte med någon annan.</p>
+
+    <h2>Tekniska leverantörer</h2>
+    <ul>
+      <li><b>GitHub Pages</b> är värd för appen. Som alla webbservrar kan den logga tekniska uppgifter om anslutningen, till exempel IP-adress.</li>
+      <li><b>Google Firebase</b> lagrar familjens data, statistiken och åsikterna, och appen laddar dess bibliotek från gstatic.com.</li>
+      <li>Typsnitten levereras av appen själv, inte från Google Fonts.</li>
+    </ul>
+
+    <h2>Barn</h2>
+    <p>Appen är gjord för familjer. Är användaren under 13 år ska en förälder eller vårdnadshavare ställa in den.</p>
+
+    <h2>Hur länge</h2>
+    <p>Familjens data i molnet sparas tills du raderar dem. Åsikter sparas längst till betans slut och aldrig mer än 12 månader. Räknarna är bara sammanräknade siffror.</p>
+
+    <h2>Dina rättigheter och hur du raderar</h2>
+    <ul>
+      <li><b>Se och kopiera</b> dina uppgifter: <i>Jag › Säkerhetskopia</i>.</li>
+      <li><b>Rätta</b>: <i>Jag › Ändra</i>.</li>
+      <li><b>Radera</b> en profils framsteg: <i>Jag › Börja om från noll</i>.</li>
+      <li><b>Radera familjens data i molnet</b>: <i>Jag › Familjens telefoner › Radera familjens data i molnet</i>. Koppla bort de andra telefonerna också.</li>
+      <li><b>Radera allt i telefonen</b>: ta bort appen eller webbplatsens data i webbläsaren.</li>
+      <li><b>Ingen statistik</b>: stäng av under <i>Jag › Beta</i>.</li>
+    </ul>
+    <p>Frågor? Använd <i>Skicka åsikt</i> i appen. Om du anser att dina uppgifter inte hanteras rätt kan du klaga hos <a href="https://www.imy.se/" target="_blank" rel="noopener">Integritetsskyddsmyndigheten (IMY)</a>.</p>
+  </section>
+
+  <section id="en" lang="en" hidden>
+    <h2>Privacy and terms</h2>
+    <p class="note">Körkort Family is an independent practice app. It is not official material from Trafikverket or Transportstyrelsen and has no link to them. Rules can change: always check the official sources.</p>
+    <p class="small">Beta version. Last updated: 13 December 2026.</p>
+
+    <h2>What is stored and where</h2>
+    <ul>
+      <li><b>On your phone</b> (browser storage): profiles (name or nickname, emoji, colour, language), progress, prizes and the parent PIN. If you do not link a family, none of this leaves the phone.</li>
+      <li><b>If you link the family</b>: a copy of the same data is stored in Google Firebase (Firestore database, region europe-north1, Finland, inside the EU) under your 16-character family code. Anyone with the code can see and change it: share it with your family only.</li>
+      <li><b>Anonymous sign-in</b>: Firebase gives each device a random id. We do not ask for an email, phone number or real name. Nicknames are recommended.</li>
+      <li><b>Anonymous statistics</b>: once a day each device adds 1 to that day's counter (and 1 to the install total the first time). Only the numbers are stored, not who or which device. You can switch it off under <i>Me › Beta</i>.</li>
+      <li><b>Feedback and error reports</b>: the text you write, the type of message, the language, the app version and, when you report a question, its number. Do not write personal details.</li>
+    </ul>
+
+    <h2>Why</h2>
+    <p>Only to make the app work (syncing progress between the family's phones) and to improve it during the beta. No ads; we do not sell data or share it with anyone else.</p>
+
+    <h2>Technical providers</h2>
+    <ul>
+      <li><b>GitHub Pages</b> hosts the app. Like any web server it may log technical connection data, such as the IP address.</li>
+      <li><b>Google Firebase</b> stores the family data, statistics and feedback, and the app loads its libraries from gstatic.com.</li>
+      <li>Fonts are served by the app itself, not from Google Fonts.</li>
+    </ul>
+
+    <h2>Children</h2>
+    <p>The app is made for families. If the user is under 13, a parent or guardian should set it up.</p>
+
+    <h2>How long</h2>
+    <p>Family data in the cloud is kept until you delete it. Feedback is kept at most until the end of the beta and never longer than 12 months. Counters are aggregate numbers only.</p>
+
+    <h2>Your rights and how to delete</h2>
+    <ul>
+      <li><b>See and copy</b> your data: <i>Me › Backup</i>.</li>
+      <li><b>Correct</b>: <i>Me › Edit</i>.</li>
+      <li><b>Delete</b> a profile's progress: <i>Me › Start from zero</i>.</li>
+      <li><b>Delete the family data in the cloud</b>: <i>Me › Family phones › Delete the family data in the cloud</i>. Unlink the other phones too.</li>
+      <li><b>Delete everything on the phone</b>: remove the app or the site data in the browser.</li>
+      <li><b>No statistics</b>: switch off under <i>Me › Beta</i>.</li>
+    </ul>
+    <p>Questions? Use <i>Send feedback</i> in the app. If you think your data is not handled correctly, you can complain to the Swedish data protection authority, <a href="https://www.imy.se/" target="_blank" rel="noopener">IMY</a>.</p>
+  </section>
+
+  <p style="margin-top:18px"><a class="back" href="./#me">← Körkort Family</a></p>
+</main>
+<script>
+  // Show the language from the link (#sv/#es/#en), else the browser language.
+  function show() {
+    var l = (location.hash || '').slice(1);
+    if (['sv', 'es', 'en'].indexOf(l) < 0) { var n = (navigator.language || 'es').slice(0, 2); l = ['sv', 'es', 'en'].indexOf(n) >= 0 ? n : 'es'; }
+    ['sv', 'es', 'en'].forEach(function (k) { document.getElementById(k).hidden = k !== l; var a = document.querySelector('nav a[data-l="' + k + '"]'); if (k === l) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.documentElement.lang = l;
+  }
+  window.addEventListener('hashchange', show); show();
+</script>
+</body>
+</html>
