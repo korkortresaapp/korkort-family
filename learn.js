@@ -13,12 +13,14 @@
         ${tile('video', 'play', t('navVideo'), tr(T('6 animerade filmer', '6 vídeos animados', '6 animated videos')))}
         ${tile('lab', 'lab', tr(T('Labbet', 'Laboratorio', 'Driving lab')), tr(T('Stoppsträcka och avstånd', 'Frenado y distancia', 'Stopping and gaps')))}
         ${tile('tutor', 'ear', tr(T('Röstcoach', 'Tutor por voz', 'Voice tutor')), tr(T('Lyssna som passagerare', 'Escucha como pasajero', 'Listen as a passenger')))}
-        <button class="tile" id="weak"><svg viewBox="0 0 60 60" style="width:34px;height:34px">${'<path d="M30 6 Q48 6 48 24 Q48 34 38 40 V46 H22 V40 Q12 34 12 24 Q12 6 30 6Z" fill="currentColor"/>'}</svg><span>${esc(t('practiceWeak'))}<br><small>${esc(tr(T('Anpassat efter dig', 'Adaptado a ti', 'Adapted to you')))}</small></span></button>
+        <button class="tile" id="weak"><svg viewBox="0 0 60 60" style="width:34px;height:34px">${'<path d="M30 6 Q48 6 48 24 Q48 34 38 40 V46 H22 V40 Q12 34 12 24 Q12 6 30 6Z" fill="currentColor"/>'}</svg><span>${esc(t('practiceWeak'))}<br><small>${esc(KF.dueIds(P()).length ? tr(T(`${KF.dueIds(P()).length} att repetera i dag`, `${KF.dueIds(P()).length} para repasar hoy`, `${KF.dueIds(P()).length} to review today`)) : tr(T('Anpassat efter dig', 'Adaptado a ti', 'Adapted to you')))}</small></span></button>
       </div></div>`;
     $('#weak').onclick = () => {
-      const p = P(); const weak = Object.entries(p.ans).filter(([id, a]) => KF.QBY[id] && (a[2] === 0 || a[1] > a[0])).map(([id]) => id);
+      // Spaced review first (most urgent 10), otherwise the questions still answered wrong more often than right.
+      const p = P(), due = KF.dueIds(p).slice(0, 10);
+      const weak = due.length ? due : KF.shuffle(Object.entries(p.ans).filter(([id, a]) => KF.QBY[id] && (a[2] === 0 || a[1] > a[0])).map(([id]) => id)).slice(0, 10);
       if (!weak.length) return KF.toast(t('noWeak'));
-      KF.startQuiz({ title: t('practiceWeak'), items: KF.shuffle(weak).slice(0, 10).map(KF.item), back: 'learn' });
+      KF.startQuiz({ title: t('practiceWeak'), items: KF.shuffle(weak).map(KF.item), back: 'learn' });
     };
   };
 

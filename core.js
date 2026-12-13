@@ -65,7 +65,11 @@ window.KF = (() => {
     ['xp', 'signOk', 'bestRun', 'fixed', 'jx', 'parks', 'wins', 'real'].forEach(k => r[k] = Math.max(a[k] || 0, b[k] || 0));
     const maxMap = (k) => { r[k] = {}; for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) r[k][x] = Math.max((a[k] || {})[x] || 0, (b[k] || {})[x] || 0); };
     ['best', 'failed', 'daily', 'week', 'err', 'haz', 'vids', 'cross'].forEach(maxMap);
-    r.ans = {}; for (const k of new Set([...Object.keys(a.ans || {}), ...Object.keys(b.ans || {})])) { const x = (a.ans || {})[k], y = (b.ans || {})[k]; r.ans[k] = !x ? y : !y ? x : (x[0] + x[1] >= y[0] + y[1] ? x : y); }
+    r.ans = {}; for (const k of new Set([...Object.keys(a.ans || {}), ...Object.keys(b.ans || {})])) { const x = (a.ans || {})[k], y = (b.ans || {})[k]; if (!x || !y) { r.ans[k] = x || y; continue; }
+      // Counters come from the copy with more answers; the review schedule from the latest answer,
+      // so a wrong answer on another phone brings the question back sooner.
+      const c = x[0] + x[1] >= y[0] + y[1] ? x : y, s = (y[5] || 0) > (x[5] || 0) ? y : x;
+      r.ans[k] = [c[0], c[1], ...s.slice(2)]; }
     const ex = {}; [...(a.exams || []), ...(b.exams || [])].forEach(e => ex[e.d] = e); r.exams = Object.values(ex).sort((x, y) => x.d - y.d).slice(-60);
     r.badges = Object.assign({}, b.badges, a.badges);
     r.days = [...new Set([...(a.days || []), ...(b.days || [])])].sort().slice(-400);
@@ -219,11 +223,23 @@ window.KF = (() => {
     LANGS.forEach(l => v[l] = { q: KF_I18N[l].whoFirst, opts: first === 'A' ? [o[l][0], o[l][1], o[l][2]] : [o[l][1], o[l][0], o[l][2]], ex: sc.ex[l] });
     return { id: 'jx', q: { src: sc.src, scene: sc, lv: 3 }, v, order: shuffle([0, 1, 2]), pick: null };
   }
+  const SR_DAYS = [1, 3, 7, 21];
+  // Questions due for review, most urgent first. Answers saved before spaced review existed have no date:
+  // the ones still weak come first, the rest count as due (after anything overdue) so they get scheduled.
+  function dueIds(p) {
+    const now = Date.now(), weak = (a) => a[2] === 0 || a[1] > a[0];
+    const key = (a) => a[4] != null ? a[4] : weak(a) ? 0 : now;
+    return Object.entries(p.ans).filter(([id, a]) => QBY[id] && key(a) <= now).sort((x, y) => key(x[1]) - key(y[1]) || weak(y[1]) - weak(x[1])).map(([id]) => id);
+  }
   function record(id, ok) {
     const p = P(); if (id === 'jx') { if (ok) p.jx++; } else {
       const a = p.ans[id] || [0, 0, 1];
       if (ok && a[1] > 0 && a[2] === 0) p.fixed++;
-      ok ? a[0]++ : a[1]++; a[2] = ok ? 1 : 0; p.ans[id] = a;
+      ok ? a[0]++ : a[1]++; a[2] = ok ? 1 : 0;
+      // Spaced review: a[3] = box 0..4, a[4] = next review (ms), a[5] = time of this answer.
+      // Right moves up one box (1, 3, 7, 21 days); wrong goes back to box 0 and is due again now.
+      const now = Date.now(); a[3] = ok ? Math.min((a[3] || 0) + 1, 4) : 0; a[4] = ok ? now + SR_DAYS[a[3] - 1] * 864e5 : now; a[5] = now;
+      p.ans[id] = a;
     }
     p.run = ok ? p.run + 1 : 0; p.bestRun = Math.max(p.bestRun, p.run);
     if (ok) addWeek(1);
@@ -381,6 +397,6 @@ window.KF = (() => {
   }
 
   return { merge, resetProfile, EMO, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf,
-    QBY, SIGNQ, openUpTo, openIds, item, jxItem, record, markDay, addWeek, addXp, totals, accLv, toast, modal, speak, hush, avatar, srcLink, signImg, star, startQuiz, optList, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
+    QBY, SIGNQ, dueIds, openUpTo, openIds, item, jxItem, record, markDay, addWeek, addXp, totals, accLv, toast, modal, speak, hush, avatar, srcLink, signImg, star, startQuiz, optList, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
     get quiz() { return quiz; }, set quiz(q) { quiz = q; }, get route() { return route; } };
 })();

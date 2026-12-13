@@ -29,7 +29,7 @@ header{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(8px + 
 .langs{display:flex;background:var(--t1);border-radius:12px;padding:3px}
 .langs button{min-height:36px;min-width:40px;padding:4px 8px;background:transparent;border-radius:9px;font-size:14px}
 .langs button[aria-pressed=true]{background:var(--pri);color:var(--on-pri)}
-.chip{display:flex;align-items:center;gap:6px;background:var(--t1);padding:4px 10px 4px 4px;border-radius:22px;min-height:40px;max-width:44vw}
+.chip{display:flex;align-items:center;gap:6px;background:var(--t1);padding:4px 10px 4px 4px;border-radius:22px;min-height:44px;max-width:44vw}
 .chip span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;flex:none;font-family:Fredoka,sans-serif}
 /* bottom nav */
@@ -119,13 +119,13 @@ input[type=range]{width:100%;accent-color:var(--pri);height:44px}
 .big{font-family:Fredoka,sans-serif;font-size:44px;font-weight:600;color:var(--pri);line-height:1.05}
 .lvcard .big{color:inherit;font-size:30px}
 .seg{display:flex;background:var(--t1);border-radius:16px;padding:4px;gap:4px}
-.seg button{flex:1;background:transparent;min-height:40px}
+.seg button{flex:1;background:transparent;min-height:44px}
 .seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 /* exam */
 .timer{font-family:Fredoka,sans-serif;font-size:22px;background:var(--pri);color:var(--on-pri);border-radius:12px;padding:4px 12px}
 .timer.low{background:var(--bad)}
-.ovgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
-.ovgrid button{min-height:40px;padding:0;border-radius:10px;font-size:14px;border:2px solid var(--line);background:var(--card)}
+.ovgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.ovgrid button{min-height:44px;padding:0;border-radius:10px;font-size:14px;border:2px solid var(--line);background:var(--card)}
 .ovgrid button.a{background:var(--t1);border-color:var(--pri)}
 .ovgrid button.f{border-color:var(--bad)}
 .ovgrid button.cur{outline:3px solid var(--acc)}
