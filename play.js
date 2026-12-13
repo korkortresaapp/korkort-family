@@ -212,7 +212,7 @@
   V.exam = () => {
     const lang = L(); clearInterval(tick);
     if (!exam) {
-      const fullOk = KF.unlocked(P(), 9), nOpen = KF.openIds(P()).length, nAll = Object.keys(KF.QBY).length;
+      const fullOk = KF.unlocked(P(), 9) || KF.free(P()), nOpen = KF.openIds(P()).length, nAll = Object.keys(KF.QBY).length;
       $('#main').innerHTML = `<div class="wrap">${KF.sub(t('examTitle'), t('examIntro'), 'play')}
         <div class="lvcard"><div><div class="big">70 · 52/65 · 50 min</div><div>${esc(tr(T('Med bildfrågor: vägmärken och korsningar.', 'Con preguntas visuales: señales y cruces.', 'With picture questions: signs and junctions.')))}</div></div><span></span>
           ${fullOk ? `<button class="acc" id="ex-full">${esc(t('examStart'))}</button>` : `<span class="small">🔒 ${esc(tr(T('Öppnas på nivå 9 (Exam Challenger)', 'Se abre en el nivel 9 (Exam Challenger)', 'Opens at level 9 (Exam Challenger)')))}</span>`}</div>
@@ -257,7 +257,7 @@
     const E = exam; clearInterval(tick); E.running = false;
     let s = 0, n = 0; E.items.forEach((x, k) => { const ok = x.pick === 0; if (x.pick != null) KF.record(x.id, ok); if (E.test.has(k)) return; n++; if (ok) s++; });
     const need = E.full ? 52 : 16, pass = s >= need; E.result = { s, n, pass, need };
-    const p = P(); p.exams.push({ d: Date.now(), s, n, pass, full: E.full }); KF.addXp(s * 2 + (pass ? 50 : 0)); if (pass && E.full) p.best[9] = Math.max(p.best[9] || 0, 100); if (pass && E.full && KF.unlocked(p, 9) && KF.req(p, 9).ready) KF.winLevel(p, 9);
+    const p = P(), fr = KF.free(p) && !KF.unlocked(p, 9); p.exams.push(fr ? { d: Date.now(), s, n, pass, full: E.full, free: 1 } : { d: Date.now(), s, n, pass, full: E.full }); KF.addXp(s * 2 + (pass && !fr ? 50 : 0)); if (pass && E.full && !fr) p.best[9] = Math.max(p.best[9] || 0, 100); if (pass && E.full && KF.unlocked(p, 9) && KF.req(p, 9).ready) KF.winLevel(p, 9);
     KF.touch(); KF.badges(); KF.go('exam'); V.exam();
   }
   function result() {
