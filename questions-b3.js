@@ -5,9 +5,9 @@
 
   // ---------- new signs (lv 2 warning, lv 3 prohibition/mandatory/information) ----------
   A('b3_01', 2, 'VMF', 'kryss',
-    'Du ser det här märket. Vad gäller?|En plankorsning med järnväg – tåget har företräde, stanna om ett tåg kommer|Korsning där högerregeln gäller|Förbud mot all trafik#Kryssmärket står direkt före en plankorsning. Ett tåg kan inte väja eller stanna snabbt.',
-    'Ves esta señal. ¿Qué se aplica?|Paso a nivel: el tren tiene preferencia, para si viene uno|Cruce con prioridad a la derecha|Prohibido todo el tráfico#La cruz de San Andrés está justo antes de un paso a nivel. Un tren no puede esquivar ni frenar rápido.',
-    'You see this sign. What applies?|A level crossing – the train has priority, stop if one is coming|A junction with the right-hand rule|No traffic at all#The St Andrew\'s cross stands right before a level crossing. A train cannot swerve or stop quickly.');
+    'Du ser det här märket. Vad gäller?|Plankorsning med järnväg – tåget har företräde|Korsning där högerregeln gäller|Förbud mot all trafik#Kryssmärket står direkt före en plankorsning. Ett tåg kan inte väja eller stanna snabbt.',
+    'Ves esta señal. ¿Qué se aplica?|Paso a nivel: el tren tiene preferencia|Cruce con prioridad a la derecha|Prohibido todo el tráfico#La cruz de San Andrés está justo antes de un paso a nivel. Un tren no puede esquivar ni frenar rápido.',
+    'You see this sign. What applies?|Level crossing – the train has priority|Junction with the right-hand rule|No traffic at all#The St Andrew\'s cross stands right before a level crossing. A train cannot swerve or stop quickly.');
   A('b3_02', 2, 'VMF', 'warnTrain',
     'Vad varnar märket för?|En järnvägskorsning utan bommar|En järnvägsstation|En korsning med spårvagn med bommar#Utan bommar måste du själv titta och lyssna efter tåg. Sänk farten.',
     '¿De qué avisa esta señal?|De un paso a nivel sin barreras|De una estación de tren|De un cruce de tranvía con barreras#Sin barreras tienes que mirar y escuchar tú mismo si viene un tren. Reduce la velocidad.',
@@ -17,69 +17,69 @@
     '¿De qué avisa esta señal?|De un reductor de velocidad, p. ej. un badén|De firme irregular por heladas|De un cambio de rasante#Los reductores se construyen para bajar la velocidad. Frena a tiempo.',
     'What does the sign warn of?|A speed hump|An uneven road due to frost|A hill crest#Speed humps are built to bring speed down. Slow down in time.');
   A('b3_04', 2, 'VMF', 'warnCycle',
-    'Vad varnar märket för?|Cyklister och mopedister som ofta korsar eller kör ut på vägen|Påbjuden cykelbana|Cykeltävling#Märket står där cyklister ofta korsar. Var beredd att sakta in.',
-    '¿De qué avisa esta señal?|De ciclistas y ciclomotores que suelen cruzar o incorporarse|De un carril bici obligatorio|De una carrera ciclista#La señal está donde los ciclistas suelen cruzar. Prepárate para frenar.',
-    'What does the sign warn of?|Cyclists and moped riders who often cross or join the road|A mandatory cycle path|A cycle race#The sign stands where cyclists often cross. Be ready to slow down.');
+    'Vad varnar märket för?|Cyklister och mopedister|Påbjuden cykelbana|Cykeltävling på vägen#Märket står där cyklister ofta korsar. Var beredd att sakta in.',
+    '¿De qué avisa esta señal?|Ciclistas y ciclomotores|Carril bici obligatorio|Carrera ciclista en la vía#La señal está donde los ciclistas suelen cruzar. Prepárate para frenar.',
+    'What does the sign warn of?|Cyclists and moped riders|Mandatory cycle path|Cycle race on the road#The sign stands where cyclists often cross. Be ready to slow down.');
   A('b3_05', 2, 'VMF', 'warnQueue',
-    'Du kör i 110 km/h och ser det här märket. Vad gör du?|Sänker farten och är beredd på stillastående trafik|Byter till vänster körfält och ökar|Ingenting, det gäller lastbilar#Varning för kö: trafiken kan stå still längre fram. Upphinnandeolyckor i kö är vanliga.',
-    'Vas a 110 km/h y ves esta señal. ¿Qué haces?|Reduces y te preparas para tráfico parado|Pasas al carril izquierdo y aceleras|Nada, es para camiones#Peligro de retenciones: el tráfico puede estar parado más adelante. Los alcances en colas son frecuentes.',
-    'You are doing 110 km/h and see this sign. What do you do?|Slow down and expect stationary traffic|Move to the left lane and speed up|Nothing, it is for lorries#Warning for queues: traffic may be stopped ahead. Rear-end crashes in queues are common.');
+    'Du kör i 110 km/h och ser det här märket. Vad gör du?|Sänker farten och är beredd på kö|Byter till vänster körfält och ökar|Ingenting, det gäller bara lastbilar#Varning för kö: trafiken kan stå still längre fram. Upphinnandeolyckor i kö är vanliga.',
+    'Vas a 110 km/h y ves esta señal. ¿Qué haces?|Reduces y te preparas para una cola|Pasas al carril izquierdo y aceleras|Nada, es solo para camiones#Peligro de retenciones: el tráfico puede estar parado más adelante. Los alcances en colas son frecuentes.',
+    'You are doing 110 km/h and see this sign. What do you do?|Slow down and expect a queue|Move to the left lane and speed up|Nothing, it is only for lorries#Warning for queues: traffic may be stopped ahead. Rear-end crashes in queues are common.');
   A('b3_06', 2, 'VMF', 'warnSignals',
     'Vad varnar märket för?|Trafiksignal längre fram|Järnvägskorsning|Vägarbete med flaggvakt#Märket står där en trafiksignal kan komma överraskande, t.ex. efter en kurva.',
     '¿De qué avisa esta señal?|De un semáforo más adelante|De un paso a nivel|De obras con señalista#La señal se pone donde un semáforo puede sorprender, p. ej. tras una curva.',
     'What does the sign warn of?|Traffic signals ahead|A level crossing|Roadworks with a flagger#The sign is used where signals may come as a surprise, e.g. after a bend.');
   A('b3_07', 2, 'VMF', 'warnCross',
-    'Du ser det här märket på en landsväg. Vad är troligast i korsningen?|De vanliga reglerna gäller, ofta högerregeln – väj för trafik från höger|Du kör på huvudled|Korsningen har trafiksignal#Varning för vägkorsning används där ingen har huvudled. Räkna med att du ska väja för trafik från höger.',
-    'Ves esta señal en una carretera. ¿Qué es lo más probable en el cruce?|Rigen las normas generales, a menudo prioridad a la derecha: cede a quien viene por la derecha|Vas por vía prioritaria|El cruce tiene semáforo#Esta señal se usa donde nadie tiene vía prioritaria. Cuenta con ceder a quien venga por la derecha.',
-    'You see this sign on a country road. What is most likely at the junction?|Normal rules apply, often the right-hand rule – give way to traffic from the right|You are on a priority road|The junction has traffic lights#Warning for crossroads is used where nobody has priority. Expect to give way to traffic from the right.');
+    'Du ser det här märket på en landsväg. Vad är troligast i korsningen?|Vanliga regler, ofta högerregeln|Du kör på huvudled och har företräde|Korsningen har trafiksignaler#Varning för vägkorsning används där ingen har huvudled. Räkna med att du ska väja för trafik från höger.',
+    'Ves esta señal en una carretera. ¿Qué es lo más probable en el cruce?|Normas generales, a menudo prioridad a la derecha|Vas por vía prioritaria y tienes preferencia|El cruce tiene semáforos#Esta señal se usa donde nadie tiene vía prioritaria. Cuenta con ceder a quien venga por la derecha.',
+    'You see this sign on a country road. What is most likely at the junction?|Normal rules, often the right-hand rule|You are on a priority road with priority|The junction has traffic lights#Warning for crossroads is used where nobody has priority. Expect to give way to traffic from the right.');
   A('b3_08', 2, 'VMF', 'warnSide',
-    'Vad betyder märket?|En korsning där trafiken från anslutande vägar har väjnings- eller stopplikt|En korsning med högerregeln|En återvändsväg#Den tjocka linjen är din väg. De som kommer från sidovägarna ska väja – men var ändå uppmärksam.',
-    '¿Qué significa esta señal?|Un cruce donde los de las vías laterales deben ceder o parar|Un cruce con prioridad a la derecha|Una calle sin salida#La línea gruesa es tu vía. Los de las laterales deben ceder, pero mantente atento.',
-    'What does the sign mean?|A junction where traffic from side roads must give way or stop|A junction with the right-hand rule|A dead end#The thick line is your road. Side-road traffic must give way – but stay alert.');
+    'Vad betyder märket?|Korsning där sidovägarna har väjningsplikt|Korsning där högerregeln gäller|Återvändsväg till höger och vänster#Den tjocka linjen är din väg. De som kommer från sidovägarna ska väja – men var ändå uppmärksam.',
+    '¿Qué significa esta señal?|Cruce donde ceden las vías laterales|Cruce con prioridad a la derecha|Calles sin salida a ambos lados#La línea gruesa es tu vía. Los de las laterales deben ceder, pero mantente atento.',
+    'What does the sign mean?|Junction where side roads give way|Junction with the right-hand rule|Dead ends to the right and left#The thick line is your road. Side-road traffic must give way – but stay alert.');
   A('b3_09', 3, 'VMF', 'noOvertake',
-    'Vad betyder märket?|Förbud mot att köra om motorfordon (utom tvåhjuliga mopeder och motorcyklar utan sidvagn)|Förbud mot alla fordon|Varning för mötande trafik#Förbudet gäller fram till märket "slut på förbud mot omkörning", eller den sträcka som en tilläggstavla anger.',
-    '¿Qué significa esta señal?|Prohibido adelantar vehículos de motor (salvo ciclomotores de dos ruedas y motos sin sidecar)|Prohibido el paso a todos los vehículos|Peligro: tráfico en sentido contrario#La prohibición dura hasta la señal de fin de prohibición de adelantar, o el tramo que indique un panel complementario.',
-    'What does the sign mean?|No overtaking motor vehicles (except two-wheeled mopeds and motorcycles without sidecar)|No vehicles at all|Warning for oncoming traffic#The ban lasts until the "end of no overtaking" sign, or for the distance shown on a plate.');
+    'Vad betyder märket?|Förbud mot omkörning|Förbud mot motorfordon|Varning för mötande trafik#Förbudet gäller fram till märket "slut på förbud mot omkörning", eller den sträcka som en tilläggstavla anger.',
+    '¿Qué significa esta señal?|Prohibido adelantar|Prohibido el paso a vehículos de motor|Peligro: tráfico de frente#La prohibición dura hasta la señal de fin de prohibición de adelantar, o el tramo que indique un panel complementario.',
+    'What does the sign mean?|No overtaking|No motor vehicles|Warning for oncoming traffic#The ban lasts until the "end of no overtaking" sign, or for the distance shown on a plate.');
   A('b3_10', 3, 'VMF', 'noOvertake',
-    'Det här märket gäller. Får du köra om en cyklist?|Ja, förbudet gäller motorfordon – men med gott avstånd i sidled|Nej, ingen får köras om|Bara om cyklisten vinkar#Förbud mot omkörning gäller omkörning av motorfordon (med vissa undantag). En cyklist får du köra om om det kan ske säkert.',
-    'Rige esta señal. ¿Puedes adelantar a un ciclista?|Sí, la prohibición es para vehículos de motor, pero con buena distancia lateral|No, no se puede adelantar a nadie|Solo si el ciclista te hace señas#La prohibición se refiere a adelantar vehículos de motor (con algunas excepciones). A un ciclista puedes adelantarlo si es seguro.',
-    'This sign applies. May you overtake a cyclist?|Yes, the ban is for motor vehicles – but with a good side gap|No, nobody may be overtaken|Only if the cyclist waves#The no-overtaking ban covers overtaking motor vehicles (with some exceptions). You may pass a cyclist if it is safe.');
+    'Det här märket gäller. Får du köra om en cyklist?|Ja, om det kan ske säkert|Nej, ingen får köras om|Bara om cyklisten vinkar förbi dig#Förbud mot omkörning gäller omkörning av motorfordon (med vissa undantag). En cyklist får du köra om om det kan ske säkert.',
+    'Rige esta señal. ¿Puedes adelantar a un ciclista?|Sí, si se puede hacer con seguridad|No, no se puede adelantar a nadie|Solo si el ciclista te hace señas#La prohibición se refiere a adelantar vehículos de motor (con algunas excepciones). A un ciclista puedes adelantarlo si es seguro.',
+    'This sign applies. May you overtake a cyclist?|Yes, if it can be done safely|No, nobody may be overtaken|Only if the cyclist waves you past#The no-overtaking ban covers overtaking motor vehicles (with some exceptions). You may pass a cyclist if it is safe.');
   A('b3_11', 3, 'VMF', 'noUturn',
     'Vad betyder märket?|Förbud mot U-sväng|Förbud mot vänstersväng|Påbjuden körriktning#Du får inte vända i korsningen. Kör vidare och vänd på ett lämpligt och tillåtet ställe.',
     '¿Qué significa esta señal?|Prohibido cambiar de sentido|Prohibido girar a la izquierda|Dirección obligatoria#No puedes cambiar de sentido en el cruce. Sigue y da la vuelta en un lugar adecuado y permitido.',
     'What does the sign mean?|No U-turn|No left turn|Mandatory direction#You may not turn round at the junction. Drive on and turn at a suitable, permitted place.');
   A('b3_12', 3, 'VMF', 'cyclePath',
-    'Vad betyder märket?|Påbjuden cykelbana – inte för bilar|Varning för cyklister|Cykelparkering#Ett blått runt märke är ett påbudsmärke. Här är banan för cyklister och normalt moped klass II.',
-    '¿Qué significa esta señal?|Carril bici obligatorio: no es para coches|Peligro: ciclistas|Aparcamiento de bicis#Una señal azul redonda es de obligación. La vía es para ciclistas y normalmente ciclomotores clase II.',
-    'What does the sign mean?|Mandatory cycle path – not for cars|Warning for cyclists|Bicycle parking#A round blue sign is mandatory. The path is for cyclists and normally class II mopeds.');
+    'Vad betyder märket?|Påbjuden cykelbana|Varning för cyklister|Parkering för cyklar#Ett blått runt märke är ett påbudsmärke. Här är banan för cyklister och normalt moped klass II.',
+    '¿Qué significa esta señal?|Carril bici obligatorio|Peligro: ciclistas|Aparcamiento de bicis#Una señal azul redonda es de obligación. La vía es para ciclistas y normalmente ciclomotores clase II.',
+    'What does the sign mean?|Mandatory cycle path|Warning for cyclists|Bicycle parking#A round blue sign is mandatory. The path is for cyclists and normally class II mopeds.');
   A('b3_13', 3, 'VMF', 'footPath',
-    'Vad betyder märket?|Påbjuden gångbana – bara för gående|Varning för gående|Övergångsställe#Banan är bara för gående. Ett övergångsställe har en blå fyrkantig skylt.',
-    '¿Qué significa esta señal?|Vía peatonal obligatoria: solo para peatones|Peligro: peatones|Paso de peatones#La vía es solo para peatones. Un paso de peatones lleva una señal azul cuadrada.',
-    'What does the sign mean?|Mandatory footpath – pedestrians only|Warning for pedestrians|Pedestrian crossing#The path is for pedestrians only. A pedestrian crossing has a square blue sign.');
+    'Vad betyder märket?|Påbjuden gångbana|Varning för gående|Övergångsställe#Banan är bara för gående. Ett övergångsställe har en blå fyrkantig skylt.',
+    '¿Qué significa esta señal?|Vía peatonal obligatoria|Peligro: peatones|Paso de peatones#La vía es solo para peatones. Un paso de peatones lleva una señal azul cuadrada.',
+    'What does the sign mean?|Mandatory footpath|Warning for pedestrians|Pedestrian crossing#The path is for pedestrians only. A pedestrian crossing has a square blue sign.');
   A('b3_14', 3, 'TF', 'motorway',
     'Du kör förbi det här märket. Vilken hastighet gäller om inget annat skyltas?|110 km/h|90 km/h|130 km/h#På motorväg är högsta hastighet 110 km/h, om inte en annan gräns (t.ex. 120) är skyltad (trafikförordningen 9 kap. 1 §).',
     'Pasas junto a esta señal. ¿Qué velocidad rige si no se indica otra?|110 km/h|90 km/h|130 km/h#En autopista el máximo es 110 km/h salvo que se señalice otro límite, p. ej. 120 (trafikförordningen cap. 9, § 1).',
     'You pass this sign. What speed applies unless signed otherwise?|110 km/h|90 km/h|130 km/h#On a motorway the limit is 110 km/h unless another limit (e.g. 120) is signed (Traffic Ordinance ch. 9 s. 1).');
   A('b3_15', 3, 'VMF', 'motorwayEnd',
-    'Vad betyder märket?|Motorvägen upphör – andra regler och hastigheter börjar gälla|Motorvägen börjar|Motorvägen är avstängd#Efter märket gäller vanliga regler. Läs nya hastighetsskyltar och räkna med korsningar och mötande trafik.',
-    '¿Qué significa esta señal?|Fin de autopista: empiezan otras normas y velocidades|Comienzo de autopista|Autopista cerrada#Tras la señal rigen las normas normales. Mira los nuevos límites y cuenta con cruces y tráfico de frente.',
-    'What does the sign mean?|End of motorway – other rules and speeds begin|Start of motorway|Motorway closed#After the sign normal rules apply. Read the new speed signs and expect junctions and oncoming traffic.');
+    'Vad betyder märket?|Motorväg upphör|Motorväg börjar|Motorvägen är avstängd#Efter märket gäller vanliga regler. Läs nya hastighetsskyltar och räkna med korsningar och mötande trafik.',
+    '¿Qué significa esta señal?|Fin de autopista|Comienzo de autopista|Autopista cerrada#Tras la señal rigen las normas normales. Mira los nuevos límites y cuenta con cruces y tráfico de frente.',
+    'What does the sign mean?|End of motorway|Start of motorway|Motorway closed#After the sign normal rules apply. Read the new speed signs and expect junctions and oncoming traffic.');
   A('b3_16', 3, 'VMF', 'motortraf',
-    'Vad betyder märket?|Motortrafikled – i stort sett motorvägsregler, ofta med mötande trafik|Bilparkering|Bilverkstad#På motortrafikled får du inte vända, backa eller stanna utanför markerade platser, och bara snabba motorfordon får köra där.',
-    '¿Qué significa esta señal?|Motortrafikled: casi normas de autopista, a menudo con tráfico de frente|Aparcamiento de coches|Taller mecánico#En una motortrafikled no puedes dar la vuelta, ni marcha atrás, ni parar fuera de zonas señalizadas, y solo circulan vehículos de motor rápidos.',
-    'What does the sign mean?|Expressway – mostly motorway rules, often with oncoming traffic|Car park|Car workshop#On an expressway you may not turn, reverse or stop outside marked places, and only fast motor vehicles may use it.');
+    'Vad betyder märket?|Motortrafikled|Parkering för bilar|Bilverkstad#På motortrafikled får du inte vända, backa eller stanna utanför markerade platser, och bara snabba motorfordon får köra där.',
+    '¿Qué significa esta señal?|Motortrafikled|Aparcamiento de coches|Taller mecánico#En una motortrafikled no puedes dar la vuelta, ni marcha atrás, ni parar fuera de zonas señalizadas, y solo circulan vehículos de motor rápidos.',
+    'What does the sign mean?|Expressway (motortrafikled)|Car park|Car workshop#On an expressway you may not turn, reverse or stop outside marked places, and only fast motor vehicles may use it.');
   A('b3_17', 3, 'TF', 'gangfart',
     'Du kör in förbi det här märket. Hur fort får du köra?|Gångfart|30 km/h|20 km/h#I ett gångfartsområde får du inte köra fortare än gångfart, gående har företräde och du får bara parkera på markerade platser (trafikförordningen 8 kap.).',
     'Entras pasando esta señal. ¿A qué velocidad puedes ir?|A paso de peatón|30 km/h|20 km/h#En una zona de velocidad peatonal no puedes ir más rápido que una persona andando, los peatones tienen prioridad y solo se aparca en plazas marcadas (trafikförordningen cap. 8).',
     'You drive in past this sign. How fast may you go?|Walking pace|30 km/h|20 km/h#In a walking-speed area you may not exceed walking pace, pedestrians have priority and you may only park in marked spaces (Traffic Ordinance ch. 8).');
   A('b3_18', 3, 'VMF', 'deadEnd',
-    'Vad betyder märket?|Återvändsväg – vägen leder inte vidare|Förbud mot infart|Sjukhus#Återvändsväg betyder att du måste vända och köra tillbaka.',
+    'Vad betyder märket?|Återvändsväg|Förbud mot infart|Sjukhus#Återvändsväg betyder att du måste vända och köra tillbaka.',
     '¿Qué significa esta señal?|Calle sin salida|Prohibido el paso|Hospital#Calle sin salida significa que tendrás que dar la vuelta y volver.',
-    'What does the sign mean?|Dead end – the road does not lead on|No entry|Hospital#A dead end means you will have to turn and come back.');
+    'What does the sign mean?|Dead end|No entry|Hospital#A dead end means you will have to turn and come back.');
   A('b3_19', 3, 'VMF', 'meeting',
-    'Vad betyder märket?|Mötesplats – för att mötas eller släppa förbi, inte för parkering|Motorväg|Parkering i högst en timme#På smala vägar finns mötesplatser. Använd dem för att mötas eller släppa förbi snabbare trafik.',
-    '¿Qué significa esta señal?|Apartadero para cruzarse o dejar pasar, no para aparcar|Autopista|Aparcamiento máximo una hora#En las vías estrechas hay apartaderos. Úsalos para cruzarte o dejar pasar a quien va más rápido.',
-    'What does the sign mean?|Passing place – for meeting or letting others by, not for parking|Motorway|Parking for at most one hour#Narrow roads have passing places. Use them to meet oncoming traffic or let faster traffic past.');
+    'Vad betyder märket?|Mötesplats|Motorväg|Parkering högst en timme#På smala vägar finns mötesplatser. Använd dem för att mötas eller släppa förbi snabbare trafik.',
+    '¿Qué significa esta señal?|Apartadero|Autopista|Aparcamiento máximo una hora#En las vías estrechas hay apartaderos. Úsalos para cruzarte o dejar pasar a quien va más rápido.',
+    'What does the sign mean?|Passing place|Motorway|Parking for at most one hour#Narrow roads have passing places. Use them to meet oncoming traffic or let faster traffic past.');
 
   // ---------- risk awareness and hazard situations (lv 4–10) ----------
   A('b3_20', 9, 'FYS', null,
@@ -87,13 +87,13 @@
     'Una pelota sale rodando a la calle entre dos coches aparcados. ¿Con qué debes contar?|Con que un niño salga corriendo detrás|Con que solo la ha movido el viento|Con nada, la pelota es inofensiva#Un niño que persigue una pelota no mira los coches. Frena y prepárate para parar.',
     'A ball rolls into the street between two parked cars. What should you expect?|That a child may run after it|That the wind just blew it there|Nothing, the ball is harmless#A child chasing a ball does not look for cars. Brake and be ready to stop.');
   A('b3_21', 9, 'FYS', null,
-    'En buss står vid en hållplats på andra sidan vägen. Vilken fara är störst?|Att någon springer ut framför bussen för att hinna över|Att bussen backar|Att bussen tutar#Folk som just gått av, särskilt barn, kan springa ut bakom eller framför bussen där du inte ser dem.',
-    'Un autobús está en una parada al otro lado de la vía. ¿Cuál es el mayor peligro?|Que alguien cruce corriendo por delante del autobús|Que el autobús dé marcha atrás|Que el autobús pite#La gente que acaba de bajar, sobre todo niños, puede salir corriendo por delante o por detrás del autobús donde no la ves.',
-    'A bus stands at a stop on the other side of the road. What is the biggest danger?|Someone running out in front of the bus to cross|The bus reversing|The bus honking#People who just got off, especially children, may run out in front of or behind the bus where you cannot see them.');
+    'En buss står vid en hållplats på andra sidan vägen. Vilken fara är störst?|Att någon springer ut framför bussen|Att bussen backar ut från hållplatsen|Att bussen kör ut utan att blinka#Folk som just gått av, särskilt barn, kan springa ut bakom eller framför bussen där du inte ser dem.',
+    'Un autobús está en una parada al otro lado de la vía. ¿Cuál es el mayor peligro?|Que alguien salga corriendo por delante|Que el autobús salga marcha atrás|Que el autobús arranque sin señalizar#La gente que acaba de bajar, sobre todo niños, puede salir corriendo por delante o por detrás del autobús donde no la ves.',
+    'A bus stands at a stop on the other side of the road. What is the biggest danger?|Someone running out in front of it|The bus reversing out of the stop|The bus pulling out without signalling#People who just got off, especially children, may run out in front of or behind the bus where you cannot see them.');
   A('b3_22', 9, 'FYS', null,
-    'Du ska svänga höger och en lastbil står bredvid dig och ska också svänga. Vad är farligt för cyklister?|Lastbilens döda vinkel – föraren kan inte se cyklisten bredvid|Att lastbilen är hög|Ingenting#Stora fordon har stora döda vinklar. Cyklister och gående bredvid lastbilen syns inte i speglarna.',
-    'Vas a girar a la derecha y un camión a tu lado también va a girar. ¿Qué es peligroso para los ciclistas?|El ángulo muerto del camión: el conductor no ve al ciclista a su lado|Que el camión sea alto|Nada#Los vehículos grandes tienen grandes ángulos muertos. Ciclistas y peatones a su lado no aparecen en los espejos.',
-    'You are turning right and a lorry next to you is also turning. What is dangerous for cyclists?|The lorry\'s blind spot – the driver cannot see a cyclist alongside|That the lorry is tall|Nothing#Large vehicles have large blind spots. Cyclists and pedestrians beside a lorry do not show in its mirrors.');
+    'Du ska svänga höger och en lastbil står bredvid dig och ska också svänga. Vad är farligt för cyklister?|Lastbilens döda vinkel|Att lastbilen svänger långsamt|Att lastbilen skymmer trafikljuset#Stora fordon har stora döda vinklar. Cyklister och gående bredvid lastbilen syns inte i speglarna.',
+    'Vas a girar a la derecha y un camión a tu lado también va a girar. ¿Qué es peligroso para los ciclistas?|El ángulo muerto del camión|Que el camión gire despacio|Que el camión tape el semáforo#Los vehículos grandes tienen grandes ángulos muertos. Ciclistas y peatones a su lado no aparecen en los espejos.',
+    'You are turning right and a lorry next to you is also turning. What is dangerous for cyclists?|The lorry\'s blind spot|The lorry turning slowly|The lorry hiding the traffic light#Large vehicles have large blind spots. Cyclists and pedestrians beside a lorry do not show in its mirrors.');
   A('b3_23', 4, 'FYS', null,
     'Du ska köra ut i en korsning med dålig sikt åt höger. Hur gör du?|Kryper fram sakta tills du ser, redo att stanna|Kör ut snabbt så du hinner|Tutar och kör#Ge dig tid. Krypkör fram tills du har sikt, och var redo att stanna för trafik du inte sett.',
     'Vas a salir a un cruce con mala visibilidad a la derecha. ¿Cómo lo haces?|Avanzas despacito hasta ver, listo para parar|Sales rápido para que te dé tiempo|Pitas y sales#Tómate tu tiempo. Avanza poco a poco hasta tener visibilidad y prepárate para parar ante tráfico que no habías visto.',
