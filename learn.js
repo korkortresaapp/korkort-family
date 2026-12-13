@@ -11,6 +11,7 @@
         ${tile('signs', 'signs', t('navSigns'), tr(T(`${KF_SIGNS.length} märken, ljud, exempel`, `${KF_SIGNS.length} señales, voz, ejemplos`, `${KF_SIGNS.length} signs, voice, examples`)))}
         ${tile('cross', 'cross', t('navCross'), tr(T('Animerat + oändlig träning', 'Animados + entrenador infinito', 'Animated + endless trainer')))}
         ${tile('video', 'play', t('navVideo'), tr(T('6 animerade filmer', '6 vídeos animados', '6 animated videos')))}
+        ${tile('theory', 'exam', tr(T('Teori på 2 min', 'Teoría en 2 min', 'Theory in 2 min')), tr(T('5 områden, med bilder', '5 áreas, ilustradas', '5 areas, illustrated')))}
         ${tile('lab', 'lab', tr(T('Labbet', 'Laboratorio', 'Driving lab')), tr(T('Stoppsträcka och avstånd', 'Frenado y distancia', 'Stopping and gaps')))}
         ${tile('tutor', 'ear', tr(T('Röstcoach', 'Tutor por voz', 'Voice tutor')), tr(T('Lyssna som passagerare', 'Escucha como pasajero', 'Listen as a passenger')))}
         <button class="tile" id="weak"><svg viewBox="0 0 60 60" style="width:34px;height:34px">${'<path d="M30 6 Q48 6 48 24 Q48 34 38 40 V46 H22 V40 Q12 34 12 24 Q12 6 30 6Z" fill="currentColor"/>'}</svg><span>${esc(t('practiceWeak'))}<br><small>${esc(KF.dueIds(P()).length ? tr(T(`${KF.dueIds(P()).length} att repetera i dag`, `${KF.dueIds(P()).length} para repasar hoy`, `${KF.dueIds(P()).length} to review today`)) : tr(T('Anpassat efter dig', 'Adaptado a ti', 'Adapted to you')))}</small></span></button>
@@ -212,5 +213,26 @@
     $('#tu-go').onclick = () => { on = !on; $('#tu-go').textContent = on ? t('pause') : t('play'); KF.hush(); if (on) { KF.markDay(); KF.touch(); run(); } };
     $('#tu-skip').onclick = () => { KF.hush(); i = (i + 1) % items.length; if (on) run(); else show(); };
     void a;
+  };
+
+  // ---------------- theory: one short illustrated card per official test area ----------------
+  let thAr = 'tr';
+  V.theory = () => {
+    const lang = L(), TH = window.KF_THEORY || [], c = TH.find(x => x.ar === thAr) || TH[0], li = { sv: 0, es: 1, en: 2 }[lang];
+    const name = (ar) => tr(KF.AREAS_N[ar]);
+    const open = KF.openIds(P()).filter(id => KF.QBY[id].ar === c.ar);
+    let unlock = 0; if (!open.length) for (let lv = 1; lv <= 10 && !unlock; lv++) if (KF.openUpTo(lv).some(id => KF.QBY[id].ar === c.ar)) unlock = lv;
+    $('#main').innerHTML = `<div class="wrap">${sub(tr(T('Teori på 2 minuter', 'Teoría en 2 minutos', 'Theory in 2 minutes')), tr(T('De fem områdena i kunskapsprovet. Det viktigaste i varje, med källa.', 'Las cinco áreas del examen teórico. Lo esencial de cada una, con su fuente.', 'The five areas of the theory test. The essentials of each, with sources.')))}
+      <div class="pills">${TH.map(x => `<button data-th="${x.ar}" aria-pressed="${x.ar === c.ar}">${esc(name(x.ar))}</button>`).join('')}</div>
+      <section class="card thcard" style="--t1:${c.col[0]};--t2:${c.col[1]}">
+        <div class="thhead"><svg viewBox="0 0 120 120" aria-hidden="true">${c.svg}</svg><div><span class="eyebrow">${esc(tr(T('Område', 'Área', 'Area')))} ${TH.indexOf(c) + 1} / ${TH.length}</span><h2>${esc(name(c.ar))}</h2><p>${esc(c.intro[li])}</p></div></div>
+        <ol class="thpts">${c.pts.map(pt => `<li><span>${esc(pt[li])}</span><small>${KF.srcLink(pt[3])}</small></li>`).join('')}</ol>
+        <div class="row"><button class="ghost" id="th-say">🔊 ${esc(t('listen'))}</button><span class="grow"></span>
+          ${open.length ? `<button class="pri" id="th-go">${esc(tr(T('Öva', 'Practicar', 'Practise')))} · ${Math.min(10, open.length)}</button>` : `<span class="small">🔒 ${esc(tr(T(`Frågorna öppnas på nivå ${unlock}`, `Las preguntas se abren en el nivel ${unlock}`, `Questions open at level ${unlock}`)))}</span>`}</div>
+      </section></div>`;
+    const on = document.querySelector('[data-th][aria-pressed=true]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+    document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { thAr = b.dataset.th; KF.hush(); V.theory(); });
+    $('#th-say').onclick = () => { KF.hush(); KF.speak(name(c.ar) + '. ' + c.intro[li] + ' ' + c.pts.map(pt => pt[li]).join(' '), lang); };
+    const go = $('#th-go'); if (go) go.onclick = () => KF.startQuiz({ title: name(c.ar), items: KF.shuffle(open).slice(0, 10).map(KF.item), back: 'theory' });
   };
 })();

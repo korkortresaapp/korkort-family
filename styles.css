@@ -278,3 +278,15 @@ button.talking{animation:ping 1s ease-out infinite;outline:3px solid var(--pri);
 .phero .biglogo{float:right;width:92px;height:92px;border-radius:22px;margin:0 0 6px 10px;box-shadow:0 8px 18px -8px rgba(0,0,0,.45)}
 .upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:70;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 6px 6px 18px;font-weight:800;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);white-space:nowrap}
 .upd button{background:var(--acc);color:var(--on-acc);border-radius:999px;min-height:40px;padding:6px 16px}
+
+/* theory cards */
+.thcard { background-image: linear-gradient(180deg, color-mix(in srgb, var(--t2) 14%, transparent), transparent 140px); }
+.thhead { display: flex; gap: 14px; align-items: flex-start; }
+.thhead svg { width: 84px; height: 84px; flex: none; border-radius: 22px; box-shadow: 0 8px 20px -8px var(--t1); }
+.thhead h2 { margin: 2px 0 4px; }
+.thhead p { margin: 0; }
+.thpts { list-style: none; counter-reset: th; padding: 0; margin: 16px 0; display: grid; gap: 10px; }
+.thpts li { counter-increment: th; display: grid; grid-template-columns: 30px 1fr; column-gap: 10px; align-items: start; }
+.thpts li::before { content: counter(th); grid-row: span 2; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--t1), var(--t2)); }
+.thpts li span { font-weight: 600; line-height: 1.4; }
+.thpts li small { opacity: .75; font-size: .78em; margin-top: 2px; }
