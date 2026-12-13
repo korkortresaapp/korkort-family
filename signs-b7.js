@@ -55,7 +55,7 @@
       m: T('Fordon får bara köras i pilens riktning, här rakt fram.', 'Los vehículos solo pueden ir en la dirección de la flecha, aquí recto.', 'Vehicles may only go in the direction of the arrow, here straight on.'),
       ex: T('I korsningar där det är förbjudet att svänga.', 'En cruces donde está prohibido girar.', 'At junctions where turning is not allowed.') },
     // D2 Påbjuden körbana
-    { id: 'mandPass', cat: 'mand', svg: blueC(`<path d="M34 30 L60 62" stroke="${W}" stroke-width="10"/><polygon points="50,68 72,76 68,54" fill="${W}"/>`),
+    { id: 'mandPass', dup: 'keepRight', cat: 'mand', svg: blueC(`<path d="M34 30 L60 62" stroke="${W}" stroke-width="10"/><polygon points="50,68 72,76 68,54" fill="${W}"/>`),
       n: T('Påbjuden körbana', 'Paso obligatorio (por la derecha)', 'Pass this side (keep right)'),
       m: T('Du får bara köra förbi märket på den sida pilen visar, ofta förbi en refug.', 'Solo puedes pasar la señal por el lado que indica la flecha, a menudo junto a una isleta.', 'You may only pass the sign on the side the arrow shows, often at a traffic island.'),
       ex: T('På refuger vid övergångsställen.', 'En isletas junto a pasos de peatones.', 'On islands at pedestrian crossings.') }

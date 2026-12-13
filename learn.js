@@ -8,7 +8,7 @@
     const tile = (go, ic, n, s) => `<button class="tile" data-go="${go}"><svg viewBox="0 0 34 34" aria-hidden="true">${KF.TILE[ic]}</svg><span>${esc(n)}<br><small>${esc(s)}</small></span></button>`;
     $('#main').innerHTML = `<div class="wrap"><h1>${esc(t('navLearn'))}</h1><p>${esc(tr(T('Lär dig genom att se, lyssna och prova – inte genom att läsa sidor av teori.', 'Aprende viendo, escuchando y probando, no leyendo páginas de teoría.', 'Learn by seeing, listening and trying, not by reading pages of theory.')))}</p>
       <div class="tiles">
-        ${tile('signs', 'signs', t('navSigns'), tr(T(`${KF_SIGNS.length} märken, ljud, exempel`, `${KF_SIGNS.length} señales, voz, ejemplos`, `${KF_SIGNS.length} signs, voice, examples`)))}
+        ${tile('signs', 'signs', t('navSigns'), tr(T(`${KF_SIGNS.filter(s => !s.dup).length} märken, ljud, exempel`, `${KF_SIGNS.filter(s => !s.dup).length} señales, voz, ejemplos`, `${KF_SIGNS.filter(s => !s.dup).length} signs, voice, examples`)))}
         ${tile('cross', 'cross', t('navCross'), tr(T('Animerat + oändlig träning', 'Animados + entrenador infinito', 'Animated + endless trainer')))}
         ${tile('video', 'play', t('navVideo'), tr(T('6 animerade filmer', '6 vídeos animados', '6 animated videos')))}
         ${tile('theory', 'exam', tr(T('Teori på 2 min', 'Teoría en 2 min', 'Theory in 2 min')), tr(T('5 områden, med bilder', '5 áreas, ilustradas', '5 areas, illustrated')))}
@@ -66,7 +66,7 @@
   let signCat = 'warn';
   V.signs = () => {
     const lang = L(), cats = ['warn', 'yield', 'prohib', 'mand', 'info'];
-    const list = KF_SIGNS.filter(s => s.cat === signCat);
+    const list = KF_SIGNS.filter(s => s.cat === signCat && !s.dup);
     $('#main').innerHTML = `<div class="wrap">${sub(t('signsTitle'), t('signsIntro'))}
       <div class="pills">${cats.map(c => `<button data-cat="${c}" aria-pressed="${c === signCat}">${esc(t('cat_' + c))}</button>`).join('')}</div>
       <div class="signgrid" style="margin-top:10px">${list.map(s => `<button class="signbtn" data-s="${s.id}">${s.svg}<span>${esc(s.n[lang])}</span></button>`).join('')}</div>
