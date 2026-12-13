@@ -24,7 +24,7 @@ window.KF = (() => {
   // ---------------- state ----------------
   const KEY = 'korkortFamily.v1';
   const blank = (i) => ({ name: '', color: COLORS[i], pal: DEFPAL[i], lang: 'es', showSv: false, xp: 0, best: {}, failed: {}, ans: {}, exams: [], badges: {}, days: [], vids: {}, cross: {}, signOk: 0,
-    run: 0, bestRun: 0, fixed: 0, jx: 0, err: {}, haz: {}, parks: 0, daily: {}, week: {}, dq: {}, wins: 0, real: 0,
+    run: 0, bestRun: 0, fixed: 0, jx: 0, err: {}, haz: {}, parks: 0, daily: {}, week: {}, dq: {}, lvOk: {}, lvMig: 0, wins: 0, real: 0,
     car: { v: 0, paint: '#ff5d8f', rims: 0, plate: 'KRK 123' }, emo: '', parent: false, mt: 0, t: 0, rz: 0 });
   const S = { cur: null, lang: 'es', profiles: [...Array(N).keys()].map(blank), fam: { rewards: null, pin: '', given: {}, t: 0 } };
   try {
@@ -62,9 +62,9 @@ window.KF = (() => {
     // "Start from zero": the newest reset wins, so a reset on one phone reaches the others.
     if ((a.rz || 0) !== (b.rz || 0)) return JSON.parse(JSON.stringify((a.rz || 0) > (b.rz || 0) ? a : b));
     const r = JSON.parse(JSON.stringify((b.mt || 0) > (a.mt || 0) ? b : a));
-    ['xp', 'signOk', 'bestRun', 'fixed', 'jx', 'parks', 'wins', 'real'].forEach(k => r[k] = Math.max(a[k] || 0, b[k] || 0));
+    ['xp', 'signOk', 'bestRun', 'fixed', 'jx', 'parks', 'wins', 'real', 'lvMig'].forEach(k => r[k] = Math.max(a[k] || 0, b[k] || 0));
     const maxMap = (k) => { r[k] = {}; for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) r[k][x] = Math.max((a[k] || {})[x] || 0, (b[k] || {})[x] || 0); };
-    ['best', 'failed', 'daily', 'week', 'err', 'haz', 'vids', 'cross', 'dq'].forEach(maxMap);
+    ['best', 'failed', 'daily', 'week', 'err', 'haz', 'vids', 'cross', 'dq', 'lvOk'].forEach(maxMap);
     r.ans = {}; for (const k of new Set([...Object.keys(a.ans || {}), ...Object.keys(b.ans || {})])) { const x = (a.ans || {})[k], y = (b.ans || {})[k]; if (!x || !y) { r.ans[k] = x || y; continue; }
       // Counters come from the copy with more answers; the review schedule from the latest answer,
       // so a wrong answer on another phone brings the question back sooner.
@@ -112,7 +112,7 @@ window.KF = (() => {
     function apply(id, remote) {
       if (id === 'fam') { if ((remote.t || 0) > (S.fam.t || 0)) { S.fam = Object.assign(S.fam, remote); return true; } if ((remote.t || 0) < (S.fam.t || 0)) pending.add(id); return false; }
       const i = +id.slice(1); if (!(i >= 0 && i < N)) return false;
-      const before = JSON.stringify(S.profiles[i]), rem = normProfile(i, remote), m = merge(S.profiles[i], rem);
+      const before = JSON.stringify(S.profiles[i]), rem = normProfile(i, remote), m = merge(S.profiles[i], rem); migrateLv(m);
       if (JSON.stringify(m) !== JSON.stringify(rem)) pending.add(id);
       if (JSON.stringify(m) !== before) { S.profiles[i] = m; return true; }
       return false;
@@ -167,7 +167,7 @@ window.KF = (() => {
         target.add(j); map[i] = j; R[j] = merge(R[j], p); R[j].t = Date.now();
       });
       if (left.length) try { localStorage.setItem(KEY + '.left', JSON.stringify(left)); } catch (e) { }
-      S.profiles = R; S.cur = S.cur != null && map[S.cur] != null ? map[S.cur] : null;
+      R.forEach(migrateLv); S.profiles = R; S.cur = S.cur != null && map[S.cur] != null ? map[S.cur] : null;
       Object.values(map).forEach(j => pending.add('p' + j)); pending.add('fam');
       code = c; localStorage.setItem(CODEKEY, c); saveLocal(); listen();
       return { joined: Object.keys(map).length, left: left.length };
@@ -225,7 +225,23 @@ window.KF = (() => {
     { n: 'Körkort Champion', m: T('Mästare på teorin: 20 frågor, 90 %', 'Dominio de la teoría: 20 preguntas, 90 %', 'Theory master: 20 questions, 90 %'), q: 'final', veh: 'trophy', learn: ['exam'] }
   ];
   const levelIds = (lv) => { const q = LEVELS[lv - 1].q; return Array.isArray(q) ? KF_QUESTIONS.filter(x => q.includes(x.lv)).map(x => x.id) : []; };
-  const passed = (p, lv) => lv === 9 ? p.exams.some(e => e.full && e.pass) || (p.best[9] || 0) >= 80 : (p.best[lv] || 0) >= (lv === 10 ? 90 : 80);
+  // Levels take real study (Dec 2026, Valeria: "months"). To finish a level you need
+  //  1) mastery: a share of the level's questions answered right on 3 separate occasions (spaced box >= 3:
+  //     right, again 1+ day later, again 3+ days later), 2) enough practice days in total, and 3) the Boss test.
+  // Levels already won are kept (lvOk), including those won under the old, easier rule.
+  const REQ = [ // [share of pool mastered, total practice days, boss %]
+    [0.8, 3, 85], [0.8, 8, 85], [0.8, 14, 85], [0.8, 20, 85], [0.8, 28, 85], [0.8, 36, 85], [0.8, 45, 85], [0.6, 54, 85], [0.7, 62, 0], [0.85, 70, 90]];
+  const levelPool = (lv) => lv <= 7 ? levelIds(lv) : Object.keys(QBY);
+  const mastered = (p, id) => ((p.ans[id] || [])[3] || 0) >= 3;
+  function req(p, lv) {
+    const [share, days, boss] = REQ[lv - 1], pool = levelPool(lv), m = pool.filter(id => mastered(p, id)).length, need = Math.ceil(pool.length * share);
+    const d = p.days.length, okM = m >= need, okD = d >= days;
+    return { pool: pool.length, m, need, d, days, boss, okM, okD, ready: okM && okD, pc: Math.round(100 * (0.65 * Math.min(1, m / need) + 0.35 * Math.min(1, d / days))) };
+  }
+  const oldPassed = (p, lv) => lv === 9 ? p.exams.some(e => e.full && e.pass) || (p.best[9] || 0) >= 80 : (p.best[lv] || 0) >= (lv === 10 ? 90 : 80);
+  function migrateLv(p) { if (p.lvMig) return; p.lvOk = p.lvOk || {}; for (let l = 1; l <= 10 && oldPassed(p, l); l++) p.lvOk[l] = p.lvOk[l] || 1; p.lvMig = 1; }
+  const passed = (p, lv) => !!(p.lvOk || {})[lv];
+  function winLevel(p, lv) { p.lvOk = p.lvOk || {}; if (!p.lvOk[lv]) { p.lvOk[lv] = Date.now(); return true; } return false; }
   const unlocked = (p, lv) => lv === 1 || passed(p, lv - 1);
   const curLevel = (p) => { for (let l = 1; l <= 10; l++) if (!passed(p, l)) return l; return 10; };
   const starsOf = (pct) => pct >= 100 ? 3 : pct >= 80 ? 2 : pct >= 60 ? 1 : 0;
@@ -272,7 +288,10 @@ window.KF = (() => {
       ok ? a[0]++ : a[1]++; a[2] = ok ? 1 : 0;
       // Spaced review: a[3] = box 0..4, a[4] = next review (ms), a[5] = time of this answer.
       // Right moves up one box (1, 3, 7, 21 days); wrong goes back to box 0 and is due again now.
-      const now = Date.now(); a[3] = ok ? Math.min((a[3] || 0) + 1, 4) : 0; a[4] = ok ? now + SR_DAYS[a[3] - 1] * 864e5 : now; a[5] = now;
+      // A right answer before the question is due again keeps its box: mastery needs answers on different days.
+      const now = Date.now(), due = !(a[3] > 0) || !a[4] || now >= a[4] - 2 * 3600e3;
+      if (!ok) { a[3] = 0; a[4] = now; } else if (due) { a[3] = Math.min((a[3] || 0) + 1, 4); a[4] = now + SR_DAYS[a[3] - 1] * 864e5; }
+      a[5] = now;
       p.ans[id] = a;
     }
     p.run = ok ? p.run + 1 : 0; p.bestRun = Math.max(p.bestRun, p.run);
@@ -369,6 +388,7 @@ window.KF = (() => {
     const rep = $('#qz-rep'); if (rep) rep.onclick = () => KF.feedbackForm('error', it.id);
     if (!reveal) main.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       it.pick = +b.dataset.oi; const ok = it.pick === 0; if (ok) Q.right++;
+      KF.sfx && KF.sfx(ok ? 'ok' : 'bad');
       if (!Q.noRecord) record(it.id, ok); addXp(ok ? 10 : 2); if (it.q.isSign && ok) P().signOk++;
       touch(); KF.badges(); quizView();
     });
@@ -380,6 +400,7 @@ window.KF = (() => {
     else if (Q.extra) extra = Q.extra;
     Q.extra = extra;
     const st = starsOf(pct);
+    if (!Q.sfx) { Q.sfx = 1; KF.sfx && KF.sfx(pct >= 80 ? 'win' : 'done'); }
     main.innerHTML = `<div class="wrap qcard"><div class="result"><h2>${esc(Q.title)}</h2><b>${pct} %</b><p>${Q.right} / ${Q.items.length}</p>
       <svg viewBox="0 0 120 40" width="180" aria-label="${st}">${[0, 1, 2].map(k => star(20 + k * 40, 20, 1.2, k < st)).join('')}</svg>${extra}</div>
       <div class="row center" style="margin-top:16px"><button class="pri" id="qz-again">${esc(t('retry'))}</button><button class="ghost" data-go="${Q.back || 'home'}">${esc(t('continue'))}</button></div></div>`;
@@ -424,6 +445,7 @@ window.KF = (() => {
   }
   function soft() { if (['home', 'family', 'me', 'profiles', 'road'].includes(route) && !document.querySelector('.modal')) { chrome(); V[route](); status(); } }
   function start() {
+    S.profiles.forEach(migrateLv);
     window.addEventListener('hashchange', render);
     document.addEventListener('touchstart', () => { }, { passive: true }); // lets iOS show :active (pressed) styles
     document.addEventListener('touchend', unlockSpeech, { once: true }); document.addEventListener('click', unlockSpeech, { once: true });
@@ -436,7 +458,7 @@ window.KF = (() => {
     render(); setTimeout(() => Sync.init(), 0);
   }
 
-  return { top, merge, resetProfile, EMO, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf,
+  return { top, merge, resetProfile, EMO, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf, req, mastered, winLevel, levelPool,
     QBY, SIGNQ, dueIds, openUpTo, openIds, item, jxItem, record, markDay, addWeek, addXp, totals, accLv, toast, modal, speak, hush, avatar, srcLink, signImg, star, startQuiz, optList, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
     get quiz() { return quiz; }, set quiz(q) { quiz = q; }, get route() { return route; } };
 })();

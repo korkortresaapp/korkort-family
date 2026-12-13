@@ -109,7 +109,7 @@
   KF.badges = () => {
     const p = KF.P(); const got = BADGES.filter(b => !p.badges[b.id] && b.f(p));
     got.forEach(b => p.badges[b.id] = KF.today());
-    if (got.length) { KF.toast(t('newBadge') + ' ' + tr(got[0].n), badgeSvg(got[0], true)); KF.touch(); }
+    if (got.length) { KF.toast(t('newBadge') + ' ' + tr(got[0].n), badgeSvg(got[0], true)); KF.touch(); setTimeout(() => KF.sfx && KF.sfx('badge'), 700); }
     // newly reached levels: tell about vehicle and family reward
     for (let lv = 1; lv <= 10; lv++) {
       const k = 'lv' + lv;
@@ -332,11 +332,7 @@
   KF.TILE = TILE;
   const tile = (go, ic, name, sub) => `<button class="tile" data-go="${go}"><svg viewBox="0 0 34 34" aria-hidden="true">${TILE[ic]}</svg><span>${esc(name)}${sub ? `<br><small>${esc(sub)}</small>` : ''}</span></button>`;
   function ring(pc) { const r = 40, c = 2 * Math.PI * r; return `<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="10"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--acc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(c * pc / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="22" font-weight="600" fill="currentColor">${pc}%</text></svg>`; }
-  function levelProgress(p, lv) {
-    const ids = KF.levelIds(lv);
-    if (ids.length) { const m = ids.filter(id => (p.ans[id] || [0])[0] > 0).length; return Math.round(Math.max(100 * m / ids.length * 0.8, Math.min(p.best[lv] || 0, 100))); }
-    return Math.min(100, p.best[lv] || 0);
-  }
+  function levelProgress(p, lv) { if (KF.passed(p, lv)) return 100; const r = KF.req(p, lv); return Math.min(99, r.ready ? 90 + Math.round(Math.min(p.best[lv] || 0, 100) / 10) - 1 : Math.round(r.pc * 0.9)); }
   KF.levelProgress = levelProgress;
   // Adaptive tip: the weakest topic gets a visual activity.
   const TIPACT = { 2: ['signs', T('Vägmärken', 'Señales', 'Signs')], 3: ['signs', T('Vägmärken', 'Señales', 'Signs')], 4: ['cross', T('Korsningar', 'Cruces', 'Junctions')], 5: ['lab', T('Bromslabbet', 'Laboratorio de frenado', 'Braking lab')], 6: ['err', T('Hitta felet', 'Detecta el error', 'Spot the error')], 7: ['park', T('Parkering', 'Aparcamiento', 'Parking')], 8: ['video', T('Filmer', 'Vídeos', 'Videos')], 9: ['haz', T('Hitta faran', 'Encuentra el peligro', 'Find the danger')], 10: ['haz', T('Hitta faran', 'Encuentra el peligro', 'Find the danger')] };
@@ -447,21 +443,37 @@
   function levelSheet(lv) {
     const p = P(), L1 = LEVELS[lv - 1], ok = KF.unlocked(p, lv), best = p.best[lv] || 0, rw = KF.rewardFor && KF.rewardFor(lv);
     const links = L1.learn.map(k => { if (k.startsWith('video:')) { const v = KF_VIDEOS.find(x => x.id === k.slice(6)); return `<button class="ghost" data-vid="${v.id}">${esc(tr(T('Film', 'Vídeo', 'Video')))}: ${esc(tr(v.title))}</button>`; } return `<button class="ghost" data-go2="${LEARN[k][0]}">${esc(tr(LEARN[k][1]))}</button>`; }).join('');
-    const bossTxt = lv === 9 ? tr(T('Boss: klara ett helt provtest (52 av 65).', 'Boss: aprueba un simulacro completo (52 de 65).', 'Boss: pass a full mock test (52 of 65).')) : lv === 10 ? tr(T('Boss: 20 blandade frågor, minst 90 %.', 'Boss: 20 preguntas variadas, al menos 90 %.', 'Boss: 20 mixed questions, at least 90 %.')) : tr(T('Boss: minst 80 % rätt för att låsa upp nästa nivå. Försök hur många gånger du vill.', 'Boss: al menos 80 % para desbloquear el siguiente nivel. Puedes intentarlo las veces que quieras.', 'Boss: at least 80 % to unlock the next level. Try as often as you like.'));
+    const bossTxt = lv === 9 ? tr(T('Boss: klara ett helt provtest (52 av 65).', 'Boss: aprueba un simulacro completo (52 de 65).', 'Boss: pass a full mock test (52 of 65).')) : lv === 10 ? tr(T('Boss: 20 blandade frågor, minst 90 %.', 'Boss: 20 preguntas variadas, al menos 90 %.', 'Boss: 20 mixed questions, at least 90 %.')) : tr(T('Boss: minst 85 % rätt. Försök hur många gånger du vill.', 'Boss: al menos 85 %. Puedes intentarlo las veces que quieras.', 'Boss: at least 85 %. Try as often as you like.'));
+    const rq = KF.req(p, lv), done = KF.passed(p, lv), bar = (v, n) => `<span class="bar"><i style="width:${Math.round(100 * Math.min(1, v / n))}%;background:${v >= n ? 'var(--ok)' : 'var(--pri)'}"></i></span>`;
+    const reqHtml = done ? `<p class="small center">✅ ${esc(tr(T('Nivån är klar.', 'Nivel superado.', 'Level complete.')))}</p>` : `<div class="lvreq">
+        <div><b>${rq.okM ? '✅' : '①'} ${esc(tr(T('Behärskade frågor', 'Preguntas dominadas', 'Mastered questions')))}</b><span>${rq.m} / ${rq.need}</span>${bar(rq.m, rq.need)}
+          <small>${esc(tr(T(`En fråga är behärskad när du svarat rätt 3 gånger på olika dagar (repetition efter 1 och 3 dagar). ${lv <= 7 ? 'Nivåns' : 'Alla'} ${rq.pool} frågor räknas.`, `Una pregunta está dominada cuando la aciertas 3 veces en días distintos (repaso a 1 y 3 días). Cuentan ${lv <= 7 ? 'las' : 'todas las'} ${rq.pool} preguntas${lv <= 7 ? ' del nivel' : ''}.`, `A question is mastered when you get it right 3 times on different days (review after 1 and 3 days). ${lv <= 7 ? "The level's" : 'All'} ${rq.pool} questions count.`)))}</small></div>
+        <div><b>${rq.okD ? '✅' : '②'} ${esc(tr(T('Dagar med övning', 'Días de práctica', 'Practice days')))}</b><span>${rq.d} / ${rq.days}</span>${bar(rq.d, rq.days)}</div>
+        <div><b>${(p.best[lv] || 0) >= (rq.boss || 101) ? '✅' : '③'} ${esc(tr(T('Bossprov', 'Prueba final (Boss)', 'Boss test')))}</b><small>${esc(bossTxt)}${rq.ready ? '' : ' ' + esc(tr(T('Öppnas när ① och ② är klara.', 'Se abre cuando tengas ① y ②.', 'Opens when ① and ② are done.')))}</small></div></div>`;
     KF.modal(`<p class="eyebrow">${esc(t('level'))} ${lv} / 10</p><h2>${esc(L1.n)}</h2><p>${esc(tr(L1.m))}</p>
       <div class="garage" style="max-width:220px;margin:0 auto 10px">${vehicle(L1.veh, p.car.paint, p.car.rims)}</div>
       ${KF.levelIds(lv).length ? `<p class="small center">${esc(tr(T(`${KF.levelIds(lv).length} frågor i den här nivån`, `${KF.levelIds(lv).length} preguntas en este nivel`, `${KF.levelIds(lv).length} questions in this level`)))}</p>` : ''}
       <p class="small center">${esc(tr(T('Pris', 'Premio', 'Prize')))}: ${esc(tr(VNAME[L1.veh]))}${rw ? ' · ' + esc(rw) : ''}</p>
       ${ok ? `<p style="font-weight:800">${esc(tr(T('Lär dig först, visuellt:', 'Aprende primero, viendo:', 'Learn first, visually:')))}</p><div class="row">${links}</div>
-        <p style="margin-top:12px">${esc(bossTxt)}${best ? ` ${esc(tr(T('Bästa', 'Mejor', 'Best')))}: ${best} %` : ''}</p>
-        <div class="row"><button class="pri grow" id="lv-go">Boss Level</button><button class="ghost" id="lv-x">${esc(t('close'))}</button></div>`
+        ${reqHtml}${best ? `<p class="small">${esc(tr(T('Bästa bossresultat', 'Mejor resultado en la prueba final', 'Best Boss score')))}: ${best} %</p>` : ''}
+        <div class="row">${done ? '' : `<button class="pri grow" id="lv-pr">${esc(tr(T('Öva nivån', 'Practicar este nivel', 'Practise this level')))}</button>`}<button class="${done ? 'pri grow' : 'ghost'}" id="lv-go" ${rq.ready || done ? '' : 'disabled'}>Boss Level</button><button class="ghost" id="lv-x">${esc(t('close'))}</button></div>`
         : `<p>${esc(t('locked'))}</p><button class="ghost" id="lv-x">${esc(t('close'))}</button>`}`, (m, close) => {
       m.querySelector('#lv-x').onclick = close;
       m.querySelectorAll('[data-go2]').forEach(b => b.onclick = () => { close(); KF.go(b.dataset.go2); });
       m.querySelectorAll('[data-vid]').forEach(b => b.onclick = () => { close(); KF.vidId = b.dataset.vid; KF.go('video'); });
       const g = m.querySelector('#lv-go'); if (g) g.onclick = () => { close(); boss(lv); };
+      const pr = m.querySelector('#lv-pr'); if (pr) pr.onclick = () => { close(); practiseLevel(lv); };
     });
   }
+  // Practice for mastery: questions due for review first, then new ones, then the rest not yet mastered.
+  function practiseLevel(lv) {
+    const p = P(), now = Date.now(), pool = KF.levelPool(lv).filter(id => KF.openIds(p).includes(id) && !KF.mastered(p, id));
+    const due = pool.filter(id => p.ans[id] && p.ans[id][4] <= now), fresh = pool.filter(id => !p.ans[id]);
+    let ids = [...KF.shuffle(due), ...KF.shuffle(fresh)].slice(0, 10);
+    if (!ids.length) return KF.toast(tr(T('Inget att repetera just nu – kom tillbaka i morgon!', 'Nada que repasar ahora mismo: ¡vuelve mañana!', 'Nothing to review right now – come back tomorrow!')));
+    KF.startQuiz({ title: tr(T('Öva', 'Practicar', 'Practise')) + ' · ' + LEVELS[lv - 1].n, items: ids.map(KF.item), back: 'road' });
+  }
+  KF.practiseLevel = practiseLevel;
   function boss(lv) {
     const p = P(), L1 = LEVELS[lv - 1];
     if (lv === 9) { KF.go('exam'); return; }
@@ -481,10 +493,11 @@
       return KF.shuffle(its);
     };
     KF.startQuiz({ title: 'Boss · ' + L1.n, items: make(), remake: make, back: 'road', onSave: (pct) => {
-      const prev = p.best[lv] || 0, need = lv === 10 ? 90 : 80;
+      const prev = p.best[lv] || 0, need = KF.req(p, lv).boss;
       if (pct > prev) { p.best[lv] = pct; KF.addXp(25 * Math.max(0, KF.starsOf(pct) - KF.starsOf(prev))); }
       if (pct < need && !KF.passed(p, lv)) p.failed[lv] = 1;
-      return pct >= need ? `<p>${esc(tr(T('Nivån är klar!', '¡Nivel superado!', 'Level complete!')))} ${esc(tr(VNAME[L1.veh]))}</p>` : `<p>${esc(tr(T(`Du behöver ${need} %. Inget går förlorat – försök igen när du vill.`, `Necesitas ${need} %. No pierdes nada: inténtalo otra vez cuando quieras.`, `You need ${need} %. Nothing is lost – try again whenever you like.`)))}</p>`;
+      if (pct >= need && KF.req(p, lv).ready && KF.winLevel(p, lv)) setTimeout(() => KF.sfx && KF.sfx('win'), 900);
+      return KF.passed(p, lv) && pct >= need ? `<p>${esc(tr(T('Nivån är klar!', '¡Nivel superado!', 'Level complete!')))} ${esc(tr(VNAME[L1.veh]))}</p>` : `<p>${esc(tr(T(`Du behöver ${need} %. Inget går förlorat – försök igen när du vill.`, `Necesitas ${need} %. No pierdes nada: inténtalo otra vez cuando quieras.`, `You need ${need} %. Nothing is lost – try again whenever you like.`)))}</p>`;
     } });
   }
   KF.levelSheet = levelSheet;
@@ -521,12 +534,13 @@
       <h2 style="margin-top:22px">${esc(tr(T('Färgtema', 'Paleta de colores', 'Colour theme')))}</h2>
       <div class="pals">${Object.entries(KF.PALS).map(([k, v]) => `<button class="pal" data-pal="${k}" aria-pressed="${p.pal === k}"><span>${v.c.map(c => `<i style="background:${c};border:1px solid rgba(0,0,0,.08)"></i>`).join('')}</span>${esc(v.n)}</button>`).join('')}</div>
       <div class="card" style="margin-top:18px"><h3>${esc(t('progress'))}</h3>${KF_I18N[L()].lvlNames.map((n, k) => { const a = KF.accLv(p, k + 1); return `<div class="brow"><span>${esc(n)}</span><div class="bar"><i style="width:${a.pc || 0}%"></i></div><b>${a.pc == null ? '–' : a.pc + ' %'}</b></div>`; }).join('')}</div>
+      <div class="card"><label class="row" style="font-weight:800;flex-wrap:nowrap"><input type="checkbox" id="me-sfx" style="width:auto;flex:none" ${KF.sfxOn() ? 'checked' : ''}> 🔊 ${esc(tr(T('Ljudeffekter (följer iPhonens ljudlösa läge)', 'Efectos de sonido (respetan el modo silencio del iPhone)', 'Sound effects (follow the iPhone silent switch)')))}</label></div>
       ${KF.famCard()}
       ${KF.betaCard()}
       <div class="card"><h3>${esc(t('backup'))}</h3><p>${esc(t('backupIntro'))}</p><div class="row"><button id="b-copy">${esc(t('copy'))}</button><button class="ghost" id="b-rest">${esc(t('restore'))}</button></div></div>
       <div class="row" style="margin-top:14px"><button class="ghost" data-go="profiles">${esc(tr(T('Byt profil', 'Cambiar de perfil', 'Switch profile')))}</button><button class="ghost" id="me-edit">${esc(t('edit'))}</button><button class="ghost" data-go="sources">${esc(t('sources'))}</button></div>
       <div class="card" style="margin-top:18px"><h3>${esc(tr(T('Börja om från noll', 'Empezar de cero', 'Start from zero')))}</h3><p class="small">${esc(tr(T('Raderar bara den här profilens framsteg. De andra profilerna påverkas inte.', 'Borra solo el progreso de este perfil. Los demás perfiles no se tocan.', 'Clears only this profile\'s progress. The other profiles are not touched.')))}</p><button class="ghost" id="me-reset" style="color:var(--bad)">${esc(tr(T('Börja om från noll', 'Empezar de cero', 'Start from zero')))}</button></div></div>`;
-    KF.bindFam(() => V.me()); KF.bindBeta();
+    KF.bindFam(() => V.me()); KF.bindBeta(); $('#me-sfx').onchange = (e) => { KF.setSfx(e.target.checked); if (e.target.checked) KF.sfx('ok'); };
     $('#me-reset').onclick = () => KF.modal(`<h2>${esc(tr(T('Börja om från noll?', '¿Empezar de cero?', 'Start from zero?')))}</h2>
       <p>${esc(tr(T('XP, nivåer, garage, prestationer och statistik för', 'Se borrarán XP, niveles, garaje, logros y estadísticas de', 'XP, levels, garage, achievements and stats will be cleared for')))} <b>${esc(KF.pname(S.cur))}</b>. ${esc(tr(T('Det går inte att ångra.', 'No se puede deshacer.', 'This cannot be undone.')))}</p>
       <label class="row" style="font-weight:700"><input type="checkbox" id="rz-name" style="width:auto"> ${esc(tr(T('Radera även namnet (platsen blir ledig)', 'Borrar también el nombre (el hueco queda libre)', 'Also clear the name (frees the place)')))}</label>
