@@ -320,6 +320,7 @@
 
   // ---------------- home ----------------
   const TILE = {
+    photo: '<rect x="2" y="7" width="30" height="22" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 7 L13 3 H21 L23 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="18" r="6" fill="none" stroke="currentColor" stroke-width="3"/>',
     road: '<path d="M8 32 L14 2 H20 L26 32 Z" fill="currentColor" opacity=".85"/><path d="M17 6 V11 M17 16 V21 M17 26 V30" stroke="#fff" stroke-width="2"/>',
     signs: '<polygon points="17,2 33,31 1,31" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/><rect x="15.5" y="12" width="3" height="9" fill="currentColor"/><rect x="15.5" y="24" width="3" height="3" fill="currentColor"/>',
     cross: '<rect x="12" y="1" width="10" height="32" rx="2" fill="currentColor"/><rect x="1" y="12" width="32" height="10" rx="2" fill="currentColor"/>',

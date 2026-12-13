@@ -357,7 +357,10 @@ window.KF = (() => {
   const EMO = ['🦊', '🐼', '🦄', '🐯', '🐸', '🐨', '🦉', '🐙', '🦁', '🐧'];
   const avatar = (i, size) => { const p = S.profiles[i], e = p.emo || (used(p) ? '' : EMO[i % EMO.length]); return `<span class="av${e ? ' emo' : ''}" style="background:${p.color}${size ? `;width:${size}px;height:${size}px;font-size:${Math.round(size / (e ? 1.7 : 2.2))}px` : ''}">${e ? e : esc(pname(i).trim().charAt(0).toUpperCase() || '?')}</span>`; };
   const srcLink = (k) => { const s = KF_SOURCES[k] || KF_SOURCES.FYS; return `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.n)}</a>`; };
-  const signImg = (q, cls = 'qsign') => q.sign ? `<div class="${cls}">${KF_SIGN[q.sign].svg}</div>` : q.scene ? `<svg class="stage" viewBox="0 0 400 400" style="max-width:340px;margin-bottom:10px">${KF_crossRenderer(q.scene)(null)}</svg>` : '';
+  // Real photo (questions-photos.js): free licence, credit shown under the picture as the licence requires.
+  const photoImg = (q, small) => { const f = (window.KF_PHOTOS || {})[q.ph]; if (!f) return '';
+    return `<figure class="qphoto${small ? ' sm' : ''}"><img src="${esc(f.f)}" alt="" loading="lazy" decoding="async">${small ? '' : `<figcaption>${esc(tr(T('Foto', 'Foto', 'Photo')))}: <a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.by)}</a>, <a href="${esc(f.lu)}" target="_blank" rel="noopener">${esc(f.lic)}</a>${f.mod ? ` · ${esc(tr(f.mod))}` : ''}</figcaption>`}</figure>`; };
+  const signImg = (q, cls = 'qsign') => q.ph ? photoImg(q) : q.sign ? `<div class="${cls}">${KF_SIGN[q.sign].svg}</div>` : q.scene ? `<svg class="stage" viewBox="0 0 400 400" style="max-width:340px;margin-bottom:10px">${KF_crossRenderer(q.scene)(null)}</svg>` : '';
   const star = (x, y, s, on) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -12 l3.5 7 8 1 -6 5.5 1.6 8 -7.1 -4 -7.1 4 1.6 -8 -6 -5.5 8 -1z" fill="${on ? 'var(--acc)' : 'rgba(127,127,127,.3)'}"/>`;
 
   // ---------------- practice quiz (instant feedback) ----------------
@@ -459,6 +462,6 @@ window.KF = (() => {
   }
 
   return { top, merge, resetProfile, EMO, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf, req, mastered, winLevel, levelPool,
-    QBY, SIGNQ, dueIds, openUpTo, openIds, item, jxItem, record, markDay, addWeek, addXp, totals, accLv, toast, modal, speak, hush, avatar, srcLink, signImg, star, startQuiz, optList, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
+    QBY, SIGNQ, dueIds, openUpTo, openIds, item, jxItem, record, markDay, addWeek, addXp, totals, accLv, toast, modal, speak, hush, avatar, srcLink, signImg, photoImg, star, startQuiz, optList, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
     get quiz() { return quiz; }, set quiz(q) { quiz = q; }, get route() { return route; } };
 })();
