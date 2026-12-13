@@ -12,9 +12,9 @@
     '¿Qué edad necesitas para obtener el carné B?|18 años|16 años|17 años#Puedes obtener el carné B al cumplir 18. Las prácticas pueden empezar a los 16.',
     'How old must you be to get a category B licence?|18|16|17#You can get a B licence at 18. Practice driving may start at 16.');
   q(1, 'KL', null,
-    'Vilka krav gäller för en privat handledare?|Minst 24 år och körkort i minst 5 av de senaste 10 åren|Minst 18 år och körkort i 1 år|Minst 30 år, inga andra krav#Handledaren ska vara minst 24 år, ha haft körkort i minst fem av de senaste tio åren. Introduktionsutbildningen för privat övningskörning med B togs bort 1 augusti 2026.',
-    '¿Qué requisitos tiene un instructor privado (handledare)?|Al menos 24 años y carné durante 5 de los últimos 10 años|Al menos 18 años y carné desde hace 1 año|Al menos 30 años, sin más requisitos#El handledare debe tener 24 años o más, haber tenido carné al menos cinco de los últimos diez años. El curso introductorio para prácticas privadas con B se eliminó el 1 de agosto de 2026.',
-    'What is required of a private supervisor (handledare)?|At least 24 and a licence for 5 of the last 10 years|At least 18 and a licence for 1 year|At least 30, nothing else#The supervisor must be at least 24, have held a licence for at least five of the last ten years. The introductory course for private B practice was abolished on 1 August 2026.');
+    'Vilka krav gäller för en privat handledare?|Minst 24 år och körkort i minst 5 av de senaste 10 åren|Minst 21 år och körkort i minst 3 av de senaste 5 åren|Minst 18 år och körkort i minst 2 av de senaste 10 åren#Handledaren ska vara minst 24 år, ha haft körkort i minst fem av de senaste tio åren. Introduktionsutbildningen för privat övningskörning med B togs bort 1 augusti 2026.',
+    '¿Qué requisitos tiene un instructor privado (handledare)?|Al menos 24 años y carné durante 5 de los últimos 10 años|Al menos 21 años y carné durante 3 de los últimos 5 años|Al menos 18 años y carné durante 2 de los últimos 10 años#El handledare debe tener 24 años o más, haber tenido carné al menos cinco de los últimos diez años. El curso introductorio para prácticas privadas con B se eliminó el 1 de agosto de 2026.',
+    'What is required of a private supervisor (handledare)?|At least 24 and a licence for 5 of the last 10 years|At least 21 and a licence for 3 of the last 5 years|At least 18 and a licence for 2 of the last 10 years#The supervisor must be at least 24, have held a licence for at least five of the last ten years. The introductory course for private B practice was abolished on 1 August 2026.');
   q(1, 'KL', null,
     'Hur lång är prövotiden för ett nytt körkort?|2 år|1 år|5 år#Ett nytt körkort har två års prövotid.',
     '¿Cuánto dura el periodo de prueba de un carné nuevo?|2 años|1 año|5 años#Un carné nuevo tiene un periodo de prueba (prövotid) de dos años.',
@@ -36,15 +36,15 @@
     'El examen teórico tiene 70 preguntas. ¿Cuántas cuentan y cuántos puntos necesitas?|Cuentan 65, necesitas 52 puntos|Cuentan 70, necesitas 60|Cuentan 50, necesitas 40#5 de las 70 preguntas son de prueba y no cuentan. Con 52 puntos o más apruebas. Tienes 50 minutos.',
     'The knowledge test has 70 questions. How many count and how many points do you need?|65 count, 52 points needed|70 count, 60 needed|50 count, 40 needed#5 of the 70 questions are trial questions that do not count. 52 points or more is a pass. The time is 50 minutes.');
   q(1, 'KL', null,
-    'Vilken släpvagn får du alltid dra med B-körkort?|En lätt släpvagn med totalvikt högst 750 kg|En släpvagn på högst 2 000 kg|Ingen släpvagn alls#Med B får du dra en släpvagn på högst 750 kg totalvikt. En tyngre släpvagn går bara om bil plus släp tillsammans väger högst 3 500 kg.',
-    '¿Qué remolque puedes llevar siempre con el carné B?|Un remolque ligero de máximo 750 kg de masa total|Un remolque de hasta 2 000 kg|Ningún remolque#Con el B puedes llevar un remolque de hasta 750 kg de masa total. Uno más pesado solo si coche y remolque juntos no superan 3 500 kg.',
-    'Which trailer may you always tow with a B licence?|A light trailer of at most 750 kg gross weight|A trailer up to 2,000 kg|No trailer at all#With B you may tow a trailer of at most 750 kg gross weight. A heavier one only if car plus trailer weigh at most 3,500 kg together.');
+    'Vilken släpvagn får du alltid dra med B-körkort?|En lätt släpvagn med totalvikt högst 750 kg|En släpvagn med totalvikt högst 1 500 kg|En obromsad släpvagn av vilken vikt som helst#Med B får du dra en släpvagn på högst 750 kg totalvikt. En tyngre släpvagn går bara om bil plus släp tillsammans väger högst 3 500 kg.',
+    '¿Qué remolque puedes llevar siempre con el carné B?|Un remolque ligero de máximo 750 kg de masa total|Un remolque de hasta 1 500 kg de masa máxima|Un remolque sin frenos de cualquier peso#Con el B puedes llevar un remolque de hasta 750 kg de masa total. Uno más pesado solo si coche y remolque juntos no superan 3 500 kg.',
+    'Which trailer may you always tow with a B licence?|A light trailer of at most 750 kg gross weight|A trailer of at most 1,500 kg gross weight|An unbraked trailer of any weight#With B you may tow a trailer of at most 750 kg gross weight. A heavier one only if car plus trailer weigh at most 3,500 kg together.');
 
   // ---------- Level 2: warning, give way, stop ----------
   q(2, 'VMF', 'yield',
-    'Vad betyder märket?|Väjningsplikt mot trafiken på korsande väg|Huvudled|Varning för vägarbete#Väjningsplikt: du ska lämna företräde. Sakta in i god tid och stanna om det behövs.',
-    '¿Qué significa la señal?|Ceda el paso al tráfico de la vía que cruzas|Vía prioritaria|Peligro: obras#Ceda el paso: debes dejar pasar. Reduce a tiempo y detente si hace falta.',
-    'What does the sign mean?|Give way to traffic on the crossing road|Priority road|Roadworks ahead#Give way: let others pass first. Slow down in time and stop if needed.');
+    'Vad betyder märket?|Väjningsplikt mot trafiken på korsande väg|Du kör på huvudled och har företräde|Varning för korsning där högerregeln gäller#Väjningsplikt: du ska lämna företräde. Sakta in i god tid och stanna om det behövs.',
+    '¿Qué significa la señal?|Ceda el paso al tráfico de la vía que cruzas|Vas por vía prioritaria y tienes preferencia|Peligro: cruce con prioridad a la derecha#Ceda el paso: debes dejar pasar. Reduce a tiempo y detente si hace falta.',
+    'What does the sign mean?|Give way to traffic on the crossing road|You are on a priority road and have priority|Warning for a junction with the right-hand rule#Give way: let others pass first. Slow down in time and stop if needed.');
   q(2, 'VMF', 'stop',
     'Vad måste du göra vid det här märket?|Stanna helt och sedan lämna företräde|Sakta in men behöver inte stanna|Stanna bara om det kommer bilar#Stopplikt betyder att du alltid ska stanna helt, även om vägen ser tom ut, och sedan väja.',
     '¿Qué debes hacer ante esta señal?|Detenerte por completo y luego ceder el paso|Reducir, sin necesidad de parar|Parar solo si vienen coches#Stop significa detenerse siempre por completo, aunque la vía parezca vacía, y luego ceder el paso.',
@@ -54,21 +54,21 @@
     'Ves esta señal en tu vía. ¿Qué se aplica en el próximo cruce?|El tráfico de las vías que se incorporan debe cederte el paso|Debes ceder a los que vienen por la derecha|Debes detenerte#Vía prioritaria: tienes preferencia sobre el tráfico de las vías que se incorporan. Mantente siempre atento.',
     'You see this sign on your road. What applies at the next junction?|Traffic from joining roads must give way to you|You give way to traffic from the right|You must stop#Priority road: you have priority over traffic from joining roads. Stay alert anyway.');
   q(2, 'VMF', 'mainEnd',
-    'Vad betyder märket?|Huvudleden upphör, vanliga regler gäller|Vägen slutar|Förbud mot omkörning#Efter märket gäller de vanliga reglerna igen, ofta högerregeln.',
-    '¿Qué significa la señal?|Termina la vía prioritaria, vuelven las normas generales|La carretera termina|Prohibido adelantar#Tras la señal vuelven las normas generales, a menudo la regla de la derecha.',
-    'What does the sign mean?|Priority road ends, normal rules apply|The road ends|No overtaking#After the sign normal rules apply again, often the right-hand rule.');
+    'Vad betyder märket?|Huvudleden upphör, vanliga regler gäller|Huvudleden fortsätter efter korsningen|Förbud mot att stanna på huvudleden#Efter märket gäller de vanliga reglerna igen, ofta högerregeln.',
+    '¿Qué significa la señal?|Termina la vía prioritaria, vuelven las normas generales|La vía prioritaria continúa tras el cruce|Prohibido parar en la vía prioritaria#Tras la señal vuelven las normas generales, a menudo la regla de la derecha.',
+    'What does the sign mean?|Priority road ends, normal rules apply|The priority road continues after the junction|No stopping on the priority road#After the sign normal rules apply again, often the right-hand rule.');
   q(2, 'VMF', 'moose',
-    'När är risken störst att möta älg på vägen?|I gryning och skymning|Mitt på dagen|Bara på vintern#Vilt rör sig mest i gryning och skymning. Sänk farten och spana längs vägkanterna.',
-    '¿Cuándo es mayor el riesgo de encontrar un alce en la vía?|Al amanecer y al anochecer|A mediodía|Solo en invierno#La fauna se mueve más al amanecer y al anochecer. Reduce y vigila los márgenes.',
-    'When is the risk of meeting an elk on the road greatest?|At dawn and dusk|At midday|Only in winter#Wildlife moves most at dawn and dusk. Slow down and scan the roadsides.');
+    'När är risken störst att möta älg på vägen?|I gryning och skymning|Mitt på dagen när det är varmt|Bara under jaktsäsongen på hösten#Vilt rör sig mest i gryning och skymning. Sänk farten och spana längs vägkanterna.',
+    '¿Cuándo es mayor el riesgo de encontrar un alce en la vía?|Al amanecer y al anochecer|A mediodía cuando hace calor|Solo en la temporada de caza en otoño#La fauna se mueve más al amanecer y al anochecer. Reduce y vigila los márgenes.',
+    'When is the risk of meeting an elk on the road greatest?|At dawn and dusk|At midday when it is warm|Only during the autumn hunting season#Wildlife moves most at dawn and dusk. Slow down and scan the roadsides.');
   q(2, 'TSV', null,
     'Hur ser ett svenskt varningsmärke ut?|Gul triangel med röd kant|Blå cirkel med vit symbol|Rött åttahörnigt märke#Svenska varningsmärken är gula trianglar med röd kant och svart symbol.',
     '¿Cómo es una señal de advertencia sueca?|Triángulo amarillo con borde rojo|Círculo azul con símbolo blanco|Octógono rojo#Las señales de advertencia suecas son triángulos amarillos con borde rojo y símbolo negro.',
     'What does a Swedish warning sign look like?|Yellow triangle with red border|Blue circle with white symbol|Red octagon#Swedish warning signs are yellow triangles with a red border and a black symbol.');
   q(2, 'VMF', 'warnPed',
-    'Vad varnar märket för?|Ett övergångsställe längre fram|En gågata|En busshållplats#Märket varnar för ett övergångsställe. Var beredd att stanna för gående.',
-    '¿De qué advierte la señal?|De un paso de peatones más adelante|De una calle peatonal|De una parada de autobús#La señal advierte de un paso de peatones. Prepárate para detenerte.',
-    'What does the sign warn about?|A pedestrian crossing ahead|A pedestrian street|A bus stop#The sign warns of a pedestrian crossing. Be ready to stop for people crossing.');
+    'Vad varnar märket för?|Ett övergångsställe längre fram|En gågata där bilar inte får köra|En skolväg med skolpatrull#Märket varnar för ett övergångsställe. Var beredd att stanna för gående.',
+    '¿De qué advierte la señal?|De un paso de peatones más adelante|Una calle peatonal sin coches|Un camino escolar con patrulla escolar#La señal advierte de un paso de peatones. Prepárate para detenerte.',
+    'What does the sign warn about?|A pedestrian crossing ahead|A pedestrian street with no cars allowed|A school route with a school patrol#The sign warns of a pedestrian crossing. Be ready to stop for people crossing.');
   q(2, 'VMF', 'warnWork',
     'Du närmar dig det här märket. Vad är rätt?|Sänk farten och följ de tillfälliga skyltarna|Behåll farten, det gäller bara arbetsfordon|Kör om arbetsfordonen snabbt#Vid vägarbete gäller ofta sänkt hastighet och tillfällig skyltning. Visa hänsyn mot de som arbetar.',
     'Te acercas a esta señal. ¿Qué es correcto?|Reducir la velocidad y seguir la señalización temporal|Mantener la velocidad, solo afecta a vehículos de obra|Adelantar rápido a los vehículos de obra#En las obras suele haber límite reducido y señales temporales. Respeta a los trabajadores.',
@@ -92,9 +92,9 @@
     '¿Qué significa la señal?|Prohibido parar y aparcar|Prohibido aparcar, parar sí|Prohibido el acceso#Con la cruz no puedes ni parar ni aparcar, salvo por el tráfico.',
     'What does the sign mean?|No stopping or parking|No parking, stopping is fine|No entry#With the cross you may neither stop nor park, except because of traffic.');
   q(3, 'VMF', 'round',
-    'Du kör in i en cirkulationsplats. Hur kör du runt mitten?|Moturs, med mitten på din vänstra sida|Medurs|Valfritt#I Sverige kör man moturs i en cirkulationsplats (högertrafik).',
-    'Entras en una glorieta. ¿Cómo la recorres?|En sentido antihorario, con el centro a tu izquierda|En sentido horario|Como quieras#En Suecia las glorietas se recorren en sentido antihorario (circulación por la derecha).',
-    'You enter a roundabout. How do you drive around it?|Anticlockwise, with the centre on your left|Clockwise|Either way#In Sweden you drive anticlockwise in a roundabout (right-hand traffic).');
+    'Du kör in i en cirkulationsplats. Hur kör du runt mitten?|Moturs, med mitten på din vänstra sida|Medurs, med mitten på din högra sida|Den kortaste vägen till din utfart#I Sverige kör man moturs i en cirkulationsplats (högertrafik).',
+    'Entras en una glorieta. ¿Cómo la recorres?|En sentido antihorario, con el centro a tu izquierda|En sentido horario, con el centro a tu derecha|Por el camino más corto a tu salida#En Suecia las glorietas se recorren en sentido antihorario (circulación por la derecha).',
+    'You enter a roundabout. How do you drive around it?|Anticlockwise, with the centre on your left|Clockwise, with the centre on your right|The shortest way to your exit#In Sweden you drive anticlockwise in a roundabout (right-hand traffic).');
   q(3, 'TSV', null,
     'Hur ser ett påbudsmärke ut?|Blå rund skylt med vit symbol|Gul triangel med röd kant|Gul rund skylt med röd kant#Påbudsmärken är blå och runda. De visar vad du måste göra.',
     '¿Cómo es una señal de obligación?|Redonda azul con símbolo blanco|Triángulo amarillo con borde rojo|Redonda amarilla con borde rojo#Las señales de obligación son azules y redondas. Indican lo que debes hacer.',
@@ -118,9 +118,9 @@
     'Vas a girar a la izquierda y un coche viene de frente recto. ¿Quién pasa primero?|El coche que viene de frente|Tú, porque llegaste antes|El que pone primero el intermitente#Quien gira a la izquierda debe ceder el paso al tráfico que viene de frente.',
     'You are turning left and a car is coming straight towards you. Who goes first?|The oncoming car|You, because you arrived first|Whoever signals first#When turning left you give way to oncoming traffic.');
   q(4, 'TF', 'crossing',
-    'En gående är på väg ut på ett obevakat övergångsställe. Vad gör du?|Stannar och låter personen gå över|Tutar och kör vidare|Kör förbi om du hinner#Vid obevakat övergångsställe ska du lämna företräde åt gående som är på väg ut eller redan går över.',
-    'Un peatón va a cruzar en un paso de peatones sin semáforo. ¿Qué haces?|Te detienes y le dejas cruzar|Tocas el claxon y sigues|Pasas si te da tiempo#En un paso sin semáforo debes ceder el paso a los peatones que van a cruzar o están cruzando.',
-    'A pedestrian is about to step onto an uncontrolled crossing. What do you do?|Stop and let them cross|Honk and drive on|Pass if you have time#At an uncontrolled crossing you must give way to pedestrians stepping out or crossing.');
+    'En gående är på väg ut på ett obevakat övergångsställe. Vad gör du?|Stannar och låter personen gå över|Saktar in, men kör om personen väntar|Kör förbi om personen inte gått ut ännu#Vid obevakat övergångsställe ska du lämna företräde åt gående som är på väg ut eller redan går över.',
+    'Un peatón va a cruzar en un paso de peatones sin semáforo. ¿Qué haces?|Te detienes y le dejas cruzar|Reduces, pero pasas si la persona espera|Pasas si todavía no ha pisado la calzada#En un paso sin semáforo debes ceder el paso a los peatones que van a cruzar o están cruzando.',
+    'A pedestrian is about to step onto an uncontrolled crossing. What do you do?|Stop and let them cross|Slow down, but drive on if they wait|Pass if they have not stepped out yet#At an uncontrolled crossing you must give way to pedestrians stepping out or crossing.');
   q(4, 'TF', null,
     'Ett utryckningsfordon med blåljus och siren närmar sig. Vad gör du?|Lämnar fri väg, t.ex. kör åt sidan och saktar in|Ökar farten för att inte vara i vägen|Stannar mitt i vägen#Du ska lämna fri väg för utryckningsfordon som ger signal med blåljus och siren.',
     'Se acerca un vehículo de emergencia con luces azules y sirena. ¿Qué haces?|Le dejas paso, apartándote y reduciendo|Aceleras para no estorbar|Te paras en medio de la vía#Debes dejar paso a los vehículos de emergencia con luces azules y sirena.',
@@ -138,9 +138,9 @@
     '¿Cómo indicas que vas a salir de una glorieta?|Intermitente derecho antes de la salida|Intermitente izquierdo|No hace falta señalizar#Debes señalizar con el intermitente al salir: derecho antes de tu salida.',
     'How do you show that you are leaving a roundabout?|Signal right before the exit|Signal left|No need to signal#Use your indicator when leaving: signal right before your exit.');
   q(4, 'TF', null,
-    'Trafiksignalen visar fast gult ljus. Vad gäller?|Stanna om det kan ske säkert|Öka farten och kör|Du får alltid köra#Gult ljus betyder stopp, utom om du är så nära att du inte kan stanna säkert.',
-    'El semáforo está en ámbar fijo. ¿Qué se aplica?|Detente si puedes hacerlo con seguridad|Acelera y pasa|Siempre puedes pasar#El ámbar significa detenerse, salvo que estés tan cerca que no puedas parar con seguridad.',
-    'The traffic light shows steady amber. What applies?|Stop if you can do so safely|Speed up and go|You may always go#Amber means stop, unless you are so close that you cannot stop safely.');
+    'Trafiksignalen visar fast gult ljus. Vad gäller?|Stanna om det kan ske säkert|Öka farten och kör igenom korsningen|Kör vidare, gult betyder grönt snart#Gult ljus betyder stopp, utom om du är så nära att du inte kan stanna säkert.',
+    'El semáforo está en ámbar fijo. ¿Qué se aplica?|Detente si puedes hacerlo con seguridad|Acelerar y cruzar|Seguir, el ámbar indica que pronto será verde#El ámbar significa detenerse, salvo que estés tan cerca que no puedas parar con seguridad.',
+    'The traffic light shows steady amber. What applies?|Stop if you can do so safely|Speed up and drive through|Go on, yellow means green is coming#Amber means stop, unless you are so close that you cannot stop safely.');
 
   // ---------- Level 5: speed and distance ----------
   q(5, 'TF', null,
@@ -152,9 +152,9 @@
     '¿Cuál es la velocidad básica fuera de zona urbana?|70 km/h|90 km/h|80 km/h#Fuera de zona urbana la velocidad básica es 70 km/h (trafikförordningen cap. 3, § 17).',
     'What is the default speed limit outside built-up areas?|70 km/h|90 km/h|80 km/h#Outside built-up areas the default is 70 km/h (Traffic Ordinance ch. 3, s. 17).');
   q(5, 'FYS', null,
-    'Om du dubblar hastigheten, hur påverkas bromssträckan?|Den blir ungefär fyra gånger längre|Den blir dubbelt så lång|Den blir lika lång#Bromssträckan växer med hastigheten i kvadrat: dubbla farten ger ungefär fyrdubbel bromssträcka.',
-    'Si duplicas la velocidad, ¿cómo cambia la distancia de frenado?|Se hace unas cuatro veces mayor|Se duplica|No cambia#La distancia de frenado crece con el cuadrado de la velocidad: el doble de velocidad, unas cuatro veces más distancia.',
-    'If you double your speed, what happens to the braking distance?|It becomes about four times longer|It doubles|It stays the same#Braking distance grows with the square of speed: double speed gives about four times the distance.');
+    'Om du dubblar hastigheten, hur påverkas bromssträckan?|Den blir ungefär fyra gånger längre|Den blir ungefär dubbelt så lång|Den blir ungefär tre gånger kortare#Bromssträckan växer med hastigheten i kvadrat: dubbla farten ger ungefär fyrdubbel bromssträcka.',
+    'Si duplicas la velocidad, ¿cómo cambia la distancia de frenado?|Se hace unas cuatro veces mayor|Se hace aproximadamente el doble|Se hace unas tres veces más corta#La distancia de frenado crece con el cuadrado de la velocidad: el doble de velocidad, unas cuatro veces más distancia.',
+    'If you double your speed, what happens to the braking distance?|It becomes about four times longer|It becomes about twice as long|It becomes about three times shorter#Braking distance grows with the square of speed: double speed gives about four times the distance.');
   q(5, 'FYS', null,
     'Vad består stoppsträckan av?|Reaktionssträcka plus bromssträcka|Bara bromssträckan|Bromssträcka minus reaktionssträcka#Stoppsträcka = sträckan du kör innan du reagerar + sträckan bilen bromsar.',
     '¿De qué se compone la distancia de detención?|Distancia de reacción más distancia de frenado|Solo la distancia de frenado|Frenado menos reacción#Distancia de detención = lo que recorres antes de reaccionar + lo que recorre el coche frenando.',
@@ -178,9 +178,9 @@
 
   // ---------- Level 6: position and overtaking ----------
   q(6, 'TF', null,
-    'Var på vägen ska du normalt köra?|Så långt till höger som det är lämpligt|Mitt på vägen|Till vänster#I Sverige är det högertrafik. Kör till höger så långt det är lämpligt med hänsyn till trafiken.',
-    '¿Por dónde debes circular normalmente?|Lo más a la derecha que sea adecuado|Por el centro|Por la izquierda#En Suecia se circula por la derecha. Ve tan a la derecha como sea adecuado.',
-    'Where on the road should you normally drive?|As far to the right as is suitable|In the middle|On the left#Sweden drives on the right. Keep as far right as is suitable for the traffic.');
+    'Var på vägen ska du normalt köra?|Så långt till höger som det är lämpligt|Nära mittlinjen för att synas bättre|I vänster del av körfältet#I Sverige är det högertrafik. Kör till höger så långt det är lämpligt med hänsyn till trafiken.',
+    '¿Por dónde debes circular normalmente?|Lo más a la derecha que sea adecuado|Cerca de la línea central para que te vean|En la parte izquierda del carril#En Suecia se circula por la derecha. Ve tan a la derecha como sea adecuado.',
+    'Where on the road should you normally drive?|As far to the right as is suitable|Close to the centre line to be seen|In the left part of the lane#Sweden drives on the right. Keep as far right as is suitable for the traffic.');
   q(6, 'TF', null,
     'På vilken sida kör du normalt om ett annat fordon?|Vänster sida|Höger sida|Valfri sida#Omkörning sker normalt till vänster. Till höger får du köra om bl.a. ett fordon som svänger vänster.',
     '¿Por qué lado adelantas normalmente?|Por la izquierda|Por la derecha|Por cualquiera#Normalmente se adelanta por la izquierda. Por la derecha, por ejemplo a un vehículo que gira a la izquierda.',
@@ -198,9 +198,9 @@
     '¿Qué está prohibido en la autopista?|Dar la vuelta y circular marcha atrás|Adelantar|Circular a 110 km/h#En autopista no puedes dar la vuelta, ir marcha atrás ni parar salvo emergencia.',
     'What is forbidden on a motorway?|Turning around and reversing|Overtaking|Driving at 110 km/h#On a motorway you may not turn around, reverse or stop except in an emergency.');
   q(6, 'TF', null,
-    'Vilka fordon får köra på motorväg?|Motordrivna fordon som får och kan köra i minst 40 km/h|Alla fordon, även cyklar|Bara personbilar#Motorväg är för motorfordon som får och kan framföras i minst 40 km/h.',
-    '¿Qué vehículos pueden circular por autopista?|Vehículos de motor que pueden y están autorizados a ir a 40 km/h o más|Todos, incluso bicicletas|Solo turismos#La autopista es para vehículos de motor que pueden y están autorizados a ir a 40 km/h como mínimo.',
-    'Which vehicles may use a motorway?|Motor vehicles that may and can do at least 40 km/h|All vehicles, even bicycles|Only cars#Motorways are for motor vehicles that may and can travel at least 40 km/h.');
+    'Vilka fordon får köra på motorväg?|Motordrivna fordon som får och kan köra i minst 40 km/h|Alla motorfordon, även mopeder klass I|Personbilar, men inte lastbilar och bussar#Motorväg är för motorfordon som får och kan framföras i minst 40 km/h.',
+    '¿Qué vehículos pueden circular por autopista?|Vehículos de motor que pueden y están autorizados a ir a 40 km/h o más|Todos los vehículos de motor, también ciclomotores clase I|Turismos, pero no camiones ni autobuses#La autopista es para vehículos de motor que pueden y están autorizados a ir a 40 km/h como mínimo.',
+    'Which vehicles may use a motorway?|Motor vehicles that may and can do at least 40 km/h|All motor vehicles, including class I mopeds|Cars, but not lorries and buses#Motorways are for motor vehicles that may and can travel at least 40 km/h.');
   q(6, 'TF', null,
     'Du kör om en cyklist. Vad är viktigast?|Att hålla betryggande avstånd i sidled|Att tuta först|Att köra om så nära som möjligt för att spara plats#Håll betryggande avstånd när du kör om. En vanlig rekommendation är minst 1,5 meter vid högre farter.',
     'Adelantas a un ciclista. ¿Qué es lo más importante?|Dejar una distancia lateral segura|Tocar el claxon antes|Pasar lo más cerca posible#Mantén una distancia lateral segura. Una recomendación habitual es al menos 1,5 metros a más velocidad.',
@@ -216,17 +216,17 @@
     '¿A qué distancia mínima antes de un paso de peatones puedes parar o aparcar?|10 metros|5 metros|2 metros#No puedes parar ni aparcar en ni a menos de 10 metros antes de un paso de peatones (trafikförordningen cap. 3, § 53).',
     'How close before a pedestrian crossing may you stop or park?|10 metres|5 metres|2 metres#You may not stop or park on or within 10 metres before a pedestrian crossing (Traffic Ordinance ch. 3, s. 53).');
   q(7, 'TF', null,
-    'Får du parkera precis vid en vägkorsning?|Nej, inte i korsningen eller inom 10 meter från korsande körbana|Ja, om du sätter på varningsblinkers|Ja, i högst 5 minuter#Det är förbjudet att stanna eller parkera i en korsning eller inom 10 meter från den korsande körbanan.',
-    '¿Puedes aparcar justo en un cruce?|No, ni en el cruce ni a menos de 10 metros de la calzada transversal|Sí, con las luces de emergencia|Sí, máximo 5 minutos#Está prohibido parar o aparcar en un cruce o a menos de 10 metros de la calzada que cruza.',
-    'May you park right at a junction?|No, not in it or within 10 metres of the crossing carriageway|Yes, with hazard lights on|Yes, for at most 5 minutes#Stopping or parking in a junction or within 10 metres of the crossing carriageway is forbidden.');
+    'Får du parkera precis vid en vägkorsning?|Nej, inte i korsningen eller inom 10 meter från korsande körbana|Ja, om du står minst 5 meter från korsningen|Ja, om du har varningsblinkers tända#Det är förbjudet att stanna eller parkera i en korsning eller inom 10 meter från den korsande körbanan.',
+    '¿Puedes aparcar justo en un cruce?|No, ni en el cruce ni a menos de 10 metros de la calzada transversal|Sí, si estás al menos a 5 metros del cruce|Sí, con las luces de emergencia encendidas#Está prohibido parar o aparcar en un cruce o a menos de 10 metros de la calzada que cruza.',
+    'May you park right at a junction?|No, not in it or within 10 metres of the crossing carriageway|Yes, if you are at least 5 metres from it|Yes, with your hazard lights on#Stopping or parking in a junction or within 10 metres of the crossing carriageway is forbidden.');
   q(7, 'TF', null,
     'På vilken sida av en dubbelriktad väg ska du normalt parkera?|Höger sida i färdriktningen|Vänster sida|Vilken sida som helst#Fordon ska normalt stannas eller parkeras på höger sida i färdriktningen.',
     '¿En qué lado de una vía de doble sentido aparcas normalmente?|En el lado derecho según tu sentido de marcha|En el izquierdo|En cualquiera#Normalmente se para o aparca en el lado derecho según el sentido de marcha.',
     'On which side of a two-way road should you normally park?|The right side in your direction of travel|The left side|Either side#Vehicles are normally stopped or parked on the right side in the direction of travel.');
   q(7, 'TF', null,
-    'När räknas det som parkering?|När du stannar av annat skäl än trafiken, på- och avstigning eller lastning|Så fort bilen står still|Bara när motorn är avstängd#Parkering är att stanna av annat skäl än för trafikens skull, för av- och påstigning eller för lastning och lossning.',
-    '¿Cuándo se considera aparcar?|Cuando paras por otro motivo que el tráfico, subir o bajar personas o cargar|En cuanto el coche está parado|Solo con el motor apagado#Aparcar es detenerse por un motivo distinto del tráfico, subir o bajar pasajeros, o cargar y descargar.',
-    'When does it count as parking?|When you stop for a reason other than traffic, passengers or loading|As soon as the car stands still|Only when the engine is off#Parking means stopping for any reason other than traffic, letting people on or off, or loading.');
+    'När räknas det som parkering?|När du stannar av annat skäl än trafiken, på- och avstigning eller lastning|Så fort bilen står still, oavsett anledning|Först när föraren har gått ifrån bilen#Parkering är att stanna av annat skäl än för trafikens skull, för av- och påstigning eller för lastning och lossning.',
+    '¿Cuándo se considera aparcar?|Cuando paras por otro motivo que el tráfico, subir o bajar personas o cargar|En cuanto el coche está quieto, por cualquier motivo|Solo cuando el conductor se aleja del coche#Aparcar es detenerse por un motivo distinto del tráfico, subir o bajar pasajeros, o cargar y descargar.',
+    'When does it count as parking?|When you stop for a reason other than traffic, passengers or loading|As soon as the car stands still, for any reason|Only once the driver has left the car#Parking means stopping for any reason other than traffic, letting people on or off, or loading.');
   q(7, 'TF', null,
     'Var får du parkera i ett gångfartsområde?|Bara på markerade platser|Var som helst längs vägen|Ingenstans, inte ens på markerade platser#I gångfartsområde kör du i gångfart, gående har företräde och du får bara parkera där det är markerat.',
     '¿Dónde puedes aparcar en una zona de velocidad peatonal (gångfartsområde)?|Solo en plazas señalizadas|En cualquier sitio|En ningún sitio#En un gångfartsområde vas a paso de peatón, los peatones tienen prioridad y solo aparcas en plazas señalizadas.',
@@ -246,21 +246,21 @@
 
   // ---------- Level 8: lights, darkness, road surface ----------
   q(8, 'TF', null,
-    'Vilket ljus ska normalt vara tänt när du kör på dagen?|Halvljus (eller varselljus enligt reglerna)|Inget ljus|Helljus#Vid färd ska föreskrivna lyktor vara tända och halvljus användas, om inte undantagen tillåter varselljus (trafikförordningen 3 kap. 68–69 §§).',
-    '¿Qué luces debes llevar normalmente de día?|Luz de cruce (o luz diurna según la norma)|Ninguna|Luz de carretera#Al circular deben ir encendidas las luces y se usa la luz de cruce, salvo excepciones con luz diurna (trafikförordningen cap. 3, §§ 68–69).',
-    'Which lights should normally be on when driving in daylight?|Dipped beam (or daytime running lights as allowed)|No lights|Full beam#When driving, the required lights must be on and dipped beam used unless the exceptions allow DRL (Traffic Ordinance ch. 3, ss. 68–69).');
+    'Vilket ljus ska normalt vara tänt när du kör på dagen?|Halvljus (eller varselljus enligt reglerna)|Inget ljus om det är ljust ute|Helljus så att du syns bättre#Vid färd ska föreskrivna lyktor vara tända och halvljus användas, om inte undantagen tillåter varselljus (trafikförordningen 3 kap. 68–69 §§).',
+    '¿Qué luces debes llevar normalmente de día?|Luz de cruce (o luz diurna según la norma)|Ninguna luz si es de día|Las largas para que te vean mejor#Al circular deben ir encendidas las luces y se usa la luz de cruce, salvo excepciones con luz diurna (trafikförordningen cap. 3, §§ 68–69).',
+    'Which lights should normally be on when driving in daylight?|Dipped beam (or daytime running lights as allowed)|No lights if it is daylight|Full beam so you are seen better#When driving, the required lights must be on and dipped beam used unless the exceptions allow DRL (Traffic Ordinance ch. 3, ss. 68–69).');
   q(8, 'TF', null,
-    'Du kör med helljus och möter en bil. Vad gör du?|Blänker av till halvljus i god tid|Behåller helljuset|Släcker alla lampor#Helljus bländar. Byt till halvljus i god tid vid möte och när du kör bakom någon.',
-    'Llevas luz de carretera y viene un coche de frente. ¿Qué haces?|Cambias a luz de cruce a tiempo|Mantienes las largas|Apagas todas las luces#Las largas deslumbran. Cambia a cruce a tiempo al cruzarte con alguien o al ir detrás.',
-    'You have full beam on and meet a car. What do you do?|Dip to low beam in good time|Keep full beam|Turn off all lights#Full beam dazzles. Dip in good time when meeting or following someone.');
+    'Du kör med helljus och möter en bil. Vad gör du?|Blänker av till halvljus i god tid|Behåller helljuset tills ni är bredvid varandra|Blinkar med helljuset som varning#Helljus bländar. Byt till halvljus i god tid vid möte och när du kör bakom någon.',
+    'Llevas luz de carretera y viene un coche de frente. ¿Qué haces?|Cambias a luz de cruce a tiempo|Mantienes las largas hasta cruzaros|Haces ráfagas para avisar#Las largas deslumbran. Cambia a cruce a tiempo al cruzarte con alguien o al ir detrás.',
+    'You have full beam on and meet a car. What do you do?|Dip to low beam in good time|Keep full beam until you are side by side|Flash your full beam as a warning#Full beam dazzles. Dip in good time when meeting or following someone.');
   q(8, 'TF', null,
     'När får du använda dimbakljus?|När sikten är kraftigt nedsatt, t.ex. av dimma|Alltid i mörker|I regn för att synas bättre i stan#Dimbakljus är starkt och kan blända. Använd det bara när sikten är nedsatt av dimma, snö eller liknande.',
     '¿Cuándo puedes usar la luz antiniebla trasera?|Cuando la visibilidad está muy reducida, por ejemplo por niebla|Siempre de noche|Con lluvia en ciudad#La antiniebla trasera es muy intensa y deslumbra. Úsala solo con visibilidad muy reducida.',
     'When may you use the rear fog light?|When visibility is seriously reduced, e.g. by fog|Always in darkness|In rain in town#The rear fog light is strong and can dazzle. Use it only when visibility is reduced by fog, snow or similar.');
   q(8, 'TSD', null,
-    'När krävs vinterdäck på personbil?|1 december–31 mars när det är vinterväglag|Hela vintern oavsett väglag|1 oktober–30 april alltid#Vinterdäck krävs 1 december–31 mars vid vinterväglag (snö, is, snömodd eller frost på vägen).',
-    '¿Cuándo son obligatorios los neumáticos de invierno en un turismo?|Del 1 de diciembre al 31 de marzo con condiciones invernales|Todo el invierno sin importar el estado de la vía|Siempre del 1 de octubre al 30 de abril#Son obligatorios del 1 de diciembre al 31 de marzo si hay condiciones invernales (nieve, hielo, aguanieve o escarcha).',
-    'When are winter tyres required on a car?|1 December–31 March in winter road conditions|All winter regardless of conditions|Always 1 October–30 April#Winter tyres are required 1 December–31 March in winter conditions (snow, ice, slush or frost on the road).');
+    'När krävs vinterdäck på personbil?|1 december–31 mars när det är vinterväglag|1 november–31 mars oavsett väglag|1 oktober–30 april när det är vinterväglag#Vinterdäck krävs 1 december–31 mars vid vinterväglag (snö, is, snömodd eller frost på vägen).',
+    '¿Cuándo son obligatorios los neumáticos de invierno en un turismo?|Del 1 de diciembre al 31 de marzo con condiciones invernales|Del 1 de noviembre al 31 de marzo, haga el tiempo que haga|Del 1 de octubre al 30 de abril con firme invernal#Son obligatorios del 1 de diciembre al 31 de marzo si hay condiciones invernales (nieve, hielo, aguanieve o escarcha).',
+    'When are winter tyres required on a car?|1 December–31 March in winter road conditions|1 November–31 March regardless of conditions|1 October–30 April in winter road conditions#Winter tyres are required 1 December–31 March in winter conditions (snow, ice, slush or frost on the road).');
   q(8, 'TSD', null,
     'Vilket minsta mönsterdjup gäller för vinterdäck på personbil?|3 mm|1,6 mm|8 mm#Vinterdäck ska ha minst 3 mm mönsterdjup när vinterdäckskravet gäller.',
     '¿Qué profundidad mínima de dibujo deben tener los neumáticos de invierno?|3 mm|1,6 mm|8 mm#Los neumáticos de invierno deben tener al menos 3 mm de dibujo cuando son obligatorios.',
@@ -270,13 +270,13 @@
     '¿En qué periodo puedes usar normalmente neumáticos con clavos?|Del 1 de octubre al 15 de abril|Del 1 de diciembre al 31 de marzo|Todo el año#Los clavos se permiten del 1 de octubre al 15 de abril, y también fuera si hay o puede haber condiciones invernales.',
     'During which period may you normally use studded tyres?|1 October–15 April|1 December–31 March|All year#Studded tyres are allowed 1 October–15 April, and outside it in or at risk of winter conditions.');
   q(8, 'FYS', null,
-    'Bilen börjar vattenplana. Vad gör du?|Släpper gasen och håller ratten stilla|Bromsar hårt|Svänger kraftigt#Vid vattenplaning tappar däcken greppet. Släpp gasen, håll ratten rakt och bromsa inte hårt.',
-    'El coche empieza a hacer aquaplaning. ¿Qué haces?|Sueltas el acelerador y mantienes el volante firme|Frenas fuerte|Giras bruscamente#En el aquaplaning los neumáticos pierden agarre. Suelta el gas, volante recto y no frenes fuerte.',
-    'The car starts aquaplaning. What do you do?|Ease off the accelerator and hold the wheel steady|Brake hard|Steer sharply#When aquaplaning the tyres lose grip. Ease off, keep the wheel straight and do not brake hard.');
+    'Bilen börjar vattenplana. Vad gör du?|Släpper gasen och håller ratten stilla|Bromsar hårt tills hjulen får grepp igen|Gasar på för att ta sig igenom vattnet#Vid vattenplaning tappar däcken greppet. Släpp gasen, håll ratten rakt och bromsa inte hårt.',
+    'El coche empieza a hacer aquaplaning. ¿Qué haces?|Sueltas el acelerador y mantienes el volante firme|Frenas fuerte hasta recuperar el agarre|Aceleras para atravesar el agua#En el aquaplaning los neumáticos pierden agarre. Suelta el gas, volante recto y no frenes fuerte.',
+    'The car starts aquaplaning. What do you do?|Ease off the accelerator and hold the wheel steady|Brake hard until the wheels grip again|Accelerate to get through the water#When aquaplaning the tyres lose grip. Ease off, keep the wheel straight and do not brake hard.');
   q(8, 'FYS', null,
-    'Du blir bländad av mötande trafik i mörker. Vad gör du?|Tittar mot högra vägkanten och sänker farten|Tittar rakt in i ljuset|Slår på helljus#Rikta blicken mot högra vägkanten så att du inte bländas och sänk farten tills du ser igen.',
-    'Te deslumbran los coches que vienen de noche. ¿Qué haces?|Miras al borde derecho y reduces la velocidad|Miras directamente a las luces|Enciendes las largas#Mira hacia el borde derecho para no deslumbrarte y reduce hasta que vuelvas a ver bien.',
-    'Oncoming lights dazzle you at night. What do you do?|Look at the right road edge and slow down|Look straight into the light|Switch on full beam#Look towards the right edge so you are not dazzled, and slow down until you can see again.');
+    'Du blir bländad av mötande trafik i mörker. Vad gör du?|Tittar mot högra vägkanten och sänker farten|Blinkar med helljuset så att den mötande blänker av|Tittar på den mötande bilen tills den passerat#Rikta blicken mot högra vägkanten så att du inte bländas och sänk farten tills du ser igen.',
+    'Te deslumbran los coches que vienen de noche. ¿Qué haces?|Miras al borde derecho y reduces la velocidad|Haces ráfagas para que el otro baje las luces|Miras al otro coche hasta que pase#Mira hacia el borde derecho para no deslumbrarte y reduce hasta que vuelvas a ver bien.',
+    'Oncoming lights dazzle you at night. What do you do?|Look at the right road edge and slow down|Flash your full beam so the other driver dips|Look at the oncoming car until it has passed#Look towards the right edge so you are not dazzled, and slow down until you can see again.');
 
   // ---------- Level 9: the person behind the wheel ----------
   q(9, 'TVA', null,
@@ -288,29 +288,29 @@
     '¿A partir de qué tasa es siempre alcoholemia grave al volante (grovt rattfylleri)?|1,0 por mil o más|0,5 por mil|2,0 por mil#Con 1,0 por mil o más es grovt rattfylleri. También puede serlo con menos si el conductor está claramente afectado.',
     'From what level is it always gross drink driving?|1.0 per mille or more|0.5 per mille|2.0 per mille#1.0 per mille or more is gross drink driving. It can also be gross at lower levels if the driver is clearly affected.');
   q(9, 'TVA', null,
-    'Vad gäller för narkotika i blodet när du kör?|Nollgräns – all förekomst är förbjuden, utom ordinerade läkemedel|Samma gräns som alkohol|Det är tillåtet i små mängder#För narkotika gäller nollgräns. Undantag gäller läkemedel som tagits enligt läkares ordination.',
-    '¿Qué se aplica a las drogas en sangre al conducir?|Tolerancia cero, salvo medicamentos recetados|El mismo límite que el alcohol|Se permiten pequeñas cantidades#Para las drogas hay tolerancia cero. Excepción: medicamentos tomados según prescripción médica.',
-    'What applies to narcotics in the blood when driving?|Zero tolerance, except prescribed medicine|The same limit as alcohol|Small amounts are allowed#Narcotics have a zero limit. Medicine taken as prescribed is the exception.');
+    'Vad gäller för narkotika i blodet när du kör?|Nollgräns – all förekomst är förbjuden, utom ordinerade läkemedel|Samma gräns som för alkohol, 0,2 promille|Små mängder är tillåtna om du känner dig nykter#För narkotika gäller nollgräns. Undantag gäller läkemedel som tagits enligt läkares ordination.',
+    '¿Qué se aplica a las drogas en sangre al conducir?|Tolerancia cero, salvo medicamentos recetados|El mismo límite que el alcohol, 0,2 por mil|Se permiten pequeñas cantidades si te sientes bien#Para las drogas hay tolerancia cero. Excepción: medicamentos tomados según prescripción médica.',
+    'What applies to narcotics in the blood when driving?|Zero tolerance, except prescribed medicine|The same limit as alcohol, 0.2 per mille|Small amounts are allowed if you feel sober#Narcotics have a zero limit. Medicine taken as prescribed is the exception.');
   q(9, 'FYS', null,
     'Du blir trött under en lång bilresa. Vad hjälper?|Stanna och vila eller sova|Öppna fönstret|Höj volymen på musiken#Bara vila och sömn hjälper mot trötthet. Fönster och musik ger bara kort effekt.',
     'Te entra sueño en un viaje largo. ¿Qué ayuda?|Parar y descansar o dormir|Abrir la ventanilla|Subir la música#Solo descansar y dormir ayuda contra el cansancio. Ventanilla y música solo duran un momento.',
     'You get tired on a long drive. What helps?|Stop and rest or sleep|Open the window|Turn up the music#Only rest and sleep help against tiredness. Windows and music only help briefly.');
   q(9, 'FYS', null,
-    'Ett läkemedel har en röd varningstriangel på förpackningen. Vad betyder det?|Det kan påverka din förmåga att köra|Det är receptfritt|Det ska förvaras kallt#Röd varningstriangel betyder att läkemedlet kan försämra din förmåga att köra. Fråga läkare eller apotek.',
-    'Un medicamento tiene un triángulo rojo de advertencia en el envase. ¿Qué significa?|Puede afectar tu capacidad para conducir|Que no necesita receta|Que debe guardarse en frío#El triángulo rojo indica que puede reducir tu capacidad para conducir. Consulta al médico o farmacia.',
-    'A medicine has a red warning triangle on the pack. What does it mean?|It may affect your ability to drive|It is over the counter|It must be kept cold#A red warning triangle means the medicine may impair your driving. Ask a doctor or pharmacy.');
+    'Ett läkemedel har en röd varningstriangel på förpackningen. Vad betyder det?|Det kan påverka din förmåga att köra|Det får bara säljas på recept|Det ska förvaras utom räckhåll för barn#Röd varningstriangel betyder att läkemedlet kan försämra din förmåga att köra. Fråga läkare eller apotek.',
+    'Un medicamento tiene un triángulo rojo de advertencia en el envase. ¿Qué significa?|Puede afectar tu capacidad para conducir|Que solo se vende con receta|Que debe guardarse fuera del alcance de los niños#El triángulo rojo indica que puede reducir tu capacidad para conducir. Consulta al médico o farmacia.',
+    'A medicine has a red warning triangle on the pack. What does it mean?|It may affect your ability to drive|It is prescription-only|It must be kept out of reach of children#A red warning triangle means the medicine may impair your driving. Ask a doctor or pharmacy.');
   q(9, 'TF', null,
-    'Vad gäller för barn som är kortare än 135 cm i bil?|De ska använda bilbarnstol eller annan särskild skyddsanordning|De får använda vanligt bälte|De får sitta utan bälte i baksätet#Barn kortare än 135 cm ska använda bilbarnstol, bälteskudde eller liknande skydd anpassat för barnet.',
-    '¿Qué se aplica a niños de menos de 135 cm en el coche?|Deben usar silla infantil u otro sistema de retención|Pueden usar el cinturón normal|Pueden ir sin cinturón atrás#Los niños de menos de 135 cm deben usar silla infantil, elevador u otro sistema adaptado.',
-    'What applies to children shorter than 135 cm in a car?|They must use a child seat or other child restraint|They may use the normal belt|They may sit unbelted in the back#Children under 135 cm must use a child seat, booster or other restraint suited to them.');
+    'Vad gäller för barn som är kortare än 135 cm i bil?|De ska använda bilbarnstol eller annan särskild skyddsanordning|De får använda vanligt bälte i baksätet|De får sitta i knät på en vuxen med bälte#Barn kortare än 135 cm ska använda bilbarnstol, bälteskudde eller liknande skydd anpassat för barnet.',
+    '¿Qué se aplica a niños de menos de 135 cm en el coche?|Deben usar silla infantil u otro sistema de retención|Pueden usar el cinturón normal en el asiento trasero|Pueden ir en brazos de un adulto con cinturón#Los niños de menos de 135 cm deben usar silla infantil, elevador u otro sistema adaptado.',
+    'What applies to children shorter than 135 cm in a car?|They must use a child seat or other child restraint|They may use the normal belt in the back seat|They may sit on a belted adult\'s lap#Children under 135 cm must use a child seat, booster or other restraint suited to them.');
   q(9, 'TF', null,
     'Får ett barn i bakåtvänd bilbarnstol sitta framför en aktiverad krockkudde?|Nej, aldrig|Ja, om barnet är över 1 år|Ja, på korta resor#Ett barn får inte sitta i framsätet framför en aktiverad krockkudde (airbag).',
     '¿Puede un niño en silla a contramarcha ir delante de un airbag activado?|No, nunca|Sí, si tiene más de 1 año|Sí, en trayectos cortos#Un niño no puede ir en el asiento delantero frente a un airbag activado.',
     'May a child in a rear-facing seat sit in front of an active airbag?|No, never|Yes, if over 1 year|Yes, on short trips#A child may not sit in the front seat in front of an active airbag.');
   q(9, 'FYS', 'warnKids',
-    'Du kör förbi en skola när barnen går hem. Vad är rätt?|Sänk farten och var beredd på att barn springer ut|Behåll farten, barnen ska se dig|Tuta för att varna#Barn är oförutsägbara och svåra att se. Sänk farten och var beredd att stanna.',
-    'Pasas junto a un colegio a la hora de salida. ¿Qué es correcto?|Reducir y estar preparado por si un niño sale corriendo|Mantener la velocidad, los niños deben verte|Tocar el claxon para avisar#Los niños son imprevisibles y difíciles de ver. Reduce y prepárate para parar.',
-    'You pass a school as the children go home. What is right?|Slow down and be ready for a child to run out|Keep speed, the children should see you|Honk to warn them#Children are unpredictable and hard to see. Slow down and be ready to stop.');
+    'Du kör förbi en skola när barnen går hem. Vad är rätt?|Sänk farten och var beredd på att barn springer ut|Behåll farten, barnen ska se dig och vänta|Tuta i god tid för att varna barnen#Barn är oförutsägbara och svåra att se. Sänk farten och var beredd att stanna.',
+    'Pasas junto a un colegio a la hora de salida. ¿Qué es correcto?|Reducir y estar preparado por si un niño sale corriendo|Mantener la velocidad, los niños deben verte y esperar|Pitar con tiempo para avisar a los niños#Los niños son imprevisibles y difíciles de ver. Reduce y prepárate para parar.',
+    'You pass a school as the children go home. What is right?|Slow down and be ready for a child to run out|Keep your speed, the children should see you and wait|Honk in good time to warn the children#Children are unpredictable and hard to see. Slow down and be ready to stop.');
 
   // ---------- Level 10: environment, vehicle and accidents ----------
   q(10, 'FYS', null,
@@ -318,9 +318,9 @@
     '¿A qué número llamas si hay un accidente con heridos?|112|911|118 118#112 es el número de emergencias de Suecia para policía, ambulancia y bomberos.',
     'Which number do you call for an accident with injured people?|112|911|118 118#112 is the Swedish emergency number for police, ambulance and rescue.');
   q(10, 'SMI', null,
-    'Du har varit inblandad i en trafikolycka. Vad måste du göra?|Stanna kvar, hjälpa till och lämna dina uppgifter|Köra vidare om skadan är liten|Ringa senare hemifrån#Den som är inblandad i en trafikolycka ska stanna, hjälpa skadade och lämna namn och adress. Att köra därifrån är smitning.',
-    'Has estado implicado en un accidente de tráfico. ¿Qué debes hacer?|Quedarte, ayudar y dar tus datos|Seguir si el daño es pequeño|Llamar más tarde desde casa#Quien está implicado en un accidente debe parar, ayudar y dar nombre y dirección. Irse es un delito (smitning).',
-    'You have been involved in a traffic accident. What must you do?|Stay, help and give your details|Drive on if the damage is small|Call later from home#Anyone involved in an accident must stop, help the injured and give name and address. Leaving is an offence (smitning).');
+    'Du har varit inblandad i en trafikolycka. Vad måste du göra?|Stanna kvar, hjälpa till och lämna dina uppgifter|Köra vidare om bara plåtskador uppstått|Flytta bilarna och åka hem för att ringa polisen#Den som är inblandad i en trafikolycka ska stanna, hjälpa skadade och lämna namn och adress. Att köra därifrån är smitning.',
+    'Has estado implicado en un accidente de tráfico. ¿Qué debes hacer?|Quedarte, ayudar y dar tus datos|Seguir si solo hay daños en la carrocería|Mover los coches e ir a casa a llamar a la policía#Quien está implicado en un accidente debe parar, ayudar y dar nombre y dirección. Irse es un delito (smitning).',
+    'You have been involved in a traffic accident. What must you do?|Stay, help and give your details|Drive on if there is only body damage|Move the cars and go home to call the police#Anyone involved in an accident must stop, help the injured and give name and address. Leaving is an offence (smitning).');
   q(10, 'JF', 'moose',
     'Du har kört på en älg. Vad måste du göra?|Märka ut platsen och ringa polisen (112)|Köra vidare om bilen fungerar|Bara ringa försäkringsbolaget#Vid kollision med bl.a. älg, rådjur, vildsvin och hjort måste du märka ut platsen och anmäla till polisen.',
     'Has atropellado un alce. ¿Qué debes hacer?|Señalizar el lugar y llamar a la policía (112)|Seguir si el coche funciona|Llamar solo al seguro#Si chocas con un alce, corzo, jabalí o ciervo, entre otros, debes señalizar el lugar y avisar a la policía.',
@@ -338,13 +338,13 @@
     '¿Qué provoca una presión de neumáticos demasiado baja?|Más consumo y peor estabilidad|Más agarre y menos consumo|Nada#Una presión baja aumenta la resistencia y el desgaste y empeora la estabilidad.',
     'What does too low tyre pressure cause?|Higher fuel use and worse handling|Better grip and lower fuel use|No difference#Low pressure increases rolling resistance and wear and worsens handling.');
   q(10, 'FYS', null,
-    'Varför är motorvärmare bra en kall vinterdag?|Mindre slitage och lägre utsläpp vid kallstart|Bilen går fortare|Den gör däcken varmare#En förvärmd motor slits mindre och släpper ut mindre vid kallstart, och kupén blir varm snabbare.',
-    '¿Por qué es útil el calentador de motor en un día frío?|Menos desgaste y emisiones en el arranque en frío|El coche corre más|Calienta los neumáticos#Un motor precalentado se desgasta menos y contamina menos al arrancar en frío.',
-    'Why is an engine heater useful on a cold day?|Less wear and lower emissions at cold start|The car goes faster|It warms the tyres#A pre-heated engine wears less and emits less at cold start.');
+    'Varför är motorvärmare bra en kall vinterdag?|Mindre slitage och lägre utsläpp vid kallstart|Motorn får mer effekt och bilen går fortare|Däcken blir varmare och får bättre grepp#En förvärmd motor slits mindre och släpper ut mindre vid kallstart, och kupén blir varm snabbare.',
+    '¿Por qué es útil el calentador de motor en un día frío?|Menos desgaste y emisiones en el arranque en frío|El motor gana potencia y el coche corre más|Los neumáticos se calientan y agarran mejor#Un motor precalentado se desgasta menos y contamina menos al arrancar en frío.',
+    'Why is an engine heater useful on a cold day?|Less wear and lower emissions at cold start|The engine gets more power and the car goes faster|The tyres get warmer and grip better#A pre-heated engine wears less and emits less at cold start.');
   q(10, 'FYS', null,
-    'Bilen stannar av motorstopp på motorvägen. Vad gör du?|Varningsblinkers, väst på och ställ dig bakom räcket|Sitter kvar i bilen och väntar|Går ut på vägen och vinkar#Gör dig synlig, sätt ut varningstriangel om det går säkert och vänta på en säker plats bakom räcket. Ring hjälp.',
-    'El coche se avería en la autopista. ¿Qué haces?|Luces de emergencia, chaleco y esperar detrás del guardarraíl|Quedarte dentro esperando|Salir a la vía a hacer señas#Hazte visible, coloca el triángulo si es seguro y espera tras el guardarraíl. Pide ayuda.',
-    'Your car breaks down on the motorway. What do you do?|Hazard lights, vest on and wait behind the barrier|Stay in the car and wait|Walk onto the road and wave#Make yourself visible, place the triangle if safe, and wait somewhere safe behind the barrier. Call for help.');
+    'Bilen stannar av motorstopp på motorvägen. Vad gör du?|Varningsblinkers, väst på och ställ dig bakom räcket|Sitter kvar i bilen med bältet på och väntar|Går längs vägrenen för att hämta hjälp#Gör dig synlig, sätt ut varningstriangel om det går säkert och vänta på en säker plats bakom räcket. Ring hjälp.',
+    'El coche se avería en la autopista. ¿Qué haces?|Luces de emergencia, chaleco y esperar detrás del guardarraíl|Te quedas en el coche con el cinturón y esperas|Caminas por el arcén para buscar ayuda#Hazte visible, coloca el triángulo si es seguro y espera tras el guardarraíl. Pide ayuda.',
+    'Your car breaks down on the motorway. What do you do?|Hazard lights, vest on and wait behind the barrier|Stay in the car with your belt on and wait|Walk along the hard shoulder to fetch help#Make yourself visible, place the triangle if safe, and wait somewhere safe behind the barrier. Call for help.');
 
   window.KF_QUESTIONS = Q;
 
