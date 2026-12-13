@@ -274,3 +274,4 @@ button.talking{animation:ping 1s ease-out infinite;outline:3px solid var(--pri);
 .nextrow .nv svg{width:74px;height:42px}.nextrow .nv.rd{color:var(--pri)}.nextrow .nv.rd svg{width:26px;height:26px}
 .chev{font-size:28px;color:var(--soft);line-height:1}
 :root[data-pal=midnight] .qtile{color:color-mix(in srgb,currentColor 45%,#fff)}
+.phero .biglogo{float:right;width:92px;height:92px;border-radius:22px;margin:0 0 6px 10px;box-shadow:0 8px 18px -8px rgba(0,0,0,.45)}
