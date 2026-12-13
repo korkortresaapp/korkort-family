@@ -268,23 +268,23 @@
   };
   const pinBox = (title, text) => `<h2>${esc(title)}</h2><p>${esc(text)}</p><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" class="field">
     <div class="row" style="margin-top:12px"><button class="pri grow" id="pin-ok">OK</button><button class="ghost" id="pin-x">${esc(t('cancel'))}</button></div>`;
-  KF.askPin = (after) => S.fam.pin ? KF.modal(pinBox(tr(PT.pin), tr(PT.ask)), (m, close) => {
+  KF.askPin = (after) => KF.hasPin() ? KF.modal(pinBox(tr(PT.pin), tr(PT.ask)), (m, close) => {
     const inp = m.querySelector('#pin'); setTimeout(() => inp.focus(), 50);
     m.querySelector('#pin-x').onclick = close;
-    m.querySelector('#pin-ok').onclick = () => { if (inp.value === S.fam.pin) { close(); after(); } else { inp.value = ''; KF.toast('PIN ✗'); } };
+    m.querySelector('#pin-ok').onclick = async () => { const ok = await KF.checkPin(inp.value); inp.value = ''; if (ok) { close(); after(); } else KF.toast('PIN ✗'); };
   }) : after();
   KF.setPin = (after) => KF.modal(pinBox(tr(PT.pin), tr(PT.make)), (m, close) => {
     const inp = m.querySelector('#pin'); setTimeout(() => inp.focus(), 50);
     m.querySelector('#pin-x').onclick = close;
-    m.querySelector('#pin-ok').onclick = () => {
+    m.querySelector('#pin-ok').onclick = async () => {
       const v = inp.value.replace(/\D/g, ''); if (v.length !== 4) return KF.toast(tr(PT.four));
-      S.fam.pin = v; KF.touchFam(); close(); after && after();
+      inp.value = ''; await KF.savePin(v); close(); after && after();
     };
   });
   // Ask before changing the parent flag of profile i to `want`; calls ok() when allowed.
   KF.guardParent = (i, want, ok) => {
     const other = S.profiles.some((q, k) => k !== i && KF.used(q) && q.parent);
-    if (S.fam.pin) return KF.askPin(ok);
+    if (KF.hasPin()) return KF.askPin(ok);
     if (other) return KF.toast(tr(PT.noPin));
     if (want) return KF.setPin(ok);
     ok();
@@ -559,7 +559,7 @@
     $('#me-edit').onclick = () => editProfile(S.cur);
     const real = $('#me-real'); if (real) real.onclick = () => KF.modal(`<h2>Körkort Hero</h2><p>${esc(tr(T('Grattis! Bekräfta att du klarat det riktiga kunskapsprovet hos Trafikverket.', '¡Enhorabuena! Confirma que has aprobado el examen teórico real en Trafikverket.', 'Congratulations! Confirm that you passed the real knowledge test at Trafikverket.')))}</p><div class="row"><button class="pri grow" id="r-y">${esc(t('yes'))}</button><button class="ghost" id="r-n">${esc(t('cancel'))}</button></div>`, (m, close) => { m.querySelector('#r-n').onclick = close; m.querySelector('#r-y').onclick = () => { p.real = 1; KF.touch(); KF.badges(); close(); V.me(); }; });
     $('#b-copy').onclick = () => {
-      const code = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify({ cur: S.cur, lang: S.lang, profiles: S.profiles })))); // no family data (PIN) in backup codes
       KF.modal(`<h2>${esc(t('backup'))}</h2><textarea id="bk" rows="6" readonly></textarea><div class="row" style="margin-top:12px"><button class="pri" id="bk-c">${esc(t('copy'))}</button><button class="ghost" id="bk-x">${esc(t('close'))}</button></div>`, (m, close) => {
         const ta = m.querySelector('#bk'); ta.value = code;
         m.querySelector('#bk-c').onclick = () => { try { navigator.clipboard.writeText(code).then(() => KF.toast(t('copied')), () => ta.select()); } catch (e) { ta.select(); } };
