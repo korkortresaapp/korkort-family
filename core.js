@@ -261,7 +261,9 @@ window.KF = (() => {
   // ---------------- questions ----------------
   const QBY = {};
   KF_QUESTIONS.forEach(q => QBY[q.id] = q);
-  const SIGNQ = KF_SIGNS.map(s => ({ id: 's_' + s.id, lv: 2, src: 'VMF', sign: s.id, isSign: true }));
+  // A sign marked dup is the same official sign as another id (D2: keepRight/mandPass). The id stays so
+  // saved progress and questions keep working, but it gets no card or recognition question of its own.
+  const SIGNQ = KF_SIGNS.filter(s => !s.dup).map(s => ({ id: 's_' + s.id, lv: s.lv || 2, src: 'VMF', sign: s.id, isSign: true }));
   SIGNQ.forEach(q => QBY[q.id] = q);
   // Progressive unlock: a question opens when the player reaches the game level that teaches its topic.
   // Earlier questions stay open for review. The full mock exam uses every question.
@@ -274,7 +276,7 @@ window.KF = (() => {
   function item(id) {
     const q = QBY[id], v = {};
     if (q.isSign) {
-      const s = KF_SIGN[q.sign], others = shuffle(KF_SIGNS.filter(x => x.id !== s.id)).slice(0, 3);
+      const s = KF_SIGN[q.sign], others = shuffle(KF_SIGNS.filter(x => x.id !== s.id && !x.dup && x.svg !== s.svg)).slice(0, 3);
       LANGS.forEach(l => v[l] = { q: KF_I18N[l].whatSign, opts: [s.n[l], ...others.map(o => o.n[l])], ex: s.m[l] });
     } else LANGS.forEach(l => { const [m, ex] = q.t[l].split('#'); const p = m.split('|'); v[l] = { q: p[0], opts: p.slice(1), ex }; });
     return { id, q, v, order: shuffle([...Array(v.es.opts.length).keys()]), pick: null };
@@ -458,7 +460,9 @@ window.KF = (() => {
     if (r === 'quiz' && !quiz) r = 'home';
     if (KF.examLock && KF.examLock() && r !== 'exam') r = 'exam';
     route = r; chrome();
-    (r === 'quiz' ? quizView : (V[r] || V.home))();
+    // A view that throws must never leave the previous screen behind (a level-1 tip once broke Home).
+    try { (r === 'quiz' ? quizView : (V[r] || V.home))(); }
+    catch (e) { console.error(e); $('#main').innerHTML = `<div class="wrap"><h1>${esc(tr(T('Något gick fel', 'Algo ha fallado', 'Something went wrong')))}</h1><p>${esc(tr(T('Dina framsteg är sparade. Prova en annan flik eller ladda om appen.', 'Tu progreso está guardado. Prueba otra pestaña o vuelve a abrir la app.', 'Your progress is saved. Try another tab or reopen the app.')))}</p><p class="small">${esc(String(e && e.message || e))}</p></div>`; }
     top(); status();
   }
   function soft() { if (['home', 'family', 'me', 'profiles', 'road'].includes(route) && !document.querySelector('.modal')) { chrome(); V[route](); status(); } }
