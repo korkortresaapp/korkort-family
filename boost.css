@@ -82,3 +82,10 @@ nav.tabs button{position:relative}
 .fchip.on{background:var(--pri);color:var(--on-pri);border-color:var(--pri)}
 .fchip .av{width:22px;height:22px;font-size:12px}
 .fdot{position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--bad)}
+/* Sunday Cup trophy (Dec 14) */
+.cupsvg{width:96px;height:104px;flex:none;filter:drop-shadow(0 6px 10px rgba(20,10,60,.35))}
+.cupshine{animation:cupshine 4.5s ease-in-out infinite}
+@keyframes cupshine{0%,60%{transform:skewX(-20deg) translateX(0)}100%{transform:skewX(-20deg) translateX(170px)}}
+.cupspark{animation:cupspark 2.4s ease-in-out infinite;transform-origin:center}
+@keyframes cupspark{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.cupshine,.cupspark{animation:none}}

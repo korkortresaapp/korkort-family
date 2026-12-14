@@ -88,7 +88,22 @@
     const isSunday = new Date().getDay() === 0;
     $('#main').innerHTML = `<div class="wrap"><h1>${esc(t('navFamily'))}</h1>
       <div class="lvcard"><div><div class="small" style="color:inherit;opacity:.85">Sunday Cup · ${esc(tr(T('vecka från', 'semana desde', 'week from')))} ${esc(w)}</div><div class="big">${esc(KF.pname(cup[0].i))}${cup[0].pts ? '' : ' ?'}</div><div>${esc(isSunday ? tr(T('Idag avgörs cupen!', '¡Hoy se decide la copa!', 'The cup is decided today!')) : tr(T('Poäng: rätta svar, dagens utmaning, spel och battles.', 'Puntos: aciertos, reto diario, juegos y batallas.', 'Points: right answers, daily challenge, games and battles.')))}</div></div>
-        <svg viewBox="0 0 60 60" style="width:80px;height:80px">${'<path d="M18 8 H42 V22 Q42 36 30 38 Q18 36 18 22 Z" fill="#f2b705"/><path d="M18 12 H10 Q10 26 20 28 M42 12 H50 Q50 26 40 28" fill="none" stroke="#f2b705" stroke-width="4"/><rect x="26" y="38" width="8" height="8" fill="#e2a500"/><rect x="18" y="46" width="24" height="7" rx="2" fill="#fff"/>'}</svg></div>
+        <svg class="cupsvg" viewBox="0 0 120 130" aria-hidden="true">
+          <defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#b9810f"/><stop offset=".35" stop-color="#ffe38a"/><stop offset=".55" stop-color="#f6c64a"/><stop offset="1" stop-color="#a86f08"/></linearGradient>
+            <linearGradient id="cb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2b2350"/><stop offset="1" stop-color="#15112b"/></linearGradient>
+            <radialGradient id="cgl"><stop offset="0" stop-color="#ffe38a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe38a" stop-opacity="0"/></radialGradient>
+            <clipPath id="cc"><path d="M30 14 H90 V44 Q90 76 60 82 Q30 76 30 44 Z"/></clipPath></defs>
+          <circle cx="60" cy="52" r="56" fill="url(#cgl)"/>
+          <path d="M30 22 H14 Q10 22 10 27 Q12 52 36 58 M90 22 H106 Q110 22 110 27 Q108 52 84 58" fill="none" stroke="url(#cg)" stroke-width="7" stroke-linecap="round"/>
+          <path d="M30 14 H90 V44 Q90 76 60 82 Q30 76 30 44 Z" fill="url(#cg)"/>
+          <g clip-path="url(#cc)"><rect class="cupshine" x="-30" y="0" width="16" height="90" fill="#fff" opacity=".55" transform="skewX(-20)"/></g>
+          <path d="M30 14 H90" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/>
+          <path d="M60 30 l5 10 11 1.5 -8 7.5 2 11 -10 -5.5 -10 5.5 2 -11 -8 -7.5 11 -1.5z" fill="#fff8dc" opacity=".9"/>
+          <path d="M53 82 H67 L65 96 H55 Z" fill="url(#cg)"/>
+          <rect x="44" y="96" width="32" height="8" rx="3" fill="url(#cg)"/>
+          <rect x="36" y="104" width="48" height="18" rx="5" fill="url(#cb)"/><rect x="48" y="109" width="24" height="8" rx="2" fill="url(#cg)" opacity=".9"/>
+          <g class="cupspark" fill="#fff"><path d="M100 8 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/><path d="M18 70 l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5z" opacity=".8"/></g>
+        </svg></div>
       <div class="card" style="margin-top:14px"><h3>${esc(tr(T('Veckans poäng', 'Puntos de la semana', 'Points this week')))}</h3>
         ${cup.map(c => `<div class="brow"><span class="row" style="gap:6px;flex-wrap:nowrap">${KF.avatar(c.i, 26)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(KF.pname(c.i))}</span></span><div class="bar"><i style="width:${Math.round(100 * c.pts / maxP)}%;background:${S.profiles[c.i].color}"></i></div><b>${c.pts}</b></div>`).join('')}
         <p class="small">${esc(tr(T('Flitpris: flest studiedagar denna vecka', 'Premio a la constancia: más días de estudio esta semana', 'Effort award: most study days this week')))} → <b>${esc(KF.pname(list.slice().sort((a, b) => b.days - a.days)[0].i))}</b></p></div>

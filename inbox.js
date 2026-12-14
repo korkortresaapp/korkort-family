@@ -295,7 +295,8 @@
     famView();
     if (!on()) return;
     const w = document.querySelector('#main .wrap'), h = w && w.querySelector('h1'); if (!w) return;
-    (h || w.firstChild).insertAdjacentHTML(h ? 'afterend' : 'beforebegin', inboxCard() + chatCard()); bindChat();
+    // Valeria (Dec 14): the Sunday Cup and the week's points stay on top; challenges and chat come after them.
+    const play = w.querySelector(':scope > h2'); if (play) play.insertAdjacentHTML('beforebegin', inboxCard() + chatCard()); else (h || w.firstChild).insertAdjacentHTML(h ? 'afterend' : 'beforebegin', inboxCard() + chatCard()); bindChat();
     bindInbox();
     // Opening the tab marks everything as seen.
     const p = P(), top = Math.max((items[0] || {}).t || 0, (msgs[msgs.length - 1] || {}).t || 0); if (top > (p.ibSeen || 0)) { p.ibSeen = top; p.mt = Date.now(); KF.touch(); setTimeout(badge, 0); }
