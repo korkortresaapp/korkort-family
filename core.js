@@ -397,7 +397,7 @@ window.KF = (() => {
     const it = Q.items[Q.i], v = it.v[lang], reveal = it.pick != null, ok = it.pick === 0;
     const sv = P().showSv && lang !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.q)}</p>` : '';
     main.innerHTML = `<div class="wrap qcard">
-      <div class="qhead"><span>${esc(Q.title)}</span><span>${Q.i + 1} / ${Q.items.length}</span></div><div class="prog"><i style="width:${100 * Q.i / Q.items.length}%"></i></div>
+      <div class="qhead"><span>${esc(Q.title)}</span><span class="qmeta">${P().run >= 3 ? `<b class="combo" aria-label="${P().run}">🔥 ×${P().run}</b>` : ''}${it.id !== 'jx' && KF.toggleBm ? `<button class="bmk${KF.isBm(it.id) ? ' on' : ''}" id="qz-bm" aria-pressed="${KF.isBm(it.id)}" aria-label="${esc(tr(T('Spara frågan', 'Guardar la pregunta', 'Save the question')))}">${KF.isBm(it.id) ? '★' : '☆'}</button>` : ''}<span>${Q.i + 1} / ${Q.items.length}</span></span></div><div class="prog"><i style="width:${100 * Q.i / Q.items.length}%"></i></div>
       ${signImg(it.q)}<p class="qtext">${esc(v.q)}</p>${sv}<div class="opts">${optList(it, lang, reveal)}</div>
       ${reveal ? `<div class="fb"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(v.ex)}</p>${P().showSv && lang !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.ex)}</p>` : ''}<p class="small">${esc(t('source'))}: ${srcLink(it.q.src)}${Sync.configured() && !it.q.gen ? ` · <button class="linkbtn" id="qz-rep">⚑ ${esc(tr(T('Rapportera fel', 'Reportar un error', 'Report a mistake')))}</button>` : ''}</p></div>` : ''}
       <div class="row" style="margin-top:14px"><button class="ghost" id="qz-say">🔊 ${esc(t('listen'))}</button>${P().showSv && lang !== 'sv' ? `<button class="ghost" id="qz-sv">🇸🇪 ${esc(t('listenSv'))}</button>` : ''}<span class="grow"></span>${reveal ? `<button class="pri" id="qz-next">${esc(t('next'))}</button>` : ''}</div></div>`;
@@ -406,9 +406,10 @@ window.KF = (() => {
     $('#qz-say').onclick = () => sayIn(lang);
     const qsv = $('#qz-sv'); if (qsv) qsv.onclick = () => sayIn('sv');
     const rep = $('#qz-rep'); if (rep) rep.onclick = () => KF.feedbackForm('error', it.id);
+    const bm = $('#qz-bm'); if (bm) bm.onclick = () => { const on = KF.toggleBm(it.id); bm.classList.toggle('on', on); bm.textContent = on ? '★' : '☆'; bm.setAttribute('aria-pressed', String(on)); toast(tr(on ? T('Sparad under Sparade', 'Guardada en Guardadas', 'Saved under Saved') : T('Borttagen', 'Quitada', 'Removed')), on ? '★ ' : ''); };
     if (!reveal) main.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       it.pick = +b.dataset.oi; const ok = it.pick === 0; if (ok) Q.right++;
-      KF.sfx && KF.sfx(ok ? 'ok' : 'bad');
+      KF.sfx && KF.sfx(ok ? 'ok' : 'bad'); try { navigator.vibrate && navigator.vibrate(ok ? 12 : [30, 40, 30]); } catch (e) { }
       if (!Q.noRecord) record(it.id, ok); addXp(ok ? 10 : 2); if (it.q.isSign && ok) P().signOk++;
       touch(); KF.badges(); quizView();
     });
