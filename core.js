@@ -209,13 +209,41 @@ window.KF = (() => {
         localStorage.setItem(PINGKEY, day);
       } catch (e) { }
     }
-    // Beta feedback: free text, the kind, the app language and version, and a question id when reporting one.
-    async function feedback(kind, text, q) {
-      await lib();
-      return fb.F.addDoc(fb.F.collection(fb.db, 'feedback'), { kind, text: String(text).slice(0, 1000), lang: L(), v: VER, q: q || '', t: Date.now() });
+    // Beta feedback: free text, the kind, the app language and version, a question id when reporting one,
+    // and up to 2 screenshots already shrunk to small JPEGs (data URLs). "at" is the server time, used to
+    // delete it after 90 days. The phone keeps the random id so it can later read the answer (fbstatus/{id}).
+    const MINEKEY = 'korkortFamily.fbMine', DAY = 864e5;
+    const mine = () => { try { return JSON.parse(localStorage.getItem(MINEKEY) || '[]').filter(x => x && x.id && Date.now() - x.t < 100 * DAY); } catch (e) { return []; } };
+    const saveMine = (l) => { try { localStorage.setItem(MINEKEY, JSON.stringify(l)); } catch (e) { } };
+    async function feedback(kind, text, q, img) {
+      await lib(); const F = fb.F;
+      const data = { kind, text: String(text).slice(0, 1000), lang: L(), v: VER, q: q || '', t: Date.now(), at: F.serverTimestamp() };
+      if (img && img.length) data.img = img.slice(0, 2);
+      const ref = await F.addDoc(F.collection(fb.db, 'feedback'), data);
+      saveMine([...mine(), { id: ref.id, t: Date.now(), k: kind, s: '' }]);
+      return ref.id;
+    }
+    // Answers to this phone's feedback: Valeria marks a report as seen, fixed or answered in admin.html.
+    // Checked at most every 6 hours; each new answer is shown once.
+    async function replies(force) {
+      const l = mine(); saveMine(l);
+      if (!configured() || !navigator.onLine || !l.length) return [];
+      try { if (!force && Date.now() - (+localStorage.getItem(MINEKEY + '.chk') || 0) < 6 * 3600e3) return []; } catch (e) { return []; }
+      const out = [];
+      try {
+        await lib();
+        for (const x of l) {
+          const d = await fb.F.getDoc(fb.F.doc(fb.db, 'fbstatus', x.id));
+          if (!d.exists()) continue;
+          const r = d.data(), key = r.st + ':' + r.t;
+          if (x.s !== key) { x.s = key; out.push({ id: x.id, k: x.k, ft: x.t, st: r.st, r: r.r || '' }); }
+        }
+        saveMine(l); localStorage.setItem(MINEKEY + '.chk', String(Date.now()));
+      } catch (e) { }
+      return out;
     }
     return {
-      init: () => { listen(); setTimeout(ping, 4000); }, create, join, leave, wipe, configured, feedback, statsOn, setStats,
+      init: () => { listen(); setTimeout(ping, 4000); setTimeout(() => KF.showReplies && KF.showReplies(), 7000); }, create, join, leave, wipe, configured, feedback, replies, mine, statsOn, setStats,
       dirty(id) { pending.add(id); if (fb && ready) kick(); },
       get on() { return on; }, get linked() { return !!code; }, get code() { return code ? fmtCode(code) : ''; }
     };
