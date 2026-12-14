@@ -327,3 +327,4 @@ a.btn.ghost { background: transparent; border: 2px solid var(--line); }
 .fb-img img { width: 84px; height: 84px; object-fit: cover; border-radius: 12px; border: 1px solid rgba(0,0,0,.12); display: block; }
 .fb-img button { position: absolute; top: -8px; right: -8px; min-width: 30px; min-height: 30px; padding: 0; border-radius: 50%; background: #fff; }
 .fb-reply { margin-bottom: 10px; }
+.adm-n { display: inline-block; min-width: 22px; padding: 0 6px; margin-left: 4px; border-radius: 99px; background: #e63946; color: #fff; font-size: 13px; line-height: 22px; text-align: center; }

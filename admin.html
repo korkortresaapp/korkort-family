@@ -22,6 +22,7 @@
   button.bad { color: #c0233a; }
   input.r { flex: 1; min-width: 200px; }
   .tag { display: inline-block; padding: 2px 10px; border-radius: 99px; background: #eee; font-size: 13px; font-weight: 700; }
+  .card.new { border-color: #7650e8; box-shadow: 0 0 0 3px #e3ddff; }
   .tag.fixed { background: #d8f5c8; } .tag.seen { background: #fff0c2; } .tag.answer { background: #d9e8ff; }
   #big { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: none; align-items: center; justify-content: center; }
   #big img { max-width: 96vw; max-height: 96vh; }
@@ -31,6 +32,7 @@
 <main>
   <h1>Opiniones de la beta</h1>
   <p class="small">Solo para la administradora (cuenta de Google korkortresa.app@gmail.com). Las opiniones y sus respuestas se borran solas a los 90 días.</p>
+  <div class="row"><a href="./" id="back">← Volver a la app</a></div>
   <div class="row"><button class="pri" id="in">Entrar con Google</button><button id="out" hidden>Salir</button><span id="who" class="small"></span></div>
   <p id="msg" class="small"></p>
   <div id="list"></div>
@@ -41,22 +43,34 @@
   const base = 'https://www.gstatic.com/firebasejs/13.5.0/';
   const [A, Au, F] = await Promise.all(['app', 'auth', 'firestore'].map(m => import(base + 'firebase-' + m + '.js')));
   const app = A.initializeApp(window.KF_FIREBASE), auth = Au.getAuth(app), db = F.getFirestore(app);
-  const $ = (s) => document.querySelector(s), DAY = 864e5, KEEP = 90 * DAY;
+  const $ = (s) => document.querySelector(s), DAY = 864e5, KEEP = 90 * DAY, ADM = 'korkortFamily.admin';
+  const seenBefore = +localStorage.getItem(ADM + '.seen') || 0;
   const KIND = { idea: 'Idea', error: 'Error', question: 'Pregunta', other: 'Otro' };
   const ST = { '': '— sin respuesta —', seen: '👀 Visto, lo estoy mirando', fixed: '✓ Arreglado', answer: '💬 Respuesta' };
   const msg = (t) => $('#msg').textContent = t;
   const el = (tag, props = {}, kids = []) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => e.append(k)); return e; };
 
-  $('#in').onclick = async () => { try { await Au.signInWithPopup(auth, new Au.GoogleAuthProvider()); } catch (e) { msg('No se pudo entrar: ' + e.message); } };
-  $('#out').onclick = () => Au.signOut(auth);
+  // En el teléfono, la app ya tiene un usuario anónimo: se le une la cuenta de Google (mismo usuario,
+  // la familia y los mensajes siguen igual). Si esa cuenta ya entró en otro dispositivo, se entra con ella.
+  $('#in').onclick = async () => {
+    const pr = new Au.GoogleAuthProvider();
+    try {
+      if (auth.currentUser && auth.currentUser.isAnonymous) {
+        try { await Au.linkWithPopup(auth.currentUser, pr); await auth.currentUser.getIdToken(true); onUser(auth.currentUser); }
+        catch (e) { const c = Au.GoogleAuthProvider.credentialFromError(e); if (e.code === 'auth/credential-already-in-use' && c) await Au.signInWithCredential(auth, c); else throw e; }
+      } else await Au.signInWithPopup(auth, pr);
+    } catch (e) { msg('No se pudo entrar: ' + (e.code || e.message)); }
+  };
+  $('#out').onclick = () => { try { localStorage.removeItem(ADM); } catch (e) { } Au.signOut(auth); };
   $('#big').onclick = () => $('#big').style.display = 'none';
 
-  Au.onAuthStateChanged(auth, (u) => {
+  function onUser(u) {
     const ok = u && !u.isAnonymous;
     $('#in').hidden = ok; $('#out').hidden = !ok; $('#who').textContent = ok ? u.email : '';
     $('#list').innerHTML = ''; msg('');
     if (ok) load();
-  });
+  }
+  Au.onAuthStateChanged(auth, onUser);
 
   async function load() {
     msg('Cargando…');
@@ -65,18 +79,21 @@
       [fs, ss] = await Promise.all([F.getDocs(F.query(F.collection(db, 'feedback'), F.orderBy('t', 'desc'))), F.getDocs(F.collection(db, 'fbstatus'))]);
     } catch (e) { msg('Sin permiso. ¿Entraste con korkortresa.app@gmail.com y publicaste las reglas nuevas? (' + e.code + ')'); return; }
     const st = {}; ss.forEach(d => st[d.id] = d.data());
+    // Este dispositivo es de la administradora: la app mostrará el botón 📬 Opiniones y cuántas hay nuevas.
+    try { localStorage.setItem(ADM, '1'); localStorage.setItem(ADM + '.seen', String(Date.now())); } catch (e) { }
     // Limpieza: lo que tenga más de 90 días se borra (por si la política TTL no está activa).
     const old = [...fs.docs.filter(d => Date.now() - (d.data().t || 0) > KEEP).map(d => d.ref),
                  ...ss.docs.filter(d => Date.now() - (d.data().t || 0) > KEEP).map(d => d.ref)];
     await Promise.all(old.map(r => F.deleteDoc(r).catch(() => { })));
     const docs = fs.docs.filter(d => Date.now() - (d.data().t || 0) <= KEEP);
-    msg(docs.length ? `${docs.length} opiniones` + (old.length ? ` · ${old.length} antiguas borradas` : '') : 'No hay opiniones.');
+    const nNew = docs.filter(d => (d.data().t || 0) > seenBefore).length, nOpen = docs.filter(d => !st[d.id]).length;
+    msg(docs.length ? `${docs.length} opiniones · ${nNew} nuevas desde tu última visita · ${nOpen} sin responder` + (old.length ? ` · ${old.length} antiguas borradas` : '') : 'No hay opiniones.');
     $('#list').innerHTML = '';
     docs.forEach(d => $('#list').append(card(d.id, d.data(), st[d.id])));
   }
 
   function card(id, f, s) {
-    const c = el('div', { className: 'card' });
+    const c = el('div', { className: 'card' + ((f.t || 0) > seenBefore ? ' new' : '') });
     const when = new Date(f.t).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     const tag = el('span', { className: 'tag ' + (s ? s.st : ''), textContent: s ? ST[s.st] : 'Nueva' });
     c.append(el('div', { className: 'meta', textContent: `${when} · ${KIND[f.kind] || f.kind} · ${f.lang} · v${f.v}${f.q ? ' · pregunta ' + f.q : ''} · ` }, [tag]));

@@ -223,6 +223,20 @@ window.KF = (() => {
       saveMine([...mine(), { id: ref.id, t: Date.now(), k: kind, s: '' }]);
       return ref.id;
     }
+    // Valeria's phone only: after she signs in once in admin.html with the app's Google account,
+    // that page leaves a flag here, and the app counts feedback that arrived since she last opened it.
+    const ADMKEY = 'korkortFamily.admin', ADMEMAIL = 'korkortresa.app@gmail.com';
+    const isAdminPhone = () => { try { return localStorage.getItem(ADMKEY) === '1'; } catch (e) { return false; } };
+    async function adminNew() {
+      if (!configured() || !isAdminPhone() || !navigator.onLine) return null;
+      try {
+        await lib(); const u = fb.auth.currentUser;
+        if (!u || u.isAnonymous || u.email !== ADMEMAIL) return null;
+        const seen = +localStorage.getItem(ADMKEY + '.seen') || 0, F = fb.F;
+        const c = await F.getCountFromServer(F.query(F.collection(fb.db, 'feedback'), F.where('t', '>', seen)));
+        return c.data().count;
+      } catch (e) { return null; }
+    }
     // Answers to this phone's feedback: Valeria marks a report as seen, fixed or answered in admin.html.
     // Checked at most every 6 hours; each new answer is shown once.
     async function replies(force) {
@@ -243,7 +257,7 @@ window.KF = (() => {
       return out;
     }
     return {
-      init: () => { listen(); setTimeout(ping, 4000); setTimeout(() => KF.showReplies && KF.showReplies(), 7000); }, create, join, leave, wipe, configured, feedback, replies, mine, statsOn, setStats,
+      init: () => { listen(); setTimeout(ping, 4000); setTimeout(() => KF.showReplies && KF.showReplies(), 7000); setTimeout(() => KF.adminNudge && KF.adminNudge(), 9000); }, create, join, leave, wipe, configured, feedback, replies, mine, isAdminPhone, adminNew, statsOn, setStats,
       dirty(id) { pending.add(id); if (fb && ready) kick(); },
       lib, // inbox.js (challenges between family and friends) uses the same Firebase app and anonymous user
       get on() { return on; }, get linked() { return !!code; }, get code() { return code ? fmtCode(code) : ''; }
