@@ -151,7 +151,9 @@
     const fresh = !p.style && Object.keys(p.ans).length < 30;
     hero.insertAdjacentHTML('afterend', `${fresh ? styleChooser() : ''}${planCard(p)}`);
     if (fresh) hero.parentNode.insertBefore(document.getElementById('bx-style'), hero);
-    const rc = document.querySelector('.home2 .card.ready'); if (rc) { rc.innerHTML = thermo(p); rc.removeAttribute('data-go'); rc.onclick = areaSheet; }
+    const rc = document.querySelector('.home2 .card.ready'); if (rc) { rc.innerHTML = thermo(p); rc.removeAttribute('data-go'); rc.onclick = areaSheet;
+      // Valeria (Dec 14): the thermometer goes lower so greeting, level card and tiles lead the Home.
+      const road = document.querySelector('.home2 [data-go="road"]'); if (road) road.after(rc); }
     const sk = document.querySelector('.home2 .streak'); if (sk && KF.streak(p) >= 2) { sk.setAttribute('role', 'button'); sk.tabIndex = 0; sk.title = tr(T('Dela', 'Compartir', 'Share')); sk.onclick = () => shareCard({ emoji: '🔥', eyebrow: tr(T('Studiestreak', 'Racha de estudio', 'Study streak')), big: String(KF.streak(p)), title: tr(T('dagar i rad', 'días seguidos', 'days in a row')), sub: KF.pname(S.cur) }); }
     bindStyle();
     $('#bx-plan').onclick = planSheet; $('#bx-today').onclick = todayRun;
@@ -236,19 +238,30 @@
     KF.startQuiz({ title: vs ? tr(T(`Utmaning mot ${vs.n}`, `Reto contra ${vs.n}`, `Challenge vs ${vs.n}`)) : tr(T('Utmana en kompis', 'Reta a un amigo', 'Challenge a friend')), items, back: 'home',
       onDone: (pct, Q) => duelEnd(Q, ids, vs) });
   }
+  KF.runDuel = (ids, vs) => runDuel(ids, vs);
+  KF.duelNew = () => duelNew();
   function duelNew() { const p = P(); runDuel(KF.shuffle(KF.openIds(p).filter(id => !KF.QBY[id].isSign || Math.random() < .3)).slice(0, 10), null); }
   function duelEnd(Q, ids, vs) {
-    if (!Q.saved) { Q.saved = true; KF.addXp(10); KF.touch(); KF.badges(); KF.sfx && KF.sfx(vs && Q.right > vs.s ? 'win' : 'done'); if (vs) localStorage.removeItem(DKEY); }
+    if (!Q.saved) { Q.saved = true; KF.addXp(10); KF.touch(); KF.badges(); KF.sfx && KF.sfx(vs && vs.s != null && Q.right > vs.s ? 'win' : 'done'); if (vs && !vs.from) localStorage.removeItem(DKEY); KF.onDuelDone && KF.onDuelDone(Q, ids, vs); }
+    if (vs && vs.s == null) return single(Q, vs);
     const mine = Object.assign({ i: ids, s: Q.right }, me()), n = Q.items.length;
     const verdict = !vs ? tr(T('Skicka länken – din kompis får exakt samma frågor.', 'Envía el enlace: tu amigo tendrá exactamente las mismas preguntas.', 'Send the link – your friend gets exactly the same questions.'))
       : Q.right > vs.s ? tr(T(`Du vann mot ${vs.n}! 🏆`, `¡Has ganado a ${vs.n}! 🏆`, `You beat ${vs.n}! 🏆`)) : Q.right === vs.s ? tr(T('Oavgjort! 🤝', '¡Empate! 🤝', "It's a draw! 🤝")) : tr(T(`${vs.n} vann den här gången. Revansch?`, `Esta vez gana ${vs.n}. ¿Revancha?`, `${vs.n} wins this time. Rematch?`));
     $('#main').innerHTML = `<div class="wrap qcard"><div class="result bx-duelres">${vs ? `<div class="bx-vs"><span><i>${esc(mine.e || '🙂')}</i><b>${Q.right}</b><small>${esc(mine.n)}</small></span><em>VS</em><span><i>${esc(vs.e || '🙂')}</i><b>${vs.s}</b><small>${esc(vs.n)}</small></span></div>` : `<b>${Q.right} / ${n}</b>`}
       <h2>${esc(verdict)}</h2></div>
-      <div class="row center" style="margin-top:16px"><button class="acc" id="dl-share">📤 ${esc(vs ? tr(T('Skicka ditt resultat', 'Envía tu resultado', 'Send your result')) : tr(T('Dela utmaningen', 'Compartir el reto', 'Share the challenge')))}</button>
+      <div class="row center" style="margin-top:16px">${!vs && KF.inboxOk && KF.inboxOk() ? `<button class="pri" id="dl-ib">⚔️ ${esc(tr(T('Skicka till familj/vänner', 'Enviar a familia/amigos', 'Send to family/friends')))}</button>` : ''}<button class="acc" id="dl-share">📤 ${esc(vs ? tr(T('Skicka ditt resultat', 'Envía tu resultado', 'Send your result')) : tr(T('Dela utmaningen', 'Compartir el reto', 'Share the challenge')))}</button>
         ${KF.cardBtn({ emoji: vs ? (Q.right > vs.s ? '🏆' : Q.right === vs.s ? '🤝' : '⚔️') : '⚔️', eyebrow: tr(T('Körkort-utmaning', 'Reto Körkort', 'Körkort challenge')), big: vs ? `${Q.right}–${vs.s}` : `${Q.right}/${n}`, title: vs ? `${mine.n} vs ${vs.n}` : tr(T('Kan du slå mig?', '¿Me superas?', 'Can you beat me?')) })}<button class="ghost" id="dl-new">${esc(tr(T('Ny utmaning', 'Nuevo reto', 'New challenge')))}</button><button class="ghost" data-go="home">${esc(t('continue'))}</button></div>
       <h2 style="margin-top:18px">${esc(t('review'))}</h2>${Q.items.map((x, k) => { const v = x.v[KF.L()], ok = x.pick === 0; return `<div class="card" style="margin:10px 0;border-color:${ok ? 'var(--ok)' : 'var(--bad)'}">${x.q.sign ? `<div style="width:56px;height:56px;margin-bottom:6px">${KF_SIGN[x.q.sign].svg}</div>` : ''}${x.q.ph ? KF.photoImg(x.q, true) : ''}<p style="font-weight:800;margin:0">${k + 1}. ${esc(v.q)}</p>${ok ? '' : `<p class="small" style="margin:4px 0 0">${esc(t('rightAnswer'))}: <b>${esc(v.opts[0])}</b></p>`}</div>`; }).join('')}</div>`;
     $('#dl-share').onclick = () => share(mine);
+    const ib = $('#dl-ib'); if (ib) ib.onclick = () => KF.challengeIds(ids, Q.right);
     $('#dl-new').onclick = duelNew;
+  }
+  function single(Q, vs) {
+    const x = Q.items[0], v = x.v[KF.L()], ok = Q.right === 1;
+    $('#main').innerHTML = `<div class="wrap qcard"><div class="result" style="background:${ok ? 'var(--ok)' : 'var(--pri)'}"><h2>${esc(ok ? tr(T('Rätt! 🎉', '¡Correcto! 🎉', 'Right! 🎉')) : tr(T('Inte den här gången', 'Esta vez no', 'Not this time')))}</h2>
+      <p>${esc(tr(T(`${vs.n} får veta ditt svar.`, `${vs.n} verá tu resultado.`, `${vs.n} will see your result.`)))}</p></div>
+      <div class="card" style="margin-top:14px"><p style="font-weight:800">${esc(v.q)}</p><p>${esc(t('rightAnswer'))}: <b>${esc(v.opts[0])}</b></p><p class="small">${esc(v.ex)}</p></div>
+      <div class="row center" style="margin-top:14px"><button class="pri" data-go="family">${esc(t('continue'))}</button></div></div>`;
   }
   V.duelin = () => {
     const d = pending(); if (!d) { KF.go('home'); return; }

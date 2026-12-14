@@ -18,6 +18,69 @@ service cloud.firestore {
       allow delete: if request.auth != null && fam.matches('^[A-Z2-9]{16}$');
     }
 
+    // Chat familiar (solo texto entre los teléfonos de la familia, que conocen el código).
+    match /families/{fam}/msgs/{id} {
+      allow read, delete: if request.auth != null && fam.matches('^[A-Z2-9]{16}$');
+      allow update: if false;
+      allow create: if request.auth != null && fam.matches('^[A-Z2-9]{16}$')
+        && request.resource.data.keys().hasOnly(['i', 'n', 'e', 'x', 't'])
+        && request.resource.data.i is int && request.resource.data.i >= 0 && request.resource.data.i < 10
+        && request.resource.data.n is string && request.resource.data.n.size() <= 16
+        && request.resource.data.e is string && request.resource.data.e.size() <= 8
+        && request.resource.data.x is string && request.resource.data.x.size() > 0 && request.resource.data.x.size() <= 300
+        && request.resource.data.t is int;
+    }
+
+    // Retos entre familia y amigos conectados. Cada jugador tiene un buzón box/{addr}.
+    // Solo los teléfonos registrados con la clave secreta del jugador (dev/{uid}) pueden leerlo.
+    // Solo pueden escribir en él las direcciones de su lista "ok" (familia y amigos aceptados);
+    // cualquiera que tenga el enlace del jugador solo puede mandar una solicitud de amistad (k = req).
+    // No hay texto libre: solo tipos fijos, nombre corto, emoji, ids de preguntas y puntuaciones.
+    function boxPath(a) { return /databases/$(database)/documents/box/$(a); }
+    function isAddr(a) { return a is string && a.matches('^[A-Z2-9]{16}$'); }
+    match /box/{a} {
+      function isDev() { return request.auth != null && exists(/databases/$(database)/documents/box/$(a)/dev/$(request.auth.uid)); }
+      function okBox() { return request.resource.data.keys().hasOnly(['ok', 't']) && request.resource.data.ok is list && request.resource.data.ok.size() <= 60 && request.resource.data.t is int; }
+      allow get: if isDev();
+      allow list: if false;
+      allow create: if request.auth != null && isAddr(a) && okBox()
+        && existsAfter(/databases/$(database)/documents/box/$(a)/dev/$(request.auth.uid));
+      allow update: if isDev() && okBox();
+      allow delete: if isDev();
+      match /sec/{s} {
+        allow read, update, delete: if false;
+        allow create: if request.auth != null && s.matches('^[A-Z2-9]{20}$')
+          && !exists(boxPath(a)) && existsAfter(boxPath(a)) && request.resource.data.keys().hasOnly(['t']);
+      }
+      match /dev/{u} {
+        allow read: if false;
+        allow create, update: if request.auth != null && u == request.auth.uid
+          && request.resource.data.keys().hasOnly(['sk']) && request.resource.data.sk is string
+          && request.resource.data.sk.matches('^[A-Z2-9]{20}$')
+          && existsAfter(/databases/$(database)/documents/box/$(a)/sec/$(request.resource.data.sk));
+        allow delete: if request.auth != null && u == request.auth.uid;
+      }
+      match /in/{m} {
+        function d() { return request.resource.data; }
+        allow get, list, delete: if isDev();
+        allow update: if false;
+        allow create: if request.auth != null && m.matches('^[A-Z2-9]{20}$')
+          && d().keys().hasOnly(['k', 'fa', 'n', 'e', 'ids', 's', 'r', 'x', 'm', 're', 't'])
+          && d().k in ['req', 'acc', 'duel', 'q', 'res', 'rx', 'qm']
+          && isAddr(d().fa) && d().fa != a
+          && d().n is string && d().n.size() <= 16
+          && d().e is string && d().e.size() <= 8
+          && d().t is int
+          && (!('ids' in d()) || (d().ids is list && d().ids.size() <= 10))
+          && (!('s' in d()) || (d().s is int && d().s >= 0 && d().s <= 10))
+          && (!('r' in d()) || (d().r is int && d().r >= 0 && d().r <= 10))
+          && (!('x' in d()) || d().x in ['👏', '🔥', '😂', '💪', '🏆', '😮'])
+          && (!('m' in d()) || (d().m is int && d().m >= 0 && d().m < 6))
+          && (!('re' in d()) || (d().re is string && d().re.size() <= 24))
+          && (d().k == 'req' || (exists(boxPath(a)) && d().fa in get(boxPath(a)).data.ok));
+      }
+    }
+
     function newv(f) { return request.resource.data.get(f, 0); }
     function oldv(f) { return resource == null ? 0 : resource.data.get(f, 0); }
     function step(f) { return newv(f) is int && (newv(f) == oldv(f) || newv(f) == oldv(f) + 1); }

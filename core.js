@@ -117,7 +117,7 @@ window.KF = (() => {
       const emu = window.KF_FIREBASE_EMU; // only used by tests
       if (emu) { Au.connectAuthEmulator(auth, 'http://' + emu.auth, { disableWarnings: true }); F.connectFirestoreEmulator(db, emu.host, emu.port); }
       await auth.authStateReady(); if (!auth.currentUser) await Au.signInAnonymously(auth);
-      fb = { F, db }; return fb;
+      fb = { F, db, auth }; return fb;
     }
     const col = (c) => fb.F.collection(fb.db, 'families', c, 'docs');
     const put = (c, id) => fb.F.setDoc(fb.F.doc(fb.db, 'families', c, 'docs', id), { p: JSON.stringify(local(id)), t: Date.now() });
@@ -245,6 +245,7 @@ window.KF = (() => {
     return {
       init: () => { listen(); setTimeout(ping, 4000); setTimeout(() => KF.showReplies && KF.showReplies(), 7000); }, create, join, leave, wipe, configured, feedback, replies, mine, statsOn, setStats,
       dirty(id) { pending.add(id); if (fb && ready) kick(); },
+      lib, // inbox.js (challenges between family and friends) uses the same Firebase app and anonymous user
       get on() { return on; }, get linked() { return !!code; }, get code() { return code ? fmtCode(code) : ''; }
     };
   })();
@@ -427,13 +428,14 @@ window.KF = (() => {
     main.innerHTML = `<div class="wrap qcard">
       <div class="qhead"><span>${esc(Q.title)}</span><span class="qmeta">${P().run >= 3 ? `<b class="combo" aria-label="${P().run}">🔥 ×${P().run}</b>` : ''}${it.id !== 'jx' && KF.toggleBm ? `<button class="bmk${KF.isBm(it.id) ? ' on' : ''}" id="qz-bm" aria-pressed="${KF.isBm(it.id)}" aria-label="${esc(tr(T('Spara frågan', 'Guardar la pregunta', 'Save the question')))}">${KF.isBm(it.id) ? '★' : '☆'}</button>` : ''}<span>${Q.i + 1} / ${Q.items.length}</span></span></div><div class="prog"><i style="width:${100 * Q.i / Q.items.length}%"></i></div>
       ${signImg(it.q)}<p class="qtext">${esc(v.q)}</p>${sv}<div class="opts">${optList(it, lang, reveal)}</div>
-      ${reveal ? `<div class="fb"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(v.ex)}</p>${P().showSv && lang !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.ex)}</p>` : ''}<p class="small">${esc(t('source'))}: ${srcLink(it.q.src)}${Sync.configured() && !it.q.gen ? ` · <button class="linkbtn" id="qz-rep">⚑ ${esc(tr(T('Rapportera fel', 'Reportar un error', 'Report a mistake')))}</button>` : ''}</p></div>` : ''}
+      ${reveal ? `<div class="fb"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(v.ex)}</p>${P().showSv && lang !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.ex)}</p>` : ''}${KF.helpHtml ? KF.helpHtml(it, lang) : ''}<p class="small">${esc(t('source'))}: ${srcLink(it.q.src)}${Sync.configured() && !it.q.gen ? ` · <button class="linkbtn" id="qz-rep">⚑ ${esc(tr(T('Rapportera fel', 'Reportar un error', 'Report a mistake')))}</button>` : ''}</p></div>` : ''}
       <div class="row" style="margin-top:14px"><button class="ghost" id="qz-say">🔊 ${esc(t('listen'))}</button>${P().showSv && lang !== 'sv' ? `<button class="ghost" id="qz-sv">🇸🇪 ${esc(t('listenSv'))}</button>` : ''}<span class="grow"></span>${reveal ? `<button class="pri" id="qz-next">${esc(t('next'))}</button>` : ''}</div></div>`;
     // Listen = always the language chosen in the app; Swedish only as an extra button when "also show in Swedish" is on.
     const sayIn = (l) => { const w = it.v[l]; hush(); speak(w.q + (/[.?!]$/.test(w.q) ? ' ' : '. ') + it.order.map((oi, k) => 'ABCD'[k] + ': ' + w.opts[oi]).join('. ') + (reveal ? '. ' + w.ex : ''), l); };
     $('#qz-say').onclick = () => sayIn(lang);
     const qsv = $('#qz-sv'); if (qsv) qsv.onclick = () => sayIn('sv');
     const rep = $('#qz-rep'); if (rep) rep.onclick = () => KF.feedbackForm('error', it.id);
+    KF.helpBind && KF.helpBind(it, lang);
     const bm = $('#qz-bm'); if (bm) bm.onclick = () => { const on = KF.toggleBm(it.id); bm.classList.toggle('on', on); bm.textContent = on ? '★' : '☆'; bm.setAttribute('aria-pressed', String(on)); toast(tr(on ? T('Sparad under Sparade', 'Guardada en Guardadas', 'Saved under Saved') : T('Borttagen', 'Quitada', 'Removed')), on ? '★ ' : ''); };
     if (!reveal) main.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       it.pick = +b.dataset.oi; const ok = it.pick === 0; if (ok) Q.right++;

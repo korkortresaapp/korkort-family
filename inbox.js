@@ -1,0 +1,276 @@
+// Körkort Family – challenge inbox (Dec 14). Challenges and results between family members and
+// connected friends, inside the app. No free-text chat and no search: people connect only with a
+// personal link/code that both sides accept, and messages are fixed kinds (challenge, result, emoji).
+//
+// Firestore (free plan), see firestore.rules:
+//   box/{addr}            { ok: [addr…], t }   who may send challenges to this player (family + friends)
+//   box/{addr}/sec/{sk}   {}                   created once with the box: proves who owns it
+//   box/{addr}/dev/{uid}  { sk }               a phone (anonymous user) that may read this box
+//   box/{addr}/in/{id}    { k, fa, n, e, ids, s, r, x, re, t }   incoming items
+// Each profile gets addr (public, 16 chars) and sk (secret, 20 chars). They travel inside the profile,
+// so the family's phones can open the same box. Items older than 30 days are deleted.
+(() => {
+  const { $, esc, T, tr, t, P, S, V } = KF;
+  const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const rnd = (n) => { const b = new Uint8Array(n); crypto.getRandomValues(b); return [...b].map(x => ABC[x % 32]).join(''); };
+  const RX = ['👏', '🔥', '😂', '💪', '🏆', '😮'];
+  const KINDS = ['req', 'acc', 'duel', 'q', 'res', 'rx', 'qm'];
+  // Quick messages between friends (Valeria, Dec 14): only these fixed texts, no free text outside the family.
+  const QM = [T('Pluggar vi i dag?', '¿Estudiamos hoy?', 'Shall we study today?'), T('Lycka till på provet!', '¡Ánimo con el examen!', 'Good luck with the test!'), T('Din tur 🔥', 'Te toca 🔥', 'Your turn 🔥'),
+    T('Bra jobbat!', '¡Bien hecho!', 'Well done!'), T('Jag utmanar dig i morgon', 'Te reto mañana', "I'll challenge you tomorrow"), T('Tack!', '¡Gracias!', 'Thanks!')];
+  const MAXAGE = 30 * 864e5;
+  const on = () => KF.Sync && KF.Sync.configured();
+  let fb = null, items = [], unsub = null, curAddr = '', ready = false, broken = false;
+  // Until the new firestore.rules are published (or without internet) the challenge parts stay hidden.
+  KF.inboxOk = () => on() && !broken;
+  const me = (p = P()) => ({ n: (KF.pname(S.profiles.indexOf(p)) || '?').slice(0, 16), e: (p.emo || '').slice(0, 8) });
+
+  // ---------------- identity and boxes ----------------
+  function ensureId(p) { if (!p.addr || !p.sk) { p.addr = rnd(16); p.sk = rnd(20); p.mt = Date.now(); KF.touch(S.profiles.indexOf(p)); } return p.addr; }
+  // Who may write to p's box: the other family profiles that have a box, and friends not blocked.
+  function okList(p) {
+    const fam = S.profiles.filter(q => q !== p && KF.used(q) && q.addr).map(q => q.addr);
+    const fr = Object.keys(p.fr || {}).filter(a => !(p.blk || {})[a]);
+    return [...new Set([...fam, ...fr])].slice(0, 60).sort();
+  }
+  async function lib() { if (!fb) fb = await KF.Sync.lib(); return fb; }
+  const D = (...path) => fb.F.doc(fb.db, ...path);
+  const regKey = (p) => 'korkortFamily.box.' + p.addr + '.' + (fb.auth.currentUser || {}).uid;
+  // Create the box (first time), register this phone, and keep the allow-list up to date.
+  async function ensureBox(p) {
+    await lib(); ensureId(p);
+    const uid = fb.auth.currentUser.uid, ok = okList(p), F = fb.F, k = regKey(p);
+    let reg = localStorage.getItem(k);
+    if (!reg) {
+      try { await F.setDoc(D('box', p.addr, 'dev', uid), { sk: p.sk }); reg = '1'; }
+      catch (e) { // no box yet: create box + secret + this phone in one go
+        const b = F.writeBatch(fb.db);
+        b.set(D('box', p.addr), { ok, t: Date.now() }); b.set(D('box', p.addr, 'sec', p.sk), { t: Date.now() }); b.set(D('box', p.addr, 'dev', uid), { sk: p.sk });
+        await b.commit(); reg = '1'; localStorage.setItem(k + '.ok', ok.join(','));
+      }
+      localStorage.setItem(k, reg);
+    }
+    if (localStorage.getItem(k + '.ok') !== ok.join(',')) { await F.setDoc(D('box', p.addr), { ok, t: Date.now() }); localStorage.setItem(k + '.ok', ok.join(',')); }
+  }
+  // Called on start and whenever profiles change: every family profile with a box keeps its list fresh.
+  let syncing = false;
+  async function refresh() {
+    if (!on() || S.cur == null || syncing) return; syncing = true;
+    try {
+      const p = P(); await ensureBox(p);
+      for (const q of S.profiles) if (q !== p && KF.used(q) && q.addr && q.sk) { try { await ensureBox(q); } catch (e) { } }
+      listen(p); listenFam();
+    } catch (e) { console.warn('inbox', e && e.message); if (/permission|PERMISSION/.test(String(e && (e.code || e.message)))) broken = true; }
+    syncing = false;
+  }
+  function listen(p) {
+    if (curAddr === p.addr && unsub) return;
+    unsub && unsub(); curAddr = p.addr; items = []; ready = false;
+    const F = fb.F;
+    unsub = F.onSnapshot(F.collection(fb.db, 'box', p.addr, 'in'), snap => {
+      const now = Date.now(), list = [];
+      snap.forEach(d => { const x = Object.assign({ id: d.id }, d.data()); if (now - (x.t || 0) > MAXAGE) { F.deleteDoc(d.ref).catch(() => { }); return; } list.push(x); });
+      items = list.filter(x => KINDS.includes(x.k) && !(P().blk || {})[x.fa]).sort((a, b) => b.t - a.t); ready = true;
+      autoAccept(); badge(); const c = document.getElementById('ibcard'); if (c && !document.querySelector('.modal')) { c.outerHTML = inboxCard(); bindInbox(); }
+    }, () => { });
+  }
+  // An "accepted" item adds the friend on this side too.
+  function autoAccept() {
+    const p = P(); let ch = false;
+    items.filter(x => x.k === 'acc' && p.fr && p.fr[x.fa] && p.fr[x.fa].pend).forEach(x => { p.fr[x.fa] = { n: x.n, e: x.e, t: Date.now() }; ch = true; });
+    if (ch) { p.mt = Date.now(); KF.touch(); ensureBox(p).catch(() => { }); }
+  }
+  async function send(addr, data) {
+    await lib(); const F = fb.F, p = P(); ensureId(p);
+    const d = Object.assign({ fa: p.addr, t: Date.now() }, me(), data);
+    await F.setDoc(D('box', addr, 'in', rnd(20)), d);
+  }
+  KF.inboxSend = send;
+
+  // ---------------- family chat (free text, only inside the family) ----------------
+  // families/{code}/msgs/{id} { i, n, e, x, t }: everyone with the family code (the family's phones) reads it,
+  // parents included. Messages older than 30 days are deleted.
+  let msgs = [], munsub = null, mcode = '';
+  const famCode = () => (KF.Sync.linked ? KF.Sync.code.replace(/-/g, '') : '');
+  function listenFam() {
+    const c = famCode(); if (!c || c === mcode) return; mcode = c; munsub && munsub();
+    const F = fb.F;
+    munsub = F.onSnapshot(F.query(F.collection(fb.db, 'families', c, 'msgs'), F.orderBy('t', 'desc'), F.limit(40)), snap => {
+      const now = Date.now(), list = [];
+      snap.forEach(d => { const x = Object.assign({ id: d.id }, d.data()); if (now - (x.t || 0) > MAXAGE) { F.deleteDoc(d.ref).catch(() => { }); return; } list.push(x); });
+      msgs = list.reverse(); badge();
+      const box = document.getElementById('fcl'); if (box) { box.innerHTML = chatRows(); box.scrollTop = box.scrollHeight; }
+    }, () => { });
+  }
+  const chatRows = () => msgs.length ? msgs.map(m => { const mine = m.i === S.cur; return `<div class="fcm${mine ? ' me' : ''}">${mine ? '' : `<span class="av emo" style="background:var(--t1)">${esc(m.e || '🙂')}</span>`}<span><small>${mine ? '' : esc(m.n) + ' · '}${fmtT(m.t)}</small>${esc(m.x)}</span></div>`; }).join('')
+    : `<p class="small">${esc(tr(T('Skriv det första meddelandet till familjen.', 'Escribe el primer mensaje a la familia.', 'Write the first message to the family.')))}</p>`;
+  function chatCard() {
+    if (!famCode() || broken) return '';
+    return `<section class="card fchat"><h3 style="margin:0 0 8px">💬 ${esc(tr(T('Familjechatt', 'Chat familiar', 'Family chat')))}</h3><div class="fcl" id="fcl">${chatRows()}</div>
+      <form class="row" id="fcf" style="margin-top:8px;flex-wrap:nowrap"><input id="fci" maxlength="300" autocomplete="off" placeholder="${esc(tr(T('Skriv till familjen…', 'Escribe a la familia…', 'Write to the family…')))}" style="flex:1;min-height:44px;border-radius:14px;border:2px solid var(--line);padding:8px 12px;background:var(--card);color:var(--ink)"><button class="pri" aria-label="${esc(tr(T('Skicka', 'Enviar', 'Send')))}">➤</button></form>
+      <p class="small" style="margin:6px 0 0">${esc(tr(T('Bara familjens telefoner ser chatten.', 'Solo los teléfonos de la familia ven este chat.', "Only the family's phones see this chat.")))}</p></section>`;
+  }
+  function bindChat() {
+    const f = document.getElementById('fcf'); if (!f) return; const l = document.getElementById('fcl'); l.scrollTop = l.scrollHeight;
+    f.onsubmit = async (e) => { e.preventDefault(); const i = document.getElementById('fci'), x = i.value.trim().slice(0, 300); if (!x) return; i.value = '';
+      try { await lib(); await fb.F.setDoc(D('families', famCode(), 'msgs', rnd(20)), Object.assign({ i: S.cur, x, t: Date.now() }, me())); }
+      catch (err) { i.value = x; KF.toast(tr(T('Det gick inte att skicka.', 'No se pudo enviar.', 'Could not send.')), '⚠️ '); } };
+  }
+
+  // ---------------- badge on the Family tab ----------------
+  const unread = () => { const s = P().ibSeen || 0; return items.filter(x => x.t > s && x.k !== 'acc').length + msgs.filter(m => m.t > s && m.i !== S.cur).length; };
+  function badge() {
+    const b = document.querySelector('#tabs [data-go="family"]'); if (!b) return;
+    let d = b.querySelector('.ibdot'); const n = S.cur == null ? 0 : unread();
+    if (!n) { d && d.remove(); return; }
+    if (!d) { d = document.createElement('span'); d.className = 'ibdot'; b.appendChild(d); }
+    d.textContent = n > 9 ? '9+' : n; b.setAttribute('aria-label', `${t('navFamily')} (${n})`);
+  }
+  new MutationObserver(() => badge()).observe(document.getElementById('tabs'), { childList: true });
+
+  // ---------------- contacts ----------------
+  // People you can challenge: family profiles (other than you) with a box, then friends.
+  function contacts() {
+    const p = P(), out = [];
+    S.profiles.forEach((q, i) => { if (q !== p && KF.used(q) && q.addr) out.push({ addr: q.addr, n: KF.pname(i), e: q.emo || '', fam: 1, i }); });
+    Object.entries(p.fr || {}).forEach(([a, f]) => { if (!f.pend && !(p.blk || {})[a] && !out.some(o => o.addr === a)) out.push({ addr: a, n: f.n, e: f.e }); });
+    return out;
+  }
+  const avatarOf = (c) => `<span class="av emo" style="background:var(--t1)">${esc(c.e || '🙂')}</span>`;
+  function pickPeople(title, onPick) {
+    if (!on()) return KF.toast(tr(T('Kräver internet och synk.', 'Necesita conexión a internet.', 'Needs an internet connection.')));
+    const cs = contacts();
+    KF.modal(`<h2>${esc(title)}</h2>${cs.length ? `<div class="iblist">${cs.map((c, k) => `<label class="ibpick"><input type="checkbox" value="${k}">${avatarOf(c)}<b>${esc(c.n)}</b><small>${esc(c.fam ? tr(T('Familj', 'Familia', 'Family')) : tr(T('Vän', 'Amigo/a', 'Friend')))}</small></label>`).join('')}</div>`
+      : `<p>${esc(tr(T('Du har inga kontakter än. Lägg till en vän med din länk.', 'Aún no tienes contactos. Añade a un amigo con tu enlace.', 'No contacts yet. Add a friend with your link.')))}</p>`}
+      <div class="row" style="margin-top:12px">${cs.length ? `<button class="pri grow" id="pk-ok">${esc(tr(T('Skicka', 'Enviar', 'Send')))}</button>` : ''}<button class="ghost" id="pk-add">➕ ${esc(tr(T('Lägg till vän', 'Añadir amigo', 'Add friend')))}</button><button class="ghost" id="pk-x">${esc(t('close'))}</button></div>`, (m, close) => {
+      m.querySelector('#pk-x').onclick = close; m.querySelector('#pk-add').onclick = () => { close(); addFriend(); };
+      const ok = m.querySelector('#pk-ok'); if (ok) ok.onclick = async () => {
+        const sel = [...m.querySelectorAll('input:checked')].map(i => cs[+i.value]); if (!sel.length) return;
+        ok.disabled = true; let bad = 0;
+        for (const c of sel) { try { await onPick(c); } catch (e) { bad++; } }
+        close(); KF.toast(bad ? tr(T('Något gick inte att skicka. Försök igen.', 'Algo no se pudo enviar. Inténtalo de nuevo.', 'Something could not be sent. Try again.')) : tr(T('Skickat!', '¡Enviado!', 'Sent!')), bad ? '⚠️ ' : '⚔️ ');
+      };
+    });
+  }
+  KF.challengeIds = (ids, score) => pickPeople(tr(T('Utmana', 'Retar a…', 'Challenge…')), (c) => send(c.addr, ids.length === 1 ? { k: 'q', ids } : { k: 'duel', ids, s: score }));
+
+  // Friend link: …#friend=<addr>.<name>.<emoji> (base64 JSON). Opening it asks before connecting.
+  const b64e = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const b64d = (s) => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))));
+  const FKEY = 'korkortFamily.friend';
+  const catchFriend = () => { const m = location.hash.match(/^#friend=([\w-]+)/); if (!m) return; try { const d = b64d(m[1]); if (/^[A-Z2-9]{16}$/.test(d.a)) { localStorage.setItem(FKEY, JSON.stringify(d)); history.replaceState(null, '', location.pathname + location.search + '#family'); if (S.cur != null && lastCur != null) setTimeout(offerFriend, 400); } } catch (e) { } };
+  window.addEventListener('hashchange', catchFriend);
+  function addFriend() {
+    const p = P(); ensureId(p);
+    const url = location.origin + location.pathname + '#friend=' + b64e(Object.assign({ a: p.addr }, me()));
+    KF.modal(`<h2>${esc(tr(T('Lägg till en vän', 'Añadir un amigo', 'Add a friend')))}</h2>
+      <p>${esc(tr(T('Skicka din länk till någon du känner. När hen öppnar den och du godkänner blir ni vänner i appen och kan utmana varandra.', 'Envía tu enlace a alguien que conozcas. Cuando lo abra y tú lo aceptes, seréis amigos en la app y podréis retaros.', 'Send your link to someone you know. When they open it and you accept, you become friends in the app and can challenge each other.')))}</p>
+      <p class="small">${esc(tr(T('Bara namn, emoji och resultat delas. Ingen chatt.', 'Solo se comparten nombre, emoji y resultados. Sin chat.', 'Only name, emoji and scores are shared. No chat.')))}</p>
+      <div class="row"><button class="acc grow" id="af-sh">📤 ${esc(tr(T('Dela min länk', 'Compartir mi enlace', 'Share my link')))}</button><button class="ghost" id="af-x">${esc(t('close'))}</button></div>`, (m, close) => {
+      m.querySelector('#af-x').onclick = close;
+      m.querySelector('#af-sh').onclick = () => { const text = tr(T('Bli min vän i Körkort Family så kan vi utmana varandra 🚗', 'Hazte mi amigo en Körkort Family y nos retamos 🚗', "Be my friend on Körkort Family and let's challenge each other 🚗"));
+        if (navigator.share) navigator.share({ title: 'Körkort Family', text, url }).catch(() => { });
+        else (navigator.clipboard ? navigator.clipboard.writeText(text + ' ' + url) : Promise.reject()).then(() => KF.toast(tr(T('Länken är kopierad.', 'Enlace copiado.', 'Link copied.')), '🔗 ')).catch(() => prompt('', url)); };
+    });
+  }
+  KF.addFriend = addFriend;
+  // Someone opened a friend link: ask, then send a request (they accept on their side).
+  function offerFriend() {
+    const d = (() => { try { return JSON.parse(localStorage.getItem(FKEY) || 'null'); } catch (e) { return null; } })(); if (!d || S.cur == null) return false;
+    const p = P(); localStorage.removeItem(FKEY);
+    if (d.a === p.addr || (p.fr || {})[d.a] && !(p.fr[d.a].pend)) return false;
+    KF.modal(`<div class="center"><span class="av emo" style="width:72px;height:72px;font-size:40px;margin:0 auto;background:var(--t1)">${esc(d.e || '🙂')}</span></div><h2 class="center">${esc(tr(T(`Bli vän med ${d.n}?`, `¿Conectar con ${d.n}?`, `Connect with ${d.n}?`)))}</h2>
+      <p class="center small">${esc(tr(T('Ni kan skicka utmaningar och emojis till varandra. Ingen chatt.', 'Podréis enviaros retos y emojis. Sin chat.', 'You can send each other challenges and emojis. No chat.')))}</p>
+      <div class="row"><button class="pri grow" id="of-y">${esc(tr(T('Ja, skicka förfrågan', 'Sí, enviar solicitud', 'Yes, send request')))}</button><button class="ghost" id="of-n">${esc(t('no'))}</button></div>`, (m, close) => {
+      m.querySelector('#of-n').onclick = close;
+      m.querySelector('#of-y').onclick = async () => {
+        p.fr = p.fr || {}; p.fr[d.a] = { n: String(d.n || '?').slice(0, 16), e: String(d.e || '').slice(0, 8), t: Date.now(), pend: 1 }; p.mt = Date.now(); KF.touch();
+        try { await ensureBox(p); await send(d.a, { k: 'req' }); KF.toast(tr(T('Förfrågan skickad.', 'Solicitud enviada.', 'Request sent.')), '🤝 '); }
+        catch (e) { KF.toast(tr(T('Det gick inte. Kontrollera internet.', 'No se pudo. Revisa la conexión.', 'It failed. Check the connection.')), '⚠️ '); }
+        close();
+      };
+    });
+    return true;
+  }
+
+  // ---------------- inbox card on the Family tab ----------------
+  const fmtT = (ms) => { const m = Math.round((Date.now() - ms) / 60000); return m < 60 ? `${Math.max(1, m)} min` : m < 1440 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} d`; };
+  function itemRow(x) {
+    const who = `<b>${esc(x.n)}</b>`, s = P().ibSeen || 0, nw = x.t > s ? ' new' : '';
+    let txt = '', act = '';
+    if (x.k === 'req') { txt = tr(T('vill bli din vän', 'quiere conectar contigo', 'wants to connect with you')); act = `<button class="pri" data-ib="acc" data-id="${x.id}">${esc(tr(T('Godkänn', 'Aceptar', 'Accept')))}</button><button class="ghost" data-ib="del" data-id="${x.id}">${esc(tr(T('Nej', 'No', 'No')))}</button><button class="ghost" data-ib="blk" data-id="${x.id}">🚫</button>`; }
+    else if (x.k === 'duel') { txt = tr(T(`utmanar dig: ${x.s}/${(x.ids || []).length}. Kan du slå det?`, `te reta: ${x.s}/${(x.ids || []).length}. ¿Le ganas?`, `challenges you: ${x.s}/${(x.ids || []).length}. Can you beat it?`)); act = `<button class="acc" data-ib="play" data-id="${x.id}">${esc(tr(T('Spela', 'Jugar', 'Play')))}</button>`; }
+    else if (x.k === 'q') { txt = tr(T('utmanar dig med en svår fråga', 'te reta con una pregunta difícil', 'challenges you with a hard question')); act = `<button class="acc" data-ib="play" data-id="${x.id}">${esc(tr(T('Svara', 'Responder', 'Answer')))}</button>`; }
+    else if (x.k === 'res') { const n = (x.ids || []).length, mine = x.r, his = x.s; txt = n === 1 ? (his ? tr(T('klarade din fråga ✅', 'acertó tu pregunta ✅', 'got your question right ✅')) : tr(T('missade din fråga ❌', 'falló tu pregunta ❌', 'missed your question ❌')))
+      : `${tr(T('spelade din utmaning', 'jugó tu reto', 'played your challenge'))}: ${his}–${mine} ${his > mine ? '😮' : his === mine ? '🤝' : '🏆'}`; act = RX.map(r => `<button class="rxb" data-ib="rx" data-x="${r}" data-id="${x.id}" aria-label="${r}">${r}</button>`).join(''); }
+    else if (x.k === 'rx') { txt = `${tr(T('reagerade', 'reaccionó', 'reacted'))} ${esc(x.x || '')}`; }
+    else if (x.k === 'qm') { txt = '💬 “' + tr(QM[x.m] || QM[0]) + '”'; act = RX.slice(0, 3).map(r => `<button class="rxb" data-ib="rx" data-x="${r}" data-id="${x.id}" aria-label="${r}">${r}</button>`).join(''); }
+    else if (x.k === 'acc') { txt = tr(T('är nu din vän 🤝', 'ya es tu amigo/a 🤝', 'is now your friend 🤝')); }
+    return `<div class="ibrow${nw}"><span class="av emo" style="background:var(--t1)">${esc(x.e || '🙂')}</span><span class="ibtxt">${who} ${esc(txt)}<small>${fmtT(x.t)}</small></span>${act ? `<span class="ibact">${act}</span>` : ''}</div>`;
+  }
+  function inboxCard() {
+    if (!KF.inboxOk()) return '';
+    const shown = items.slice(0, 12);
+    return `<section class="card ibcard" id="ibcard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">⚔️ ${esc(tr(T('Utmaningar', 'Retos', 'Challenges')))}</h3>
+      <span class="row" style="gap:6px"><button class="ghost" id="ib-add">➕ ${esc(tr(T('Vän', 'Amigo', 'Friend')))}</button><button class="ghost" id="ib-fr" aria-label="${esc(tr(T('Mina vänner', 'Mis amigos', 'My friends')))}">👥</button></span></div>
+      ${!ready ? `<p class="small">${esc(tr(T('Laddar…', 'Cargando…', 'Loading…')))}</p>` : shown.length ? `<div class="iblist">${shown.map(itemRow).join('')}</div>` : `<p class="small">${esc(tr(T('Inga utmaningar än. Utmana familjen eller en vän från vilken fråga som helst (⚔️).', 'Aún no hay retos. Reta a tu familia o a un amigo desde cualquier pregunta (⚔️).', 'No challenges yet. Challenge family or a friend from any question (⚔️).')))}</p>`}
+      <button class="pri" id="ib-new" style="width:100%;margin-top:10px">⚔️ ${esc(tr(T('Ny utmaning: 10 frågor', 'Nuevo reto: 10 preguntas', 'New challenge: 10 questions')))}</button></section>`;
+  }
+  function friendsSheet() {
+    const p = P(), fr = Object.entries(p.fr || {}), blk = Object.keys(p.blk || {});
+    KF.modal(`<h2>${esc(tr(T('Mina vänner', 'Mis amigos', 'My friends')))}</h2>${fr.length ? `<div class="iblist">${fr.map(([a, f]) => `<div class="ibrow"><span class="av emo" style="background:var(--t1)">${esc(f.e || '🙂')}</span><span class="ibtxt"><b>${esc(f.n)}</b>${f.pend ? `<small>${esc(tr(T('väntar på svar', 'pendiente', 'pending')))}</small>` : ''}</span><span class="ibact">${f.pend ? '' : `<button class="ghost" data-qm="${a}" aria-label="💬">💬</button>`}<button class="ghost" data-fx="${a}">${esc(tr(T('Ta bort', 'Quitar', 'Remove')))}</button><button class="ghost" data-fb="${a}">🚫</button></span></div>`).join('')}</div>` : `<p class="small">${esc(tr(T('Inga vänner än.', 'Aún no tienes amigos aquí.', 'No friends yet.')))}</p>`}
+      ${blk.length ? `<p class="small">${esc(tr(T('Blockerade', 'Bloqueados', 'Blocked')))}: ${blk.length} · <button class="linkbtn" id="fr-ub">${esc(tr(T('Häv blockering', 'Desbloquear todos', 'Unblock all')))}</button></p>` : ''}
+      <button class="ghost" id="fr-x" style="margin-top:10px">${esc(t('close'))}</button>`, (m, close) => {
+      m.querySelector('#fr-x').onclick = close;
+      const done = () => { p.mt = Date.now(); KF.touch(); ensureBox(p).catch(() => { }); close(); V.family(); };
+      m.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => { delete p.fr[b.dataset.fx]; done(); });
+      m.querySelectorAll('[data-fb]').forEach(b => b.onclick = () => { p.blk = p.blk || {}; p.blk[b.dataset.fb] = 1; delete p.fr[b.dataset.fb]; done(); });
+      const ub = m.querySelector('#fr-ub'); if (ub) ub.onclick = () => { p.blk = {}; done(); };
+      m.querySelectorAll('[data-qm]').forEach(b => b.onclick = () => { close(); quickMsg(b.dataset.qm); });
+    });
+  }
+  function quickMsg(addr) {
+    const f = (P().fr || {})[addr] || {};
+    KF.modal(`<h2>💬 ${esc(f.n || '')}</h2><div class="iblist">${QM.map((q, k) => `<button class="ghost" data-m="${k}" style="text-align:start">${esc(tr(q))}</button>`).join('')}</div>
+      <div class="row" style="margin-top:10px">${RX.map(r => `<button class="rxb" data-x="${r}">${r}</button>`).join('')}</div><button class="ghost" id="qm-x" style="margin-top:10px">${esc(t('close'))}</button>`, (m, close) => {
+      m.querySelector('#qm-x').onclick = close;
+      const go = (d) => send(addr, d).then(() => KF.toast(tr(T('Skickat!', '¡Enviado!', 'Sent!')), '💬 ')).catch(() => KF.toast(tr(T('Det gick inte.', 'No se pudo enviar.', 'Could not send.')), '⚠️ ')).finally(close);
+      m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => go({ k: 'qm', m: +b.dataset.m }));
+      m.querySelectorAll('[data-x]').forEach(b => b.onclick = () => go({ k: 'rx', x: b.dataset.x }));
+    });
+  }
+  async function act(b) {
+    const x = items.find(i => i.id === b.dataset.id); if (!x) return; const p = P(), F = fb.F, del = () => F.deleteDoc(D('box', p.addr, 'in', x.id)).catch(() => { });
+    const a = b.dataset.ib;
+    if (a === 'acc') { p.fr = p.fr || {}; p.fr[x.fa] = { n: x.n, e: x.e, t: Date.now() }; p.mt = Date.now(); KF.touch(); await ensureBox(p); try { await send(x.fa, { k: 'acc' }); } catch (e) { } del(); }
+    else if (a === 'del') del();
+    else if (a === 'blk') { p.blk = p.blk || {}; p.blk[x.fa] = 1; if (p.fr) delete p.fr[x.fa]; p.mt = Date.now(); KF.touch(); ensureBox(p).catch(() => { }); del(); }
+    else if (a === 'rx') { try { await send(x.fa, { k: 'rx', x: b.dataset.x }); KF.toast(tr(T('Skickat!', '¡Enviado!', 'Sent!')), b.dataset.x + ' '); } catch (e) { } del(); }
+    else if (a === 'play') {
+      const ids = (x.ids || []).filter(id => KF.QBY[id]); if (!ids.length) { del(); return KF.toast(tr(T('Frågan finns inte i din version. Uppdatera appen.', 'La pregunta no está en tu versión. Actualiza la app.', 'The question is not in your version. Update the app.'))); }
+      KF.runDuel(ids, { n: x.n, e: x.e, s: x.k === 'q' ? null : x.s, from: x });
+    }
+  }
+  // After playing a challenge from the inbox: send the result back and remove the item.
+  KF.onDuelDone = (Q, ids, vs) => { if (!vs || !vs.from) return; const x = vs.from; send(x.fa, { k: 'res', ids, s: Q.right, r: x.k === 'q' ? 1 : (x.s || 0), re: x.id.slice(0, 24) }).catch(() => { }); fb && fb.F.deleteDoc(D('box', P().addr, 'in', x.id)).catch(() => { }); };
+
+  function bindInbox() {
+    const a = $('#ib-add'); if (!a) return; a.onclick = addFriend; $('#ib-fr').onclick = friendsSheet; $('#ib-new').onclick = () => KF.duelNew();
+    document.querySelectorAll('[data-ib]').forEach(b => b.onclick = () => { b.disabled = true; act(b).catch(() => { }); });
+  }
+  const famView = V.family;
+  V.family = () => {
+    famView();
+    if (!on()) return;
+    const w = document.querySelector('#main .wrap'), h = w && w.querySelector('h1'); if (!w) return;
+    (h || w.firstChild).insertAdjacentHTML(h ? 'afterend' : 'beforebegin', inboxCard() + chatCard()); bindChat();
+    bindInbox();
+    // Opening the tab marks everything as seen.
+    const p = P(), top = Math.max((items[0] || {}).t || 0, (msgs[msgs.length - 1] || {}).t || 0); if (top > (p.ibSeen || 0)) { p.ibSeen = top; p.mt = Date.now(); KF.touch(); setTimeout(badge, 0); }
+    if (!ready) refresh(); else if (fb) listenFam();
+  };
+  // Start: after the app has drawn, and again when the player changes.
+  let lastCur = null; catchFriend();
+  setInterval(() => { if (S.cur !== lastCur && S.cur != null) { lastCur = S.cur; curAddr = ''; refresh().then(offerFriend); } }, 1500);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
+})();
