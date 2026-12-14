@@ -33,12 +33,12 @@
     'May you hold your mobile phone in your hand while driving?|No, it is forbidden|Yes, if you drive slowly|Yes, for short calls#The driver may not use a phone held in the hand (Traffic Ordinance ch. 4, s. 10 e).');
   q(1, 'TVP', null,
     'Kunskapsprovet har 70 frågor. Hur många räknas och hur många poäng krävs?|65 räknas, 52 poäng krävs|70 räknas, 60 poäng krävs|50 räknas, 40 poäng krävs#5 av de 70 frågorna är testfrågor som inte räknas. Med 52 poäng eller mer är provet godkänt. Provtiden är 50 minuter.',
-    'El examen teórico tiene 70 preguntas. ¿Cuántas cuentan y cuántos puntos necesitas?|Cuentan 65, necesitas 52 puntos|Cuentan 70, necesitas 60|Cuentan 50, necesitas 40#5 de las 70 preguntas son de prueba y no cuentan. Con 52 puntos o más apruebas. Tienes 50 minutos.',
-    'The knowledge test has 70 questions. How many count and how many points do you need?|65 count, 52 points needed|70 count, 60 needed|50 count, 40 needed#5 of the 70 questions are trial questions that do not count. 52 points or more is a pass. The time is 50 minutes.');
+    'El examen teórico tiene 70 preguntas. ¿Cuántas cuentan y cuántos puntos necesitas?|Cuentan 65, necesitas 52|Cuentan 70, necesitas 60|Cuentan 50, necesitas 40#5 de las 70 preguntas son de prueba y no cuentan. Con 52 puntos o más apruebas. Tienes 50 minutos.',
+    'The knowledge test has 70 questions. How many count and how many points do you need?|65 count, 52 points needed|70 count, 60 points needed|50 count, 40 points needed#5 of the 70 questions are trial questions that do not count. 52 points or more is a pass. The time is 50 minutes.');
   q(1, 'KL', null,
-    'Vilken släpvagn får du alltid dra med B-körkort?|En lätt släpvagn med totalvikt högst 750 kg|En släpvagn med totalvikt högst 1 500 kg|En obromsad släpvagn av vilken vikt som helst#Med B får du dra en släpvagn på högst 750 kg totalvikt. En tyngre släpvagn går bara om bil plus släp tillsammans väger högst 3 500 kg.',
-    '¿Qué remolque puedes llevar siempre con el carné B?|Un remolque ligero de máximo 750 kg de masa total|Un remolque de hasta 1 500 kg de masa máxima|Un remolque sin frenos de cualquier peso#Con el B puedes llevar un remolque de hasta 750 kg de masa total. Uno más pesado solo si coche y remolque juntos no superan 3 500 kg.',
-    'Which trailer may you always tow with a B licence?|A light trailer of at most 750 kg gross weight|A trailer of at most 1,500 kg gross weight|An unbraked trailer of any weight#With B you may tow a trailer of at most 750 kg gross weight. A heavier one only if car plus trailer weigh at most 3,500 kg together.');
+    'Vilken släpvagn får du alltid dra med B-körkort?|En lätt släpvagn, totalvikt högst 750 kg|En släpvagn med totalvikt högst 1 500 kg|En obromsad släpvagn av vilken vikt som helst#Med B får du dra en släpvagn på högst 750 kg totalvikt. En tyngre släpvagn går bara om bil plus släp tillsammans väger högst 3 500 kg.',
+    '¿Qué remolque puedes llevar siempre con el carné B?|Un remolque ligero de hasta 750 kg|Un remolque de hasta 1 500 kg de masa máxima|Un remolque sin frenos de cualquier peso#Con el B puedes llevar un remolque de hasta 750 kg de masa total. Uno más pesado solo si coche y remolque juntos no superan 3 500 kg.',
+    'Which trailer may you always tow with a B licence?|A light trailer of at most 750 kg|A trailer of at most 1,500 kg gross weight|An unbraked trailer of any weight#With B you may tow a trailer of at most 750 kg gross weight. A heavier one only if car plus trailer weigh at most 3,500 kg together.');
 
   // ---------- Level 2: warning, give way, stop ----------
   q(2, 'VMF', 'yield',
@@ -76,9 +76,9 @@
 
   // ---------- Level 3: prohibition and mandatory ----------
   q(3, 'VMF', 'noEntry',
-    'Vad betyder märket?|Förbud mot infart med fordon|Enkelriktad gata, kör in|Förbud att parkera#Du får inte köra in. Märket står ofta i slutet av en enkelriktad gata.',
-    '¿Qué significa la señal?|Prohibido el acceso de vehículos|Calle de sentido único, entra|Prohibido aparcar#No puedes entrar. Suele estar al final de una calle de sentido único.',
-    'What does the sign mean?|No entry for vehicles|One-way street, drive in|No parking#You may not drive in. Often at the end of a one-way street.');
+    'Vad betyder märket?|Förbud mot infart med fordon|Enkelriktad gata, kör in här|Förbud att parkera fordon#Du får inte köra in. Märket står ofta i slutet av en enkelriktad gata.',
+    '¿Qué significa la señal?|Prohibido el acceso de vehículos|Calle de sentido único, entra|Prohibido aparcar vehículos aquí#No puedes entrar. Suele estar al final de una calle de sentido único.',
+    'What does the sign mean?|No entry for vehicles|One-way street, drive in|No parking for vehicles#You may not drive in. Often at the end of a one-way street.');
   q(3, 'VMF', 'speed70',
     'Vad betyder märket?|Högsta tillåtna hastighet 70 km/h|Rekommenderad hastighet 70 km/h|Lägsta tillåtna hastighet 70 km/h#Märket anger högsta tillåtna hastighet. Du ska ändå anpassa farten efter väglag och sikt.',
     '¿Qué significa la señal?|Velocidad máxima 70 km/h|Velocidad recomendada 70 km/h|Velocidad mínima 70 km/h#Indica la velocidad máxima permitida. Debes adaptarla al estado de la vía y la visibilidad.',
@@ -92,9 +92,9 @@
     '¿Qué significa la señal?|Prohibido parar y aparcar|Prohibido aparcar, parar sí|Prohibido el acceso#Con la cruz no puedes ni parar ni aparcar, salvo por el tráfico.',
     'What does the sign mean?|No stopping or parking|No parking, stopping is fine|No entry#With the cross you may neither stop nor park, except because of traffic.');
   q(3, 'VMF', 'round',
-    'Du kör in i en cirkulationsplats. Hur kör du runt mitten?|Moturs, med mitten på din vänstra sida|Medurs, med mitten på din högra sida|Den kortaste vägen till din utfart#I Sverige kör man moturs i en cirkulationsplats (högertrafik).',
-    'Entras en una glorieta. ¿Cómo la recorres?|En sentido antihorario, con el centro a tu izquierda|En sentido horario, con el centro a tu derecha|Por el camino más corto a tu salida#En Suecia las glorietas se recorren en sentido antihorario (circulación por la derecha).',
-    'You enter a roundabout. How do you drive around it?|Anticlockwise, with the centre on your left|Clockwise, with the centre on your right|The shortest way to your exit#In Sweden you drive anticlockwise in a roundabout (right-hand traffic).');
+    'Du kör in i en cirkulationsplats. Hur kör du runt mitten?|Moturs, med mitten på din vänstra sida|Medurs, med mitten på din högra sida|Den kortaste vägen fram till din utfart#I Sverige kör man moturs i en cirkulationsplats (högertrafik).',
+    'Entras en una glorieta. ¿Cómo la recorres?|Antihorario, con el centro a tu izquierda|En sentido horario, con el centro a tu derecha|Por el camino más corto a tu salida#En Suecia las glorietas se recorren en sentido antihorario (circulación por la derecha).',
+    'You enter a roundabout. How do you drive around it?|Anticlockwise, the centre on your left|Clockwise, with the centre on your right|The shortest way to your exit#In Sweden you drive anticlockwise in a roundabout (right-hand traffic).');
   q(3, 'TSV', null,
     'Hur ser ett påbudsmärke ut?|Blå rund skylt med vit symbol|Gul triangel med röd kant|Gul rund skylt med röd kant#Påbudsmärken är blå och runda. De visar vad du måste göra.',
     '¿Cómo es una señal de obligación?|Redonda azul con símbolo blanco|Triángulo amarillo con borde rojo|Redonda amarilla con borde rojo#Las señales de obligación son azules y redondas. Indican lo que debes hacer.',
@@ -104,9 +104,9 @@
     '¿Qué significa la señal?|Prohibido girar a la izquierda|Giro obligatorio a la izquierda|Peligro: curva a la izquierda#No puedes girar a la izquierda en ese cruce.',
     'What does the sign mean?|No left turn|Left turn mandatory|Left bend ahead#You may not turn left at that junction.');
   q(3, 'VMF', 'oneway',
-    'Vad betyder märket?|Enkelriktad trafik i pilens riktning|Påbjuden körriktning för cyklister|Motorväg börjar#Fordon får bara köra i pilens riktning på den vägen.',
-    '¿Qué significa la señal?|Sentido único en la dirección de la flecha|Dirección obligatoria para ciclistas|Comienza autopista#Los vehículos solo pueden ir en la dirección de la flecha.',
-    'What does the sign mean?|One-way traffic in the arrow direction|Mandatory direction for cyclists|Motorway begins#Vehicles may only travel in the arrow direction on that road.');
+    'Vad betyder märket?|Enkelriktad trafik i pilens riktning|Påbjuden körriktning för cyklister|Motorväg börjar efter märket#Fordon får bara köra i pilens riktning på den vägen.',
+    '¿Qué significa la señal?|Sentido único hacia la flecha|Dirección obligatoria para ciclistas|Comienza una autopista tras la señal#Los vehículos solo pueden ir en la dirección de la flecha.',
+    'What does the sign mean?|One-way traffic, arrow direction|Mandatory direction for cyclists|A motorway begins after the sign#Vehicles may only travel in the arrow direction on that road.');
 
   // ---------- Level 4: junctions ----------
   q(4, 'TF', null,
@@ -178,17 +178,17 @@
 
   // ---------- Level 6: position and overtaking ----------
   q(6, 'TF', null,
-    'Var på vägen ska du normalt köra?|Så långt till höger som det är lämpligt|Nära mittlinjen för att synas bättre|I vänster del av körfältet#I Sverige är det högertrafik. Kör till höger så långt det är lämpligt med hänsyn till trafiken.',
+    'Var på vägen ska du normalt köra?|Så långt till höger som är lämpligt|Nära mittlinjen för att synas bättre|I vänster del av körfältet#I Sverige är det högertrafik. Kör till höger så långt det är lämpligt med hänsyn till trafiken.',
     '¿Por dónde debes circular normalmente?|Lo más a la derecha que sea adecuado|Cerca de la línea central para que te vean|En la parte izquierda del carril#En Suecia se circula por la derecha. Ve tan a la derecha como sea adecuado.',
-    'Where on the road should you normally drive?|As far to the right as is suitable|Close to the centre line to be seen|In the left part of the lane#Sweden drives on the right. Keep as far right as is suitable for the traffic.');
+    'Where on the road should you normally drive?|As far right as is suitable|Close to the centre line to be seen|In the left part of the lane#Sweden drives on the right. Keep as far right as is suitable for the traffic.');
   q(6, 'TF', null,
     'På vilken sida kör du normalt om ett annat fordon?|Vänster sida|Höger sida|Valfri sida#Omkörning sker normalt till vänster. Till höger får du köra om bl.a. ett fordon som svänger vänster.',
     '¿Por qué lado adelantas normalmente?|Por la izquierda|Por la derecha|Por cualquiera#Normalmente se adelanta por la izquierda. Por la derecha, por ejemplo a un vehículo que gira a la izquierda.',
     'On which side do you normally overtake?|The left|The right|Either#You normally overtake on the left. On the right you may pass e.g. a vehicle turning left.');
   q(6, 'TF', 'crossing',
-    'Får du köra om strax före ett obevakat övergångsställe?|Nej, det är förbjudet|Ja, om ingen syns|Ja, om du tutar#Omkörning är förbjuden strax före och på ett obevakat övergångsställe. Ett fordon kan skymma en gående.',
+    'Får du köra om strax före ett obevakat övergångsställe?|Nej, det är förbjudet|Ja, om ingen syns till|Ja, om du tutar först#Omkörning är förbjuden strax före och på ett obevakat övergångsställe. Ett fordon kan skymma en gående.',
     '¿Puedes adelantar justo antes de un paso de peatones sin semáforo?|No, está prohibido|Sí, si no se ve a nadie|Sí, si tocas el claxon#Está prohibido adelantar justo antes y sobre un paso sin semáforo. Un vehículo puede tapar a un peatón.',
-    'May you overtake just before an uncontrolled pedestrian crossing?|No, it is forbidden|Yes, if nobody is visible|Yes, if you honk#Overtaking just before and on an uncontrolled crossing is forbidden. A vehicle may hide a pedestrian.');
+    'May you overtake just before an uncontrolled pedestrian crossing?|No, it is forbidden|Yes, if nobody is visible|Yes, if you honk first#Overtaking just before and on an uncontrolled crossing is forbidden. A vehicle may hide a pedestrian.');
   q(6, 'TF', null,
     'Två körfält blir ett. Hur ska trafiken flyta ihop?|Växelvis, en bil från varje körfält|Bilarna i det fortsatta körfältet kör först|Den som kör fortast kör alltid först#Blixtlåsprincipen: förare i det fortsatta körfältet ska underlätta så att fordonen kan byta in växelvis.',
     'Dos carriles se convierten en uno. ¿Cómo se incorporan?|Alternando, un coche de cada carril|Siempre pasan primero los del carril que sigue|Pasa siempre primero el más rápido#Principio de la cremallera: los del carril que continúa deben facilitar la incorporación alterna.',
@@ -240,9 +240,9 @@
     '¿Puedes parar en un carril bici para dejar a alguien?|No|Sí, un momento|Sí, si no hay ciclistas#Está prohibido parar o aparcar en carriles bici y aceras.',
     'May you stop on a cycle path to drop someone off?|No|Yes, briefly|Yes, if no cyclist is in sight#Stopping or parking on cycle paths and footways is forbidden.');
   q(7, 'VMF', 'parking',
-    'Vad betyder märket?|Parkering är tillåten|Polisstation|Förbud att parkera#Blå skylt med P betyder parkering. Läs alltid tilläggstavlorna om tider och avgifter.',
-    '¿Qué significa la señal?|Se permite aparcar|Comisaría|Prohibido aparcar#La señal azul con P indica aparcamiento. Lee siempre las placas de horario y tarifa.',
-    'What does the sign mean?|Parking is allowed|Police station|No parking#A blue sign with P means parking. Always read the extra plates on times and fees.');
+    'Vad betyder märket?|Parkering är tillåten|Polisstation i närheten|Förbud att parkera#Blå skylt med P betyder parkering. Läs alltid tilläggstavlorna om tider och avgifter.',
+    '¿Qué significa la señal?|Se permite aparcar|Comisaría cercana|Prohibido aparcar#La señal azul con P indica aparcamiento. Lee siempre las placas de horario y tarifa.',
+    'What does the sign mean?|Parking is allowed|Police station nearby|No parking here#A blue sign with P means parking. Always read the extra plates on times and fees.');
 
   // ---------- Level 8: lights, darkness, road surface ----------
   q(8, 'TF', null,
@@ -292,9 +292,9 @@
     '¿Qué se aplica a las drogas en sangre al conducir?|Tolerancia cero, salvo medicamentos recetados|El mismo límite que el alcohol, 0,2 por mil|Se permiten pequeñas cantidades si te sientes bien#Para las drogas hay tolerancia cero. Excepción: medicamentos tomados según prescripción médica.',
     'What applies to narcotics in the blood when driving?|Zero tolerance, except prescribed medicine|The same limit as alcohol, 0.2 per mille|Small amounts are allowed if you feel sober#Narcotics have a zero limit. Medicine taken as prescribed is the exception.');
   q(9, 'FYS', null,
-    'Du blir trött under en lång bilresa. Vad hjälper?|Stanna och vila eller sova|Öppna fönstret|Höj volymen på musiken#Bara vila och sömn hjälper mot trötthet. Fönster och musik ger bara kort effekt.',
-    'Te entra sueño en un viaje largo. ¿Qué ayuda?|Parar y descansar o dormir|Abrir la ventanilla|Subir la música#Solo descansar y dormir ayuda contra el cansancio. Ventanilla y música solo duran un momento.',
-    'You get tired on a long drive. What helps?|Stop and rest or sleep|Open the window|Turn up the music#Only rest and sleep help against tiredness. Windows and music only help briefly.');
+    'Du blir trött under en lång bilresa. Vad hjälper?|Stanna och vila eller sova|Öppna fönstret en stund|Höj volymen på musiken rejält#Bara vila och sömn hjälper mot trötthet. Fönster och musik ger bara kort effekt.',
+    'Te entra sueño en un viaje largo. ¿Qué ayuda?|Parar y descansar o dormir|Abrir la ventanilla un rato|Subir el volumen de la música#Solo descansar y dormir ayuda contra el cansancio. Ventanilla y música solo duran un momento.',
+    'You get tired on a long drive. What helps?|Stop and rest or sleep|Open the window for a while|Turn up the music#Only rest and sleep help against tiredness. Windows and music only help briefly.');
   q(9, 'FYS', null,
     'Ett läkemedel har en röd varningstriangel på förpackningen. Vad betyder det?|Det kan påverka din förmåga att köra|Det får bara säljas på recept|Det ska förvaras utom räckhåll för barn#Röd varningstriangel betyder att läkemedlet kan försämra din förmåga att köra. Fråga läkare eller apotek.',
     'Un medicamento tiene un triángulo rojo de advertencia en el envase. ¿Qué significa?|Puede afectar tu capacidad para conducir|Que solo se vende con receta|Que debe guardarse fuera del alcance de los niños#El triángulo rojo indica que puede reducir tu capacidad para conducir. Consulta al médico o farmacia.',
@@ -338,8 +338,8 @@
     '¿Qué provoca una presión de neumáticos demasiado baja?|Más consumo y peor estabilidad|Más agarre y menos consumo|Ninguna diferencia en la práctica#Una presión baja aumenta la resistencia y el desgaste y empeora la estabilidad.',
     'What does too low tyre pressure cause?|Higher fuel use and worse handling|Better grip and lower fuel use|No difference at all in practice#Low pressure increases rolling resistance and wear and worsens handling.');
   q(10, 'FYS', null,
-    'Varför är motorvärmare bra en kall vinterdag?|Mindre slitage och lägre utsläpp vid kallstart|Motorn får mer effekt och bilen går fortare|Däcken blir varmare och får bättre grepp#En förvärmd motor slits mindre och släpper ut mindre vid kallstart, och kupén blir varm snabbare.',
-    '¿Por qué es útil el calentador de motor en un día frío?|Menos desgaste y emisiones en el arranque en frío|El motor gana potencia y el coche corre más|Los neumáticos se calientan y agarran mejor#Un motor precalentado se desgasta menos y contamina menos al arrancar en frío.',
+    'Varför är motorvärmare bra en kall vinterdag?|Mindre slitage, lägre utsläpp vid kallstart|Motorn får mer effekt och bilen går fortare|Däcken blir varmare och får bättre grepp#En förvärmd motor slits mindre och släpper ut mindre vid kallstart, och kupén blir varm snabbare.',
+    '¿Por qué es útil el calentador de motor en un día frío?|Menos desgaste y emisiones en frío|El motor gana potencia y el coche corre más|Los neumáticos se calientan y agarran mejor#Un motor precalentado se desgasta menos y contamina menos al arrancar en frío.',
     'Why is an engine heater useful on a cold day?|Less wear and lower emissions at cold start|The engine gets more power and the car goes faster|The tyres get warmer and grip better#A pre-heated engine wears less and emits less at cold start.');
   q(10, 'FYS', null,
     'Bilen stannar av motorstopp på motorvägen. Vad gör du?|Varningsblinkers, väst, bakom räcket|Sitter kvar i bilen med bältet på och väntar|Går längs vägrenen för att hämta hjälp#Gör dig synlig, sätt ut varningstriangel om det går säkert och vänta på en säker plats bakom räcket. Ring hjälp.',

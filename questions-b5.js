@@ -7,9 +7,9 @@
 
   // ---------- plates and direction signs (lv 2, 3, 7) ----------
   A('b5_01', 2, 'VMF', 'yield',
-    'Under väjningspliktsmärket står "Stopp 200 m". Vad betyder det?|Längre fram, om 200 meter, har du stopplikt|Du ska stanna om 200 sekunder|Väjningsplikten slutar efter 200 meter#Tilläggstavlan "avstånd till stopplikt" sitter under väjningspliktsmärket och förvarnar om ett stoppmärke längre fram.',
+    'Under väjningspliktsmärket står "Stopp 200 m". Vad betyder det?|Om 200 meter har du stopplikt|Du ska stanna om 200 sekunder|Väjningsplikten slutar efter 200 meter#Tilläggstavlan "avstånd till stopplikt" sitter under väjningspliktsmärket och förvarnar om ett stoppmärke längre fram.',
     'Bajo la señal de ceda el paso pone «Stopp 200 m». ¿Qué significa?|A 200 metros tendrás un stop|Que pares dentro de 200 segundos|Que el ceda el paso termina a los 200 metros#El panel «distancia al stop» va bajo el ceda el paso y avisa de que más adelante hay una señal de stop.',
-    'Under the give-way sign it says "Stopp 200 m". What does it mean?|In 200 metres you will have to stop|Stop within 200 seconds|Give way ends after 200 metres#The "distance to stop" plate sits under the give-way sign and warns of a stop sign ahead.');
+    'Under the give-way sign it says "Stopp 200 m". What does it mean?|In 200 metres you must stop|You must stop within 200 seconds|Give way ends after 200 metres#The "distance to stop" plate sits under the give-way sign and warns of a stop sign ahead.');
   A('b5_02', 3, 'VMF', null,
     'Under ett förbudsmärke sitter en tilläggstavla med "3,5 t". Vad betyder det?|Förbudet gäller fordon över 3,5 ton|Förbudet gäller bara fordon under 3,5 ton|Högsta tillåtna hastighet är 35 km/h#Tilläggstavlan totalvikt betyder att märket bara gäller fordon som är tyngre än angiven vikt.',
     'Bajo una señal de prohibición hay un panel con «3,5 t». ¿Qué significa?|Prohíbe vehículos de más de 3,5 t|Solo para vehículos de menos de 3,5 toneladas|La velocidad máxima es de 35 km/h#El panel de masa máxima indica que la señal solo afecta a vehículos más pesados que el valor indicado.',
@@ -65,11 +65,11 @@
     'En un puente levadizo parpadea una luz roja. ¿Qué haces?|Paras|Cruzas con cuidado|Pitas y sigues#Una luz roja intermitente, p. ej. en un puente móvil, túnel o salida de vehículos de emergencia, significa stop.',
     'A red light is flashing at a lifting bridge. What do you do?|Stop|Cross carefully|Honk and go#A flashing red light, e.g. at a lifting bridge, tunnel or emergency exit, means stop.');
   A('b5_15', 8, 'VMF', null,
-    'Vid ett vägarbete blinkar gula lampor vid ett hinder. Vad betyder det?|Delvis avstängt – kör försiktigt förbi|Vägen är helt avstängd, vänd om|Du har företräde förbi arbetet#Gult blinkande ljus används där vägen är delvis avstängd, eller för att ett märke eller en anordning ska upptäckas lättare.',
+    'Vid ett vägarbete blinkar gula lampor vid ett hinder. Vad betyder det?|Delvis avstängt, kör försiktigt|Vägen är helt avstängd, vänd om|Du har företräde förbi arbetet#Gult blinkande ljus används där vägen är delvis avstängd, eller för att ett märke eller en anordning ska upptäckas lättare.',
     'En unas obras parpadean luces amarillas junto a un obstáculo. ¿Qué significa?|Paso restringido: pasa con cuidado|La vía está cerrada, da la vuelta|Tienes preferencia al pasar la obra#La luz amarilla intermitente se usa donde la vía está cortada en parte o para que una señal u obstáculo se vea mejor.',
-    'Yellow lamps are flashing by an obstacle at roadworks. What does it mean?|Partly closed – pass carefully|The road is fully closed, turn back|You have priority past the works#Flashing yellow is used where the road is partly closed, or to make a sign or device easier to spot.');
+    'Yellow lamps are flashing by an obstacle at roadworks. What does it mean?|Partly closed, pass carefully|The road is fully closed, turn back|You have priority past the works#Flashing yellow is used where the road is partly closed, or to make a sign or device easier to spot.');
   A('b5_16', 4, 'VMF', null,
-    'Vid en korsning finns en signal med vita streck och bokstaven S. Vem gäller den för?|Bussar i linjetrafik och spårvagnar|Alla motorfordon i det körfältet|Cyklister som ska rakt fram#Signaler med vita symboler är kollektivtrafiksignaler. Följ din egen fordonssignal.',
+    'Vid en korsning finns en signal med vita streck och bokstaven S. Vem gäller den för?|Bussar i linjetrafik och spårvagnar|Alla motorfordon i just det körfältet|Cyklister som ska köra rakt fram#Signaler med vita symboler är kollektivtrafiksignaler. Följ din egen fordonssignal.',
     'En un cruce hay un semáforo con rayas blancas y la letra S. ¿Para quién es?|Para autobuses de línea y tranvías|Todos los vehículos de ese carril|Los ciclistas que siguen recto#Los semáforos con símbolos blancos son para el transporte público. Tú sigue tu semáforo de vehículos.',
     'At a junction there is a signal with white bars and the letter S. Who is it for?|Scheduled buses and trams|All motor vehicles in that lane|Cyclists going straight on#Signals with white symbols are public transport signals. Follow your own vehicle signal.');
   A('b5_17', 4, 'VMF', null,
@@ -85,9 +85,9 @@
     'Oyes un tic-tac en un paso de peatones con semáforo. ¿Qué es?|Una baliza sonora para personas ciegas|Una alarma de vehículos de emergencia|Un aviso de que hay un tren cerca#La baliza sonora indica dónde cruzar y ayuda a las personas con visión reducida.',
     'You hear a ticking sound at a signal-controlled crossing. What is it?|A sound beacon for people who are blind|An alarm for emergency vehicles coming|A warning that a train is near#The beacon shows where pedestrians can cross and helps people with impaired sight.');
   A('b5_20', 4, 'VMF', null,
-    'I vilken ordning växlar en vanlig trafiksignal?|Rött, rött+gult, grönt, gult, rött|Rött, grönt, gult, rött+gult|Grönt, rött, gult#Vanlig ordning: rött, rött och gult, grönt, gult, rött.',
-    '¿En qué orden cambia un semáforo normal?|Rojo, rojo+ámbar, verde, ámbar, rojo|Rojo, verde, ámbar, rojo+ámbar|Verde, rojo, ámbar#El orden habitual es: rojo, rojo y ámbar, verde, ámbar, rojo.',
-    'In what order does a normal traffic light change?|Red, red+yellow, green, yellow, red|Red, green, yellow, red+yellow|Green, red, yellow#The normal sequence is red, red and yellow, green, yellow, red.');
+    'I vilken ordning växlar en vanlig trafiksignal?|Rött, rött+gult, grönt, gult, rött|Rött, grönt, gult, rött+gult, rött|Grönt, rött, gult, grönt, rött#Vanlig ordning: rött, rött och gult, grönt, gult, rött.',
+    '¿En qué orden cambia un semáforo normal?|Rojo, rojo+ámbar, verde, ámbar, rojo|Rojo, verde, ámbar, rojo+ámbar, rojo|Verde, rojo, ámbar, verde, rojo#El orden habitual es: rojo, rojo y ámbar, verde, ámbar, rojo.',
+    'In what order does a normal traffic light change?|Red, red+yellow, green, yellow, red|Red, green, yellow, red+yellow, red|Green, red, yellow, green, red#The normal sequence is red, red and yellow, green, yellow, red.');
 
   // ---------- verge, lanes and manoeuvres (lv 6) ----------
   A('b5_21', 6, 'TF', null,
@@ -143,9 +143,9 @@
 
   // ---------- applied situations: speed, distance, motorway (lv 5) ----------
   A('b5_34', 5, 'FYS', null,
-    'Vad är "körfältsbyte i sista stund" vid en avfart och varför är det farligt?|Tvärt byte över fält precis vid avfarten|Att ligga i rätt fält i god tid|Att sakta in först på retardationsfältet#Planera i tid. Missar du avfarten, kör vidare till nästa.',
-    '¿Qué es cambiar de carril «en el último momento» en una salida y por qué es peligroso?|Cruzar carriles de golpe justo en la salida|Ponerse en el carril correcto con tiempo|Frenar ya en el carril de deceleración#Planifica con tiempo. Si te pasas la salida, sigue hasta la siguiente.',
-    'What is a last-moment lane change at an exit and why is it dangerous?|Cutting across lanes right at the exit|Being in the right lane in good time|Slowing down only in the exit lane#Plan ahead. If you miss the exit, carry on to the next one.');
+    'Vad är "körfältsbyte i sista stund" vid en avfart och varför är det farligt?|Tvärt byte över fält vid avfarten|Att ligga i rätt fält i god tid|Att sakta in först på retardationsfältet#Planera i tid. Missar du avfarten, kör vidare till nästa.',
+    '¿Qué es cambiar de carril «en el último momento» en una salida y por qué es peligroso?|Cruzar carriles de golpe en la salida|Ponerse en el carril correcto con tiempo|Frenar ya en el carril de deceleración#Planifica con tiempo. Si te pasas la salida, sigue hasta la siguiente.',
+    'What is a last-moment lane change at an exit and why is it dangerous?|Cutting across lanes at the exit|Being in the right lane in good time|Slowing down only in the exit lane#Plan ahead. If you miss the exit, carry on to the next one.');
   A('b5_35', 5, 'FYS', null,
     'Var sänker du farten när du lämnar motorvägen?|I retardationsfältet, inte före|I vänster körfält innan du byter|Före du blinkar, mitt på motorvägen#Behåll farten tills du är i retardationsfältet, så att trafiken bakom inte behöver bromsa.',
     '¿Dónde reduces la velocidad al salir de la autopista?|En el carril de deceleración, no antes|En el carril izquierdo antes de cambiar|Antes de señalizar, en plena autopista#Mantén la velocidad hasta estar en el carril de deceleración para que los de detrás no tengan que frenar.',
@@ -159,9 +159,9 @@
     '¿Cómo afectan una subida y una bajada a la distancia de frenado?|Mayor en bajada, menor en subida|Igual en las dos pendientes|Mayor en subida, menor en bajada#En bajada la gravedad empuja el coche, así que necesita más distancia para parar.',
     'How do uphill and downhill affect braking distance?|Longer downhill, shorter uphill|The same on both slopes|Longer uphill, shorter downhill#Downhill, gravity pushes the car forward, so it needs a longer distance to stop.');
   A('b5_38', 5, 'FYS', null,
-    'Vad påverkar din reaktionstid?|Trötthet, alkohol och distraktion|Bara hur bra bilens bromsar är|Mest vädret och väglaget#Reaktionstiden blir längre om du är trött, påverkad eller distraherad, och om händelsen är oväntad.',
+    'Vad påverkar din reaktionstid?|Trötthet, alkohol och distraktion|Bara hur bra bilens bromsar är|Mest vädret och väglaget där ute#Reaktionstiden blir längre om du är trött, påverkad eller distraherad, och om händelsen är oväntad.',
     '¿Qué afecta a tu tiempo de reacción?|Cansancio, alcohol y distracciones|Solo lo buenos que sean los frenos|Sobre todo el tiempo y el firme#El tiempo de reacción aumenta si estás cansado, bajo efectos o distraído, y si lo que pasa es inesperado.',
-    'What affects your reaction time?|Fatigue, alcohol and distraction|Only how good the brakes are|Mostly the weather and road surface#Reaction time gets longer if you are tired, impaired or distracted, and when the event is unexpected.');
+    'What affects your reaction time?|Fatigue, alcohol and distraction|Only how good the brakes are|Mostly the weather and the road#Reaction time gets longer if you are tired, impaired or distracted, and when the event is unexpected.');
   A('b5_39', 5, 'TF', null,
     'Vägen är smal och det är svårt att se mötande trafik. Hur ska du anpassa farten?|Så du kan stanna inom sträckan du ser|Bara efter den skyltade hastigheten|Lite fortare, för att snabbt komma förbi#Farten får aldrig vara högre än att du kan stanna inom den sträcka du ser. På smala vägar kan den mötande behöva samma utrymme.',
     'La carretera es estrecha y cuesta ver el tráfico de frente. ¿Cómo adaptas la velocidad?|Poder parar dentro de lo que ves|Solo según el límite señalizado|Algo más rápido para pasar pronto#Nunca puedes ir tan rápido que no puedas parar en la distancia que ves. En vías estrechas el que viene de frente puede necesitar el mismo espacio.',
