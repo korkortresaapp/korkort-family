@@ -43,7 +43,13 @@ window.KF = (() => {
   const used = (p) => !!(p && (p.name || p.xp > 0 || Object.keys(p.ans || {}).length));
   const active = () => { const a = S.profiles.map((p, i) => i).filter(i => used(S.profiles[i]) || i === S.cur); return a.length ? a : [0, 1, 2, 3]; };
   const pname = (i) => S.profiles[i].name || (t('player') + ' ' + (i + 1));
-  function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+  // Saving can fail (storage full, some private modes). Say so once a minute instead of failing silently;
+  // the session keeps the progress in memory and the next successful save writes all of it.
+  let saveFailAt = 0, saveRetry = 0;
+  function saveLocal() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); if (saveFailAt) { saveFailAt = 0; try { toast(tr(T('Sparat igen på den här telefonen.', 'Guardado de nuevo en este móvil.', 'Saved again on this phone.')), '✅'); } catch (x) { } } }
+    catch (e) { const now = Date.now(); clearTimeout(saveRetry); saveRetry = setTimeout(saveLocal, 30000); if (now - saveFailAt > 60000) { saveFailAt = now; try { toast(tr(T('Kunde inte spara på den här telefonen (fullt minne eller privat läge). Stäng inte appen – vi försöker igen.', 'No se pudo guardar en este móvil (memoria llena o modo privado). No cierres la app: lo volvemos a intentar.', 'Could not save on this phone (storage full or private mode). Keep the app open – we will try again.')), '⚠️'); } catch (x) { } } }
+  }
   function touch(i = S.cur) { S.profiles[i].t = Date.now(); saveLocal(); Sync.dirty('p' + i); }
   // Start one profile from zero. keepName: keep name, colour, language and theme. Other profiles are not touched.
   function resetProfile(i, keepName = true) {
