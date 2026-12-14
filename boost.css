@@ -90,3 +90,4 @@ nav.tabs button{position:relative}
 @keyframes cupspark{0%,100%{opacity:.25}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.cupshine,.cupspark{animation:none}}
 .fchip.wait{opacity:.6}
+.ibn{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--bad);color:#fff;font-size:12px;font-weight:800;line-height:1;margin-inline-start:4px;vertical-align:middle;font-family:Nunito,sans-serif}
