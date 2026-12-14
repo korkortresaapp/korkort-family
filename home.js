@@ -145,6 +145,10 @@
     wiped: T('Molndata raderade.', 'Datos de la nube borrados.', 'Cloud data deleted.'),
     soon: T('Synkning mellan telefoner aktiveras snart.', 'La sincronización entre teléfonos se activará pronto.', 'Syncing between phones will be switched on soon.')
   };
+  // Date the rules behind the questions were last checked against the official texts (monthly law watch,
+  // tools/law-watch.mjs). Change it when a check is published.
+  KF.LAWREV = '2026-12-14';
+  const revDate = (l) => { try { return new Date(KF.LAWREV + 'T12:00:00').toLocaleDateString({ sv: 'sv-SE', es: 'es-ES', en: 'en-GB' }[l], { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return KF.LAWREV; } };
   // ---------------- beta: feedback, privacy, anonymous stats ----------------
   const BT = {
     fb: T('Skicka åsikt', 'Enviar opinión', 'Send feedback'),
@@ -154,9 +158,10 @@
     fail: T('Kunde inte skickas. Försök igen när du har internet.', 'No se pudo enviar. Inténtalo cuando tengas internet.', 'Could not send. Try again when you are online.'),
     priv: T('Integritet och villkor', 'Privacidad y condiciones', 'Privacy and terms'),
     stats: T('Skicka anonym statistik (bara antal öppningar per dag)', 'Enviar estadísticas anónimas (solo cuántas veces se abre al día)', 'Send anonymous statistics (only daily open counts)'),
-    unoff: T('Fristående övningsapp. Inte officiellt material från Trafikverket eller Transportstyrelsen.', 'App de práctica independiente. No es material oficial de Trafikverket ni de Transportstyrelsen.', 'Independent practice app. Not official material from Trafikverket or Transportstyrelsen.')
+    unoff: T(`Övningsmaterial, inte officiellt. Officiell källa: Transportstyrelsen och Trafikverket. Reglerna senast kontrollerade: ${revDate('sv')}.`, `Material de estudio, no oficial. La fuente oficial son Transportstyrelsen y Trafikverket. Normas revisadas por última vez: ${revDate('es')}.`, `Study material, not official. The official source is Transportstyrelsen and Trafikverket. Rules last checked: ${revDate('en')}.`)
   };
   KF.BT = BT;
+  KF.unoffText = () => BT.unoff;
   KF.privLink = () => `<a href="privacy.html#${L()}">${esc(tr(BT.priv))}</a>`;
   // Screenshots: shrunk in the phone to a JPEG of about 100 KB (longest side up to 1280 px), so they
   // fit inside the feedback document on the free Firebase plan. Videos are not accepted.

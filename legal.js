@@ -54,7 +54,7 @@
     fam: T('Familjens data i molnet raderas under Familjens telefoner (förälder).', 'Los datos de la familia en la nube se borran en Teléfonos de la familia (madre o padre).', 'The family data in the cloud is deleted under Family phones (parent).'),
     mail: T('Frågor eller begäran om radering av åsikter du skickat:', 'Preguntas o pedir que borremos opiniones que enviaste:', 'Questions, or ask us to delete feedback you sent:'),
   };
-  const card = () => `<div class="card" id="kf-data" style="margin-top:14px"><h3>🔒 ${esc(tr(D.h))}</h3><p class="small">${esc(tr(D.p))}</p>
+  const card = () => `<div class="card" id="kf-data" style="margin-top:14px"><h3>🔒 ${esc(tr(D.h))}</h3><p class="small">${esc(tr(D.p))}</p><p class="small"><b>${esc(tr(KF.unoffText ? KF.unoffText() : D.p))}</b></p>
     <div class="row" style="flex-wrap:wrap"><a class="btn ghost" href="${priv()}">${esc(tr(D.priv))}</a><a class="btn ghost" href="credits.html#${KF.L()}">📷 ${esc(tr(D.cred))}</a></div>
     <div class="row" style="flex-wrap:wrap;margin-top:8px"><button class="ghost" id="kd-me" style="color:var(--bad)">${esc(tr(D.me))}</button><button class="ghost" id="kd-ph" style="color:var(--bad)">${esc(tr(D.ph))}</button></div>
     <p class="small">${esc(tr(D.fam))} ${esc(tr(D.mail))} <a href="mailto:korkortresa.app@gmail.com">korkortresa.app@gmail.com</a></p></div>`;
