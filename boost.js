@@ -172,9 +172,12 @@
     const p = P(), card = document.createElement('div'); card.className = 'card'; card.style.marginBottom = '14px';
     card.innerHTML = `<h3>${esc(tr(T('Studieläge', 'Estilo de estudio', 'Study style')))}</h3><div class="bx-chips"><button class="${focus(p) ? 'ghost' : 'pri'}" data-style="game">🎮 ${esc(tr(T('Spelläge', 'Modo juego', 'Game mode')))}</button><button class="${focus(p) ? 'pri' : 'ghost'}" data-style="focus">🎯 ${esc(tr(T('Provläge', 'Modo examen', 'Exam mode')))}</button></div>
       <p class="small">${esc(tr(T('Provläge öppnar alla frågor och provet direkt men vinner inga nivåer eller priser.', 'El modo examen abre todas las preguntas y el simulacro ya, pero no gana niveles ni premios.', 'Exam mode opens every question and the mock now, but wins no levels or prizes.')))}</p>
+      <label class="row" style="font-weight:800;flex-wrap:nowrap;margin:10px 0"><input type="checkbox" id="me-share" style="width:22px;height:22px;flex:none" ${p.noStats ? '' : 'checked'}> 📊 ${esc(tr(T('Dela min statistik med föräldrarna i familjen', 'Compartir mis estadísticas con los padres de la familia', 'Share my statistics with the parents in the family')))}</label>
+      <p class="small" style="margin-top:-6px">${esc(tr(T('Dagar, svar och provresultat. Om du stänger av ser de bara din nivå.', 'Días, respuestas y resultados de simulacros. Si lo desactivas, solo verán tu nivel.', 'Days, answers and mock results. If you switch it off, they only see your level.')))}</p>
       <button class="ghost" id="me-plan">📅 ${esc(p.exd ? tr(T('Provdatum', 'Fecha del examen', 'Test date')) + ': ' + fmtDate(p.exd) : tr(T('Sätt provdatum och dagsmål', 'Fijar fecha del examen y meta diaria', 'Set test date and daily goal')))}</button>`;
     const fr = document.getElementById('me-free'), fc = fr && fr.closest('.card'); if (fc) fc.before(card); else w.append(card);
     bindStyle(); card.querySelector('#me-plan').onclick = planSheet;
+    card.querySelector('#me-share').onchange = (e) => { p.noStats = !e.target.checked; save(); KF.toast(tr(e.target.checked ? T('Din statistik delas med föräldrarna.', 'Tus estadísticas se comparten con los padres.', 'Your statistics are shared with the parents.') : T('Föräldrarna ser bara din nivå.', 'Los padres solo verán tu nivel.', 'Parents will only see your level.')), '📊 '); };
   };
 
   // ---------------- bookmarks (star in the quiz) ----------------

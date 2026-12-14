@@ -14,7 +14,8 @@
   const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const rnd = (n) => { const b = new Uint8Array(n); crypto.getRandomValues(b); return [...b].map(x => ABC[x % 32]).join(''); };
   const RX = ['👏', '🔥', '😂', '💪', '🏆', '😮'];
-  const KINDS = ['req', 'acc', 'duel', 'q', 'res', 'rx', 'qm'];
+  const KINDS = ['req', 'acc', 'duel', 'q', 'res', 'rx', 'qm', 'dm', 'dmo'];
+  const CHAL = (x) => x.k !== 'dm' && x.k !== 'dmo'; // the Challenges list shows everything except private family messages
   // Quick messages between friends (Valeria, Dec 14): only these fixed texts, no free text outside the family.
   const QM = [T('Pluggar vi i dag?', '¿Estudiamos hoy?', 'Shall we study today?'), T('Lycka till på provet!', '¡Ánimo con el examen!', 'Good luck with the test!'), T('Din tur 🔥', 'Te toca 🔥', 'Your turn 🔥'),
     T('Bra jobbat!', '¡Bien hecho!', 'Well done!'), T('Jag utmanar dig i morgon', 'Te reto mañana', "I'll challenge you tomorrow"), T('Tack!', '¡Gracias!', 'Thanks!')];
@@ -33,24 +34,26 @@
     const fr = Object.keys(p.fr || {}).filter(a => !(p.blk || {})[a]);
     return [...new Set([...fam, ...fr])].slice(0, 60).sort();
   }
+  // Family addresses only: the rules let only these send free-text private messages (dm) to this box.
+  const famList = (p) => S.profiles.filter(q => q !== p && KF.used(q) && q.addr).map(q => q.addr).slice(0, 10).sort();
   async function lib() { if (!fb) fb = await KF.Sync.lib(); return fb; }
   const D = (...path) => fb.F.doc(fb.db, ...path);
   const regKey = (p) => 'korkortFamily.box.' + p.addr + '.' + (fb.auth.currentUser || {}).uid;
   // Create the box (first time), register this phone, and keep the allow-list up to date.
   async function ensureBox(p) {
     await lib(); ensureId(p);
-    const uid = fb.auth.currentUser.uid, ok = okList(p), F = fb.F, k = regKey(p);
+    const uid = fb.auth.currentUser.uid, ok = okList(p), fam = famList(p), F = fb.F, k = regKey(p), sig = ok.join(',') + '|' + fam.join(',');
     let reg = localStorage.getItem(k);
     if (!reg) {
       try { await F.setDoc(D('box', p.addr, 'dev', uid), { sk: p.sk }); reg = '1'; }
       catch (e) { // no box yet: create box + secret + this phone in one go
         const b = F.writeBatch(fb.db);
-        b.set(D('box', p.addr), { ok, t: Date.now() }); b.set(D('box', p.addr, 'sec', p.sk), { t: Date.now() }); b.set(D('box', p.addr, 'dev', uid), { sk: p.sk });
-        await b.commit(); reg = '1'; localStorage.setItem(k + '.ok', ok.join(','));
+        b.set(D('box', p.addr), { ok, fam, t: Date.now() }); b.set(D('box', p.addr, 'sec', p.sk), { t: Date.now() }); b.set(D('box', p.addr, 'dev', uid), { sk: p.sk });
+        await b.commit(); reg = '1'; localStorage.setItem(k + '.ok', sig);
       }
       localStorage.setItem(k, reg);
     }
-    if (localStorage.getItem(k + '.ok') !== ok.join(',')) { await F.setDoc(D('box', p.addr), { ok, t: Date.now() }); localStorage.setItem(k + '.ok', ok.join(',')); }
+    if (localStorage.getItem(k + '.ok') !== sig) { await F.setDoc(D('box', p.addr), { ok, fam, t: Date.now() }); localStorage.setItem(k + '.ok', sig); }
   }
   // Called on start and whenever profiles change: every family profile with a box keeps its list fresh.
   let syncing = false;
@@ -58,7 +61,13 @@
     if (!on() || S.cur == null || syncing) return; syncing = true;
     try {
       const p = P(); await ensureBox(p);
-      for (const q of S.profiles) if (q !== p && KF.used(q) && q.addr && q.sk) { try { await ensureBox(q); } catch (e) { } }
+      // Private messages (Valeria, Dec 14): a phone may only read the boxes of the profiles really used on it.
+      // Older versions registered every family profile on every phone: those registrations are removed here.
+      const UK = 'korkortFamily.usedHere'; let here = []; try { here = JSON.parse(localStorage.getItem(UK) || '[]'); } catch (e) { }
+      if (!here.includes(p.addr)) { here.push(p.addr); localStorage.setItem(UK, JSON.stringify(here)); }
+      const uid = fb.auth.currentUser.uid;
+      for (const q of S.profiles) if (q !== p && q.addr && !here.includes(q.addr) && localStorage.getItem(regKey(q))) {
+        try { await fb.F.deleteDoc(D('box', q.addr, 'dev', uid)); localStorage.removeItem(regKey(q)); localStorage.removeItem(regKey(q) + '.ok'); } catch (e) { } }
       listen(p); listenFam();
       if (broken) { broken = false; if (KF.route === 'family') V.family(); }
     } catch (e) { console.warn('inbox', e && e.message); if (/permission|PERMISSION/.test(String(e && (e.code || e.message)))) broken = true; }
@@ -73,6 +82,7 @@
       snap.forEach(d => { const x = Object.assign({ id: d.id }, d.data()); if (now - (x.t || 0) > MAXAGE) { F.deleteDoc(d.ref).catch(() => { }); return; } list.push(x); });
       items = list.filter(x => KINDS.includes(x.k) && !(P().blk || {})[x.fa]).sort((a, b) => b.t - a.t); ready = true;
       autoAccept(); badge(); const c = document.getElementById('ibcard'); if (c && !document.querySelector('.modal')) { c.outerHTML = inboxCard(); bindInbox(); }
+      const fc = document.getElementById('fchat'); if (fc && typeof chatWith === 'number') { const l = document.getElementById('fcl'); l.innerHTML = chatRows(); l.scrollTop = l.scrollHeight; }
     }, () => { });
   }
   // An "accepted" item adds the friend on this side too.
@@ -98,35 +108,33 @@
     const F = fb.F;
     munsub = F.onSnapshot(F.query(F.collection(fb.db, 'families', c, 'msgs'), F.orderBy('t', 'desc'), F.limit(150)), snap => {
       const now = Date.now(), list = [];
-      snap.forEach(d => { const x = Object.assign({ id: d.id }, d.data()); if (now - (x.t || 0) > MAXAGE) { F.deleteDoc(d.ref).catch(() => { }); return; } list.push(x); });
+      snap.forEach(d => { const x = Object.assign({ id: d.id }, d.data()); if (now - (x.t || 0) > MAXAGE || x.to != null) { F.deleteDoc(d.ref).catch(() => { }); return; } list.push(x); });
       msgs = list.reverse(); badge();
       const box = document.getElementById('fcl'); if (box) { box.innerHTML = chatRows(); box.scrollTop = box.scrollHeight; const ch = document.querySelector('#fchat .fchips'); if (ch) { ch.outerHTML = chatChips(); bindChat(); } }
     }, () => { });
   }
-  // Who the chat shows: 'all' = the family group, a profile index = a private conversation with that person.
-  // Private messages carry `to`. Every family phone has the code, so parents can read them too (said in the UI);
-  // a parent profile also gets "👁 Todo" to see every conversation.
+  // Who the chat shows: 'all' = the family group (families/{code}/msgs), a profile index = a private conversation.
+  // Private messages (Valeria, Dec 14) are items in the two people's own boxes: 'dm' in the recipient's box and
+  // a copy 'dmo' in the sender's. Only phones registered to those boxes can read them; parents cannot.
   let chatWith = 'all';
-  const isParent = () => !!(P() && P().parent);
-  const inChat = (m) => chatWith === 'all' ? m.to == null : chatWith === 'every' ? true
-    : (m.i === S.cur && m.to === chatWith) || (m.i === chatWith && m.to === S.cur);
-  const chatRows = () => { const list = msgs.filter(inChat); return list.length ? list.map(m => { const mine = m.i === S.cur;
-    const label = chatWith === 'every' && m.to != null ? `${esc(m.n)} → ${esc(KF.pname(m.to))} · ` : mine ? '' : esc(m.n) + ' · ';
-    return `<div class="fcm${mine ? ' me' : ''}">${mine ? '' : `<span class="av emo" style="background:var(--t1)">${esc(m.e || '🙂')}</span>`}<span><small>${label}${m.to != null && chatWith !== 'every' ? '🔒 ' : ''}${fmtT(m.t)}</small>${esc(m.x)}</span></div>`; }).join('')
-    : `<p class="small">${esc(chatWith === 'all' ? tr(T('Skriv det första meddelandet till familjen.', 'Escribe el primer mensaje a la familia.', 'Write the first message to the family.')) : tr(T('Inga meddelanden än.', 'Aún no hay mensajes.', 'No messages yet.')))}</p>`; };
-  const unseenFrom = (k) => { const s = P().ibSeen || 0; return msgs.some(m => m.t > s && m.i !== S.cur && (k === 'all' ? m.to == null : m.i === k && m.to === S.cur)); };
+  const dmOf = (k) => { const q = S.profiles[k], a = q && q.addr; if (!a) return []; return items.filter(x => (x.k === 'dm' && x.fa === a) || (x.k === 'dmo' && x.to === a)).sort((x, y) => x.t - y.t); };
+  const chatRows = () => { const pm = typeof chatWith === 'number';
+    const list = pm ? dmOf(chatWith).map(x => ({ i: x.k === 'dmo' ? S.cur : chatWith, n: x.n, e: x.e, x: x.tx, t: x.t })) : msgs;
+    return list.length ? list.map(m => { const mine = m.i === S.cur;
+      return `<div class="fcm${mine ? ' me' : ''}">${mine ? '' : `<span class="av emo" style="background:var(--t1)">${esc(m.e || '🙂')}</span>`}<span><small>${mine || pm ? '' : esc(m.n) + ' · '}${pm ? '🔒 ' : ''}${fmtT(m.t)}</small>${esc(m.x)}</span></div>`; }).join('')
+    : `<p class="small">${esc(pm ? tr(T('Bara ni två ser de här meddelandena.', 'Solo vosotros dos veréis estos mensajes.', 'Only the two of you will see these messages.')) : tr(T('Skriv det första meddelandet till familjen.', 'Escribe el primer mensaje a la familia.', 'Write the first message to the family.')))}</p>`; };
+  const unseenFrom = (k) => { const s = P().ibSeen || 0; return k === 'all' ? msgs.some(m => m.t > s && m.i !== S.cur) : dmOf(k).some(x => x.k === 'dm' && x.t > s); };
   function chatChips() {
-    const ppl = S.profiles.map((q, i) => i).filter(i => i !== S.cur && KF.used(S.profiles[i]));
+    const ppl = S.profiles.map((q, i) => i).filter(i => i !== S.cur && KF.used(S.profiles[i]) && S.profiles[i].addr);
     const chip = (k, label) => `<button class="fchip${chatWith === k ? ' on' : ''}" data-cw="${k}">${label}${chatWith !== k && unseenFrom(k) ? '<i class="fdot"></i>' : ''}</button>`;
-    return `<div class="fchips">${chip('all', '👨‍👩‍👧 ' + esc(tr(T('Alla', 'Todos', 'Everyone'))))}${ppl.map(i => chip(i, KF.avatar(i, 22) + ' ' + esc(KF.pname(i)))).join('')}${isParent() ? chip('every', '👁 ' + esc(tr(T('Allt', 'Todo', 'All chats')))) : ''}</div>`;
+    return `<div class="fchips">${chip('all', '👨‍👩‍👧 ' + esc(tr(T('Alla', 'Todos', 'Everyone'))))}${ppl.map(i => chip(i, KF.avatar(i, 22) + ' ' + esc(KF.pname(i)))).join('')}</div>`;
   }
   function chatCard() {
     if (!famCode() || broken) return '';
-    if (chatWith === 'every' && !isParent()) chatWith = 'all';
     const to = typeof chatWith === 'number' ? KF.pname(chatWith) : null;
     return `<section class="card fchat" id="fchat"><h3 style="margin:0 0 8px">💬 ${esc(tr(T('Familjechatt', 'Chat familiar', 'Family chat')))}</h3>${chatChips()}<div class="fcl" id="fcl">${chatRows()}</div>
-      ${chatWith === 'every' ? '' : `<form class="row" id="fcf" style="margin-top:8px;flex-wrap:nowrap"><input id="fci" maxlength="300" autocomplete="off" placeholder="${esc(to ? tr(T(`Skriv till ${to}…`, `Escribe a ${to}…`, `Write to ${to}…`)) : tr(T('Skriv till alla i familjen…', 'Escribe a toda la familia…', 'Write to the whole family…')))}" style="flex:1;min-height:44px;border-radius:14px;border:2px solid var(--line);padding:8px 12px;background:var(--card);color:var(--ink)"><button class="pri" aria-label="${esc(tr(T('Skicka', 'Enviar', 'Send')))}">➤</button></form>`}
-      <p class="small" style="margin:6px 0 0">🔒 ${esc(tr(T('Bara familjens telefoner ser chatten. Föräldrar kan se alla meddelanden.', 'Solo los teléfonos de la familia ven el chat. Los padres pueden ver todos los mensajes.', "Only the family's phones see the chat. Parents can see every message.")))}</p></section>`;
+      ${`<form class="row" id="fcf" style="margin-top:8px;flex-wrap:nowrap"><input id="fci" maxlength="300" autocomplete="off" placeholder="${esc(to ? tr(T(`Skriv till ${to}…`, `Escribe a ${to}…`, `Write to ${to}…`)) : tr(T('Skriv till alla i familjen…', 'Escribe a toda la familia…', 'Write to the whole family…')))}" style="flex:1;min-height:44px;border-radius:14px;border:2px solid var(--line);padding:8px 12px;background:var(--card);color:var(--ink)"><button class="pri" aria-label="${esc(tr(T('Skicka', 'Enviar', 'Send')))}">➤</button></form>`}
+      <p class="small" style="margin:6px 0 0">🔒 ${esc(typeof chatWith === 'number' ? tr(T('Privat: bara ni två kan läsa det, inte heller föräldrarna.', 'Privado: solo lo leéis vosotros dos, tampoco los padres.', 'Private: only the two of you can read it, not parents either.')) : tr(T('Gruppen: alla i familjen ser det.', 'Grupo: lo ve toda la familia.', 'Group: the whole family sees it.')))}</p></section>`;
   }
   function bindChat() {
     const c = document.getElementById('fchat'); if (!c) return;
@@ -134,13 +142,15 @@
     const l = document.getElementById('fcl'); l.scrollTop = l.scrollHeight;
     const f = document.getElementById('fcf'); if (!f) return;
     f.onsubmit = async (e) => { e.preventDefault(); const i = document.getElementById('fci'), x = i.value.trim().slice(0, 300); if (!x) return; i.value = '';
-      const d = Object.assign({ i: S.cur, x, t: Date.now() }, me()); if (typeof chatWith === 'number') d.to = chatWith;
-      try { await lib(); await fb.F.setDoc(D('families', famCode(), 'msgs', rnd(20)), d); }
+      try { await lib();
+        if (typeof chatWith === 'number') { const p = P(), q = S.profiles[chatWith], now = Date.now(), b = fb.F.writeBatch(fb.db), base = Object.assign({ fa: p.addr, tx: x, t: now }, me());
+          b.set(D('box', q.addr, 'in', rnd(20)), Object.assign({ k: 'dm' }, base)); b.set(D('box', p.addr, 'in', rnd(20)), Object.assign({ k: 'dmo', to: q.addr }, base)); await b.commit(); }
+        else await fb.F.setDoc(D('families', famCode(), 'msgs', rnd(20)), Object.assign({ i: S.cur, x, t: Date.now() }, me())); }
       catch (err) { i.value = x; KF.toast(tr(T('Det gick inte att skicka.', 'No se pudo enviar.', 'Could not send.')), '⚠️ '); } };
   }
 
   // ---------------- badge on the Family tab ----------------
-  const unread = () => { const s = P().ibSeen || 0; return items.filter(x => x.t > s && x.k !== 'acc').length + msgs.filter(m => m.t > s && m.i !== S.cur && (m.to == null || m.to === S.cur)).length; };
+  const unread = () => { const s = P().ibSeen || 0; return items.filter(x => x.t > s && x.k !== 'acc' && x.k !== 'dmo').length + msgs.filter(m => m.t > s && m.i !== S.cur && m.to == null).length; };
   function badge() {
     const b = document.querySelector('#tabs [data-go="family"]'); if (!b) return;
     let d = b.querySelector('.ibdot'); const n = S.cur == null ? 0 : unread();
@@ -232,7 +242,7 @@
   }
   function inboxCard() {
     if (!KF.inboxOk()) return '';
-    const shown = items.slice(0, 12);
+    const shown = items.filter(CHAL).slice(0, 12);
     return `<section class="card ibcard" id="ibcard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">⚔️ ${esc(tr(T('Utmaningar', 'Retos', 'Challenges')))}</h3>
       <span class="row" style="gap:6px"><button class="ghost" id="ib-add">➕ ${esc(tr(T('Vän', 'Amigo', 'Friend')))}</button><button class="ghost" id="ib-fr" aria-label="${esc(tr(T('Mina vänner', 'Mis amigos', 'My friends')))}">👥</button></span></div>
       ${!ready ? `<p class="small">${esc(tr(T('Laddar…', 'Cargando…', 'Loading…')))}</p>` : shown.length ? `<div class="iblist">${shown.map(itemRow).join('')}</div>` : `<p class="small">${esc(tr(T('Inga utmaningar än. Utmana familjen eller en vän från vilken fråga som helst (⚔️).', 'Aún no hay retos. Reta a tu familia o a un amigo desde cualquier pregunta (⚔️).', 'No challenges yet. Challenge family or a friend from any question (⚔️).')))}</p>`}

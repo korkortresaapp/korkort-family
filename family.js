@@ -121,18 +121,20 @@
     const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     const last14 = [...Array(14).keys()].map(k => { const d = new Date(); d.setDate(d.getDate() - 13 + k); return dk(d); });
     const fmt = (k) => k ? new Date(k + 'T12:00').toLocaleDateString(L() === 'sv' ? 'sv-SE' : L() === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short' }) : '–';
-    const ids = KF.active(), rows = ids.map(i => {
+    const ids = KF.active(); let rows = ids.map(i => {
       const p = S.profiles[i], days = [...p.days].sort(), ans = Object.values(p.ans), right = ans.filter(a => a[2] === 1).length;
       const wk = last14.slice(7).reduce((n, d) => n + ((p.dq || {})[d] || 0), 0), rd = KF.readiness(p), ex = p.exams.filter(e => e.full);
       return { i, p, first: days[0], lastDay: days[days.length - 1], nd: days.length, st: KF.streak(p), seen: ans.length, acc: ans.length ? Math.round(100 * right / ans.length) : null, wk, rd, ex, bestEx: ex.length ? Math.max(...ex.map(e => e.s)) : null };
     });
+    // Each person decides (Valeria, Dec 14): with "Compartir mis estadísticas" off (p.noStats), parents only see the level.
+    const hidden = rows.filter(r => r.p.noStats && r.i !== S.cur); rows = rows.filter(r => !hidden.includes(r));
     const max = Math.max(5, ...rows.flatMap(r => last14.map(d => (r.p.dq || {})[d] || 0)));
     const bars = (r) => `<svg class="sbars" viewBox="0 0 280 56" preserveAspectRatio="none" aria-hidden="true">${last14.map((d, k) => { const n = (r.p.dq || {})[d] || 0, on = r.p.days.includes(d), h = n ? Math.max(5, 50 * n / max) : on ? 4 : 2;
       return `<rect x="${k * 20 + 2}" y="${54 - h}" width="16" height="${h}" rx="3" fill="${n ? r.p.color : on ? '#b9b3d6' : '#e6e2f5'}"><title>${fmt(d)}: ${n}</title></rect>`; }).join('')}</svg>`;
     const lbl = (sv, es, en) => esc(tr(T(sv, es, en)));
     $('#main').innerHTML = `<div class="wrap">${KF.sub(tr(T('Familjens statistik', 'Estadísticas de la familia', 'Family statistics')), tr(T('Från profilerna som familjen redan delar. Staplarna: svar per dag, de senaste 14 dagarna.', 'A partir de los perfiles que la familia ya comparte. Barras: respuestas por día en los últimos 14 días.', 'From the profiles the family already shares. Bars: answers per day over the last 14 days.')), 'family')}
       <div class="statsum">
-        <div><b>${ids.length}</b><span>${lbl('profiler', 'perfiles', 'profiles')}</span></div>
+        <div><b>${rows.length}</b><span>${lbl('profiler', 'perfiles', 'profiles')}</span></div>
         <div><b>${rows.filter(r => r.lastDay === KF.today()).length}</b><span>${lbl('övade i dag', 'han practicado hoy', 'practised today')}</span></div>
         <div><b>${rows.reduce((n, r) => n + r.wk, 0)}</b><span>${lbl('svar senaste 7 dagarna', 'respuestas en 7 días', 'answers in 7 days')}</span></div>
       </div>
@@ -148,6 +150,7 @@
           <div><span>${lbl('Provtester', 'Simulacros', 'Mock tests')}</span><b>${r.ex.length}${r.bestEx != null ? ` · ${lbl('bäst', 'mejor', 'best')} ${r.bestEx}/65` : ''}</b></div>
           <div><span>${lbl('Svårast', 'Le cuesta más', 'Hardest')}</span><b>${r.rd.ok ? esc(tr(KF.AREAS_N[r.rd.weak])) : lbl('för lite data', 'pocos datos aún', 'not enough data')}</b></div>
         </div></div>`).join('')}
+      ${hidden.map(r => `<div class="card scard"><div class="row" style="flex-wrap:nowrap">${KF.avatar(r.i, 44)}<div class="grow"><b>${esc(KF.pname(r.i))}</b><br><span class="small">${lbl('Nivå', 'Nivel', 'Level')} ${KF.curLevel(r.p)} · 🔒 ${lbl('Har valt att inte dela sin statistik.', 'Ha elegido no compartir sus estadísticas.', 'Has chosen not to share their statistics.')}</span></div></div></div>`).join('')}
       <p class="small">${lbl('Svar per dag räknas från och med version 29. Dagar med övning innan dess visas som grå streck.', 'Las respuestas por día se cuentan desde la versión 29. Los días practicados antes aparecen como rayas grises.', 'Answers per day are counted from version 29. Days practised before that show as grey marks.')}</p></div>`;
   };
 

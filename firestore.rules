@@ -19,13 +19,12 @@ service cloud.firestore {
     }
 
     // Chat familiar (solo texto entre los teléfonos de la familia, que conocen el código).
-    // "to" = mensaje para una persona; los padres pueden verlo igualmente.
+    // Es el chat de grupo. Los mensajes privados van en los buzones (box) y solo los leen las dos personas.
     match /families/{fam}/msgs/{id} {
       allow read, delete: if request.auth != null && fam.matches('^[A-Z2-9]{16}$');
       allow update: if false;
       allow create: if request.auth != null && fam.matches('^[A-Z2-9]{16}$')
-        && request.resource.data.keys().hasOnly(['i', 'n', 'e', 'x', 't', 'to'])
-        && (!('to' in request.resource.data) || (request.resource.data.to is int && request.resource.data.to >= 0 && request.resource.data.to < 10))
+        && request.resource.data.keys().hasOnly(['i', 'n', 'e', 'x', 't'])
         && request.resource.data.i is int && request.resource.data.i >= 0 && request.resource.data.i < 10
         && request.resource.data.n is string && request.resource.data.n.size() <= 16
         && request.resource.data.e is string && request.resource.data.e.size() <= 8
@@ -42,7 +41,8 @@ service cloud.firestore {
     function isAddr(a) { return a is string && a.matches('^[A-Z2-9]{16}$'); }
     match /box/{a} {
       function isDev() { return request.auth != null && exists(/databases/$(database)/documents/box/$(a)/dev/$(request.auth.uid)); }
-      function okBox() { return request.resource.data.keys().hasOnly(['ok', 't']) && request.resource.data.ok is list && request.resource.data.ok.size() <= 60 && request.resource.data.t is int; }
+      function okBox() { return request.resource.data.keys().hasOnly(['ok', 'fam', 't']) && request.resource.data.ok is list && request.resource.data.ok.size() <= 60
+        && request.resource.data.get('fam', []) is list && request.resource.data.get('fam', []).size() <= 10 && request.resource.data.t is int; }
       allow get: if isDev();
       allow list: if false;
       allow create: if request.auth != null && isAddr(a) && okBox()
@@ -66,10 +66,13 @@ service cloud.firestore {
         function d() { return request.resource.data; }
         allow get, list, delete: if isDev();
         allow update: if false;
+        // dm = mensaje privado de texto, solo desde una dirección de la familia (lista "fam" del buzón);
+        // dmo = la copia que guarda quien lo envía en su propio buzón. Entre amigos no hay texto.
+        function okTx() { return d().tx is string && d().tx.size() > 0 && d().tx.size() <= 300; }
         allow create: if request.auth != null && m.matches('^[A-Z2-9]{20}$')
-          && d().keys().hasOnly(['k', 'fa', 'n', 'e', 'ids', 's', 'r', 'x', 'm', 're', 't'])
-          && d().k in ['req', 'acc', 'duel', 'q', 'res', 'rx', 'qm']
-          && isAddr(d().fa) && d().fa != a
+          && d().keys().hasOnly(['k', 'fa', 'n', 'e', 'ids', 's', 'r', 'x', 'm', 're', 't', 'tx', 'to'])
+          && d().k in ['req', 'acc', 'duel', 'q', 'res', 'rx', 'qm', 'dm', 'dmo']
+          && isAddr(d().fa)
           && d().n is string && d().n.size() <= 16
           && d().e is string && d().e.size() <= 8
           && d().t is int
@@ -79,7 +82,13 @@ service cloud.firestore {
           && (!('x' in d()) || d().x in ['👏', '🔥', '😂', '💪', '🏆', '😮'])
           && (!('m' in d()) || (d().m is int && d().m >= 0 && d().m < 6))
           && (!('re' in d()) || (d().re is string && d().re.size() <= 24))
-          && (d().k == 'req' || (exists(boxPath(a)) && d().fa in get(boxPath(a)).data.ok));
+          && (
+            (d().k == 'dm' && d().fa != a && okTx() && !('to' in d())
+              && exists(boxPath(a)) && d().fa in get(boxPath(a)).data.get('fam', []))
+            || (d().k == 'dmo' && d().fa == a && isDev() && okTx() && isAddr(d().to))
+            || (!(d().k in ['dm', 'dmo']) && !('tx' in d()) && !('to' in d()) && d().fa != a
+              && (d().k == 'req' || (exists(boxPath(a)) && d().fa in get(boxPath(a)).data.ok)))
+          );
       }
     }
 
