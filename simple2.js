@@ -1613,4 +1613,1202 @@ window.KF_SIMPLE = Object.assign(window.KF_SIMPLE || {}, {
     sv: 'Synen kan bli sämre långsamt utan att du märker hur mycket. Det är ditt ansvar att se tillräckligt bra när du kör. Exempel: du har svårt att läsa skyltar i mörker. Boka en synundersökning.',
     es: 'La vista puede empeorar poco a poco sin que notes cuánto. Es tu responsabilidad ver lo suficiente al conducir. Ejemplo: te cuesta leer las señales de noche. Pide cita para revisarte la vista.',
     en: 'Eyesight can get worse slowly without you noticing how much. It is your responsibility to see well enough when driving. Example: you struggle to read signs in the dark. Book an eye test.' },
+  // ---------- Olyckor, första hjälpen, vilt (lv 10) ----------
+  q73: {
+    sv: '112 är numret till polis, ambulans och räddningstjänst i hela Sverige. Exempel: du ser en bil i diket och någon rör sig inte. Ring 112 och säg var du är och vad som hänt.',
+    es: 'El 112 es el número de policía, ambulancia y bomberos en toda Suecia. Ejemplo: ves un coche en la cuneta y alguien no se mueve. Llama al 112 y di dónde estás y qué ha pasado.',
+    en: '112 is the number for police, ambulance and fire service all over Sweden. Example: you see a car in the ditch and someone is not moving. Call 112 and say where you are and what happened.' },
+  q74: {
+    sv: 'Är du inblandad i en olycka ska du stanna, hjälpa skadade och lämna namn och adress. Att köra därifrån kallas smitning och är ett brott. Exempel: du nuddar en cyklist som ramlar. Stanna, hjälp till och ge dina uppgifter.',
+    es: 'Si estás implicado en un accidente debes parar, ayudar a los heridos y dar tu nombre y dirección. Irte se llama fuga y es delito. Ejemplo: rozas a un ciclista que se cae. Para, ayuda y da tus datos.',
+    en: 'If you are involved in a crash you must stop, help the injured and give your name and address. Driving off is called hit-and-run and is a crime. Example: you clip a cyclist who falls. Stop, help and give your details.' },
+  q76: {
+    sv: 'Först skyddar du platsen så att ingen ny olycka sker: varningsblinkers, väst, varningstriangel. Sedan larmar du 112 och hjälper de skadade. Exempel: du kommer först till en krock på landsvägen. Sätt på blinkers och väst innan du springer fram.',
+    es: 'Primero proteges el lugar para que no haya otro accidente: warnings, chaleco, triángulo. Después llamas al 112 y ayudas a los heridos. Ejemplo: llegas el primero a un choque en carretera. Pon los warnings y el chaleco antes de acercarte corriendo.',
+    en: 'First protect the scene so no new crash happens: hazard lights, vest, warning triangle. Then call 112 and help the injured. Example: you are first at a crash on a country road. Put on the hazards and your vest before you run over.' },
+  b3_44: {
+    sv: 'Parkera en bit före olyckan med varningsblinkers på. Då skyddar din bil platsen mot trafiken bakifrån. Exempel: en bil står på tvären i vägen. Stanna en bit före, blinkers på, väst på och sätt ut triangeln längre bak.',
+    es: 'Aparca un poco antes del accidente con los warnings puestos. Así tu coche protege el lugar del tráfico que viene detrás. Ejemplo: un coche está cruzado en la vía. Para unos metros antes, warnings, chaleco, y coloca el triángulo más atrás.',
+    en: 'Park a little before the crash with hazard lights on. Your car then shields the scene from traffic behind. Example: a car is sideways across the road. Stop some way before it, hazards and vest on, and put the triangle further back.' },
+  b3_45: {
+    sv: 'Larma tidigt, så fort platsen är skyddad och du sett ungefär hur många som är skadade. Säg var du är, vad som hänt och hur många som är skadade. Exempel: två bilar har krockat och en person sitter fast. Ring 112 direkt efter att du satt ut triangeln.',
+    es: 'Llama pronto, en cuanto el lugar esté protegido y hayas visto más o menos cuántos heridos hay. Di dónde estás, qué ha pasado y cuántos heridos hay. Ejemplo: dos coches han chocado y alguien está atrapado. Llama al 112 justo después de poner el triángulo.',
+    en: 'Call early, as soon as the scene is protected and you have seen roughly how many are hurt. Say where you are, what happened and how many are injured. Example: two cars have crashed and someone is trapped. Call 112 right after putting out the triangle.' },
+  b1_36: {
+    sv: 'L-ABC är en lista i rätt ordning: L = flytta från livsfarligt läge, A = andning, B = blödning, C = chock. Exempel: en skadad ligger på vägen där bilar kommer. Först (L) får du bort hen därifrån, sedan kollar du andningen.',
+    es: 'L-ABC es una lista en el orden correcto: L = sacar de un lugar con peligro de muerte, A = respiración, B = hemorragia, C = shock. Ejemplo: un herido está tumbado en la carretera donde pasan coches. Primero (L) lo apartas de ahí y luego miras si respira.',
+    en: 'L-ABC is a list in the right order: L = move out of mortal danger, A = breathing, B = bleeding, C = shock. Example: an injured person lies on the road where cars are passing. First (L) get them out of there, then check breathing.' },
+  b1_37: {
+    sv: 'Andas personen men är medvetslös kan tungan eller kräkningar täppa till luftvägarna. Stabilt sidoläge håller dem fria. Exempel: en cyklist ligger medvetslös men andas. Lägg hen på sidan, larma 112 och kolla andningen hela tiden.',
+    es: 'Si respira pero está inconsciente, la lengua o el vómito pueden tapar las vías respiratorias. La posición lateral de seguridad las mantiene libres. Ejemplo: un ciclista está inconsciente pero respira. Ponlo de lado, llama al 112 y vigila su respiración.',
+    en: 'If they are breathing but unconscious, the tongue or vomit can block the airway. The recovery position keeps it clear. Example: a cyclist is unconscious but breathing. Turn them on their side, call 112 and keep checking their breathing.' },
+  b1_38: {
+    sv: 'Andas personen inte normalt behövs hjärt-lungräddning direkt. Larma 112, så kan larmoperatören guida dig. Exempel: en förare andas inte. Ring 112 på högtalare och börja trycka på bröstet: 30 tryck, 2 inblåsningar.',
+    es: 'Si no respira con normalidad hace falta reanimación (RCP) enseguida. Llama al 112 y el operador te guiará. Ejemplo: un conductor no respira. Llama al 112 en altavoz y empieza a presionar el pecho: 30 compresiones, 2 insuflaciones.',
+    en: 'If the person is not breathing normally, CPR is needed straight away. Call 112 and the operator can guide you. Example: a driver is not breathing. Call 112 on speaker and start chest compressions: 30 pushes, 2 breaths.' },
+  b1_39: {
+    sv: 'En kraftig blödning stoppar du genom att trycka direkt på såret och hålla armen högt. Exempel: en person blöder mycket från armen efter en krock. Tryck hårt med ett förband, en tröja eller handen, och lyft armen.',
+    es: 'Una hemorragia fuerte se para presionando directamente sobre la herida y con el brazo en alto. Ejemplo: alguien sangra mucho del brazo tras un choque. Aprieta fuerte con una venda, una camiseta o la mano, y levántale el brazo.',
+    en: 'You stop heavy bleeding by pressing directly on the wound and keeping the arm raised. Example: someone is bleeding a lot from the arm after a crash. Press hard with a bandage, a T-shirt or your hand, and lift the arm.' },
+  b1_40: {
+    sv: 'Vid chock: låt personen ligga, håll hen varm och lugn, och larma. Ge inget att äta eller dricka. Exempel: en skadad är blek, kallsvettig och orolig. Lägg en jacka över hen och prata lugnt tills ambulansen kommer.',
+    es: 'En caso de shock: deja a la persona tumbada, abrigada y tranquila, y llama al 112. No le des de comer ni de beber. Ejemplo: un herido está pálido, con sudor frío y nervioso. Ponle una chaqueta encima y háblale con calma hasta que llegue la ambulancia.',
+    en: 'For shock: let the person lie down, keep them warm and calm, and call for help. Give nothing to eat or drink. Example: an injured person is pale, cold and sweaty and anxious. Put a jacket over them and talk calmly until the ambulance arrives.' },
+  b5_46: {
+    sv: 'Andas motorcyklisten ska hjälmen sitta kvar, så att du inte skadar nacken. Den tas bara av om det behövs för att rädda livet, t.ex. för HLR. Exempel: motorcyklisten är medvetslös men andas. Låt hjälmen vara, håll huvudet stilla och ring 112.',
+    es: 'Si el motorista respira, el casco se queda puesto para no dañar el cuello. Solo se quita si hace falta para salvarle la vida, por ejemplo para hacer RCP. Ejemplo: el motorista está inconsciente pero respira. Deja el casco, mantén la cabeza quieta y llama al 112.',
+    en: 'If the motorcyclist is breathing, the helmet stays on so you do not hurt the neck. It only comes off if needed to save their life, for example for CPR. Example: the rider is unconscious but breathing. Leave the helmet, keep the head still and call 112.' },
+  q80: {
+    sv: 'På motorvägen kör alla fort, så det farligaste är att stå kvar i eller vid bilen. Gör dig synlig och vänta bakom räcket. Exempel: bilen dör i högerfältet. Varningsblinkers, väst på, ut på högersidan och bakom räcket, sedan triangeln om det går säkert och ring hjälp.',
+    es: 'En la autopista todos van rápido, así que lo más peligroso es quedarse en el coche o junto a él. Hazte visible y espera detrás del guardarraíl. Ejemplo: el coche se para en el carril derecho. Warnings, chaleco, sal por la derecha y ponte detrás del guardarraíl; luego el triángulo si es seguro, y pide ayuda.',
+    en: 'On the motorway everyone is fast, so the most dangerous thing is staying in or next to the car. Make yourself visible and wait behind the barrier. Example: the car dies in the right lane. Hazards, vest on, get out on the right side and behind the barrier, then the triangle if safe, and call for help.' },
+  b1_45: {
+    sv: 'Står bilen på vägen där det är över 50 km/h och du inte får stanna, ska varningstriangeln ut så att andra hinner se dig. Exempel: bilen får punktering på vägrenen på en 70-väg. Sätt ut triangeln en bra bit bakom bilen.',
+    es: 'Si el coche se queda en la vía donde el límite es de más de 50 y no se puede parar, debes poner el triángulo para que los demás te vean a tiempo. Ejemplo: pinchas en el arcén de una vía de 70. Coloca el triángulo bastante por detrás del coche.',
+    en: 'If the car stands on the road where the limit is over 50 and stopping is not allowed, put out the warning triangle so others see you in time. Example: you get a puncture on the shoulder of a 70 road. Place the triangle well behind the car.' },
+  b6_14: {
+    sv: 'Varningsblinkers betyder "fara eller hinder här". Använder du dem i vanlig trafik förvirrar du andra. Exempel: du närmar dig en kö som tvärstannat på motorvägen. Då kan du slå på varningsblinkers en stund för att varna bilarna bakom.',
+    es: 'Los warnings significan "peligro u obstáculo aquí". Si los usas en tráfico normal confundes a los demás. Ejemplo: te acercas a un atasco que se ha parado de golpe en la autopista. Ahí puedes poner los warnings un momento para avisar a los de detrás.',
+    en: 'Hazard lights mean "danger or obstacle here". Using them in normal traffic confuses others. Example: you approach a queue that has suddenly stopped on the motorway. Then you may switch on the hazards briefly to warn cars behind.' },
+  b7_23: {
+    sv: 'Det enda som lagen kräver i en svensk personbil är en varningstriangel. Väst, förbandslåda och brandsläckare är bra att ha men inte krav. Exempel: innan en lång resa kollar du att triangeln ligger i bagaget.',
+    es: 'Lo único que la ley exige llevar en un turismo sueco es un triángulo de emergencia. Chaleco, botiquín y extintor son buena idea pero no obligatorios. Ejemplo: antes de un viaje largo compruebas que el triángulo está en el maletero.',
+    en: 'The only thing the law requires in a Swedish car is a warning triangle. A vest, first-aid kit and extinguisher are good to have but not required. Example: before a long trip you check that the triangle is in the boot.' },
+  b1_46: {
+    sv: 'Rök från motorn kan vara brand. Stanna, stäng av motorn, få ut alla och gå bort från vägen. Öppna inte huven helt, då får elden mer luft. Exempel: det luktar bränt och ryker. Ut ur bilen och ring 112.',
+    es: 'Humo del motor puede ser fuego. Para, apaga el motor, que salgan todos y alejaos de la vía. No abras el capó del todo: el fuego recibiría más aire. Ejemplo: huele a quemado y sale humo. Fuera del coche y llama al 112.',
+    en: 'Smoke from the engine can mean fire. Stop, switch off, get everyone out and move away from the road. Do not open the bonnet fully, or the fire gets more air. Example: it smells burnt and smoke appears. Everyone out and call 112.' },
+  b9_31: {
+    sv: 'Vid en olycksplats arbetar folk nära vägen. Kör sakta förbi, och stanna inte för att titta eller filma, det skapar nya olyckor. Exempel: brandbilar står vid en krock i motsatt körfält. Håll blicken på vägen och kör lugnt förbi.',
+    es: 'En un accidente hay gente trabajando junto a la vía. Pasa despacio y no pares a mirar o grabar: eso provoca nuevos accidentes. Ejemplo: hay bomberos en un choque en el carril contrario. Mira tu carretera y pasa con calma.',
+    en: 'At a crash scene people are working near the road. Pass slowly, and do not stop to look or film, as that causes new crashes. Example: fire engines are at a crash in the opposite lane. Keep your eyes on your road and pass calmly.' },
+  q75: {
+    sv: 'Krockar du med älg (eller rådjur, vildsvin, hjort m.fl.) måste du märka ut platsen och ringa polisen, 112. Exempel: en älg springer in i skogen efter krocken. Sätt en remsa eller något synligt där den försvann och ring 112.',
+    es: 'Si chocas con un alce (o corzo, jabalí, ciervo, etc.) debes marcar el lugar y llamar a la policía, al 112. Ejemplo: el alce huye al bosque tras el golpe. Pon una cinta o algo visible donde desapareció y llama al 112.',
+    en: 'If you hit a moose (or deer, wild boar and so on) you must mark the spot and call the police on 112. Example: the moose runs into the forest after the crash. Tie a strip or something visible where it disappeared and call 112.' },
+  b1_41: {
+    sv: 'Även om rådjuret springer iväg kan det vara skadat. Därför ska kollisionen alltid anmälas och platsen märkas ut. Exempel: du hör en smäll och ser rådjuret springa. Stanna, märk ut och ring 112.',
+    es: 'Aunque el corzo huya puede estar herido. Por eso siempre hay que avisar y marcar el lugar. Ejemplo: oyes un golpe y ves al corzo correr. Para, marca el sitio y llama al 112.',
+    en: 'Even if the deer runs off it may be injured. So the collision must always be reported and the spot marked. Example: you hear a bang and see the deer run away. Stop, mark the spot and call 112.' },
+  b1_42: {
+    sv: 'Märkningen visar jägaren som letar efter djuret var och åt vilket håll det sprang. Har du ingen remsa går en plastpåse eller halsduk bra. Exempel: knyt en halsduk på en stolpe precis där djuret gick in i skogen.',
+    es: 'La marca le indica al cazador que busca al animal dónde y hacia dónde huyó. Si no tienes cinta, sirve una bolsa o una bufanda. Ejemplo: ata una bufanda a un poste justo donde el animal entró en el bosque.',
+    en: 'The marker shows the tracker where the animal went and in which direction. If you have no strip, a plastic bag or scarf will do. Example: tie a scarf to a post right where the animal went into the forest.' },
+  b1_43: {
+    sv: 'Ett skadat djur kan vara farligt. Leta inte själv, polisen skickar en eftersöksjägare. Var nåbar på telefon en stund. Exempel: ett skadat vildsvin har sprungit in i skogen. Stanna kvar vid bilen och vänta på samtal.',
+    es: 'Un animal herido puede ser peligroso. No lo busques tú: la policía envía a un cazador de rastreo. Ten el móvil a mano un rato. Ejemplo: un jabalí herido se ha metido en el bosque. Quédate junto al coche y espera la llamada.',
+    en: 'An injured animal can be dangerous. Do not search yourself; the police send a tracker. Stay reachable by phone for a while. Example: an injured boar has run into the forest. Stay by the car and wait for the call.' },
+  b1_44: {
+    sv: 'Ren räknas inte som vilt, men en krock med ren ska ändå anmälas till polisen. Exempel: i norra Sverige kör du på en ren. Ring 112 som vid en viltolycka.',
+    es: 'El reno no cuenta como fauna salvaje, pero un choque con un reno también se tiene que denunciar a la policía. Ejemplo: en el norte de Suecia atropellas a un reno. Llama al 112 como con cualquier animal salvaje.',
+    en: 'Reindeer are not counted as game, but a collision with one must still be reported to the police. Example: in northern Sweden you hit a reindeer. Call 112 as you would for a wildlife crash.' },
+  b10_07: {
+    sv: 'Vid vildsvin, björn, lo eller varg: kör 200 meter till, stanna, märk ut platsen och ring polisen. Gå inte fram till djuret, det kan attackera. Exempel: du kör på ett vildsvin. Rulla vidare en bit och stanna sedan.',
+    es: 'Con jabalí, oso, lince o lobo: sigue 200 metros, para, marca el lugar y llama a la policía. No te acerques al animal, puede atacar. Ejemplo: atropellas un jabalí. Avanza un poco y luego para.',
+    en: 'For wild boar, bear, lynx or wolf: drive on 200 metres, stop, mark the spot and call the police. Do not go up to the animal; it may attack. Example: you hit a wild boar. Roll on a bit, then stop.' },
+  b3_35: {
+    sv: 'Svänger du tvärt för ett djur kan du krocka med mötande eller köra av vägen, vilket ofta är värre. Bromsa hårt och håll kursen. Exempel: ett rådjur hoppar ut i 80. Bromsa så hårt du kan rakt fram.',
+    es: 'Si das un volantazo por un animal puedes chocar con alguien de frente o salirte de la vía, que suele ser peor. Frena fuerte y mantén la dirección. Ejemplo: un corzo salta a 80 km/h. Frena todo lo que puedas en línea recta.',
+    en: 'Swerving for an animal can put you into oncoming traffic or off the road, which is often worse. Brake hard and hold your course. Example: a deer jumps out at 80. Brake as hard as you can in a straight line.' },
+  b3_36: {
+    sv: 'Djuren går ofta längs stängslet och kommer upp på vägen där det tar slut. Exempel: du ser att viltstängslet slutar vid en skogsväg. Var extra vaksam och sakta in där.',
+    es: 'Los animales suelen caminar junto a la valla y salen a la carretera donde termina. Ejemplo: ves que la valla para animales se acaba junto a un camino. Ve con más atención y frena ahí.',
+    en: 'Animals often walk along the fence and come onto the road where it ends. Example: you see the wildlife fence ending by a forest track. Be extra alert and slow down there.' },
+  b10_06: {
+    sv: 'Det kan komma älg året runt, men mest på våren, när fjolårets kalvar stöts bort och vandrar runt, och på hösten när djuren rör sig mer. Exempel: en kväll i maj på en skogsväg: kör extra uppmärksamt.',
+    es: 'Puede haber alces todo el año, pero sobre todo en primavera, cuando las crías del año anterior se independizan y deambulan, y en otoño, cuando los animales se mueven más. Ejemplo: una tarde de mayo en un camino de bosque, ve muy atento.',
+    en: 'Moose can appear all year, but most in spring, when last year’s calves are pushed away and wander, and in autumn, when animals move more. Example: on a May evening on a forest road, drive extra alert.' },
+  b10_08: {
+    sv: 'Ser du stort vilt på eller vid vägen, eller på fel sida av stängslet, kan du ringa Trafikverket (0771-921 921). Försök inte jaga bort djuret själv. Exempel: en älg går innanför stängslet vid motorvägen. Ring och berätta var.',
+    es: 'Si ves un animal grande en la vía o junto a ella, o al otro lado de la valla, puedes llamar a Trafikverket (0771-921 921). No intentes espantarlo tú. Ejemplo: un alce camina por dentro de la valla de la autopista. Llama y di dónde está.',
+    en: 'If you see large game on or by the road, or on the wrong side of the fence, you can call Trafikverket (0771-921 921). Do not try to chase it away yourself. Example: a moose is walking inside the motorway fence. Call and say where.' },
+  // ---------- Bilen: säkerhet, teknik, kontroller ----------
+  b3_42: {
+    sv: 'Vid en krock fortsätter din kropp framåt i samma fart som bilen hade. Bältet håller kvar dig. Krockkudden är gjord för att fungera tillsammans med bältet. Exempel: även i 30 km/h slås du i ratten utan bälte.',
+    es: 'En un choque tu cuerpo sigue hacia delante a la velocidad que llevaba el coche. El cinturón te sujeta. El airbag está hecho para funcionar junto con el cinturón. Ejemplo: incluso a 30 km/h sin cinturón te golpeas con el volante.',
+    en: 'In a crash your body keeps moving forward at the car’s speed. The belt holds you in place. The airbag is designed to work together with the belt. Example: even at 30 km/h you hit the wheel without a belt.' },
+  b6_06: {
+    sv: 'Bältet ska ligga lågt över höfterna och mitt över axeln, och vara sträckt. Då tar skelettet emot kraften. Tjocka jackor gör bältet löst. Exempel: en vinterdag tar du av dig den tjocka dunjackan innan du spänner fast dig.',
+    es: 'El cinturón debe ir bajo sobre las caderas y por el centro del hombro, y bien tenso. Así los huesos absorben la fuerza. Los abrigos gruesos lo aflojan. Ejemplo: un día de invierno te quitas el plumífero grueso antes de abrocharte.',
+    en: 'The belt should lie low across the hips and over the middle of the shoulder, pulled tight. Then your skeleton takes the force. Thick coats make it slack. Example: on a winter day you take off your thick puffer jacket before buckling up.' },
+  b3_43: {
+    sv: 'Nackstödet ska vara högt och nära bakhuvudet. Då kastas huvudet inte bakåt vid en påkörning bakifrån (whiplash). Exempel: du lånar pappas bil. Höj nackstödet så att överkanten är i höjd med toppen av ditt huvud.',
+    es: 'El reposacabezas debe ir alto y cerca de la nuca. Así la cabeza no sale disparada hacia atrás si te golpean por detrás (latigazo). Ejemplo: coges el coche de tu padre. Sube el reposacabezas hasta la altura de la parte de arriba de tu cabeza.',
+    en: 'The head restraint should be high and close to the back of your head. Then the head does not snap back in a rear-end crash (whiplash). Example: you borrow your dad’s car. Raise the head restraint so its top is level with the top of your head.' },
+  b6_05: {
+    sv: 'Sitt så att knäna är lätt böjda när du trampar ned pedalerna, och handlederna når ratten med raka armar. Då har du kontroll och bältet och krockkudden skyddar rätt. Exempel: du flyttar stolen närmare tills du når ratten utan att luta dig fram.',
+    es: 'Siéntate de forma que las rodillas queden algo dobladas al pisar los pedales y las muñecas lleguen al volante con los brazos rectos. Así controlas el coche y el cinturón y el airbag protegen bien. Ejemplo: acercas el asiento hasta llegar al volante sin inclinarte.',
+    en: 'Sit so your knees are slightly bent with the pedals pressed and your wrists reach the wheel with straight arms. Then you have control and the belt and airbag protect properly. Example: you move the seat closer until you reach the wheel without leaning forward.' },
+  b1_23: {
+    sv: 'ABS hindrar hjulen från att låsa sig, så att du kan styra samtidigt som du bromsar. Det vibrerar och låter, det är normalt. Exempel: en bil tvärstannar framför dig. Tryck bromsen i botten, håll kvar och styr runt.',
+    es: 'El ABS impide que las ruedas se bloqueen, para que puedas girar mientras frenas. Vibra y hace ruido: es normal. Ejemplo: el coche de delante frena en seco. Pisa el freno a fondo, mantenlo y esquiva.',
+    en: 'ABS stops the wheels locking, so you can steer while braking. It vibrates and makes noise; that is normal. Example: the car ahead stops dead. Press the brake hard, keep it there and steer round.' },
+  b1_24: {
+    sv: 'Antisladdsystemet känner av när bilen börjar sladda och bromsar enskilda hjul för att hålla kursen. Men det kan inte rädda dig om farten är för hög. Exempel: i en halkig kurva hjälper ESC lite, men du måste ändå sakta in före.',
+    es: 'El control de estabilidad nota cuando el coche empieza a derrapar y frena ruedas sueltas para mantener la trayectoria. Pero no te salva si vas demasiado rápido. Ejemplo: en una curva resbaladiza el ESC ayuda algo, pero igualmente tienes que frenar antes.',
+    en: 'Stability control senses when the car starts to skid and brakes individual wheels to hold the line. But it cannot save you if you are too fast. Example: on a slippery bend ESC helps a little, but you still have to slow down first.' },
+  b6_11: {
+    sv: 'Farthållaren håller farten åt dig, men du styr, bromsar och ansvarar. Använd den inte när det är halt. Exempel: på en torr motorväg kan den vara skön. När det börjar snöa stänger du av den.',
+    es: 'El control de crucero mantiene la velocidad, pero tú diriges, frenas y eres responsable. No lo uses con la carretera resbaladiza. Ejemplo: en una autopista seca es cómodo. Cuando empieza a nevar, desactívalo.',
+    en: 'Cruise control holds the speed, but you steer, brake and remain responsible. Do not use it on slippery roads. Example: on a dry motorway it is handy. When it starts snowing, switch it off.' },
+  b6_12: {
+    sv: 'Förarstöd hjälper, men kan missa saker, särskilt i snö, mörker och där linjerna är slitna. Du är alltid föraren. Exempel: bilen har nödbroms, men en dag i snöyra reagerar den inte. Det är din uppmärksamhet som räknas.',
+    es: 'Las ayudas a la conducción ayudan, pero pueden fallar, sobre todo con nieve, de noche o con líneas borradas. Tú siempre eres el conductor. Ejemplo: el coche tiene frenada de emergencia, pero un día de ventisca no reacciona. Cuenta tu atención.',
+    en: 'Driver aids help, but they can miss things, especially in snow, darkness and where lines are worn. You are always the driver. Example: the car has emergency braking, but one snowy day it does not react. Your attention is what counts.' },
+  b1_25: {
+    sv: 'Röd varningslampa betyder "stanna". Utan oljetryck kan motorn gå sönder på kort tid. Exempel: oljelampan lyser rött på landsvägen. Stanna på ett säkert ställe och stäng av motorn.',
+    es: 'Un testigo rojo significa "para". Sin presión de aceite el motor puede romperse en poco tiempo. Ejemplo: se enciende el testigo rojo del aceite en carretera. Para en un sitio seguro y apaga el motor.',
+    en: 'A red warning light means "stop". Without oil pressure the engine can be ruined quickly. Example: the red oil light comes on on a country road. Stop somewhere safe and switch off the engine.' },
+  b6_13: {
+    sv: 'Röd bromslampa kan betyda att handbromsen är i, att bromsvätskan är låg eller att det är fel på bromsarna. Stanna säkert och kolla. Exempel: lampan tänds. Kolla handbromsen först. Är den inte i, ring en verkstad.',
+    es: 'El testigo rojo de frenos puede indicar freno de mano puesto, poco líquido de frenos o una avería. Para con seguridad y compruébalo. Ejemplo: se enciende el testigo. Mira primero el freno de mano. Si no está puesto, llama a un taller.',
+    en: 'A red brake light can mean the handbrake is on, the brake fluid is low or the brakes have a fault. Stop safely and check. Example: the light comes on. Check the handbrake first. If it is off, call a garage.' },
+  b8_30: {
+    sv: 'Batterilampan betyder oftast att batteriet inte laddas, t.ex. för att generatorn är trasig. Då tar strömmen snart slut. Exempel: lampan tänds på väg hem. Kör direkt till en verkstad eller stanna säkert, och stäng av sådant som drar ström.',
+    es: 'El testigo de batería suele indicar que la batería no se carga, por ejemplo porque falla el alternador. Pronto se quedará sin corriente. Ejemplo: se enciende volviendo a casa. Ve directo a un taller o para con seguridad, y apaga lo que gaste electricidad.',
+    en: 'The battery light usually means the battery is not charging, for example because the alternator has failed. Power will soon run out. Example: it comes on on the way home. Go straight to a garage or stop safely, and switch off things that use power.' },
+  b4_34: {
+    sv: 'En bromspedal som är mjuk och går långt ned tyder på fel i bromsarna, t.ex. läckage. Det är farligt att fortsätta. Exempel: du bromsar vid ett rödljus och pedalen sjunker nästan till golvet. Stanna försiktigt och ring bärgning.',
+    es: 'Un pedal de freno blando que baja mucho indica una avería en los frenos, por ejemplo una fuga. Es peligroso seguir. Ejemplo: frenas en un semáforo y el pedal casi llega al suelo. Para con cuidado y llama a la grúa.',
+    en: 'A soft brake pedal that sinks far points to a brake fault, such as a leak. It is dangerous to carry on. Example: you brake at a red light and the pedal sinks almost to the floor. Stop carefully and call recovery.' },
+  b4_35: {
+    sv: 'Drar bilen åt ena sidan när du bromsar kan bromsarna eller däcken vara fel. Låt kontrollera det. Exempel: varje gång du bromsar vill bilen åt höger. Mät lufttrycket och boka en verkstad.',
+    es: 'Si el coche tira hacia un lado al frenar, pueden fallar los frenos o los neumáticos. Que lo revisen. Ejemplo: cada vez que frenas el coche se va a la derecha. Mide la presión y pide cita en el taller.',
+    en: 'If the car pulls to one side when braking, the brakes or tyres may be at fault. Get it checked. Example: every time you brake the car pulls right. Check the tyre pressures and book a garage.' },
+  b8_31: {
+    sv: 'Mät oljan på plan mark när motorn har varit avstängd en stund, så att oljan har runnit ned. Annars visar stickan fel. Exempel: du ställer bilen på parkeringen, väntar några minuter och drar sedan upp oljestickan.',
+    es: 'Mide el aceite en suelo llano con el motor apagado un rato, para que el aceite haya bajado. Si no, la varilla marca mal. Ejemplo: aparcas en llano, esperas unos minutos y sacas la varilla.',
+    en: 'Check the oil on level ground after the engine has been off for a while, so the oil has drained down. Otherwise the dipstick reads wrong. Example: you park on the flat, wait a few minutes, then pull out the dipstick.' },
+  b1_26: {
+    sv: 'Varma däck visar högre tryck än kalla. Mät därför när däcken är kalla. Exempel: mät trycket hemma på morgonen, inte efter en timmes motorvägskörning.',
+    es: 'Los neumáticos calientes marcan más presión que los fríos. Por eso mide en frío. Ejemplo: mide la presión en casa por la mañana, no tras una hora de autopista.',
+    en: 'Warm tyres show higher pressure than cold ones. So measure when they are cold. Example: check the pressure at home in the morning, not after an hour on the motorway.' },
+  b8_33: {
+    sv: 'Siffran på däcksidan är det högsta däcket tål, inte det rätta för din bil. Rätt tryck står i instruktionsboken, ofta också i dörrkarmen eller tankluckan. Exempel: öppna förardörren och leta efter en dekal med tryck för fram och bak.',
+    es: 'La cifra del lateral del neumático es el máximo que aguanta, no la presión correcta para tu coche. La correcta está en el manual, a menudo también en el marco de la puerta o la tapa del depósito. Ejemplo: abre la puerta del conductor y busca una pegatina con las presiones delante y detrás.',
+    en: 'The number on the tyre wall is the most it can take, not the right pressure for your car. The right one is in the handbook, often also in the door frame or fuel flap. Example: open the driver’s door and look for a sticker with front and rear pressures.' },
+  b8_13: {
+    sv: 'Däck tappar luft långsamt utan att du märker det. Kolla ungefär en gång i månaden. Exempel: när du tankar första gången i månaden, mät trycket med en gång.',
+    es: 'Los neumáticos pierden aire poco a poco sin que lo notes. Revísalos más o menos una vez al mes. Ejemplo: la primera vez que repostes cada mes, mide la presión.',
+    en: 'Tyres lose air slowly without you noticing. Check about once a month. Example: the first time you fill up each month, check the pressures too.' },
+  q78: {
+    sv: 'För lite luft gör att däcken rullar tyngre, slits mer och greppar sämre. Exempel: med för lite luft drar bilen mer bränsle och bromsar sämre i en kurva. Pumpa till rätt tryck.',
+    es: 'Con poco aire los neumáticos ruedan peor, se gastan más y agarran menos. Ejemplo: con poca presión el coche gasta más y frena peor en una curva. Ínflalos a la presión correcta.',
+    en: 'Too little air makes tyres roll heavier, wear faster and grip worse. Example: with low pressure the car uses more fuel and brakes worse on a bend. Pump them to the right pressure.' },
+  b7_22: {
+    sv: 'För lågt däcktryck ger sämre styrning, längre bromssträcka, högre förbrukning och kan få däcket att gå sönder. Exempel: ett däck ser lite platt ut. Pumpa det innan du åker, särskilt före en lång resa.',
+    es: 'La presión baja empeora la dirección, alarga la frenada, sube el consumo y puede reventar el neumático. Ejemplo: una rueda se ve algo aplastada. Ínflala antes de salir, sobre todo antes de un viaje largo.',
+    en: 'Low tyre pressure gives worse steering, longer braking, higher consumption and can make the tyre fail. Example: one tyre looks a bit flat. Pump it up before you go, especially before a long trip.' },
+  b1_27: {
+    sv: 'Sommardäck måste ha minst 1,6 mm mönster, vinterdäck minst 3 mm under vinterperioden. Mer mönster tar bort mer vatten och ger bättre grepp i regn. Exempel: dina sommardäck har 2 mm. Lagligt, men byt snart om det regnar mycket.',
+    es: 'Los neumáticos de verano necesitan al menos 1,6 mm de dibujo; los de invierno, 3 mm en temporada de invierno. Más dibujo evacúa más agua y agarra mejor con lluvia. Ejemplo: tus neumáticos de verano tienen 2 mm. Es legal, pero cámbialos pronto si llueve mucho.',
+    en: 'Summer tyres need at least 1.6 mm of tread, winter tyres at least 3 mm in the winter period. More tread clears more water and grips better in rain. Example: your summer tyres have 2 mm. Legal, but replace them soon if it rains a lot.' },
+  b4_36: {
+    sv: 'De bästa däcken bak minskar risken att bakvagnen sladdar ut i kurvor och på halt väglag. Exempel: du har två nya och två slitna däck. Sätt de nya bak.',
+    es: 'Los mejores neumáticos detrás reducen el riesgo de que la parte trasera derrape en curvas y con firme resbaladizo. Ejemplo: tienes dos nuevos y dos gastados. Pon los nuevos detrás.',
+    en: 'The best tyres at the back reduce the risk of the rear sliding out on bends and slippery roads. Example: you have two new and two worn tyres. Put the new ones at the back.' },
+  b5_45: {
+    sv: 'En snabb koll före en lång resa: däck, lampor, spolarvätska och att inga varningslampor lyser. Exempel: kvällen före semestern går du runt bilen, tänder alla lampor och kollar däcken.',
+    es: 'Un repaso rápido antes de un viaje largo: neumáticos, luces, limpiaparabrisas y que no haya testigos encendidos. Ejemplo: la noche antes de las vacaciones das una vuelta al coche, enciendes todas las luces y miras los neumáticos.',
+    en: 'A quick check before a long trip: tyres, lights, washer fluid and no warning lights on. Example: the evening before your holiday you walk round the car, switch on all the lights and check the tyres.' },
+  b6_07: {
+    sv: 'Handbromsen eller bilens backstartshjälp håller bilen still tills motorn drar, så att du inte rullar bakåt. Exempel: du står i en brant backe vid rött. Ha handbromsen i, och släpp den när du känner att bilen vill framåt.',
+    es: 'El freno de mano o el asistente de arranque en pendiente sujetan el coche hasta que el motor tira, para que no vayas hacia atrás. Ejemplo: estás en una cuesta empinada en rojo. Ten el freno de mano puesto y suéltalo cuando notes que el coche quiere avanzar.',
+    en: 'The handbrake or the car’s hill-start assist holds the car until the engine pulls, so you do not roll back. Example: you are on a steep hill at a red light. Keep the handbrake on and release it when you feel the car wanting to move.' },
+  b8_35: {
+    sv: 'Även ett lätt tryck på kopplingen kan få den att slira. Den slits i onödan och du förbrukar mer bränsle. Exempel: ställ vänsterfoten på stödet bredvid pedalerna när du inte växlar.',
+    es: 'Incluso apoyar el pie un poco en el embrague puede hacerlo patinar. Se gasta sin necesidad y consumes más. Ejemplo: deja el pie izquierdo en el reposapiés cuando no cambias de marcha.',
+    en: 'Even light pressure on the clutch can make it slip. It wears for nothing and you use more fuel. Example: rest your left foot on the footrest when you are not changing gear.' },
+  b4_39: {
+    sv: 'Tung last långt bak gör bilen instabil. Lasta tungt lågt och långt fram i bagaget, och pumpa däcken för full last. Exempel: ni ska flytta och har tunga lådor. Lägg dem längst in mot baksätet, på golvet.',
+    es: 'Mucho peso atrás del todo vuelve el coche inestable. Carga lo pesado abajo y hacia delante en el maletero, e infla los neumáticos para carga completa. Ejemplo: hacéis una mudanza con cajas pesadas. Ponlas en el suelo, pegadas al asiento trasero.',
+    en: 'A heavy load right at the back makes the car unstable. Load heavy things low and forward in the boot, and set tyre pressures for full load. Example: you are moving house with heavy boxes. Put them on the floor right up against the back seat.' },
+  b16_22: {
+    sv: 'Lasten får inte skymma lyktor, blinkers eller stoppljus, och inte hindra din sikt. Exempel: bagaget är fullt upp till taket och täcker en baklykta. Lasta om så att alla lampor syns.',
+    es: 'La carga no puede tapar luces, intermitentes ni luces de freno, ni impedirte ver. Ejemplo: el maletero va lleno hasta el techo y tapa una luz trasera. Recoloca la carga para que se vean todas las luces.',
+    en: 'The load must not hide lights, indicators or brake lights, or block your view. Example: the boot is packed to the roof and covers a rear light. Repack so every light is visible.' },
+  b16_23: {
+    sv: 'Remmar, rep och presenningar får inte hänga löst eller släpa i marken. De kan fastna eller flyga iväg. Exempel: en spännrem fladdrar från takräcket. Stanna och knyt fast den.',
+    es: 'Correas, cuerdas y lonas no pueden ir sueltas ni arrastrando. Pueden engancharse o salir volando. Ejemplo: una cinta ondea desde la baca. Para y átala bien.',
+    en: 'Straps, ropes and covers must not hang loose or drag on the ground. They can catch or fly off. Example: a strap is flapping from the roof rack. Stop and tie it down.' },
+  b16_24: {
+    sv: 'Last som sticker ut mer än 20 cm åt sidan ska märkas ut om den inte syns tydligt ändå. I mörker alltid med lykta och reflexer. Exempel: en planka sticker ut 30 cm åt sidan. Sätt en tydlig markering på änden.',
+    es: 'La carga que sobresale más de 20 cm por un lado debe señalizarse si no se ve claramente. De noche, siempre con luz y reflectantes. Ejemplo: un tablón sobresale 30 cm por el lado. Pon una marca bien visible en el extremo.',
+    en: 'A load sticking out more than 20 cm to the side must be marked unless it is clearly visible anyway. In the dark always with a lamp and reflectors. Example: a plank sticks out 30 cm to the side. Put a clear marker on the end.' },
+  b18_08: {
+    sv: 'I mörker ska last som sticker ut åt sidan visa samma färger som en bil: vitt ljus och vita reflexer fram, rött ljus och röda reflexer bak. Exempel: en bred last på släpet i mörker får en vit lampa framtill och en röd baktill.',
+    es: 'De noche, la carga que sobresale por los lados debe mostrar los mismos colores que un coche: luz y reflectante blancos delante, luz y reflectante rojos detrás. Ejemplo: una carga ancha en el remolque de noche lleva una luz blanca delante y una roja detrás.',
+    en: 'In the dark a load sticking out sideways must show the same colours as a car: white light and reflectors at the front, red light and reflectors at the back. Example: a wide load on a trailer at night gets a white lamp at the front and a red one at the back.' },
+  b15_17: {
+    sv: 'Totalvikten är det mest bilen får väga, med förare, passagerare och last. Den står i registreringsbeviset. Exempel: fem personer plus tungt semesterbagage kan gå över. Kolla siffran och väg lasten om du är osäker.',
+    es: 'El peso máximo autorizado (MMA) es lo máximo que puede pesar el coche con conductor, pasajeros y carga. Aparece en el permiso de circulación. Ejemplo: cinco personas con mucho equipaje pueden pasarse. Mira la cifra y pesa la carga si dudas.',
+    en: 'The maximum authorised mass is the most the car may weigh, with driver, passengers and load. It is in the registration certificate. Example: five people plus heavy holiday luggage may exceed it. Check the figure and weigh the load if unsure.' },
+  b8_34: {
+    sv: 'Totalvikt = den högsta vikt bilen får ha med allt i: förare, passagerare och last. Den står i registreringsbeviset. Exempel: bilen väger 1 500 kg tom och har totalvikt 2 000 kg. Då får ni ha högst 500 kg i den.',
+    es: 'Peso máximo autorizado (MMA) = lo máximo que puede pesar el coche con todo dentro: conductor, pasajeros y carga. Está en el permiso de circulación. Ejemplo: el coche pesa 1 500 kg vacío y su MMA es 2 000 kg. Podéis llevar como máximo 500 kg.',
+    en: 'Maximum authorised mass = the most the car may weigh with everything in it: driver, passengers and load. It is in the registration certificate. Example: the car weighs 1,500 kg empty and its maximum mass is 2,000 kg. You may carry at most 500 kg.' },
+  b15_10: {
+    sv: 'Bilen får inte ha fler passagerare än den är registrerad för, och alla ska sitta på riktiga platser. Ett barn i knät räknas också. Exempel: bilen är för fem och ni är sex. Någon får åka med en annan bil.',
+    es: 'El coche no puede llevar más pasajeros de los registrados, y todos deben ir en plazas de verdad. Un niño en brazos también cuenta. Ejemplo: el coche es de cinco y sois seis. Alguien tiene que ir en otro coche.',
+    en: 'The car may not carry more passengers than it is registered for, and everyone must sit in a proper seat. A child on a lap counts too. Example: the car is for five and you are six. Someone must go in another car.' },
+  b18_07: {
+    sv: 'Passagerare får inte placeras så att det kan bli farligt, och i en bil ska de sitta på en riktig plats. På ett flak kan man flyga av. Exempel: kompisarna vill sitta på flaket till badplatsen. Säg nej.',
+    es: 'Los pasajeros no pueden ir colocados de forma peligrosa, y en un coche deben ir en una plaza de verdad. En una caja abierta se puede salir despedido. Ejemplo: tus amigos quieren ir en la caja de la pickup hasta el lago. Di que no.',
+    en: 'Passengers must not be placed where it is dangerous, and in a car they must sit in a proper seat. On a pickup bed you can be thrown off. Example: your friends want to ride on the back of the pickup to the lake. Say no.' },
+  b15_15: {
+    sv: 'Ett barn från tre år men kortare än 135 cm får på en kort, tillfällig resa åka utan bälteskudde, men då med bilbälte och inte i framsätet. Exempel: ni skjutsar kompisens 5-åring några kvarter. Bälte på, i baksätet.',
+    es: 'Un niño de tres años o más pero de menos de 135 cm puede, en un trayecto corto y ocasional, ir sin elevador, pero con cinturón y no delante. Ejemplo: lleváis al hijo de 5 años de una amiga unas manzanas. Cinturón puesto y detrás.',
+    en: 'A child aged three or more but under 135 cm may, on a short occasional trip, travel without a booster, but with a seat belt and not in the front. Example: you drive a friend’s 5-year-old a few blocks. Belt on, in the back.' },
+  b15_16: {
+    sv: 'Barn under tre år ska alltid ha bilbarnstol. Enda undantaget är en kort, tillfällig taxiresa, och då inte i framsätet. Exempel: du skjutsar din lillebror på 2 år i din bil. Han måste sitta i en bilbarnstol.',
+    es: 'Los niños menores de tres años deben ir siempre en silla infantil. La única excepción es un trayecto corto y ocasional en taxi, y entonces no delante. Ejemplo: llevas a tu hermano de 2 años en tu coche. Tiene que ir en su silla.',
+    en: 'Children under three must always use a child seat. The only exception is a short occasional taxi trip, and then not in the front. Example: you drive your 2-year-old brother in your car. He must sit in a child seat.' },
+  // ---------- Besiktning, försäkring, papper ----------
+  b1_22: {
+    sv: 'En ny bil besiktas första gången senast efter 36 månader (3 år), sedan efter 24 månader, och därefter var 14:e månad. Exempel: en bil som togs i trafik i juni 2024 ska besiktas senast juni 2027.',
+    es: 'Un coche nuevo pasa la primera ITV como tarde a los 36 meses (3 años), luego a los 24 meses, y después cada 14 meses. Ejemplo: un coche matriculado en junio de 2024 debe pasarla como tarde en junio de 2027.',
+    en: 'A new car has its first inspection within 36 months (3 years), then within 24 months, then every 14 months. Example: a car first registered in June 2024 must be inspected by June 2027.' },
+  b8_24: {
+    sv: 'Andra besiktningen ska göras senast 24 månader efter den första. Mönstret: 3 år, 2 år, sedan 14 månader. Exempel: första besiktningen i maj 2027, nästa senast maj 2029.',
+    es: 'La segunda ITV debe hacerse como tarde 24 meses después de la primera. El patrón: 3 años, 2 años y después 14 meses. Ejemplo: primera en mayo de 2027, la siguiente como tarde en mayo de 2029.',
+    en: 'The second inspection is due within 24 months of the first. The pattern: 3 years, 2 years, then 14 months. Example: first in May 2027, next by May 2029 at the latest.' },
+  b8_25: {
+    sv: 'Efter de två första besiktningarna gäller senast var 14:e månad, alltså lite mer än en gång om året. Exempel: besiktad i mars, nästa gång senast i maj året efter.',
+    es: 'Tras las dos primeras ITV, toca como tarde cada 14 meses, o sea, algo más de una vez al año. Ejemplo: pasada en marzo, la siguiente como tarde en mayo del año siguiente.',
+    en: 'After the first two inspections it is due at least every 14 months, a little more than once a year. Example: inspected in March, the next one by May the following year at the latest.' },
+  b8_26: {
+    sv: 'Missar du sista dagen för besiktning får bilen automatiskt körförbud. Du får bara köra kortaste lämpliga väg till verkstad och besiktning. Exempel: du glömde besiktningen. Boka en tid och kör dit direkt, inte till skolan.',
+    es: 'Si se te pasa el plazo de la ITV, el coche queda automáticamente prohibido para circular. Solo puedes ir por el camino más corto al taller y a la ITV. Ejemplo: se te olvidó la ITV. Pide cita y ve directo, no al instituto.',
+    en: 'If you miss the inspection deadline the car automatically gets a driving ban. You may only drive the shortest suitable route to a garage and the inspection. Example: you forgot the inspection. Book a slot and drive straight there, not to school.' },
+  b8_27: {
+    sv: 'Underkänd utan körförbud betyder: laga felen och gör en efterkontroll i tid. Missar du det får bilen körförbud. Exempel: bilen fick anmärkning på en lampa. Byt den och åk på efterkontroll innan tiden går ut.',
+    es: 'Suspender sin prohibición de circular significa: arregla los fallos y pasa la revisión de nuevo a tiempo. Si no, el coche queda prohibido. Ejemplo: te pusieron un fallo en una luz. Cámbiala y vuelve a la ITV antes de que acabe el plazo.',
+    en: 'Failed without a driving ban means: fix the faults and have the re-check in time. Miss it and the car gets a driving ban. Example: the car failed on a lamp. Replace it and go for the re-check before the deadline.' },
+  b8_28: {
+    sv: 'Är bilen så farlig att den får körförbud direkt vid besiktningen ska den bärgas därifrån. Efter lagning får den bara köras kortaste väg till ny besiktning. Exempel: bromsarna är helt slut. Ring bärgning i stället för att köra hem.',
+    es: 'Si el coche es tan peligroso que le prohíben circular en la misma ITV, hay que llevárselo con grúa. Tras repararlo solo puede ir por el camino más corto a una nueva ITV. Ejemplo: los frenos están destrozados. Llama a la grúa en vez de volver conduciendo.',
+    en: 'If the car is so dangerous it is banned on the spot at inspection, it must be towed away. After repair it may only be driven the shortest way to a new inspection. Example: the brakes are completely worn. Call recovery instead of driving home.' },
+  b9_11: {
+    sv: 'En avställd bil får du som regel inte köra. Undantag: kortaste väg till och från närmaste besiktning, och då måste den vara försäkrad och skatten betald. Exempel: bilen har stått avställd hela vintern. Ställ på den innan du kör.',
+    es: 'Un coche dado de baja temporal no se puede conducir, por regla general. Excepción: el camino más corto a la ITV más cercana y de vuelta, con seguro y el impuesto pagado. Ejemplo: el coche ha estado de baja todo el invierno. Dalo de alta antes de usarlo.',
+    en: 'You generally may not drive a car that is off the road (avställd). Exception: the shortest route to and from the nearest inspection, and then it must be insured and taxed. Example: the car was off the road all winter. Put it back on before driving.' },
+  b9_12: {
+    sv: 'Är bilen avställd behöver den ingen trafikförsäkring och du betalar ingen fordonsskatt, men du får inte heller köra den. Exempel: du ställer av bilen när du pluggar utomlands ett halvår och sparar pengar.',
+    es: 'Si el coche está de baja temporal no necesita seguro obligatorio ni pagas impuesto, pero tampoco puedes conducirlo. Ejemplo: das de baja el coche mientras estudias fuera medio año y ahorras dinero.',
+    en: 'If the car is off the road it needs no motor insurance and you pay no vehicle tax, but you may not drive it either. Example: you take the car off the road while studying abroad for six months and save money.' },
+  b9_13: {
+    sv: 'Alla motorfordon som används i trafik måste ha trafikförsäkring från dagen de ställs på. Exempel: du köper en moped. Den måste vara försäkrad innan du kör ut på gatan.',
+    es: 'Todo vehículo de motor que circule debe tener seguro obligatorio desde el día en que se da de alta. Ejemplo: te compras un ciclomotor. Tiene que estar asegurado antes de salir a la calle.',
+    en: 'Every motor vehicle used in traffic must have motor insurance from the day it is put on the road. Example: you buy a moped. It must be insured before you ride it on the street.' },
+  b9_14: {
+    sv: 'Trafikförsäkringen betalar för skadorna du orsakar andra, inte för din egen bil. För din egen bil behövs en extra försäkring (halv- eller helförsäkring). Exempel: du kör in i en annan bil. Din trafikförsäkring betalar den andra bilens skador.',
+    es: 'El seguro obligatorio paga los daños que causas a otros, no a tu coche. Para el tuyo hace falta un seguro adicional. Ejemplo: chocas con otro coche. Tu seguro obligatorio paga los daños del otro coche.',
+    en: 'Motor insurance pays for damage you cause to others, not to your own car. Your own car needs extra cover. Example: you drive into another car. Your motor insurance pays for the other car’s damage.' },
+  b9_15: {
+    sv: 'Saknar en påställd bil försäkring får ägaren betala en avgift som är mycket dyrare än en vanlig försäkring. Exempel: du glömmer att försäkra bilen du just köpt. Räkningen blir mycket högre än försäkringen hade kostat.',
+    es: 'Si un coche dado de alta no tiene seguro, el dueño paga una tasa mucho más cara que un seguro normal. Ejemplo: olvidas asegurar el coche que acabas de comprar. La factura será mucho más alta que el seguro.',
+    en: 'If a car on the road has no insurance, the owner pays a charge that is much dearer than ordinary insurance. Example: you forget to insure the car you just bought. The bill will be far higher than the insurance would have cost.' },
+  b8_10: {
+    sv: 'För nyare bilar beror skatten på hur mycket koldioxid bilen släpper ut. Mer utsläpp = högre skatt. Exempel: en stor bensinbil kostar mer i skatt än en liten snål bil.',
+    es: 'En los coches más nuevos el impuesto depende del CO₂ que emiten. Más emisiones = más impuesto. Ejemplo: un coche de gasolina grande paga más que uno pequeño y eficiente.',
+    en: 'For newer cars the tax depends on how much CO₂ the car emits. More emissions = higher tax. Example: a big petrol car costs more in tax than a small, efficient one.' },
+  b9_22: {
+    sv: 'Hur tungt släp bilen får dra står i registreringsbeviset (O.1 och O.2), och tågvikten för bil och släp tillsammans vid F.3. Exempel: innan du lånar en husvagn kollar du de siffrorna.',
+    es: 'Cuánto remolque puede arrastrar el coche aparece en el permiso de circulación (O.1 y O.2), y el peso del conjunto coche + remolque en F.3. Ejemplo: antes de pedir prestada una caravana miras esas cifras.',
+    en: 'How heavy a trailer the car may tow is in the registration certificate (O.1 and O.2), and the combined weight of car and trailer at F.3. Example: before borrowing a caravan you check those figures.' },
+  b9_23: {
+    sv: 'När släpet är kopplat ska handtaget vara låst och kulan inte synas. Kolla också elkontakten och lamporna. Exempel: du kopplar släpkärran, trycker ned handtaget tills det klickar och kollar att blinkers bak fungerar.',
+    es: 'Con el remolque enganchado la palanca debe quedar bloqueada y la bola no debe verse. Comprueba también el enchufe y las luces. Ejemplo: enganchas el remolque, bajas la palanca hasta el clic y miras que funcionan los intermitentes de atrás.',
+    en: 'Once the trailer is coupled the handle must be locked and the ball must not be visible. Also check the electrical plug and lights. Example: you couple the trailer, press the handle down until it clicks and check the rear indicators work.' },
+  b9_24: {
+    sv: 'Säkerhetsvajern bromsar släpet om det lossnar. Fäst den i öglan på bilen, inte runt kulhalsen om det finns en ögla. Exempel: titta under kopplingen efter en liten ögla och kroka fast vajern där.',
+    es: 'El cable de seguridad frena el remolque si se suelta. Engánchalo en la anilla del coche, no alrededor del cuello de la bola si hay anilla. Ejemplo: busca la anilla debajo del enganche y sujeta ahí el cable.',
+    en: 'The breakaway cable brakes the trailer if it comes loose. Attach it to the eye on the car, not round the towball neck if there is an eye. Example: look for the small eye under the coupling and clip the cable there.' },
+  b9_26: {
+    sv: 'En bred husvagn kan skymma sikten bakåt i bilens vanliga speglar. Då kan du behöva extra speglar. Exempel: du ser bara husvagnen i sidospegeln. Sätt på förlängda speglar innan du kör.',
+    es: 'Una caravana ancha puede tapar la vista trasera en los espejos normales. Puede que necesites espejos extra. Ejemplo: en el retrovisor lateral solo ves la caravana. Pon espejos prolongadores antes de salir.',
+    en: 'A wide caravan can block the rear view in the car’s normal mirrors. You may need extra mirrors. Example: all you see in the side mirror is caravan. Fit extension mirrors before driving.' },
+  b18_06: {
+    sv: 'Den bil som drar måste väga minst lika mycket som det som dras. Annars kan den tunga bilen knuffa den lätta. Exempel: din bil väger 1 300 kg och skåpbilen 2 000 kg. Ring en bärgare i stället.',
+    es: 'El coche que remolca debe pesar al menos lo mismo que lo que arrastra. Si no, el pesado puede empujar al ligero. Ejemplo: tu coche pesa 1 300 kg y la furgoneta 2 000 kg. Llama a una grúa.',
+    en: 'The towing car must weigh at least as much as what it tows. Otherwise the heavy one can push the light one. Example: your car weighs 1,300 kg and the van 2,000 kg. Call a recovery truck instead.' },
+  b15_11: {
+    sv: 'För att ta med passagerare på motorcykel måste föraren ha fyllt 18, och motorcykeln ska vara byggd för det. Exempel: du är 17 med lätt motorcykel. Kompisen får inte åka med förrän du fyllt 18.',
+    es: 'Para llevar pasajero en moto, el conductor debe tener 18 años y la moto debe estar preparada para ello. Ejemplo: tienes 17 y una moto ligera. Tu amigo no puede subir hasta que cumplas 18.',
+    en: 'To carry a passenger on a motorcycle the rider must be 18 and the bike must be built for it. Example: you are 17 with a light motorcycle. Your friend may not ride with you until you turn 18.' },
+  b15_12: {
+    sv: 'Onödig och störande körning nära bostäder är förbjuden, t.ex. högt varvtal och spinnande hjul. Exempel: en sen kväll vill kompisarna att du "drar på" i kvarteret. Låt bli, grannarna ska kunna sova.',
+    es: 'Está prohibido conducir sin necesidad y molestando cerca de viviendas, por ejemplo acelerando a tope o quemando rueda. Ejemplo: una noche tus amigos quieren que hagas ruido por el barrio. No lo hagas; los vecinos tienen que dormir.',
+    en: 'Needless, disturbing driving near homes is banned, for example high revs and spinning wheels. Example: late one evening your friends want you to rev it up round the block. Do not; the neighbours need to sleep.' },
+  b15_13: {
+    sv: 'Hjälm behövs på moped, men inte inne på en parkering, bensinstation eller verkstadsgård. Exempel: du rullar sakta från pumpen till luftslangen på macken. Där behöver du inte hjälm, men på vägen hem igen.',
+    es: 'El casco es obligatorio en ciclomotor, pero no dentro de un aparcamiento, gasolinera o taller. Ejemplo: vas despacio del surtidor a la máquina de aire. Ahí no hace falta, pero al salir a la carretera sí.',
+    en: 'A helmet is needed on a moped, but not inside a car park, petrol station or workshop yard. Example: you roll slowly from the pump to the air hose. You do not need it there, but you do on the road home.' },
+  b15_14: {
+    sv: 'Föraren ansvarar för att passagerare under 15 år har hjälm. Exempel: din kusin på 12 åker med på mopeden. Det är du som ska se till att hjälmen är på.',
+    es: 'El conductor responde de que los pasajeros menores de 15 lleven casco. Ejemplo: tu primo de 12 va contigo en el ciclomotor. Eres tú quien debe asegurarse de que lleve el casco.',
+    en: 'The rider is responsible for passengers under 15 wearing a helmet. Example: your 12-year-old cousin rides with you on the moped. You must make sure the helmet is on.' },
+  b18_10: {
+    sv: 'En motorcykel får inte dra eller skjuta någon annan, och får inte låta sig dras. Exempel: kompisen på cykel vill hålla i din axel för att få skjuts. Säg nej, ni kan båda ramla.',
+    es: 'Una moto no puede arrastrar ni empujar a nadie, ni dejarse arrastrar. Ejemplo: tu amigo en bici quiere agarrarse a tu hombro. Di que no: os podéis caer los dos.',
+    en: 'A motorcycle may not tow or push anyone, nor be towed. Example: your friend on a bike wants to hold your shoulder for a ride. Say no; you could both fall.' },
+  // ---------- Miljö och sparsam körning ----------
+  q77: {
+    sv: 'Sparsam körning: jämn fart, tidig uppväxling, mjuka inbromsningar och att planera framåt. Det sparar bränsle och minskar utsläpp. Exempel: du ser rött långt fram, släpper gasen och rullar i stället för att gasa och tvärbromsa.',
+    es: 'Conducción eficiente: velocidad constante, cambiar pronto a marchas largas, frenadas suaves y anticipación. Ahorra combustible y reduce emisiones. Ejemplo: ves un rojo a lo lejos, levantas el pie y dejas rodar en vez de acelerar y frenar de golpe.',
+    en: 'Eco-driving: steady speed, early upshifts, gentle braking and planning ahead. It saves fuel and cuts emissions. Example: you see a red light far ahead, ease off and coast instead of accelerating and braking hard.' },
+  b5_44: {
+    sv: 'Den som kör jämnt och planerar kör både säkrare och snålare: mer avstånd, färre inbromsningar, mindre bränsle. Exempel: du håller avstånd i kön och rullar jämnt i stället för att gasa och bromsa.',
+    es: 'Quien conduce suave y con anticipación va más seguro y gasta menos: más distancia, menos frenazos, menos combustible. Ejemplo: guardas distancia en la cola y avanzas suave en vez de acelerar y frenar.',
+    en: 'Driving smoothly and planning ahead is both safer and cheaper: more distance, less braking, less fuel. Example: you keep a gap in the queue and roll steadily instead of speeding up and braking.' },
+  b8_23: {
+    sv: 'Jämn körning i kö sparar bränsle och bromsar, och minskar risken att någon kör på dig bakifrån. Exempel: i stället för att köra ikapp och tvärbromsa håller du en lucka och rullar sakta hela tiden.',
+    es: 'Ir suave en un atasco ahorra combustible y frenos, y reduce el riesgo de que te golpeen por detrás. Ejemplo: en vez de acelerar y frenar de golpe, dejas un hueco y avanzas despacio todo el rato.',
+    en: 'Smooth driving in a queue saves fuel and brakes and lowers the risk of being hit from behind. Example: instead of catching up and braking hard you keep a gap and roll slowly all the time.' },
+  b8_12: {
+    sv: 'Ser du rött långt fram, släpp gasen tidigt och låt bilen rulla. Ofta hinner det bli grönt innan du är framme. Exempel: du rullar fram i 30 och det slår om till grönt. Du slipper stanna och starta om.',
+    es: 'Si ves un rojo a lo lejos, levanta el pie pronto y deja rodar el coche. A menudo se pone verde antes de llegar. Ejemplo: llegas rodando a 30 y cambia a verde. Te ahorras parar y arrancar.',
+    en: 'If you see red far ahead, ease off early and let the car roll. It often turns green before you get there. Example: you roll up at 30 and it changes to green. You avoid stopping and starting again.' },
+  b1_29: {
+    sv: 'När du rullar med växeln i och utan gas stänger moderna motorer av bränslet helt. Exempel: du ser rödljuset långt fram, släpper gasen och låter bilen motorbromsa. Under tiden går ingen bensin åt.',
+    es: 'Cuando ruedas con una marcha metida y sin acelerar, los motores modernos cortan del todo el combustible. Ejemplo: ves el semáforo en rojo a lo lejos, levantas el pie y dejas que frene el motor. Mientras, no gastas gasolina.',
+    en: 'When you coast in gear without throttle, modern engines cut fuel completely. Example: you see the red light far ahead, lift off and let the engine brake. Meanwhile no fuel is used.' },
+  b1_33: {
+    sv: 'Hög växel och lågt varvtal ger lägst förbrukning, så länge motorn inte kämpar. Växla upp tidigt. Exempel: i 50 kör du hellre på fyran än på trean, om bilen drar jämnt.',
+    es: 'Marcha larga y pocas revoluciones dan el menor consumo, mientras el motor no sufra. Cambia pronto. Ejemplo: a 50 mejor en cuarta que en tercera, si el coche va suave.',
+    en: 'A high gear and low revs give the lowest consumption, as long as the engine is not struggling. Shift up early. Example: at 50 you are better in fourth than third, if the car pulls smoothly.' },
+  b1_34: {
+    sv: 'Luftmotståndet växer kraftigt med farten, så 120 kostar mycket mer bränsle än 90. Exempel: på en lång resa kan du spara en hel del bränsle genom att köra lite lugnare, och du kommer fram nästan lika snabbt.',
+    es: 'La resistencia del aire crece mucho con la velocidad, así que a 120 gastas mucho más que a 90. Ejemplo: en un viaje largo puedes ahorrar bastante combustible yendo algo más tranquilo, y llegas casi igual de rápido.',
+    en: 'Air resistance grows sharply with speed, so 120 costs much more fuel than 90. Example: on a long trip you can save quite a lot of fuel by driving a bit calmer, and you arrive almost as fast.' },
+  b9_36: {
+    sv: 'Över 70–75 km/h ökar förbrukningen med 0,5–1 deciliter per mil för varje 10 km/h snabbare. Exempel: kör du 110 i stället för 90 är det 20 km/h mer, alltså 1–2 deciliter extra per mil.',
+    es: 'Por encima de 70–75 km/h el consumo sube 0,5–1 decilitro por cada 10 km por cada 10 km/h más rápido. Ejemplo: ir a 110 en vez de a 90 son 20 km/h más, es decir, 1–2 decilitros extra cada 10 km.',
+    en: 'Above 70–75 km/h consumption rises by 0.5–1 decilitre per 10 km for every extra 10 km/h. Example: doing 110 instead of 90 is 20 km/h more, so 1–2 decilitres extra every 10 km.' },
+  b1_28: {
+    sv: 'Takbox och takräcke gör att bilen tar mer vind, så den drar mer bränsle. Ta av dem när de inte behövs. Exempel: efter skidresan lyfter du av takboxen i stället för att ha den kvar hela våren.',
+    es: 'El cofre y las barras de techo hacen que el coche corte más aire y gaste más. Quítalos cuando no los uses. Ejemplo: tras el viaje de esquí quitas el cofre en vez de llevarlo toda la primavera.',
+    en: 'A roof box and roof bars catch more wind, so the car uses more fuel. Take them off when not needed. Example: after the ski trip you lift off the roof box instead of keeping it all spring.' },
+  b8_14: {
+    sv: 'Öppna fönster stör luften runt bilen. I hög fart ökar det förbrukningen. Exempel: på motorvägen en varm dag är det ofta snålare med stängda fönster och lite AC.',
+    es: 'Las ventanillas abiertas alteran el aire alrededor del coche. A alta velocidad suben el consumo. Ejemplo: en la autopista un día de calor suele gastar menos ir con las ventanillas cerradas y un poco de aire acondicionado.',
+    en: 'Open windows disturb the airflow round the car. At high speed they raise consumption. Example: on the motorway on a hot day it is often cheaper to close the windows and use a little AC.' },
+  b4_40: {
+    sv: 'AC drar energi och ökar förbrukningen lite. Använd den med förnuft, men i hög fart är det bättre än öppna fönster. Exempel: i stan med låg fart kan du öppna fönstret. På motorvägen, hellre AC.',
+    es: 'El aire acondicionado gasta energía y sube algo el consumo. Úsalo con cabeza, pero a alta velocidad es mejor que las ventanillas abiertas. Ejemplo: en ciudad, despacio, puedes abrir la ventanilla. En autopista, mejor el AC.',
+    en: 'AC uses energy and raises consumption a little. Use it sensibly, but at high speed it beats open windows. Example: in town at low speed you can open the window. On the motorway, use the AC.' },
+  b8_11: {
+    sv: 'Varje extra kilo kräver energi när bilen ska accelerera. Ta ur det du inte behöver. Exempel: golfbagen och vinterkläderna har legat i bagaget i månader. Plocka ur dem.',
+    es: 'Cada kilo extra necesita energía cuando el coche acelera. Saca lo que no necesites. Ejemplo: la bolsa de golf y la ropa de invierno llevan meses en el maletero. Sácalas.',
+    en: 'Every extra kilo takes energy when the car accelerates. Take out what you do not need. Example: the golf bag and winter clothes have been in the boot for months. Take them out.' },
+  b1_30: {
+    sv: 'En kall motor drar mer bränsle och katalysatorn renar sämre tills allt är varmt. Korta resor blir därför onödigt smutsiga. Exempel: till affären 800 meter bort är det bättre att gå eller cykla.',
+    es: 'Un motor frío gasta más y el catalizador limpia peor hasta que todo se calienta. Por eso los trayectos cortos contaminan de más. Ejemplo: para ir a la tienda a 800 metros, mejor andando o en bici.',
+    en: 'A cold engine uses more fuel and the catalytic converter cleans less until everything warms up. So short trips are needlessly dirty. Example: for the shop 800 metres away, walk or cycle instead.' },
+  b6_35: {
+    sv: 'Korta resor med kall motor, ryckig körning och tvär gas ger mest avgaser per kilometer. Exempel: att köra till grannen och tillbaka på kall motor är bland det smutsigaste du kan göra med en bil.',
+    es: 'Los trayectos cortos con el motor frío, la conducción a tirones y los acelerones dan más gases por kilómetro. Ejemplo: ir a casa del vecino y volver con el motor frío es de lo que más contamina.',
+    en: 'Short trips with a cold engine, jerky driving and hard acceleration produce the most exhaust per kilometre. Example: driving to the neighbour’s and back on a cold engine is among the dirtiest things you can do in a car.' },
+  b6_37: {
+    sv: 'Gör flera ärenden på samma resa, så blir det färre kallstarter och kortare sträcka totalt. Exempel: i stället för tre resor under veckan handlar du, hämtar paketet och tankar på samma tur.',
+    es: 'Junta varios recados en un mismo viaje: menos arranques en frío y menos kilómetros en total. Ejemplo: en vez de tres viajes en la semana, compras, recoges el paquete y repostas en la misma salida.',
+    en: 'Combine errands into one trip: fewer cold starts and a shorter total distance. Example: instead of three trips during the week, you shop, collect the parcel and fill up on the same run.' },
+  q79: {
+    sv: 'Med motorvärmare är motorn varm redan när du startar. Den slits mindre och släpper ut mindre, och kupén blir varm fortare. Exempel: en morgon med −10 °C kopplar du in motorvärmaren en stund innan du åker.',
+    es: 'Con el calefactor de motor, el motor ya está caliente al arrancar. Se desgasta menos y contamina menos, y el habitáculo se calienta antes. Ejemplo: una mañana a −10 °C enchufas el calefactor un rato antes de salir.',
+    en: 'With an engine heater the engine is already warm when you start. It wears less and emits less, and the cabin warms faster. Example: on a −10 °C morning you plug in the heater for a while before you leave.' },
+  b8_22: {
+    sv: 'Runt 0 °C räcker ungefär en timme med motorvärmaren (cirka 1,5 timme under −15 °C). Längre tid ger lite nytta men drar mer el. Exempel: ställ timern så att värmaren startar en timme innan du ska åka.',
+    es: 'Con unos 0 °C basta más o menos una hora de calefactor (unas 1,5 h por debajo de −15 °C). Más tiempo apenas ayuda y gasta más electricidad. Ejemplo: programa el temporizador para que empiece una hora antes de salir.',
+    en: 'Around 0 °C about one hour of engine heating is enough (about 1.5 hours below −15 °C). Longer gives little extra and uses more power. Example: set the timer to start the heater one hour before you leave.' },
+  b1_32: {
+    sv: 'Tomgång ger avgaser och buller utan nytta. Står du still en längre stund, stäng av motorn. Många kommuner har regler mot tomgång. Exempel: du väntar fem minuter utanför skolan på din syster. Stäng av motorn.',
+    es: 'El ralentí da gases y ruido sin ninguna utilidad. Si vas a estar parado un rato, apaga el motor. Muchos municipios tienen normas contra el ralentí. Ejemplo: esperas cinco minutos a tu hermana en el colegio. Apaga el motor.',
+    en: 'Idling gives exhaust and noise for nothing. If you will stand still for a while, switch off. Many municipalities have anti-idling rules. Example: you wait five minutes outside school for your sister. Switch the engine off.' },
+  b4_38: {
+    sv: 'Även elbilar drar mer vid hög fart och hårda accelerationer. Mjuk körning ger längre räckvidd. Exempel: på motorvägen med elbil håller du en jämn, lagom fart i stället för att ligga och gasa.',
+    es: 'También los eléctricos gastan más a alta velocidad y con acelerones. Conducir suave da más autonomía. Ejemplo: en autopista con un eléctrico mantienes una velocidad constante y moderada en vez de ir acelerando.',
+    en: 'Electric cars also use more at high speed and with hard acceleration. Smooth driving gives more range. Example: on the motorway in an EV you hold a steady, moderate speed instead of accelerating hard.' },
+  b8_17: {
+    sv: 'Kyla gör att batteriet ger mindre, och värmen i kupén tar också ström. Räckvidden blir kortare. Exempel: en kall januaridag räcker laddningen inte lika långt som i juli. Planera laddningen.',
+    es: 'El frío hace que la batería rinda menos, y la calefacción también gasta. La autonomía baja. Ejemplo: un día frío de enero la carga no te dura tanto como en julio. Planifica dónde cargar.',
+    en: 'Cold makes the battery deliver less, and heating the cabin uses power too. Range drops. Example: on a cold January day a charge does not go as far as in July. Plan your charging.' },
+  b8_16: {
+    sv: 'Förnybara bränslen görs av sådant som växer eller återskapas, t.ex. avfall och växter. Biogas och HVO är förnybara, vanlig bensin och diesel är fossila. Exempel: biogas kan göras av matavfall.',
+    es: 'Los combustibles renovables se hacen de cosas que crecen o se regeneran, como residuos y plantas. El biogás y el HVO son renovables; la gasolina y el gasóleo normales son fósiles. Ejemplo: el biogás se puede hacer con restos de comida.',
+    en: 'Renewable fuels are made from things that grow or renew, like waste and plants. Biogas and HVO are renewable; ordinary petrol and diesel are fossil. Example: biogas can be made from food waste.' },
+  b6_36: {
+    sv: 'Vägtrafikens största klimatpåverkan är koldioxid från bensin och diesel. Snålare körning, färre bilresor och förnybar energi minskar den. Exempel: varje liter bensin du inte bränner är mindre koldioxid i luften.',
+    es: 'El mayor impacto climático del tráfico es el CO₂ de la gasolina y el gasóleo. Conducir eficiente, hacer menos viajes y usar energía renovable lo reduce. Ejemplo: cada litro de gasolina que no quemas es menos CO₂ en el aire.',
+    en: 'Road traffic’s biggest climate impact is CO₂ from petrol and diesel. Eco-driving, fewer car trips and renewable energy reduce it. Example: every litre of petrol you do not burn is less CO₂ in the air.' },
+  b8_18: {
+    sv: 'Ju fler som delar på en bilresa, desto mindre utsläpp per person. Buss eller tåg är ofta ännu bättre. Exempel: fyra kompisar som ska till samma fest tar en bil i stället för fyra.',
+    es: 'Cuantos más compartan un coche, menos emisiones por persona. El bus o el tren suelen ser aún mejores. Ejemplo: cuatro amigos que van a la misma fiesta van en un coche en vez de en cuatro.',
+    en: 'The more people share a car trip, the lower the emissions per person. Bus or train is often better still. Example: four friends going to the same party take one car instead of four.' },
+  b1_31: {
+    sv: 'Dubbar river upp små bitar av asfalten som blir partiklar i luften, särskilt i städer. De bullrar också mer. Exempel: en vårdag med torra gator ser du dammet virvla när bilar med dubbdäck kör förbi.',
+    es: 'Los clavos arrancan trocitos de asfalto que acaban como partículas en el aire, sobre todo en ciudad. Además hacen más ruido. Ejemplo: un día seco de primavera ves el polvo levantarse al pasar coches con clavos.',
+    en: 'Studs tear tiny bits off the asphalt that become particles in the air, especially in cities. They are also noisier. Example: on a dry spring day you see dust swirl as cars with studded tyres pass.' },
+  b8_19: {
+    sv: 'Däckbullret ökar mycket med farten, och dubbdäck bullrar mer. Exempel: den som bor vid en 90-väg hör mycket mer än den som bor vid en 50-gata.',
+    es: 'El ruido de los neumáticos sube mucho con la velocidad, y los de clavos hacen más ruido. Ejemplo: quien vive junto a una vía de 90 oye mucho más que quien vive junto a una calle de 50.',
+    en: 'Tyre noise rises a lot with speed, and studded tyres are noisier. Example: someone living by a 90 road hears much more than someone by a 50 street.' },
+  b8_20: {
+    sv: 'Kommunen kan förbjuda dubbdäck på vissa gator med en lokal regel, ofta där luften är dålig. Det visas med skyltar. Exempel: på en innerstadsgata i en storstad ser du en skylt om dubbdäcksförbud. Kör en annan väg om du har dubbar.',
+    es: 'El municipio puede prohibir los neumáticos de clavos en algunas calles con una norma local, a menudo donde el aire está peor. Se indica con señales. Ejemplo: en una calle del centro de una gran ciudad ves una señal de prohibición. Si llevas clavos, ve por otra calle.',
+    en: 'The municipality can ban studded tyres on certain streets with a local rule, often where air quality is poor. It is shown by signs. Example: on a central street in a big city you see a studded-tyre ban sign. Take another route if you have studs.' },
+  b8_21: {
+    sv: 'Partiklar från avgaser, däck och vägslitage hamnar i luften vi andas och kan skada lungor och hjärta. Exempel: därför mäter städer luften och kan begränsa dubbdäck eller trafik på vissa gator.',
+    es: 'Las partículas de los gases, los neumáticos y el desgaste de la carretera acaban en el aire que respiramos y pueden dañar pulmones y corazón. Ejemplo: por eso las ciudades miden el aire y pueden limitar los clavos o el tráfico en algunas calles.',
+    en: 'Particles from exhaust, tyres and road wear end up in the air we breathe and can harm lungs and heart. Example: that is why cities measure air quality and may restrict studs or traffic on some streets.' },
+  b8_01: {
+    sv: 'En miljözon är ett område i en stad där bara fordon som är tillräckligt rena får köra, för att luften ska bli bättre. Exempel: en äldre dieselbil kan vara förbjuden i stadens miljözon, medan en elbil får köra.',
+    es: 'Una zona ambiental es un área de la ciudad donde solo pueden entrar vehículos suficientemente limpios, para mejorar el aire. Ejemplo: un diésel antiguo puede tener prohibida la zona, mientras que un eléctrico puede entrar.',
+    en: 'An environmental zone is an area of a city where only clean enough vehicles may drive, to improve the air. Example: an older diesel car may be banned from the zone while an electric car may enter.' },
+  b8_02: {
+    sv: 'Det är kommunen som beslutar om miljözoner i sin stad. Exempel: om din stad inför en miljözon i centrum står det på skyltar vid infarterna.',
+    es: 'Es el municipio quien decide las zonas ambientales de su ciudad. Ejemplo: si tu ciudad crea una zona ambiental en el centro, lo verás en señales a la entrada.',
+    en: 'The municipality decides on environmental zones in its city. Example: if your city brings in a zone in the centre, you will see signs at the entrances.' },
+  b8_03: {
+    sv: 'Klass 3 är strängast: bara el-, bränslecells- och vissa gasbilar får köra. Exempel: med en ny bensinbil får du inte köra in i en klass 3-zon, men en elbil får det.',
+    es: 'La clase 3 es la más estricta: solo coches eléctricos, de pila de combustible y algunos de gas. Ejemplo: con un coche de gasolina nuevo no puedes entrar en una zona de clase 3, pero con un eléctrico sí.',
+    en: 'Class 3 is the strictest: only electric, fuel-cell and some gas vehicles may drive there. Example: a new petrol car may not enter a class 3 zone, but an electric car may.' },
+  b8_04: {
+    sv: 'I klass 2 måste dieselbilar klara Euro 6 (bensinbilar Euro 5 eller 6). Euro-klassen visar hur ren bilen är. Exempel: en dieselbil med Euro 5 får inte köra in i en klass 2-zon.',
+    es: 'En clase 2 los diésel deben cumplir Euro 6 (los de gasolina, Euro 5 o 6). La clase Euro indica lo limpio que es el coche. Ejemplo: un diésel Euro 5 no puede entrar en una zona de clase 2.',
+    en: 'In class 2 diesel cars must meet Euro 6 (petrol cars Euro 5 or 6). The Euro class shows how clean the car is. Example: a Euro 5 diesel may not enter a class 2 zone.' },
+  b8_06: {
+    sv: 'EU:s däcketikett visar tre saker: hur snålt däcket rullar (energiklass), hur bra det greppar på vått, och hur mycket det bullrar. Exempel: när du köper däck jämför du etiketterna, inte bara priset.',
+    es: 'La etiqueta europea del neumático muestra tres cosas: cuánto ahorra al rodar (clase energética), cómo agarra en mojado y cuánto ruido hace. Ejemplo: al comprar neumáticos comparas las etiquetas, no solo el precio.',
+    en: 'The EU tyre label shows three things: how efficiently it rolls (energy class), how well it grips in the wet, and how noisy it is. Example: when buying tyres you compare the labels, not just the price.' },
+  b8_07: {
+    sv: 'Skalan går från A till E. A har lägst rullmotstånd och drar minst bränsle. Titta också på greppet på vått. Exempel: två däck kostar lika mycket, ett har energiklass A och ett E. A-däcket sparar bränsle.',
+    es: 'La escala va de la A a la E. La A tiene la menor resistencia a la rodadura y gasta menos. Mira también el agarre en mojado. Ejemplo: dos neumáticos cuestan lo mismo, uno es clase A y otro E. El A ahorra combustible.',
+    en: 'The scale runs from A to E. A has the lowest rolling resistance and uses the least fuel. Also look at wet grip. Example: two tyres cost the same, one is class A and one E. The A tyre saves fuel.' },
+  b1_35: {
+    sv: 'Tvättvatten innehåller olja och kemikalier. I en biltvätt renas vattnet, men på gatan rinner det rakt ut i naturen. Exempel: i stället för att tvätta bilen på uppfarten kör du till en tvätthall.',
+    es: 'El agua de lavado lleva aceite y químicos. En un túnel de lavado se depura; en la calle va directo a la naturaleza. Ejemplo: en vez de lavar el coche en la entrada de casa, vas a un lavadero.',
+    en: 'Wash water contains oil and chemicals. In a car wash it is treated, but on the street it runs straight into nature. Example: instead of washing the car on the driveway, you go to a car wash.' },
+  b8_15: {
+    sv: 'Olja förorenar mark och vatten. Låt en verkstad laga läckan, och spola aldrig ned oljan i brunnen. Exempel: du ser en svart fläck under bilen varje morgon. Boka en verkstad snart.',
+    es: 'El aceite contamina suelo y agua. Que un taller arregle la fuga, y nunca tires el aceite por la alcantarilla. Ejemplo: cada mañana ves una mancha negra bajo el coche. Pide cita en el taller pronto.',
+    en: 'Oil pollutes soil and water. Have a garage fix the leak, and never wash oil down the drain. Example: every morning you see a black patch under the car. Book a garage soon.' },
+  b4_37: {
+    sv: 'Däck, batterier och olja innehåller ämnen som skadar naturen. Lämna dem till rätt insamling, ofta på återvinningscentralen eller verkstaden. Exempel: du har bytt bilbatteri. Lämna det gamla på återvinningscentralen.',
+    es: 'Neumáticos, baterías y aceite contienen sustancias que dañan la naturaleza. Llévalos al punto de recogida correcto, a menudo el punto limpio o el taller. Ejemplo: has cambiado la batería del coche. Lleva la vieja al punto limpio.',
+    en: 'Tyres, batteries and oil contain substances that harm nature. Take them to the right collection point, often the recycling centre or the garage. Example: you have replaced the car battery. Take the old one to the recycling centre.' },
+  // ---------- Körkortet, övningskörning, provet (lv 1) ----------
+  q1: {
+    sv: 'Övningsköra får du från 16, men körkortet får du först när du fyllt 18. Exempel: du fyller 18 i mars. Du kan ha övat i två år och göra proven så att körkortet blir klart runt födelsedagen.',
+    es: 'Puedes practicar desde los 16, pero el carné no te lo dan hasta los 18. Ejemplo: cumples 18 en marzo. Puedes haber practicado dos años y hacer los exámenes para tenerlo cerca de tu cumpleaños.',
+    en: 'You may practise from 16, but you only get the licence once you are 18. Example: you turn 18 in March. You can have practised for two years and take the tests so the licence is ready around your birthday.' },
+  q2: {
+    sv: 'En privat handledare ska vara minst 24 år och ha haft körkort i minst fem av de senaste tio åren. Exempel: din mamma är 45 och har kört i 20 år, så hon kan bli handledare. Din bror på 22 kan inte.',
+    es: 'Un supervisor privado debe tener al menos 24 años y haber tenido carné al menos cinco de los últimos diez años. Ejemplo: tu madre tiene 45 y conduce desde hace 20 años: puede ser supervisora. Tu hermano de 22 no.',
+    en: 'A private supervisor must be at least 24 and have held a licence for at least five of the last ten years. Example: your mum is 45 and has driven for 20 years, so she can supervise. Your 22-year-old brother cannot.' },
+  b2_61: {
+    sv: 'En handledare får ha högst fem elever samtidigt, men en elev får ha hur många handledare som helst. Exempel: du kan övningsköra med både mamma och morbror, så länge båda är godkända som handledare för dig.',
+    es: 'Un supervisor puede tener como máximo cinco alumnos a la vez, pero un alumno puede tener todos los supervisores que quiera. Ejemplo: puedes practicar con tu madre y con tu tío, si los dos están aprobados como tus supervisores.',
+    en: 'A supervisor may have at most five learners at once, but a learner may have as many supervisors as they like. Example: you can practise with both your mum and your uncle, as long as both are approved as your supervisors.' },
+  b2_62: {
+    sv: 'Skylten ÖVNINGSKÖR ska synas tydligt bakifrån, så att de bakom vet att en ny förare kör. Den får inte skymma sikten. Exempel: sätt skylten där bilarna bakom ser den tydligt, men inte så att den skymmer din sikt bakåt.',
+    es: 'El cartel ÖVNINGSKÖR (prácticas) debe verse bien desde atrás, para que los de detrás sepan que conduce un aprendiz. No puede tapar la vista. Ejemplo: ponlo donde los de detrás lo vean bien, pero sin taparte la vista hacia atrás.',
+    en: 'The ÖVNINGSKÖR (learner) sign must be clearly visible from behind, so drivers behind know a learner is driving. It must not block the view. Example: put it where drivers behind clearly see it, but not where it blocks your view back.' },
+  b2_63: {
+    sv: 'Vanlig bil utan släp får du övningsköra från 16. Med lätt släp, lätt lastbil eller B96 måste du vara 17 och ett halvt. Exempel: du är 16 och vill öva med släpkärran till tippen. Vänta tills du är 17,5.',
+    es: 'Puedes practicar con un coche normal sin remolque desde los 16. Con remolque ligero, camioneta ligera o B96 hay que tener 17 años y medio. Ejemplo: tienes 16 y quieres practicar con el remolque para ir al punto limpio. Espera a los 17 y medio.',
+    en: 'You may practise in an ordinary car without a trailer from 16. With a light trailer, light van or B96 you must be 17 and a half. Example: you are 16 and want to practise with the trailer to the tip. Wait until you are 17.5.' },
+  b2_64: {
+    sv: 'Övar du bara på trafikskola räcker körkortstillståndet. Vill du också öva privat behövs en godkänd handledare. Exempel: du tar bara lektioner på trafikskolan. Då behöver du ingen handledare hemma.',
+    es: 'Si solo practicas en la autoescuela basta con el permiso de aprendizaje. Si también quieres practicar en privado, hace falta un supervisor aprobado. Ejemplo: solo das clases en la autoescuela. No necesitas supervisor en casa.',
+    en: 'If you only practise with a driving school, the learner permit is enough. To also practise privately you need an approved supervisor. Example: you only take lessons at the driving school. Then you need no supervisor at home.' },
+  b4_42: {
+    sv: 'Passagerare får åka med när du övningskör, om det kan ske säkert. Exempel: din lillasyster vill åka med när du övar med pappa. Det går bra, så länge hon inte stör.',
+    es: 'Pueden ir pasajeros mientras practicas, si es seguro. Ejemplo: tu hermana pequeña quiere venir cuando practicas con tu padre. Puede, mientras no te distraiga.',
+    en: 'Passengers may come along when you practise, if it can be done safely. Example: your little sister wants to ride along when you practise with dad. That is fine, as long as she does not distract you.' },
+  b2_59: {
+    sv: 'Körkortstillståndet gäller i fem år och kan inte förlängas. Hinner du inte bli klar måste du söka ett nytt. Exempel: du fick tillståndet när du var 16. Det gäller tills du är 21.',
+    es: 'El permiso de aprendizaje vale cinco años y no se puede prorrogar. Si no terminas a tiempo, tienes que pedir otro. Ejemplo: te lo dieron a los 16. Vale hasta los 21.',
+    en: 'The learner permit is valid for five years and cannot be extended. If you do not finish in time you must apply again. Example: you got it at 16. It is valid until you are 21.' },
+  b4_41: {
+    sv: 'Har tillståndet gått ut kan det inte förlängas, du får söka ett nytt. Exempel: du övade lite som 16-åring och slutade. Som 22-åring vill du börja igen. Då behöver du ett nytt körkortstillstånd.',
+    es: 'Si el permiso ha caducado no se puede prorrogar: tienes que pedir uno nuevo. Ejemplo: practicaste algo a los 16 y lo dejaste. A los 22 quieres retomarlo. Necesitas un permiso nuevo.',
+    en: 'If the permit has expired it cannot be extended; you apply for a new one. Example: you practised a bit at 16 and stopped. At 22 you want to start again. You need a new learner permit.' },
+  b2_60: {
+    sv: 'För B-körkortstillstånd lämnar du in en hälsodeklaration och ett synintyg som inte är äldre än två månader. Exempel: du gör synundersökningen hos en optiker och skickar in ansökan inom två månader.',
+    es: 'Para el permiso de aprendizaje B entregas una declaración de salud y un certificado de vista de menos de dos meses. Ejemplo: te haces la prueba de vista en una óptica y envías la solicitud antes de dos meses.',
+    en: 'For a category B learner permit you submit a health declaration and an eye-test certificate no older than two months. Example: you have your eyes tested at an optician and send in the application within two months.' },
+  q3: {
+    sv: 'Prövotiden är de två första åren med körkort. Då är reglerna strängare om du gör något allvarligt fel. Exempel: du tar körkort i maj 2027. Prövotiden gäller till maj 2029.',
+    es: 'El periodo de prueba son los dos primeros años con carné. En ese tiempo las consecuencias son más duras si cometes una falta grave. Ejemplo: sacas el carné en mayo de 2027. El periodo de prueba dura hasta mayo de 2029.',
+    en: 'The probation period is the first two years with a licence. During it the consequences are tougher if you do something seriously wrong. Example: you pass in May 2027. Probation lasts until May 2029.' },
+  q4: {
+    sv: 'Förlorar du körkortet under prövotiden måste du göra om både teoriprovet och körprovet. Exempel: ett år efter att du fått körkort kör du alldeles för fort och förlorar det. Då börjar du nästan om från början.',
+    es: 'Si te retiran el carné en el periodo de prueba tienes que repetir el examen teórico y el práctico. Ejemplo: un año después de sacarlo vas muy por encima del límite y te lo quitan. Casi empiezas de cero.',
+    en: 'If you lose your licence during probation you must retake both the theory and the driving test. Example: a year after passing you speed badly and lose it. You almost start from scratch.' },
+  b5_47: {
+    sv: 'Under prövotiden betyder ett indraget körkort att båda proven måste göras om. Exempel: du får körkortet och åker fast för grov fortkörning efter ett halvår. Du måste plugga och köra upp igen.',
+    es: 'En el periodo de prueba, perder el carné significa repetir los dos exámenes. Ejemplo: sacas el carné y a los seis meses te pillan con un exceso de velocidad grave. Tienes que volver a estudiar y examinarte.',
+    en: 'During probation, a revoked licence means retaking both tests. Example: you pass and six months later get caught badly speeding. You have to study and take the tests again.' },
+  q7: {
+    sv: '70 frågor, men 5 är testfrågor som inte räknas. Av 65 riktiga frågor måste du ha minst 52 rätt, och du har 50 minuter. Exempel: 52 av 65 är ungefär 80 %, alltså får du ha högst 13 fel.',
+    es: '70 preguntas, pero 5 son de prueba y no cuentan. De las 65 reales necesitas al menos 52 bien, y tienes 50 minutos. Ejemplo: 52 de 65 es aproximadamente el 80 %, así que puedes fallar como mucho 13.',
+    en: '70 questions, but 5 are trial questions that do not count. Of the 65 real ones you need at least 52 right, and you have 50 minutes. Example: 52 out of 65 is about 80 %, so you may get at most 13 wrong.' },
+  b5_48: {
+    sv: 'Du har 50 minuter på dig för 70 frågor, alltså lite mindre än en minut per fråga. Exempel: hoppa över en svår fråga och kom tillbaka till den på slutet, i stället för att fastna.',
+    es: 'Tienes 50 minutos para 70 preguntas, algo menos de un minuto por pregunta. Ejemplo: sáltate una pregunta difícil y vuelve a ella al final, en vez de atascarte.',
+    en: 'You have 50 minutes for 70 questions, a little under a minute each. Example: skip a hard question and come back to it at the end instead of getting stuck.' },
+  b6_01: {
+    sv: 'Provet täcker fem områden: fordonet, miljö, trafiksäkerhet, trafikregler och du själv som förare. Efteråt får du veta vilka områden du hade fel i. Exempel: får du veta att du var svag i "miljö", plugga mer just där.',
+    es: 'El examen cubre cinco áreas: el vehículo, medio ambiente, seguridad vial, normas de tráfico y tú como conductor. Después te dicen en qué áreas fallaste. Ejemplo: si te dicen que flojeaste en "medio ambiente", estudia más eso.',
+    en: 'The test covers five areas: the vehicle, the environment, road safety, traffic rules and you as a driver. Afterwards you learn which areas you got wrong. Example: if you were weak in "environment", study that more.' },
+  b6_02: {
+    sv: 'Du får bara göra ett kunskapsprov för B per dag. Exempel: du missar med två poäng på förmiddagen. Du kan inte göra om det samma eftermiddag, boka en ny dag och plugga under tiden.',
+    es: 'Solo puedes hacer un examen teórico B al día. Ejemplo: suspendes por dos puntos por la mañana. No puedes repetirlo esa tarde: reserva otro día y estudia mientras.',
+    en: 'You may only take one category B theory test per day. Example: you miss by two points in the morning. You cannot retake it that afternoon; book another day and study in between.' },
+  b6_03: {
+    sv: 'Provet finns på flera språk, du kan begära tolk, och det finns uppläsning på svenska i hörlurar. Exempel: läser du lättare på engelska kan du välja provet på engelska.',
+    es: 'El examen existe en varios idiomas, puedes pedir intérprete y hay lectura en voz alta en sueco con auriculares. Ejemplo: si lees mejor en inglés, puedes elegir el examen en inglés.',
+    en: 'The test is available in several languages, you can ask for an interpreter, and there is a Swedish read-aloud option on headphones. Example: if you read more easily in English, you can take it in English.' },
+  b6_04: {
+    sv: 'För att boka provet behöver du körkortstillstånd, och båda delarna av riskutbildningen ska vara klara innan du gör proven. Exempel: boka risk 1 och halkbanan i god tid, annars kan du inte göra provet när du vill.',
+    es: 'Para reservar el examen necesitas el permiso de aprendizaje, y las dos partes del curso de riesgos deben estar hechas antes de examinarte. Ejemplo: reserva la parte 1 y la pista de deslizamiento con tiempo, o no podrás examinarte cuando quieras.',
+    en: 'To book the test you need a learner permit, and both parts of the risk course must be done before you take the tests. Example: book risk part 1 and the skid pan in good time, or you cannot take the test when you want.' },
+  b1_07: {
+    sv: 'Riskettan handlar om det som gör förare farliga: alkohol, droger, trötthet och riskbeteenden. Exempel: du får höra hur lite alkohol som behövs för att reaktionen blir sämre, och prata om grupptryck.',
+    es: 'La parte 1 del curso de riesgos trata lo que vuelve peligroso a un conductor: alcohol, drogas, cansancio y conductas de riesgo. Ejemplo: aprendes lo poco alcohol que hace falta para reaccionar peor y habláis de la presión de grupo.',
+    en: 'Risk part 1 is about what makes drivers dangerous: alcohol, drugs, tiredness and risky behaviour. Example: you learn how little alcohol it takes to slow your reactions and talk about peer pressure.' },
+  b1_08: {
+    sv: 'Risktvåan (halkbanan) handlar om fart, säkerhet och att köra när det är halt. Du känner själv hur lång bromssträckan blir. Exempel: du bromsar på is i 50 och märker hur långt bilen glider.',
+    es: 'La parte 2 (pista de deslizamiento) trata velocidad, seguridad y conducir con firme resbaladizo. Notas tú mismo lo larga que es la frenada. Ejemplo: frenas sobre hielo a 50 y ves cuánto se desliza el coche.',
+    en: 'Risk part 2 (the skid pan) is about speed, safety and driving on slippery surfaces. You feel for yourself how long braking takes. Example: you brake on ice at 50 and notice how far the car slides.' },
+  b1_09: {
+    sv: 'Riskutbildningen gäller tills du får körkortet, men högst fem år. Båda delarna ska vara klara före proven. Exempel: gör du risk 1 som 17-åring och tar körkort som 18-åring gäller den.',
+    es: 'El curso de riesgos vale hasta que sacas el carné, pero como máximo cinco años. Las dos partes deben estar hechas antes de los exámenes. Ejemplo: si haces la parte 1 a los 17 y sacas el carné a los 18, vale.',
+    en: 'The risk course is valid until you get your licence, but at most five years. Both parts must be done before the tests. Example: if you do part 1 at 17 and pass at 18, it counts.' },
+  q8: {
+    sv: 'Med B får du alltid dra en lätt släpvagn på högst 750 kg totalvikt. Tyngre släp går bara om bil och släp tillsammans väger högst 3 500 kg. Exempel: en vanlig liten släpkärra är ofta 750 kg eller lättare.',
+    es: 'Con el B siempre puedes llevar un remolque ligero de como máximo 750 kg de MMA. Uno más pesado solo si coche + remolque suman como máximo 3 500 kg. Ejemplo: un remolque pequeño normal suele ser de 750 kg o menos.',
+    en: 'With B you may always tow a light trailer of at most 750 kg maximum mass. A heavier one only if car plus trailer total at most 3,500 kg. Example: an ordinary small trailer is often 750 kg or less.' },
+  b1_67: {
+    sv: 'B-körkort gäller bilar med totalvikt högst 3 500 kg. Det är vikten som står i registreringsbeviset, inte vad bilen väger tom. Exempel: en stor skåpbil med totalvikt 3 500 kg får du köra, men inte en med 4 000 kg.',
+    es: 'El carné B vale para vehículos de MMA de hasta 3 500 kg. Es el peso del permiso de circulación, no lo que pesa vacío. Ejemplo: puedes llevar una furgoneta grande de 3 500 kg de MMA, pero no una de 4 000 kg.',
+    en: 'A B licence covers vehicles with a maximum mass up to 3,500 kg. That is the figure in the registration certificate, not the empty weight. Example: you may drive a big van rated 3,500 kg, but not one rated 4,000 kg.' },
+  b9_20: {
+    sv: 'Lägg ihop bilens och släpets totalvikt. Är summan högst 3 500 kg räcker B. Här: 2 000 + 1 300 = 3 300. Exempel: med en annan bil på 2 400 kg blir det 3 700, och då räcker inte vanlig B.',
+    es: 'Suma la MMA del coche y la del remolque. Si da 3 500 kg o menos, basta con el B. Aquí: 2 000 + 1 300 = 3 300. Ejemplo: con otro coche de 2 400 kg serían 3 700, y el B normal ya no basta.',
+    en: 'Add the car’s and the trailer’s maximum mass. If the total is 3,500 kg or less, B is enough. Here: 2,000 + 1,300 = 3,300. Example: with a different car of 2,400 kg it would be 3,700, and plain B is no longer enough.' },
+  b1_68: {
+    sv: 'B96 är ett tillägg som låter bil och släp tillsammans väga upp till 4 250 kg. Exempel: för att dra en större husvagn med en stor bil kan du behöva B96.',
+    es: 'El B96 es una ampliación que permite que coche + remolque pesen juntos hasta 4 250 kg. Ejemplo: para llevar una caravana grande con un coche grande puede que necesites el B96.',
+    en: 'B96 is an extension that lets car plus trailer weigh up to 4,250 kg together. Example: to tow a larger caravan with a big car you may need B96.' },
+  b9_21: {
+    sv: 'Summan blir 2 500 + 1 500 = 4 000 kg. Det är över 3 500 men under 4 250, så B96 räcker (BE går också). Exempel: med vanlig B hade du inte fått dra det här släpet.',
+    es: 'La suma es 2 500 + 1 500 = 4 000 kg. Pasa de 3 500 pero no de 4 250, así que basta el B96 (el BE también sirve). Ejemplo: con el B normal no podrías llevar este remolque.',
+    en: 'The total is 2,500 + 1,500 = 4,000 kg. That is over 3,500 but under 4,250, so B96 is enough (BE also works). Example: with plain B you could not tow this trailer.' },
+  b1_69: {
+    sv: 'BE är nästa steg: bilen upp till 3 500 kg och släp med totalvikt upp till 3 500 kg. Exempel: för att dra en tung hästtransport behöver man ofta BE.',
+    es: 'El BE es el siguiente paso: coche de hasta 3 500 kg y remolque de hasta 3 500 kg de MMA. Ejemplo: para llevar un remolque de caballos pesado suele hacer falta el BE.',
+    en: 'BE is the next step: car up to 3,500 kg and a trailer with a maximum mass up to 3,500 kg. Example: towing a heavy horse trailer often needs BE.' },
+  b9_10: {
+    sv: 'För A-traktor behövs AM-körkort, traktorkort eller annat körkort som omfattar AM. AM går från 15 år, traktorkort från 16. Exempel: en 15-åring med AM-körkort får köra A-traktor.',
+    es: 'Para un tractor A hace falta el carné AM, el de tractor u otro que incluya AM. El AM se saca desde los 15; el de tractor, desde los 16. Ejemplo: alguien de 15 con carné AM puede llevar un tractor A.',
+    en: 'An A-tractor needs an AM licence, a tractor licence or another licence that includes AM. AM is from 15, the tractor licence from 16. Example: a 15-year-old with an AM licence may drive an A-tractor.' },
+  b9_18: {
+    sv: 'Spärrtid är tiden du inte får ett nytt körkort efter att det dragits in. Den kan vara från en månad upp till tre år. Exempel: ju allvarligare brottet är, desto längre blir spärrtiden.',
+    es: 'El periodo de suspensión es el tiempo que no puedes tener carné tras la retirada. Puede ir de un mes a tres años. Ejemplo: cuanto más grave la infracción, más largo el periodo.',
+    en: 'The disqualification period is how long you cannot get a new licence after it is revoked. It ranges from one month to three years. Example: the more serious the offence, the longer the period.' },
+  b10_12: {
+    sv: 'Själva plastkortet gäller i tio år och måste förnyas, även om du har rätt att köra. Blanketten kommer automatiskt några månader innan. Exempel: tar du körkort 2027 behöver kortet förnyas 2037.',
+    es: 'La tarjeta en sí vale diez años y hay que renovarla, aunque sigas teniendo derecho a conducir. El formulario llega solo unos meses antes. Ejemplo: si sacas el carné en 2027, tendrás que renovar la tarjeta en 2037.',
+    en: 'The plastic card itself is valid for ten years and must be renewed, even though your right to drive continues. The form arrives automatically a few months before. Example: pass in 2027 and the card needs renewing in 2037.' },
+  b10_13: {
+    sv: 'Ett körkort från ett EES-land, t.ex. Spanien, gäller i Sverige så länge det gäller i hemlandet och inte bytts ut. Exempel: din kusin från Spanien flyttar hit med spanskt körkort. Hen får köra på det.',
+    es: 'Un carné de un país del EEE, por ejemplo España, vale en Suecia mientras sea válido en su país y no se haya canjeado. Ejemplo: tu primo de España se muda aquí con su carné español. Puede conducir con él.',
+    en: 'A licence from an EEA country, for example Spain, is valid in Sweden as long as it is valid at home and has not been exchanged. Example: your cousin from Spain moves here with a Spanish licence. They may drive on it.' },
+  b10_14: {
+    sv: 'Ett körkort från ett land utanför EES slutar som huvudregel gälla när du varit folkbokförd i Sverige mer än ett år. Det finns undantag. Exempel: en vän flyttar hit från ett land utanför EU. Efter ett år behöver hen oftast ett svenskt körkort.',
+    es: 'Un carné de fuera del EEE, por regla general, deja de valer cuando llevas más de un año empadronado en Suecia. Hay excepciones. Ejemplo: un amigo se muda aquí desde un país de fuera de la UE. Tras un año normalmente necesita un carné sueco.',
+    en: 'A licence from outside the EEA generally stops being valid once you have been registered as living in Sweden for over a year. There are exceptions. Example: a friend moves here from outside the EU. After a year they usually need a Swedish licence.' },
+  q5: {
+    sv: 'Föraren ansvarar för att passagerare under 15 år har bälte eller bilbarnstol. Från 15 år ansvarar de själva. Exempel: du skjutsar din lillebror på 10. Det är du som ska se till att han har bältet på.',
+    es: 'El conductor responde de que los pasajeros menores de 15 lleven cinturón o silla. Desde los 15, cada uno responde. Ejemplo: llevas a tu hermano de 10. Eres tú quien debe asegurarse de que lleve el cinturón.',
+    en: 'The driver is responsible for passengers under 15 wearing a belt or child seat. From 15 they are responsible themselves. Example: you drive your 10-year-old brother. You must make sure he has his belt on.' },
+  q6: {
+    sv: 'Du får inte hålla mobilen i handen när du kör. Exempel: mobilen ringer. Låt den ringa, eller svara med handsfree om det inte stör körningen. Ta aldrig upp den i handen.',
+    es: 'No puedes llevar el móvil en la mano mientras conduces. Ejemplo: suena el móvil. Déjalo sonar, o contesta con manos libres si no afecta a tu conducción. Nunca lo cojas con la mano.',
+    en: 'You may not hold your phone while driving. Example: your phone rings. Let it ring, or answer hands-free if it does not affect your driving. Never pick it up.' },
+  b2_65: {
+    sv: 'Polisen och andra behöriga kontrollanter får stoppa dig för kontroll. Då ska du stanna. Exempel: en person i väst med polismärke vinkar in dig till en vägkontroll. Blinka och kör in där hen visar.',
+    es: 'La policía y otros controladores autorizados pueden pararte para un control. Debes parar. Ejemplo: una persona con chaleco e insignia de policía te indica que te detengas en un control. Pon el intermitente y para donde te diga.',
+    en: 'The police and other authorised inspectors may stop you for a check. You must stop. Example: a person in a vest with a police badge waves you in to a roadside check. Signal and pull in where they show.' },
+  b14_13: {
+    sv: 'Bilinspektörer och andra som en myndighet utsett att övervaka trafiken ska du lyda som en polis. Det ska synas tydligt på kläderna. Exempel: en bilinspektör i uniform visar att du ska stanna. Stanna.',
+    es: 'Los inspectores de vehículos y otras personas designadas por una autoridad para vigilar el tráfico deben ser obedecidos como un policía. Debe notarse claramente por su ropa. Ejemplo: un inspector uniformado te indica que pares. Para.',
+    en: 'Vehicle inspectors and others appointed by an authority to monitor traffic must be obeyed like the police. It must be clear from their clothing. Example: a uniformed vehicle inspector signals you to stop. Stop.' },
+  b14_12: {
+    sv: 'Om en skylt, markering eller signal säger något annat än den vanliga regeln, är det skylten som gäller. Exempel: högerregeln säger att du har företräde, men det står en väjningsskylt. Då väjer du.',
+    es: 'Si una señal, marca vial o semáforo dice algo distinto de la norma general, manda la señal. Ejemplo: por la prioridad a la derecha tendrías preferencia, pero hay una señal de ceda el paso. Cedes.',
+    en: 'If a sign, road marking or signal says something different from the general rule, the sign wins. Example: the right-hand rule would give you priority, but there is a give-way sign. You give way.' },
+  b13_14: {
+    sv: 'Har fordonet inga fungerande blinkers visar du med armen, utsträckt åt det håll du ska svänga. Exempel: på mopeden är blinkersen trasig och du ska svänga vänster. Sträck ut vänster arm i god tid.',
+    es: 'Si el vehículo no tiene intermitentes que funcionen, indicas con el brazo extendido hacia donde vas a girar. Ejemplo: al ciclomotor se le ha roto el intermitente y vas a girar a la izquierda. Saca el brazo izquierdo con tiempo.',
+    en: 'If the vehicle has no working indicators, signal with your arm stretched out towards your turn. Example: your moped indicator is broken and you are turning left. Stretch out your left arm in good time.' },
+  b13_15: {
+    sv: 'Blinka i god tid före manövern och sluta så snart den är klar. En blinkers som fortsätter lura andra. Exempel: efter en högersväng fortsätter blinkersen. Den bakom tror att du ska svänga igen. Stäng av den.',
+    es: 'Pon el intermitente con tiempo antes de la maniobra y quítalo en cuanto termines. Un intermitente que sigue puesto engaña a los demás. Ejemplo: tras girar a la derecha sigue puesto. El de detrás cree que vas a girar otra vez. Quítalo.',
+    en: 'Signal in good time before the manoeuvre and stop as soon as it is done. An indicator left on misleads others. Example: after a right turn the indicator stays on. The driver behind thinks you are turning again. Switch it off.' },
+  b16_13: {
+    sv: 'Ingen får kliva i eller ur medan bilen rör sig, även om det går sakta. Exempel: i en långsam kö vill kompisen hoppa ur vid skolan. Stanna helt först, eller kör fram till en plats där du får stanna.',
+    es: 'Nadie puede subir ni bajar mientras el coche se mueve, aunque vaya despacio. Ejemplo: en una cola lenta tu amigo quiere bajarse junto al instituto. Para del todo antes, o sigue hasta un sitio donde puedas parar.',
+    en: 'Nobody may get in or out while the car is moving, even slowly. Example: in a slow queue your friend wants to hop out by school. Stop completely first, or drive on to a place where you may stop.' },
+  // ---------- Varningsmärken, väjning och stopp, markeringar (lv 2) ----------
+  q9: {
+    sv: 'Den upp-och-nedvända triangeln betyder: de på vägen du kör in på kör först. Sakta in i tid och stanna om det behövs. Exempel: du kommer från en sidogata till en större gata med märket. Släpp förbi bilarna där innan du kör ut.',
+    es: 'El triángulo invertido significa: los de la vía a la que entras pasan primero. Reduce con tiempo y para si hace falta. Ejemplo: sales de una calle lateral a una más grande con esta señal. Deja pasar a los coches de esa calle antes de salir.',
+    en: 'The upside-down triangle means: traffic on the road you are entering goes first. Slow down in time and stop if needed. Example: you come out of a side street onto a bigger street with this sign. Let its cars pass before you pull out.' },
+  q10: {
+    sv: 'Vid STOPP ska hjulen stå helt stilla, även om vägen ser tom ut. Sedan väjer du som vid väjningsplikt. Exempel: klockan två på natten, ingen bil syns. Du stannar ändå helt vid linjen innan du kör.',
+    es: 'En un STOP las ruedas tienen que pararse del todo, aunque la vía parezca vacía. Después cedes el paso como en un ceda el paso. Ejemplo: a las dos de la madrugada no se ve ningún coche. Igualmente paras del todo en la línea antes de seguir.',
+    en: 'At STOP the wheels must come to a complete stop, even if the road looks empty. Then you give way as usual. Example: at 2 am there is no car in sight. You still stop completely at the line before going.' },
+  b5_01: {
+    sv: 'Tavlan "Stopp 200 m" under väjningsmärket förvarnar: om 200 meter kommer ett stoppmärke. Exempel: efter en kurva kommer korsningen med STOPP. Tack vare förvarningen saktar du in i tid.',
+    es: 'La placa "Stopp 200 m" bajo el ceda el paso avisa: dentro de 200 metros hay un STOP. Ejemplo: tras una curva llega el cruce con STOP. Gracias al aviso frenas a tiempo.',
+    en: 'The plate "Stopp 200 m" under the give-way sign warns you: a STOP sign is 200 metres ahead. Example: after a bend comes the junction with STOP. Thanks to the warning you slow down in time.' },
+  b2_23: {
+    sv: 'Hajtänderna (en rad trianglar tvärs över körfältet) är väjningslinjen. De visar var du ska vänta om du har väjningsplikt. Exempel: du ser hajtänder före en rondell. Vänta vid dem tills det finns en lucka.',
+    es: 'Los "dientes de tiburón" (fila de triángulos pintados) son la línea de ceda el paso. Indican dónde esperar si tienes que ceder. Ejemplo: ves los dientes antes de una rotonda. Espera ahí hasta que haya hueco.',
+    en: 'The shark teeth (a row of painted triangles across the lane) are the give-way line. They show where to wait if you must give way. Example: you see shark teeth before a roundabout. Wait there until there is a gap.' },
+  b12_02: {
+    sv: 'En stor målad triangel med spetsen mot dig är en förvarning: längre fram har du väjningsplikt eller stopplikt. Exempel: du ser triangeln i asfalten. Börja släppa gasen, snart kommer korsningen där du ska väja.',
+    es: 'Un triángulo grande pintado con la punta hacia ti es un aviso: más adelante tendrás ceda el paso o STOP. Ejemplo: ves el triángulo en el asfalto. Empieza a levantar el pie; pronto llega el cruce donde cedes.',
+    en: 'A big painted triangle pointing at you is an early warning: you will have to give way or stop further on. Example: you see the triangle on the road. Start easing off; the junction where you give way is coming.' },
+  b2_24: {
+    sv: 'Stopplinjen visar exakt var du ska stanna vid stoppmärke eller rött ljus. Finns ingen linje stannar du före korsningen där du ser bra. Exempel: vid ett rödljus stannar du med fronten precis före den breda vita linjen.',
+    es: 'La línea de detención indica exactamente dónde parar en un STOP o con semáforo en rojo. Si no hay línea, paras antes del cruce donde veas bien. Ejemplo: en un semáforo en rojo paras con el morro justo antes de la línea blanca ancha.',
+    en: 'The stop line shows exactly where to stop at a STOP sign or red light. With no line, stop before the junction where you can see well. Example: at a red light you stop with your nose just before the wide white line.' },
+  b12_01: {
+    sv: 'Den breda heldragna linjen tvärs över körfältet är stopplinjen: där stannar du vid stoppmärke eller rött ljus. Exempel: ljuset blir rött. Stanna före linjen, inte på den eller ute i övergångsstället.',
+    es: 'La línea continua ancha que cruza el carril es la línea de detención: ahí paras en un STOP o con rojo. Ejemplo: el semáforo se pone rojo. Para antes de la línea, no encima ni en el paso de peatones.',
+    en: 'The wide solid line across the lane is the stop line: that is where you stop at a STOP sign or red light. Example: the light turns red. Stop before the line, not on it or in the crossing.' },
+  b14_06: {
+    sv: 'STOPP SIGNAL före ett trafikljus betyder: när det är rött stannar du vid stopplinjen. Exempel: vid en smal bro med trafikljus ser du skylten. Är det rött, stanna vid linjen och vänta på grönt.',
+    es: 'STOPP SIGNAL antes de un semáforo significa: si está en rojo, paras en la línea de detención. Ejemplo: en un puente estrecho con semáforo ves la señal. Si está en rojo, para en la línea y espera el verde.',
+    en: 'STOPP SIGNAL before a traffic light means: when it is red, stop at the stop line. Example: at a narrow bridge with lights you see the sign. If it is red, stop at the line and wait for green.' },
+  q14: {
+    sv: 'Svenska varningsmärken är gula trianglar med röd kant. Gult = "se upp, något kommer". Exempel: ser du en gul triangel, sakta in lite och leta efter det som bilden visar.',
+    es: 'Las señales de advertencia suecas son triángulos amarillos con borde rojo. Amarillo = "atención, se acerca algo". Ejemplo: si ves un triángulo amarillo, reduce un poco y busca lo que muestra el dibujo.',
+    en: 'Swedish warning signs are yellow triangles with a red border. Yellow = "watch out, something is coming". Example: when you see a yellow triangle, slow a little and look for what the picture shows.' },
+  b3_08: {
+    sv: 'Den tjocka linjen på märket är din väg. Sidovägarna (tunna) ska väja för dig. Men var ändå beredd om någon inte gör det. Exempel: du kör på en landsväg och ser märket. En bil från en sidoväg ska stanna, men håll koll.',
+    es: 'La línea gruesa de la señal es tu vía. Las laterales (finas) deben cederte el paso. Pero prepárate por si alguien no lo hace. Ejemplo: vas por una carretera y ves la señal. Un coche de una lateral debe parar, pero vigílalo.',
+    en: 'The thick line on the sign is your road. The side roads (thin) must give way to you. But be ready in case someone does not. Example: on a country road you see the sign. A car from a side road should stop, but keep an eye on it.' },
+  q13: {
+    sv: 'Vilt rör sig mest i gryning och skymning. Då är det också svårast att se. Exempel: en höstkväll när det mörknar ser du älgmärket. Sakta in och spana längs vägkanterna.',
+    es: 'Los animales se mueven más al amanecer y al anochecer, que es cuando peor se ve. Ejemplo: una tarde de otoño al anochecer ves la señal de alces. Reduce y mira bien los bordes.',
+    en: 'Wildlife moves most at dawn and dusk, which is also when it is hardest to see. Example: on an autumn evening at dusk you see the moose sign. Slow down and scan the roadsides.' },
+  ph_03: {
+    sv: 'Älgmärket varnar för djur, och tavlan säger att viltstängslet tar slut om 200 meter. Där kan djuren komma ut på vägen. Exempel: efter skylten saktar du in och spanar extra noga, särskilt i skymningen.',
+    es: 'La señal de alce avisa de animales, y la placa dice que la valla se acaba en 200 metros. Ahí pueden salir a la carretera. Ejemplo: tras la señal reduces y miras con más atención, sobre todo al anochecer.',
+    en: 'The moose sign warns of animals, and the plate says the wildlife fence ends in 200 metres. That is where they can come onto the road. Example: after the sign you slow down and look extra carefully, especially at dusk.' },
+  ph_35: {
+    sv: 'När viltstängslet tar slut kan djur gå ut på vägen. I skymning: lägre fart och spana långt fram och åt sidorna, så att du kan stanna för det du ser. Exempel: du ser ögon som lyser vid kanten. Bromsa i tid.',
+    es: 'Donde acaba la valla los animales pueden salir. Al anochecer: menos velocidad y mira lejos y a los lados, para poder parar ante lo que veas. Ejemplo: ves unos ojos brillando en el borde. Frena a tiempo.',
+    en: 'Where the wildlife fence ends animals can step out. At dusk: lower speed and scan far ahead and to the sides, so you can stop for what you see. Example: you see eyes glowing at the roadside. Brake in time.' },
+  q15: {
+    sv: 'Märket varnar för ett övergångsställe längre fram, kanske bakom en kurva. Var beredd att stanna för gående. Exempel: du ser märket på en landsväg vid en by. Sakta in, någon kan vara på väg att gå över.',
+    es: 'La señal avisa de un paso de peatones más adelante, quizá tras una curva. Prepárate para parar. Ejemplo: ves la señal en una carretera junto a un pueblo. Reduce: alguien puede ir a cruzar.',
+    en: 'The sign warns of a zebra crossing ahead, perhaps round a bend. Be ready to stop for pedestrians. Example: you see the sign on a country road near a village. Slow down; someone may be about to cross.' },
+  q16: {
+    sv: 'Vid vägarbete gäller ofta lägre fart och tillfälliga skyltar. Följ dem och tänk på dem som jobbar. Exempel: efter märket står orange skyltar som flyttar dig till ett annat körfält. Följ dem lugnt.',
+    es: 'En obras suele haber menos velocidad y señales provisionales. Síguelas y piensa en quienes trabajan. Ejemplo: tras la señal hay señales naranjas que te desvían a otro carril. Síguelas con calma.',
+    en: 'At roadworks there is often a lower limit and temporary signs. Follow them and think of the workers. Example: after the sign, orange signs move you into another lane. Follow them calmly.' },
+  b3_01: {
+    sv: 'Kryssmärket står precis före spåret. Ett tåg kan varken väja eller stanna snabbt, så tåget går alltid först. Exempel: du ser kryssmärket på en liten väg. Titta och lyssna åt båda håll innan du kör över.',
+    es: 'La cruz de San Andrés está justo antes de las vías. Un tren no puede esquivar ni frenar rápido, así que siempre pasa primero. Ejemplo: ves la cruz en un camino pequeño. Mira y escucha a ambos lados antes de cruzar.',
+    en: 'The cross sign stands right before the track. A train can neither swerve nor stop quickly, so it always goes first. Example: you see the cross sign on a small road. Look and listen both ways before crossing.' },
+  b3_02: {
+    sv: 'Utan bommar finns inget som stoppar dig, du måste själv titta och lyssna efter tåg. Sakta in. Exempel: på landet ser du märket med ett lok. Sänk farten så att du kan stanna om ett tåg kommer.',
+    es: 'Sin barreras nada te detiene: tienes que mirar y escuchar tú si viene un tren. Reduce. Ejemplo: en el campo ves la señal con una locomotora. Baja la velocidad para poder parar si viene un tren.',
+    en: 'With no barriers nothing stops you; you must look and listen for trains yourself. Slow down. Example: in the countryside you see the sign with a locomotive. Slow down so you can stop if a train comes.' },
+  b17_01: {
+    sv: 'Tavlorna med röda streck räknar ned avståndet till spåret i tredjedelar: tre streck, två, ett. Ett streck = sista tredjedelen kvar. Exempel: du ser tavlan med ett streck. Spåret är nära, var redo att stanna.',
+    es: 'Los paneles con rayas rojas cuentan hacia atrás la distancia al paso a nivel en tercios: tres, dos, una. Una raya = último tercio. Ejemplo: ves el panel con una raya. Las vías están cerca: prepárate para parar.',
+    en: 'The boards with red stripes count down the distance to the crossing in thirds: three stripes, two, one. One stripe = last third. Example: you see the board with one stripe. The track is close; be ready to stop.' },
+  b17_02: {
+    sv: 'Tavlan med tre streck under varningsmärket för järnväg betyder att en plankorsning kommer längre fram. Sedan följer två streck och ett streck. Exempel: utanför tätort ser du tre streck. Börja sänka farten.',
+    es: 'El panel de tres rayas bajo la señal de tren indica que hay un paso a nivel más adelante. Después vendrán dos rayas y una. Ejemplo: fuera de poblado ves tres rayas. Empieza a reducir.',
+    en: 'The board with three stripes under the railway warning sign means a level crossing is coming. Then come two stripes and one. Example: outside a town you see three stripes. Start slowing down.' },
+  b19_01: {
+    sv: 'Även med bommarna uppe får du inte köra in om du kan bli stående på spåret. Exempel: kön efter korsningen står still. Stanna före spåret tills det finns plats på andra sidan.',
+    es: 'Aunque las barreras estén subidas, no puedes entrar si te puedes quedar parado en las vías. Ejemplo: la cola tras el paso a nivel está parada. Para antes de las vías hasta que haya sitio al otro lado.',
+    en: 'Even with the barriers up you must not drive in if you could end up stuck on the track. Example: the queue after the crossing is not moving. Stop before the track until there is room on the other side.' },
+  b3_03: {
+    sv: 'Märket varnar för ett farthinder, t.ex. ett gupp. Sakta in i tid, så slipper du en smäll. Exempel: vid en skola ser du märket. Sänk farten till kanske 30 innan guppet.',
+    es: 'La señal avisa de un reductor de velocidad, por ejemplo un resalto. Frena con tiempo y no te llevarás un golpe. Ejemplo: junto a un colegio ves la señal. Baja a unos 30 antes del resalto.',
+    en: 'The sign warns of a speed hump. Slow down in time and avoid a jolt. Example: near a school you see the sign. Slow to around 30 before the hump.' },
+  b12_05: {
+    sv: 'Ett målat rutmönster tvärs över vägen visar ett farthinder, t.ex. ett gupp. Sakta in. Exempel: på en villagata ser du rutorna i asfalten. Bromsa före, inte på guppet.',
+    es: 'Un dibujo de cuadros pintado de lado a lado indica un reductor, por ejemplo un resalto. Frena. Ejemplo: en una calle de casas ves los cuadros en el asfalto. Frena antes, no encima.',
+    en: 'A painted chequered pattern across the road shows a speed hump. Slow down. Example: on a residential street you see the pattern on the tarmac. Brake before the hump, not on it.' },
+  b3_04: {
+    sv: 'Märket står där cyklister och mopedister ofta korsar eller kör. Var beredd att sakta in. Exempel: vid en cykelväg som korsar landsvägen ser du märket. Spana efter cyklister från sidorna.',
+    es: 'La señal está donde ciclistas y ciclomotores suelen cruzar o circular. Prepárate para frenar. Ejemplo: donde un carril bici cruza la carretera ves la señal. Busca ciclistas que vengan por los lados.',
+    en: 'The sign stands where cyclists and mopeds often cross or ride. Be ready to slow down. Example: where a cycle path crosses the country road you see the sign. Look for cyclists coming from the sides.' },
+  b3_05: {
+    sv: 'Varning för kö: trafiken kan stå still längre fram. Många krockar bakifrån sker i kö. Exempel: i 110 ser du märket. Släpp gasen direkt och var beredd på stillastående bilar efter krönet.',
+    es: 'Aviso de retenciones: más adelante el tráfico puede estar parado. Muchos alcances ocurren en colas. Ejemplo: a 110 ves la señal. Levanta el pie ya y prepárate para coches parados tras la cima.',
+    en: 'Queue warning: traffic may be stopped ahead. Many rear-end crashes happen in queues. Example: at 110 you see the sign. Ease off at once and expect stationary cars over the crest.' },
+  b3_06: {
+    sv: 'Märket förvarnar om ett trafikljus som annars kan komma som en överraskning, t.ex. efter en kurva. Exempel: på en landsväg ser du märket före en kurva. Sakta in, ljuset kan vara rött när du ser det.',
+    es: 'La señal avisa de un semáforo que si no te pillaría por sorpresa, por ejemplo tras una curva. Ejemplo: en una carretera ves la señal antes de una curva. Reduce: el semáforo puede estar en rojo cuando lo veas.',
+    en: 'The sign warns of a traffic light that might otherwise surprise you, for example after a bend. Example: on a country road you see the sign before a bend. Slow down; the light may be red when you see it.' },
+  b7_01: {
+    sv: 'Märket betyder att den enkelriktade vägen snart blir dubbelriktad. Räkna med mötande. Exempel: efter en lång enkelriktad sträcka ser du märket. Lägg dig till höger, nu kommer bilar emot dig.',
+    es: 'La señal indica que la vía de sentido único pronto pasa a ser de doble sentido. Cuenta con tráfico de frente. Ejemplo: tras un tramo largo de sentido único ves la señal. Ponte a la derecha: ahora vendrán coches de frente.',
+    en: 'The sign means the one-way road will soon carry traffic both ways. Expect oncoming cars. Example: after a long one-way stretch you see the sign. Keep right; cars will now come towards you.' },
+  b7_02: {
+    sv: 'Vägen blir smalare längre fram. Sakta in och var beredd att släppa fram mötande. Exempel: före en smal bro ser du märket och en lastbil kommer emot. Vänta tills den har passerat.',
+    es: 'La vía se estrecha más adelante. Reduce y prepárate para dejar pasar a los de frente. Ejemplo: antes de un puente estrecho ves la señal y viene un camión. Espera a que pase.',
+    en: 'The road gets narrower ahead. Slow down and be ready to let oncoming traffic through. Example: before a narrow bridge you see the sign and a lorry is coming. Wait until it has passed.' },
+  b7_03: {
+    sv: 'Stark sidvind kan flytta bilen i sidled, och höga, lätta fordon och släp påverkas mest. Sakta in och håll stadigt i ratten. Exempel: med husvagn på en bro ser du märket. Släpp gasen och håll i ordentligt.',
+    es: 'El viento lateral fuerte puede desplazar el coche, y los vehículos altos y ligeros y los remolques lo notan más. Reduce y sujeta bien el volante. Ejemplo: con caravana en un puente ves la señal. Levanta el pie y agarra firme.',
+    en: 'Strong side wind can push the car sideways, and tall, light vehicles and trailers are affected most. Slow down and hold the wheel firmly. Example: towing a caravan on a bridge you see the sign. Ease off and grip firmly.' },
+  b7_04: {
+    sv: 'Siffran är backens lutning i procent: 10 % = 10 meter upp eller ned på 100 meter. Exempel: märket visar 12 % nedför. Välj lägre växel och låt motorn bromsa.',
+    es: 'El número es la pendiente en porcentaje: 10 % = 10 metros de subida o bajada cada 100 metros. Ejemplo: la señal marca 12 % de bajada. Pon una marcha corta y deja que frene el motor.',
+    en: 'The number is the slope in percent: 10 % = 10 metres up or down per 100 metres. Example: the sign shows 12 % downhill. Pick a lower gear and let the engine brake.' },
+  b7_05: {
+    sv: 'Märket visar en plats där skidåkare ofta korsar eller är på vägen. Exempel: i fjällen ser du märket nära ett skidspår. Sakta in, någon kan glida ut på vägen.',
+    es: 'La señal indica un lugar donde suelen cruzar o estar esquiadores. Ejemplo: en la montaña ves la señal junto a una pista de esquí. Reduce: alguien puede salir deslizándose a la carretera.',
+    en: 'The sign marks a place where skiers often cross or are on the road. Example: in the mountains you see the sign near a ski track. Slow down; someone may glide onto the road.' },
+  b7_06: {
+    sv: 'Stenras: stenar kan ha fallit ned på vägen, särskilt efter regn och tö. Exempel: vid en bergvägg ser du märket. Sakta in och var beredd på en sten bakom kurvan.',
+    es: 'Desprendimientos: puede haber piedras en la calzada, sobre todo tras lluvia o deshielo. Ejemplo: junto a una pared de roca ves la señal. Reduce y cuenta con una piedra tras la curva.',
+    en: 'Falling rocks: stones may have fallen onto the road, especially after rain and thaw. Example: beside a rock face you see the sign. Slow down and expect a stone round the bend.' },
+  b7_07: {
+    sv: 'Ojämn väg kan få bilen att studsa och tappa grepp. Sakta in. Exempel: på våren efter tjällossning ser du märket. Kör lugnt så att hjulen hela tiden har kontakt med vägen.',
+    es: 'Una vía irregular puede hacer que el coche bote y pierda agarre. Reduce. Ejemplo: en primavera, tras el deshielo, ves la señal. Ve tranquilo para que las ruedas no pierdan el contacto.',
+    en: 'An uneven road can make the car bounce and lose grip. Slow down. Example: in spring after the thaw you see the sign. Drive calmly so the wheels stay on the road.' },
+  b7_08: {
+    sv: 'Märket visar flera farliga kurvor, och åt vilket håll den första går. Exempel: märket visar att första kurvan går åt höger. Sakta in före den och räkna med fler efter.',
+    es: 'La señal indica varias curvas peligrosas y hacia dónde va la primera. Ejemplo: la señal muestra que la primera curva es a la derecha. Reduce antes y cuenta con más después.',
+    en: 'The sign shows several dangerous bends and which way the first one goes. Example: it shows the first bend goes right. Slow down before it and expect more after.' },
+  b11_27: {
+    sv: 'Märket varnar för en bro som kan öppnas för båtar. Följ signaler och bommar vid bron. Exempel: vid kanalen blinkar rött vid bron. Stanna, bron ska öppnas.',
+    es: 'La señal avisa de un puente que se abre para barcos. Sigue las luces y barreras del puente. Ejemplo: en el canal parpadea un rojo en el puente. Para: van a abrirlo.',
+    en: 'The sign warns of a bridge that opens for boats. Follow the signals and barriers at the bridge. Example: at the canal a red light flashes at the bridge. Stop; it is about to open.' },
+  b11_28: {
+    sv: 'Märket varnar för att vägen slutar rakt ut i vattnet, t.ex. vid en kaj eller färja. Extra viktigt i mörker och dimma. Exempel: en mörk kväll vid hamnen ser du märket. Sakta in ordentligt.',
+    es: 'La señal avisa de que la vía termina directamente en el agua, por ejemplo en un muelle o un ferry. Muy importante de noche o con niebla. Ejemplo: una noche oscura en el puerto ves la señal. Frena bien.',
+    en: 'The sign warns that the road ends straight into water, for example at a quay or ferry. Especially important in darkness and fog. Example: on a dark evening at the harbour you see the sign. Slow right down.' },
+  b11_29: {
+    sv: 'Stenskott: stenar kan slungas upp från vägen, t.ex. efter ny beläggning. Låg fart och längre avstånd minskar risken för en spräckt ruta. Exempel: grus ligger på vägen efter arbete. Släpp tillbaka från bilen framför.',
+    es: 'Gravilla suelta: las ruedas pueden lanzar piedras, por ejemplo tras asfaltar. Ir despacio y con más distancia reduce el riesgo de romper el parabrisas. Ejemplo: hay grava tras unas obras. Aléjate del coche de delante.',
+    en: 'Flying stones: chippings can be thrown up from the road, for example after resurfacing. Low speed and a longer gap reduce the risk of a cracked windscreen. Example: there is loose grit after roadworks. Drop back from the car ahead.' },
+  b11_30: {
+    sv: 'Triangeln med utropstecken betyder "annan fara", en fara som inget annat märke visar. Tavlan under säger vilken. Exempel: tavlan säger "Svag vägkant". Håll dig från kanten.',
+    es: 'El triángulo con signo de exclamación significa "otro peligro", uno que ninguna otra señal muestra. La placa de abajo dice cuál. Ejemplo: la placa dice "Svag vägkant" (borde débil). Mantente lejos del borde.',
+    en: 'The triangle with an exclamation mark means "other danger", one no other sign shows. The plate below says what. Example: the plate says "Svag vägkant" (weak edge). Keep away from the edge.' },
+  ph_14: {
+    sv: 'Utropstecknet betyder "annan fara", och tavlan säger vad: svag vägkant. Kanten kan ge vika om du kör ut på den. Exempel: när du möter en bil på vägen på bilden, sakta in hellre än att köra ut på kanten.',
+    es: 'El signo de exclamación es "otro peligro", y la placa dice cuál: borde débil. Puede ceder si te subes a él. Ejemplo: si te cruzas con un coche en la vía de la foto, frena antes que salirte al borde.',
+    en: 'The exclamation mark means "other danger", and the plate says which: weak road edge. It can give way if you drive on it. Example: meeting a car on the road in the photo, slow down rather than drive onto the edge.' },
+  b5_09: {
+    sv: 'Tavlan med "800 m" säger hur långt det är till faran som märket varnar för. Exempel: märket för vägarbete har tavlan 800 m. Du har ungefär en halv minut i 90 innan du är där.',
+    es: 'La placa "800 m" indica a qué distancia está el peligro del que avisa la señal. Ejemplo: la señal de obras lleva la placa 800 m. A 90 tienes más o menos medio minuto hasta llegar.',
+    en: 'The "800 m" plate tells you how far it is to the danger the sign warns about. Example: the roadworks sign has an 800 m plate. At 90 you have about half a minute before you get there.' },
+  b5_10: {
+    sv: 'Tavlan visar att det är vanligt med personer med nedsatt syn här. De kanske inte ser din bil. Exempel: nära ett center för synskadade ser du tavlan. Kör extra sakta och var beredd att stanna.',
+    es: 'La placa indica que aquí suele haber personas con discapacidad visual. Puede que no vean tu coche. Ejemplo: junto a un centro para personas ciegas ves la placa. Ve muy despacio y listo para parar.',
+    en: 'The plate shows people with poor sight are common here. They may not see your car. Example: near a centre for visually impaired people you see the plate. Drive extra slowly and be ready to stop.' },
+  b15_07: {
+    sv: 'Den gula tavlan med tre svarta prickar betyder att många här har nedsatt hörsel. De hör kanske inte din bil. Exempel: tavlan sitter under märket för gående. Räkna med att någon kliver ut utan att höra dig, och tuta inte i onödan.',
+    es: 'La placa amarilla con tres puntos negros indica que aquí hay muchas personas con discapacidad auditiva. Puede que no oigan tu coche. Ejemplo: la placa está bajo la señal de peatones. Cuenta con que alguien cruce sin oírte.',
+    en: 'The yellow plate with three black dots means many people here have impaired hearing. They may not hear your car. Example: it sits under the pedestrian warning sign. Expect someone to step out without hearing you.' },
+  b9_08: {
+    sv: 'LGF-skylten (orange triangel med röd kant) betyder långsamtgående fordon, t.ex. en A-traktor som kör högst 30. Exempel: du kommer ikapp en bil med LGF-skylt. Räkna med att den kör sakta och planera en säker omkörning.',
+    es: 'La placa LGF (triángulo naranja con borde rojo) significa vehículo lento, por ejemplo un tractor A que va a 30 como máximo. Ejemplo: alcanzas un coche con LGF. Cuenta con que va despacio y planea un adelantamiento seguro.',
+    en: 'The LGF plate (orange triangle with red border) means a slow-moving vehicle, for example an A-tractor doing at most 30. Example: you catch up with a car with the LGF plate. Expect it to be slow and plan a safe overtake.' },
+  b12_03: {
+    sv: 'Cykelboxen framför stopplinjen är till för cyklister och moped klass II, så att de syns och kommer iväg först. Stanna inte i den med bil. Exempel: vid rött står du vid din stopplinje, bakom rutan med cykeln.',
+    es: 'La caja ciclista delante de la línea de detención es para bicis y ciclomotores clase II, para que se vean y salgan primero. No pares dentro con el coche. Ejemplo: en rojo te quedas en tu línea, detrás de la caja con la bici.',
+    en: 'The cycle box ahead of the stop line is for cyclists and class II mopeds, so they are seen and get away first. Do not stop in it by car. Example: at a red light you wait at your stop line, behind the box with the bicycle.' },
+  b12_04: {
+    sv: 'En cykelöverfart målas tillsammans med hajtänder (väjningslinje). De visar att du som kör bil ska väja för cyklisterna där. Exempel: du ser cykelmarkeringar och hajtänder vid en överfart. Stanna för cyklisten.',
+    es: 'Un paso ciclista con prioridad se pinta junto con dientes de tiburón (línea de ceda el paso). Indican que tú, en coche, cedes a los ciclistas. Ejemplo: ves marcas de bici y dientes de tiburón. Para por el ciclista.',
+    en: 'A cycle crossing is painted together with shark teeth (give-way line). They show that you, driving, give way to cyclists there. Example: you see cycle markings and shark teeth at a crossing. Stop for the cyclist.' },
+  b12_18: {
+    sv: 'En siffra i en ring målad i körbanan upprepar hastighetsgränsen, här 30. Exempel: på en skolgata ser du 30 i asfalten. Det påminner om att gränsen är 30.',
+    es: 'Un número en un círculo pintado en la calzada recuerda el límite de velocidad, aquí 30. Ejemplo: en una calle de colegio ves 30 en el asfalto. Te recuerda que el límite es 30.',
+    en: 'A number in a ring painted on the road repeats the speed limit, here 30. Example: on a school street you see 30 on the tarmac. It reminds you the limit is 30.' },
+  ph_09: {
+    sv: 'Två saker gäller samtidigt: den röda ringen med 60 = högst 60, och den gula romben = du kör på huvudled och har företräde mot sidovägarna. Exempel: en bil kommer från en sidoväg. Den ska väja för dig, men håll ändå koll.',
+    es: 'Valen dos cosas a la vez: el círculo rojo con 60 = máximo 60, y el rombo amarillo = vas por vía principal y tienes preferencia sobre las laterales. Ejemplo: viene un coche de una lateral. Debe cederte el paso, pero vigílalo.',
+    en: 'Two things apply at once: the red ring with 60 = at most 60, and the yellow diamond = you are on a main road with priority over side roads. Example: a car comes from a side road. It must give way to you, but keep an eye on it.' },
+  // ---------- Förbuds- och påbudsmärken (lv 2–3) ----------
+  b11_04: {
+    sv: 'Märket säger hur högt ett fordon får vara. Är ditt fordon högre får du inte köra där, du fastnar. Exempel: med en hög skåpbil på 3,8 m möter du märket 3,5 m före en viadukt. Ta en annan väg.',
+    es: 'La señal indica la altura máxima del vehículo. Si el tuyo es más alto, no puedes pasar: te quedarías encajado. Ejemplo: con una furgoneta de 3,8 m llegas a una señal de 3,5 m antes de un paso inferior. Busca otro camino.',
+    en: 'The sign says how tall a vehicle may be. If yours is taller you may not go through; you would get stuck. Example: in a 3.8 m tall van you meet a 3.5 m sign before an underpass. Take another route.' },
+  b14_03: {
+    sv: 'Märket säger hur brett ett fordon får vara. Din bil är smalare än måttet, så du får köra där, men kör försiktigt eftersom det är trångt. Exempel: märket visar 2,2 m och bilen är 2,1 m med speglar. Kör sakta och mitt i.',
+    es: 'La señal indica la anchura máxima. Tu coche es más estrecho, así que puedes pasar, pero con cuidado porque es estrecho. Ejemplo: la señal marca 2,2 m y tu coche mide 2,1 m con espejos. Pasa despacio y centrado.',
+    en: 'The sign says how wide a vehicle may be. Your car is narrower than that, so you may drive there, but carefully because it is tight. Example: the sign shows 2.2 m and the car is 2.1 m with mirrors. Go slowly and centrally.' },
+  b19_06: {
+    sv: 'Längdförbudet gäller alla fordon och fordonståg över den längd som står på märket, inte bara lastbilar. Exempel: bil och husvagn tillsammans är 12 m och märket visar 20 m. Då får ni köra.',
+    es: 'La prohibición de longitud vale para todos los vehículos y conjuntos más largos de lo que marca la señal, no solo camiones. Ejemplo: coche y caravana juntos miden 12 m y la señal marca 20 m. Podéis pasar.',
+    en: 'The length ban applies to all vehicles and combinations longer than the sign shows, not only lorries. Example: car and caravan together are 12 m and the sign shows 20 m. You may go through.' },
+  b19_05: {
+    sv: 'Märket för bruttovikt gäller vad fordonet faktiskt väger just nu, inte totalvikten i papperen. Exempel: en lastbil som är tom och väger 9 ton får passera ett 12-tonsmärke, men inte när den är fullastad.',
+    es: 'La señal de peso real limita lo que el vehículo pesa en ese momento, no la MMA de los papeles. Ejemplo: un camión vacío de 9 toneladas puede pasar una señal de 12 t, pero no cuando va cargado.',
+    en: 'The gross weight sign limits what the vehicle actually weighs right now, not the maximum mass on paper. Example: an empty lorry weighing 9 tonnes may pass a 12-tonne sign, but not when fully loaded.' },
+  b17_06: {
+    sv: 'Märket begränsar hur mycket fordon och fordonståg får väga. 30 ton är mycket, mest för tunga lastbilar. Exempel: en vanlig bil med släp väger runt 2–3 ton och är långt under gränsen.',
+    es: 'La señal limita cuánto pueden pesar el vehículo o el conjunto. 30 toneladas es mucho, sobre todo pensado para camiones. Ejemplo: un coche con remolque pesa unas 2–3 toneladas, muy por debajo.',
+    en: 'The sign limits how much vehicles and combinations may weigh. 30 tonnes is a lot, mainly aimed at heavy lorries. Example: an ordinary car with a trailer weighs around 2–3 tonnes, well below.' },
+  b19_16: {
+    sv: 'Tavlan under märket säger att förbudet bara gäller fordon med totalvikt över det angivna, här 3,5 ton. Exempel: din personbil har totalvikt 1,9 ton. Förbudet gäller inte dig.',
+    es: 'La placa bajo la señal indica que la prohibición solo vale para vehículos con MMA superior a la indicada, aquí 3,5 t. Ejemplo: tu turismo tiene 1,9 t de MMA. No va contigo.',
+    en: 'The plate under the sign says the ban only applies to vehicles with a maximum mass above the figure, here 3.5 tonnes. Example: your car is rated 1.9 tonnes. The ban does not apply to you.' },
+  b19_07: {
+    sv: 'Märket med lastbil gäller tung lastbil, alltså totalvikt över 3,5 ton. En lätt lastbil omfattas inte om ingen tavla säger det. Exempel: din skåpbil har totalvikt 3,2 ton. Du får köra in.',
+    es: 'La señal del camión es para camiones pesados, es decir, de más de 3,5 t de MMA. Una camioneta ligera no está incluida si ninguna placa lo dice. Ejemplo: tu furgoneta tiene 3,2 t de MMA. Puedes entrar.',
+    en: 'The lorry sign applies to heavy lorries, meaning a maximum mass over 3.5 tonnes. A light van is not covered unless a plate says so. Example: your van is rated 3.2 tonnes. You may drive in.' },
+  b14_01: {
+    sv: 'Märket förbjuder motorfordon med fler än två hjul. En motorcykel har två, så den får köra. Exempel: bilar får inte köra in på gatan, men du på motorcykel får.',
+    es: 'La señal prohíbe vehículos de motor de más de dos ruedas. Una moto tiene dos, así que puede pasar. Ejemplo: los coches no pueden entrar en la calle, pero tú en moto sí.',
+    en: 'The sign bans motor vehicles with more than two wheels. A motorcycle has two, so it may go. Example: cars may not enter the street, but you on a motorcycle may.' },
+  b14_02: {
+    sv: 'Märket förbjuder fordon med släp av andra slag än släpkärra eller påhängsvagn. En vanlig släpkärra omfattas bara om en tavla säger det. Exempel: du drar en liten släpkärra och ingen tavla finns. Du får köra.',
+    es: 'La señal prohíbe vehículos con remolques que no sean remolque ligero de un eje (släpkärra) o semirremolque. Un remolque pequeño normal solo está incluido si una placa lo dice. Ejemplo: llevas un remolque pequeño y no hay placa. Puedes pasar.',
+    en: 'The sign bans vehicles with trailers other than a small trailer (släpkärra) or semi-trailer. An ordinary small trailer is only covered if a plate says so. Example: you tow a small trailer and there is no plate. You may go.' },
+  b11_10: {
+    sv: 'Märket förbjuder cykel och moped klass II. Gäller det också moped klass I står det på en tavla. Exempel: du cyklar och ser märket före en tunnel. Ta en annan väg.',
+    es: 'La señal prohíbe bicis y ciclomotores clase II. Si también incluye la clase I, lo dirá una placa. Ejemplo: vas en bici y ves la señal antes de un túnel. Busca otro camino.',
+    en: 'The sign bans bicycles and class II mopeds. If it also covers class I mopeds a plate says so. Example: you are cycling and see the sign before a tunnel. Take another route.' },
+  b11_11: {
+    sv: 'Märket förbjuder alla motorfordon utom moped klass II. Bilar får alltså inte köra där. Exempel: en väg genom ett naturområde har märket. Du får cykla eller gå, men inte köra bil.',
+    es: 'La señal prohíbe todos los vehículos de motor salvo los ciclomotores clase II. Los coches no pueden entrar. Ejemplo: un camino por un espacio natural tiene la señal. Puedes ir en bici o andando, pero no en coche.',
+    en: 'The sign bans all motor vehicles except class II mopeds. So cars may not drive there. Example: a road through a nature area has the sign. You may cycle or walk, but not drive.' },
+  b20_01: {
+    sv: 'Märket förbjuder motorcykel och moped klass I. EU-mopeden omfattas alltså. Exempel: du kör EU-moped och ser märket vid ett bostadsområde. Kör en annan väg.',
+    es: 'La señal prohíbe motos y ciclomotores clase I. Tu ciclomotor clase I está incluido. Ejemplo: vas en ciclomotor clase I y ves la señal en una urbanización. Ve por otro camino.',
+    en: 'The sign bans motorcycles and class I mopeds. So the EU moped is covered. Example: you ride a class I moped and see the sign at a housing area. Take another route.' },
+  b19_09: {
+    sv: 'Märket förbjuder moped klass II. Ska det gälla klass I också står det på en tavla. Exempel: du kör EU-moped (klass I) och ingen tavla finns. Du får köra.',
+    es: 'La señal prohíbe ciclomotores clase II. Si vale también para la clase I, lo indica una placa. Ejemplo: llevas un ciclomotor clase I y no hay placa. Puedes pasar.',
+    en: 'The sign bans class II mopeds. If it should cover class I too, a plate says so. Example: you ride a class I moped and there is no plate. You may go.' },
+  b19_08: {
+    sv: 'Märket förbjuder traktor a och motorredskap klass II. En A-traktor räknas som traktor a. Exempel: du kör A-traktor och ser märket. Du får inte köra där.',
+    es: 'La señal prohíbe el tractor a y la maquinaria clase II. Un tractor A cuenta como tractor a. Ejemplo: conduces un tractor A y ves la señal. No puedes pasar.',
+    en: 'The sign bans tractor a and class II motor implements. An A-tractor counts as a tractor a. Example: you drive an A-tractor and see the sign. You may not go there.' },
+  b19_04: {
+    sv: 'Dubbdäcksförbudet gäller motorfordon med dubbdäck, men inte moped klass II om ingen tavla säger det. Exempel: du kör en liten moped klass II med dubbar och ingen tavla finns. Du får köra in.',
+    es: 'La prohibición de clavos vale para vehículos de motor con clavos, pero no para ciclomotores clase II si no lo dice una placa. Ejemplo: llevas un ciclomotor clase II con clavos y no hay placa. Puedes entrar.',
+    en: 'The studded-tyre ban applies to motor vehicles with studs, but not class II mopeds unless a plate says so. Example: you ride a class II moped with studs and there is no plate. You may drive in.' },
+  b17_03: {
+    sv: 'Märket förbjuder fordon med farligt gods, de som har orange skyltar. Exempel: en tankbil med orange skyltar ska förbi en tunnel med märket. Den får inte köra in, den tar en annan väg.',
+    es: 'La señal prohíbe vehículos con mercancías peligrosas, los que llevan paneles naranjas. Ejemplo: un camión cisterna con paneles naranjas llega a un túnel con la señal. No puede entrar y busca otra ruta.',
+    en: 'The sign bans vehicles carrying dangerous goods, the ones with orange plates. Example: a tanker with orange plates reaches a tunnel with the sign. It may not enter and takes another route.' },
+  b17_04: {
+    sv: 'Märket med pil gäller bara fordon med farligt gods (orange skyltar). Du med vanlig bil behöver inte följa pilen. Exempel: pilen säger höger för farligt gods, men du ska rakt fram. Kör rakt fram.',
+    es: 'Esta señal con flecha solo vale para vehículos con mercancías peligrosas (paneles naranjas). Con un coche normal no tienes que seguirla. Ejemplo: la flecha dice derecha para mercancías peligrosas, pero tú vas recto. Sigue recto.',
+    en: 'This arrow sign only applies to vehicles with dangerous goods (orange plates). In an ordinary car you need not follow it. Example: the arrow says right for dangerous goods, but you are going straight. Go straight.' },
+  b17_05: {
+    sv: 'Det orange märket med lastbil visar en rekommenderad väg för fordon med farligt gods. Det är en vägvisning, inget förbud. Exempel: en lastbil med orange skyltar följer de här skyltarna runt stadskärnan.',
+    es: 'La señal naranja con camión indica la ruta recomendada para mercancías peligrosas. Es una indicación, no una prohibición. Ejemplo: un camión con paneles naranjas sigue estas señales para rodear el centro.',
+    en: 'The orange sign with a lorry shows a recommended route for vehicles with dangerous goods. It is guidance, not a ban. Example: a lorry with orange plates follows these signs round the city centre.' },
+  b17_11: {
+    sv: 'Märket förbjuder fordon som dras av djur, t.ex. häst och vagn. Ridning förbjuds med ett annat märke. Exempel: du rider och ser märket. Du får fortsätta, men inte med häst och vagn.',
+    es: 'La señal prohíbe vehículos tirados por animales, como un carro de caballos. Montar a caballo se prohíbe con otra señal. Ejemplo: vas a caballo y ves la señal. Puedes seguir, pero no con un carro.',
+    en: 'The sign bans animal-drawn vehicles, like a horse and cart. Riding is banned by a different sign. Example: you are riding and see the sign. You may carry on, but not with a cart.' },
+  b17_13: {
+    sv: 'Märket förbjuder terrängmotorfordon, och en snöskoter är ett sådant. Exempel: på vintern vill du köra skoter längs en väg med märket. Det får du inte.',
+    es: 'La señal prohíbe vehículos todoterreno de motor, y una moto de nieve lo es. Ejemplo: en invierno quieres ir en moto de nieve por un camino con la señal. No puedes.',
+    en: 'The sign bans off-road motor vehicles, and a snowmobile is one. Example: in winter you want to ride a snowmobile along a road with the sign. You may not.' },
+  b17_12: {
+    sv: 'Märket visar en led för terrängfordon som skoter, men gående får också vara där. Exempel: du går på en vinterpromenad längs skoterleden. Det är tillåtet, men gå åt sidan när en skoter kommer.',
+    es: 'La señal indica una ruta para vehículos todoterreno como motos de nieve, pero también pueden ir peatones. Ejemplo: paseas en invierno por la ruta de motos de nieve. Está permitido, pero apártate cuando venga una.',
+    en: 'The sign shows a route for off-road vehicles like snowmobiles, but pedestrians may use it too. Example: you take a winter walk along the snowmobile route. That is allowed, but step aside when one comes.' },
+  b11_12: {
+    sv: 'Märket visar en gemensam bana för gående och cyklister. Moped klass II får köra där om ingen tavla förbjuder det. Exempel: du kör moped klass II på banan. Kör sakta och visa hänsyn mot de gående.',
+    es: 'La señal indica una vía compartida para peatones y ciclistas. Los ciclomotores clase II pueden circular si ninguna placa lo prohíbe. Ejemplo: vas en ciclomotor clase II por ella. Ve despacio y con respeto a los peatones.',
+    en: 'The sign shows a shared path for pedestrians and cyclists. Class II mopeds may use it unless a plate forbids it. Example: you ride a class II moped on it. Go slowly and be considerate to pedestrians.' },
+  b11_13: {
+    sv: 'Märket visar en delad bana. Symbolernas placering på märket visar vilken sida som är för vem. Exempel: gubben står till vänster på märket, så du som går håller dig på vänstra delen.',
+    es: 'La señal indica una vía dividida. La posición de los símbolos dice qué lado es para quién. Ejemplo: el peatón está a la izquierda en la señal, así que tú, a pie, vas por la parte izquierda.',
+    en: 'The sign shows a split path. Where the symbols sit on the sign shows which side is for whom. Example: the walking figure is on the left, so on foot you keep to the left part.' },
+  b15_08: {
+    sv: 'Tavlan med två pilspetsar mot varandra visar hur bred passagen är. Exempel: tavlan visar 3,5 m vid en smal bro. Din bil får plats, men möter du en lastbil kan ni inte passera samtidigt.',
+    es: 'La placa con dos puntas de flecha enfrentadas indica la anchura libre del paso. Ejemplo: la placa marca 3,5 m en un puente estrecho. Tu coche cabe, pero con un camión de frente no cabéis los dos a la vez.',
+    en: 'The plate with two arrowheads pointing at each other shows how wide the passage is. Example: it shows 3.5 m at a narrow bridge. Your car fits, but you and a lorry cannot pass at the same time.' },
+  b20_02: {
+    sv: 'Tullmärket betyder att du ska stanna vid stopplinjen för tullkontroll, även om ingen syns till. Exempel: vid gränsen till Norge finns märket och en linje. Stanna vid linjen även om ingen tulltjänsteman syns till.',
+    es: 'La señal de aduana significa que debes parar en la línea para el control aduanero, aunque no se vea a nadie. Ejemplo: en la frontera con Noruega hay la señal y una línea. Para en la línea aunque no se vea a ningún agente.',
+    en: 'The customs sign means you must stop at the stop line for customs, even if nobody is visible. Example: at the Norwegian border there is the sign and a line. Stop at the line even if no customs officer is in sight.' },
+  // ---------- Förbud, påbud, linjer, vägvisning (lv 3) ----------
+  q17: {
+    sv: 'Röd rund skylt med vitt streck = du får inte köra in här. Ofta är det den "fel" änden av en enkelriktad gata. Exempel: du ser märket vid en gata som GPS:en vill att du ska ta. Kör inte in, leta en annan väg.',
+    es: 'Señal redonda roja con una franja blanca = prohibido entrar. A menudo es el extremo "equivocado" de una calle de sentido único. Ejemplo: ves la señal en la calle por la que te manda el GPS. No entres; busca otro camino.',
+    en: 'Round red sign with a white bar = no entry for vehicles. It is often the "wrong" end of a one-way street. Example: you see the sign on the street your satnav wants you to take. Do not enter; find another way.' },
+  q24: {
+    sv: 'Enkelriktat betyder att alla kör åt samma håll, i pilens riktning. Exempel: du ser den blå skylten med pil åt höger vid en gata. Där får du bara köra åt höger, inte mot pilen.',
+    es: 'Sentido único significa que todos van en la misma dirección, la de la flecha. Ejemplo: ves la señal azul con flecha a la derecha en una calle. Solo puedes ir hacia la derecha, no contra la flecha.',
+    en: 'One-way means everyone drives in the same direction, the way the arrow points. Example: you see the blue sign with an arrow to the right at a street. You may only go that way, not against the arrow.' },
+  q18: {
+    sv: 'Siffran i den röda ringen är det högsta du får köra, inte en fart du måste hålla. I regn eller dimma kör du långsammare. Exempel: skylten visar 70, men det regnar kraftigt. Kör kanske 50–60.',
+    es: 'El número en el círculo rojo es lo máximo que puedes ir, no la velocidad obligatoria. Con lluvia o niebla vas más despacio. Ejemplo: la señal marca 70, pero llueve mucho. Ve quizá a 50 o 60.',
+    en: 'The number in the red ring is the most you may do, not a speed you must hold. In rain or fog you go slower. Example: the sign shows 70 but it is pouring. Maybe do 50–60.' },
+  q19: {
+    sv: 'Ett rött snedstreck = parkering förbjuden. Du får stanna kort för att någon kliver i eller ur, eller för att lasta, men inte lämna bilen. Exempel: du släpper av mormor vid skylten. Det går bra, men parkera någon annanstans.',
+    es: 'Una raya roja = prohibido aparcar. Puedes parar un momento para que alguien suba o baje, o para cargar, pero no dejar el coche. Ejemplo: dejas a la abuela junto a la señal. Está bien, pero aparca en otro sitio.',
+    en: 'One red slash = no parking. You may stop briefly for someone to get in or out, or to load, but not leave the car. Example: you drop grandma off by the sign. Fine, but park somewhere else.' },
+  q20: {
+    sv: 'Ett rött kryss = du får varken stanna eller parkera, inte ens för att släppa av någon. Bara om trafiken tvingar dig, t.ex. i kö. Exempel: kompisen vill hoppa ur vid krysset. Kör vidare till en tillåten plats.',
+    es: 'Un aspa roja = ni parar ni aparcar, ni siquiera para dejar a alguien. Solo si el tráfico te obliga, por ejemplo en una cola. Ejemplo: tu amigo quiere bajarse junto a la señal del aspa. Sigue hasta un sitio permitido.',
+    en: 'A red cross = no stopping and no parking, not even to drop someone off. Only if traffic forces you, for example in a queue. Example: your friend wants to hop out at the cross sign. Drive on to an allowed place.' },
+  q21: {
+    sv: 'I Sverige kör man moturs i rondellen: mitten är hela tiden på din vänstra sida. Exempel: du kör in i rondellen. Sväng höger in och kör runt med ön till vänster tills du ska av.',
+    es: 'En Suecia se gira en sentido contrario a las agujas del reloj: el centro siempre a tu izquierda. Ejemplo: entras en la rotonda. Gira a la derecha al entrar y rodea con la isleta a tu izquierda hasta tu salida.',
+    en: 'In Sweden you go anticlockwise round a roundabout: the centre is always on your left. Example: you enter the roundabout. Turn right into it and go round with the island on your left until your exit.' },
+  q22: {
+    sv: 'Blå runda skyltar är påbud: de säger vad du måste göra. Röda runda säger vad du inte får göra. Exempel: en blå rund skylt med pil rakt fram betyder att du måste köra rakt fram.',
+    es: 'Las señales redondas azules son de obligación: dicen lo que tienes que hacer. Las redondas rojas dicen lo que no puedes hacer. Ejemplo: una señal azul redonda con flecha recta significa que tienes que seguir recto.',
+    en: 'Round blue signs are mandatory: they say what you must do. Round red ones say what you must not do. Example: a round blue sign with a straight arrow means you must go straight on.' },
+  q23: {
+    sv: 'Märket förbjuder sväng till vänster i korsningen där det står. Exempel: du ska till vänster men ser märket. Kör rakt fram och hitta en annan väg, t.ex. tre högersvängar runt kvarteret.',
+    es: 'La señal prohíbe girar a la izquierda en ese cruce. Ejemplo: querías girar a la izquierda pero ves la señal. Sigue recto y busca otro camino, por ejemplo tres giros a la derecha alrededor de la manzana.',
+    en: 'The sign bans turning left at the junction where it stands. Example: you wanted to turn left but see the sign. Go straight on and find another way, for example three right turns round the block.' },
+  b3_11: {
+    sv: 'Märket förbjuder U-sväng, alltså att vända i korsningen. Exempel: du märker att du kör åt fel håll. Kör vidare och vänd på ett lämpligt och tillåtet ställe.',
+    es: 'La señal prohíbe el cambio de sentido en el cruce. Ejemplo: te das cuenta de que vas en dirección contraria. Sigue y da la vuelta en un sitio adecuado y permitido.',
+    en: 'The sign bans U-turns at the junction. Example: you realise you are going the wrong way. Drive on and turn round somewhere suitable and allowed.' },
+  b3_09: {
+    sv: 'Märket förbjuder omkörning av motorfordon tills ett märke säger att förbudet slutar (eller tavlans sträcka tar slut). Exempel: på en kurvig väg ser du märket. Ligg kvar bakom bilen framför tills förbudet upphör.',
+    es: 'La señal prohíbe adelantar a vehículos de motor hasta que otra señal indique el fin (o acabe el tramo de la placa). Ejemplo: en una carretera con curvas ves la señal. Quédate detrás del coche de delante hasta que termine.',
+    en: 'The sign bans overtaking motor vehicles until a sign ends the ban (or the plate’s distance runs out). Example: on a winding road you see the sign. Stay behind the car ahead until the ban ends.' },
+  b3_10: {
+    sv: 'Omkörningsförbudet gäller främst motorfordon. En cyklist får du köra om, men bara om det kan ske säkert. Exempel: förbudet gäller och en cyklist är framför dig. Kör förbi med stort avstånd när du ser att vägen är fri.',
+    es: 'La prohibición de adelantar es sobre todo para vehículos de motor. A un ciclista puedes adelantarlo, pero solo si es seguro. Ejemplo: rige la prohibición y hay un ciclista delante. Pásale con mucho espacio cuando veas la vía libre.',
+    en: 'The overtaking ban mainly covers motor vehicles. You may pass a cyclist, but only when it is safe. Example: the ban applies and a cyclist is ahead. Pass with a wide gap when you can see the road is clear.' },
+  b2_20: {
+    sv: 'En heldragen linje får du normalt inte köra över. Undantag finns, t.ex. in till en tomt eller förbi ett hinder, med särskild försiktighet. Exempel: en trasig bil står på din sida. Du får försiktigt passera över linjen när vägen är fri.',
+    es: 'Una línea continua normalmente no se puede pisar ni cruzar. Hay excepciones, por ejemplo para entrar en una finca o rodear un obstáculo, con especial cuidado. Ejemplo: hay un coche averiado en tu lado. Puedes cruzar la línea con cuidado cuando la vía esté libre.',
+    en: 'You normally may not cross a solid line. There are exceptions, for example turning into a property or passing an obstacle, with special care. Example: a broken-down car is on your side. You may carefully cross the line when the road is clear.' },
+  b2_21: {
+    sv: 'Ett spärrområde (sneda streck) får du inte köra på, inte ens med ett hjul. Det skiljer ofta körfält åt. Exempel: vid en avfart finns sneda streck mellan fälten. Kör inte över dem för att hinna av.',
+    es: 'En una zona cebreada (rayas oblicuas) no puedes entrar, ni con una rueda. Suele separar carriles. Ejemplo: en una salida hay rayas oblicuas entre carriles. No las cruces para llegar a la salida.',
+    en: 'You may not drive on a hatched area (diagonal stripes), not even with one wheel. It often separates lanes. Example: at an exit there are diagonal stripes between the lanes. Do not cross them to make the exit.' },
+  b2_22: {
+    sv: 'En varningslinje har långa streck och korta mellanrum. Den säger: olämpligt att korsa nu, och kanske kommer en heldragen linje snart. Exempel: du tänkte köra om men ser varningslinjen. Vänta.',
+    es: 'Una línea de aviso tiene trazos largos y huecos cortos. Dice: no conviene cruzar ahora, y quizá pronto venga una continua. Ejemplo: ibas a adelantar pero ves la línea de aviso. Espera.',
+    en: 'A warning line has long dashes and short gaps. It says: not a good place to cross, and a solid line may be coming. Example: you were about to overtake but see the warning line. Wait.' },
+  b2_25: {
+    sv: 'Gula markeringar används vid tillfälliga arbeten och gäller före de vita. Exempel: vid ett vägarbete går gula linjer snett över de gamla vita. Följ de gula.',
+    es: 'Las marcas amarillas se usan en obras temporales y valen por encima de las blancas. Ejemplo: en unas obras las líneas amarillas cruzan en diagonal las blancas antiguas. Sigue las amarillas.',
+    en: 'Yellow markings are used for temporary works and override the white ones. Example: at roadworks yellow lines run diagonally across the old white ones. Follow the yellow ones.' },
+  b2_26: {
+    sv: 'Färgen på vägvisaren visar vilken sorts väg: grönt = motorväg eller motortrafikled, blått = vanlig allmän väg, brunt = turistmål. Exempel: du ser en grön skylt mot Göteborg. Den leder ut på motorvägen.',
+    es: 'El color de la señal indica el tipo de vía: verde = autopista o motortrafikled, azul = carretera normal, marrón = destino turístico. Ejemplo: ves una señal verde hacia Gotemburgo. Te lleva a la autopista.',
+    en: 'The sign colour shows the kind of road: green = motorway or expressway, blue = ordinary public road, brown = tourist destination. Example: you see a green sign to Gothenburg. It leads onto the motorway.' },
+  b2_27: {
+    sv: 'Gul botten med röd kant visar vägen till eller längs en enskild väg. Exempel: en sådan skylt pekar mot en sommarstugeby.',
+    es: 'Fondo amarillo con borde rojo indica el camino hacia o por una vía privada. Ejemplo: una señal así apunta a un grupo de casas de veraneo.',
+    en: 'Yellow background with a red border points to or along a private road. Example: such a sign points to a group of summer cottages.' },
+  b2_28: {
+    sv: 'Orange skyltar med svart text visar en tillfällig omledning, t.ex. vid ett vägarbete. Exempel: vägen är avstängd och orange skyltar visar en annan väg. Följ dem.',
+    es: 'Las señales naranjas con texto negro indican un desvío temporal, por ejemplo por obras. Ejemplo: la carretera está cortada y unas señales naranjas indican otro camino. Síguelas.',
+    en: 'Orange signs with black text show a temporary diversion, for example for roadworks. Example: the road is closed and orange signs show another way. Follow them.' },
+  b5_11: {
+    sv: 'Vit botten med svart text leder till lokala mål, t.ex. sjukhus, skolor och idrottsplatser i en tätort. Exempel: i stan följer du en vit skylt mot "Sjukhus".',
+    es: 'Fondo blanco con texto negro lleva a destinos locales, como hospitales, colegios o polideportivos dentro del pueblo. Ejemplo: en la ciudad sigues una señal blanca hacia "Sjukhus" (hospital).',
+    en: 'White background with black text leads to local destinations, such as hospitals, schools and sports grounds in town. Example: in town you follow a white sign to "Sjukhus" (hospital).' },
+  b5_12: {
+    sv: 'Brun botten med vit text leder till turistmål, som sevärdheter och naturområden. Exempel: på semestern följer du en brun skylt till ett slott.',
+    es: 'Fondo marrón con texto blanco lleva a destinos turísticos, como monumentos y espacios naturales. Ejemplo: en vacaciones sigues una señal marrón hasta un castillo.',
+    en: 'Brown background with white text leads to tourist destinations, like sights and nature areas. Example: on holiday you follow a brown sign to a castle.' },
+  b3_12: {
+    sv: 'Blått runt märke med cykel = påbjuden cykelbana, för cyklister och normalt moped klass II. Bilar får inte köra där. Exempel: du cyklar och ser märket. Där ska du cykla, inte på bilvägen bredvid.',
+    es: 'Señal redonda azul con bici = carril bici obligatorio, para ciclistas y normalmente ciclomotores clase II. Los coches no pueden entrar. Ejemplo: vas en bici y ves la señal. Tienes que ir por ahí, no por la calzada.',
+    en: 'Round blue sign with a bicycle = mandatory cycle track, for cyclists and normally class II mopeds. Cars may not use it. Example: you are cycling and see the sign. Ride there, not on the road beside it.' },
+  b3_13: {
+    sv: 'Blått runt märke med gående = gångbana, bara för gående. Ett övergångsställe har i stället en blå fyrkantig skylt. Exempel: en stig i parken har det runda märket. Där får du inte cykla.',
+    es: 'Señal redonda azul con un peatón = senda peatonal, solo para peatones. Un paso de peatones lleva en cambio una señal azul cuadrada. Ejemplo: un camino del parque tiene la señal redonda. No puedes ir en bici.',
+    en: 'Round blue sign with a pedestrian = footpath, only for pedestrians. A zebra crossing has a square blue sign instead. Example: a path in the park has the round sign. You may not cycle there.' },
+  b7_09: {
+    sv: 'Blått runt märke med pil = du får bara köra åt pilens håll. Exempel: vid korsningen visar märket en pil rakt fram. Du får inte svänga, varken höger eller vänster.',
+    es: 'Señal redonda azul con flecha = solo puedes ir hacia donde indica. Ejemplo: en el cruce la señal muestra una flecha recta. No puedes girar ni a la derecha ni a la izquierda.',
+    en: 'Round blue sign with an arrow = you may only go the way it points. Example: at the junction the sign shows an arrow straight ahead. You may not turn right or left.' },
+  b7_10: {
+    sv: 'Märket på en refug visar på vilken sida du ska passera, här till höger. Exempel: en refug mitt i vägen har märket med pil snett nedåt höger. Kör på höger sida om refugen.',
+    es: 'La señal en una isleta indica por qué lado pasar, aquí por la derecha. Ejemplo: una isleta en medio de la vía tiene la señal con flecha hacia abajo a la derecha. Pasa por la derecha.',
+    en: 'The sign on a traffic island shows which side to pass, here the right. Example: an island in the middle of the road has the sign with an arrow down to the right. Keep to the right of it.' },
+  ph_07: {
+    sv: 'Det blå runda märket med vit pil snett nedåt höger betyder: passera på den sidan. Exempel: vid vägarbetet på bilden kör du till höger om märket, även om det ser ut att finnas plats till vänster.',
+    es: 'La señal redonda azul con flecha blanca hacia abajo a la derecha significa: pasa por ese lado. Ejemplo: en las obras de la foto pasas a la derecha de la señal, aunque parezca que hay sitio a la izquierda.',
+    en: 'The round blue sign with a white arrow pointing down to the right means: pass on that side. Example: at the roadworks in the photo you keep right of the sign, even if there seems to be room on the left.' },
+  b3_14: {
+    sv: 'När motorvägen börjar gäller 110, om inget annat står. Ibland är det skyltat 120 eller lägre. Exempel: du kör upp på motorvägen och ser ingen hastighetsskylt. Högst 110.',
+    es: 'Al empezar la autopista el límite es 110 si no se indica otra cosa. A veces hay señales de 120 o menos. Ejemplo: entras en la autopista y no ves señal de velocidad. Como máximo 110.',
+    en: 'When the motorway starts the limit is 110 unless signed otherwise. Sometimes it is signed 120 or lower. Example: you join the motorway and see no speed sign. At most 110.' },
+  b3_15: {
+    sv: 'Motorvägen tar slut. Nu kan det komma korsningar, mötande trafik och lägre hastighet. Exempel: efter märket ser du en 80-skylt. Sakta in och räkna med vanliga vägregler.',
+    es: 'Se acaba la autopista. Ahora puede haber cruces, tráfico de frente y menos velocidad. Ejemplo: tras la señal ves un 80. Reduce y cuenta con las normas de carretera normal.',
+    en: 'The motorway ends. Now there may be junctions, oncoming traffic and lower speeds. Example: after the sign you see an 80 sign. Slow down and expect ordinary road rules.' },
+  b3_16: {
+    sv: 'Motortrafikled: som en enklare motorväg. Bara snabba motorfordon, och du får inte vända, backa eller stanna utanför markerade platser. Ofta finns mötande trafik. Exempel: du missar avfarten. Kör vidare till nästa.',
+    es: 'Motortrafikled: como una autopista sencilla. Solo vehículos rápidos, y no puedes dar la vuelta, ir marcha atrás ni parar fuera de los sitios marcados. A menudo hay tráfico de frente. Ejemplo: te pasas la salida. Sigue hasta la siguiente.',
+    en: 'Expressway (motortrafikled): like a simpler motorway. Only fast motor vehicles, and no turning, reversing or stopping outside marked places. There is often oncoming traffic. Example: you miss your exit. Drive on to the next.' },
+  b3_17: {
+    sv: 'Gångfartsområde: du kör lika sakta som någon går, de gående har företräde och du parkerar bara i markerade rutor. Exempel: du kör in på ett torg med märket. Rulla i promenadtakt och släpp fram folk.',
+    es: 'Zona a paso de peatón: vas tan despacio como alguien andando, los peatones tienen preferencia y solo aparcas en plazas marcadas. Ejemplo: entras en una plaza con la señal. Avanza a ritmo de paseo y deja pasar a la gente.',
+    en: 'Walking-speed area: you drive as slowly as someone walks, pedestrians have priority and you only park in marked bays. Example: you drive into a square with the sign. Roll at walking pace and let people pass.' },
+  b3_18: {
+    sv: 'Återvändsväg betyder att vägen inte leder vidare. Du måste vända och köra tillbaka samma väg. Exempel: GPS:en vill att du kör in på en gata med märket. Kolla kartan, där kommer du inte igenom.',
+    es: 'Calle sin salida: la vía no continúa. Tienes que dar la vuelta y volver por donde viniste. Ejemplo: el GPS te manda por una calle con la señal. Mira el mapa: por ahí no hay salida.',
+    en: 'Dead end means the road does not lead on. You have to turn round and come back. Example: your satnav sends you into a street with the sign. Check the map; you cannot get through there.' },
+  b3_19: {
+    sv: 'Mötesplatsen är en breddning på en smal väg där bilar kan mötas eller släppa förbi snabbare trafik. Parkera inte där. Exempel: en bil kommer emot dig på en smal grusväg. Den som är närmast mötesplatsen kör in där.',
+    es: 'El apartadero es un ensanche en una vía estrecha donde los coches pueden cruzarse o dejar pasar a los más rápidos. No aparques ahí. Ejemplo: viene un coche de frente en un camino estrecho. El que está más cerca del apartadero se mete en él.',
+    en: 'A passing place is a widening on a narrow road where cars can meet or let faster traffic by. Do not park there. Example: a car is coming towards you on a narrow gravel road. Whoever is nearest the passing place pulls into it.' },
+  b5_02: {
+    sv: 'Tavlan "3,5 t" under ett förbudsmärke betyder att förbudet bara gäller fordon som är tyngre än så. Exempel: under förbudsmärket står 3,5 t. Din vanliga bil är lättare, så du får köra.',
+    es: 'La placa "3,5 t" bajo una señal de prohibición significa que solo afecta a vehículos más pesados. Ejemplo: bajo la prohibición pone 3,5 t. Tu coche normal pesa menos, así que puedes pasar.',
+    en: 'The "3.5 t" plate under a prohibition sign means the ban only applies to vehicles heavier than that. Example: the plate under the ban says 3.5 t. Your ordinary car is lighter, so you may go.' },
+  b5_03: {
+    sv: 'En symboltavla begränsar märket till det som bilden visar. Lastbilssymbol = märket gäller bara lastbilar. Exempel: ett parkeringsförbud har en lastbilstavla. Med personbil får du parkera där.',
+    es: 'Una placa con símbolo limita la señal a lo que muestra el dibujo. Símbolo de camión = solo para camiones. Ejemplo: una prohibición de aparcar lleva placa de camión. Con un turismo puedes aparcar.',
+    en: 'A symbol plate limits the sign to what the picture shows. Lorry symbol = the sign only applies to lorries. Example: a no-parking sign has a lorry plate. In a car you may park there.' },
+  b5_08: {
+    sv: 'Pilen på tavlan visar åt vilket håll faran finns. Exempel: under märket för vägarbete pekar en pil åt höger. Vägarbetet är på vägen till höger i korsningen.',
+    es: 'La flecha de la placa indica hacia dónde está el peligro. Ejemplo: bajo la señal de obras hay una flecha a la derecha. Las obras están en la vía de la derecha del cruce.',
+    en: 'The arrow on the plate shows which way the danger is. Example: under the roadworks sign an arrow points right. The works are on the road to the right at the junction.' },
+  ph_17: {
+    sv: 'Däcket med dubbar i en röd ring betyder förbud mot motorfordon med dubbdäck på gatan (utom moped klass II). Exempel: på vintern har du dubbdäck och ska till Hornsgatan. Ta en annan väg.',
+    es: 'La rueda con clavos dentro de un círculo rojo prohíbe vehículos de motor con neumáticos de clavos en esa calle (salvo ciclomotores clase II). Ejemplo: en invierno llevas clavos y vas a Hornsgatan. Ve por otra calle.',
+    en: 'The studded tyre in a red ring bans motor vehicles with studded tyres on that street (except class II mopeds). Example: in winter you have studs and are heading to Hornsgatan. Take another street.' },
+  // ---------- Nyare situationer och övriga ----------
+  b21_01: {
+    sv: 'Din bil får inte stå så att den döljer ett vägmärke för andra. Exempel: din höga skåpbil skymmer väjningsmärket. Någon kan köra ut utan att veta att de ska väja. Flytta bilen.',
+    es: 'Tu coche no puede quedarse tapando una señal a los demás. Ejemplo: tu furgoneta alta tapa el ceda el paso. Alguien podría salir sin saber que debe ceder. Mueve el coche.',
+    en: 'Your car must not stand where it hides a road sign from others. Example: your tall van hides the give-way sign. Someone could pull out not knowing they must give way. Move the car.' },
+  b21_02: {
+    sv: 'Du får inte parkera så att en annan bil blir instängd, inte ens en kort stund. Exempel: grannen kanske måste åka till jobbet just den kvarten. Ställ bilen där ingen blockeras.',
+    es: 'No puedes aparcar dejando encerrado a otro coche, ni siquiera un rato. Ejemplo: quizá el vecino tenga que irse a trabajar justo en ese cuarto de hora. Deja el coche donde no bloquee a nadie.',
+    en: 'You may not park so another car is shut in, not even briefly. Example: the neighbour might need to leave for work in exactly that quarter of an hour. Park where nobody is blocked.' },
+  b21_03: {
+    sv: 'Kör inte fram om du blir stående på övergångsstället. Då måste de gående gå runt din bil, ut i trafiken. Exempel: kön har stannat precis efter övergångsstället. Vänta före det.',
+    es: 'No avances si te vas a quedar parado encima del paso de peatones. Los peatones tendrían que rodear tu coche por la calzada. Ejemplo: la cola se ha parado justo después del paso. Espera antes.',
+    en: 'Do not move up if you will end up stopped on the crossing. Pedestrians would have to walk round your car into traffic. Example: the queue has stopped just past the crossing. Wait before it.' },
+  b21_04: {
+    sv: 'När du kör ut ur rondellen och det finns en cykelpassage utan signaler ska du köra sakta och låta cyklister som är ute på eller ska ut på den passera. Exempel: en cyklist närmar sig passagen i utfarten. Sakta in och låt hen cykla över.',
+    es: 'Al salir de una rotonda con un paso ciclista sin semáforo, debes ir despacio y dejar pasar a los ciclistas que están cruzando o van a cruzar. Ejemplo: un ciclista se acerca al paso en la salida. Reduce y déjale cruzar.',
+    en: 'When leaving a roundabout across a cycle passage without signals, drive slowly and let cyclists on it or about to ride onto it pass. Example: a cyclist approaches the passage at the exit. Slow down and let them cross.' },
+  b21_05: {
+    sv: 'Är du för sjuk för att köra säkert får du inte köra, hur kort resan än är. Feber och yrsel gör dig långsammare och osäkrare. Exempel: du har feber och ska till affären. Be någon annan handla eller beställ hem.',
+    es: 'Si estás demasiado enfermo para conducir con seguridad, no puedes conducir, por corto que sea el trayecto. La fiebre y el mareo te hacen más lento e inseguro. Ejemplo: tienes fiebre y quieres ir a la tienda. Pide a alguien que vaya o pide a domicilio.',
+    en: 'If you are too ill to drive safely you may not drive, however short the trip. Fever and dizziness make you slower and less sure. Example: you have a fever and want to go to the shop. Ask someone else or order a delivery.' },
+  b21_06: {
+    sv: 'När det behövs för att undvika fara ska du ge signal, t.ex. tuta, och samtidigt vara beredd att stanna. Exempel: ett barn springer mot vägen utan att titta. Bromsa och tuta kort så att barnet stannar.',
+    es: 'Cuando haga falta para evitar un peligro debes avisar, por ejemplo con el claxon, y a la vez estar listo para parar. Ejemplo: un niño corre hacia la carretera sin mirar. Frena y toca el claxon brevemente para que se pare.',
+    en: 'When needed to avoid danger you must give a signal, such as the horn, and at the same time be ready to stop. Example: a child runs towards the road without looking. Brake and give a short beep so the child stops.' },
+  b21_07: {
+    sv: 'Du får inte tvärbromsa utan giltigt skäl om det skapar fara för andra. En ledig parkeringsplats är inget sådant skäl. Exempel: en bil ligger tätt bakom. Kör vidare och leta en annan plats.',
+    es: 'No puedes frenar de golpe sin un motivo válido si pones en peligro a otros. Una plaza libre no es ese motivo. Ejemplo: tienes un coche pegado detrás. Sigue y busca otra plaza.',
+    en: 'You must not brake suddenly without good reason if it endangers others. A free parking space is not such a reason. Example: a car is close behind you. Drive on and find another space.' },
+  b21_08: {
+    sv: 'Cyklister och mopedister får köra förbi bilar på höger sida. Därför ska du titta bakåt extra noga innan du svänger höger. Exempel: du står i kö och blinkar höger. Kolla spegeln och över axeln, en cyklist kan komma bakifrån.',
+    es: 'Ciclistas y ciclomotores pueden adelantar a los coches por la derecha. Por eso tienes que mirar atrás con mucho cuidado antes de girar a la derecha. Ejemplo: estás en una cola con el intermitente derecho. Mira el espejo y por encima del hombro: puede venir un ciclista.',
+    en: 'Cyclists and mopeds may pass cars on the right. So look back extra carefully before turning right. Example: you are in a queue signalling right. Check the mirror and over your shoulder; a cyclist may be coming from behind.' },
+  ph_32: {
+    sv: 'På en smal grusväg ska du sakta in och hålla till höger när någon kommer emot. På grus greppar däcken sämre och stenar kan flyga. Exempel: en bil dyker upp på grusvägen på bilden. Släpp gasen och lägg dig till höger.',
+    es: 'En un camino estrecho de grava debes reducir y mantenerte a la derecha cuando viene alguien. En grava se agarra peor y pueden saltar piedras. Ejemplo: aparece un coche en el camino de la foto. Levanta el pie y ponte a la derecha.',
+    en: 'On a narrow gravel road slow down and keep right when someone comes the other way. Gravel grips less and stones can fly. Example: a car appears on the gravel road in the photo. Ease off and move to the right.' },
+  ph_33: {
+    sv: 'Den gula triangeln med kryss betyder "korsning", där oftast högerregeln gäller. I dis ser du sämre, så sakta in och var beredd att väja för bilar från höger. Exempel: en bil dyker upp ur diset från höger. Den kör först.',
+    es: 'El triángulo amarillo con una cruz significa "cruce", donde suele regir la prioridad a la derecha. Con bruma ves peor, así que reduce y prepárate para ceder a los de la derecha. Ejemplo: un coche sale de la bruma por tu derecha. Pasa él primero.',
+    en: 'The yellow triangle with a cross means "junction", where the right-hand rule usually applies. In haze you see less, so slow down and be ready to give way to the right. Example: a car appears out of the haze from your right. It goes first.' },
+  ph_34: {
+    sv: 'Släckta signaler betyder inte att du kan köra utan att titta. Var försiktig, se efter tåg och kör så att du kan stanna före spåret. Kör sedan över utan att stanna på det. Exempel: du saktar in, tittar åt båda håll och kör sedan lugnt över.',
+    es: 'Que las luces estén apagadas no significa que puedas pasar sin mirar. Ten cuidado, busca trenes y ve de forma que puedas parar antes de las vías. Luego cruza sin detenerte encima. Ejemplo: reduces, miras a ambos lados y cruzas con calma.',
+    en: 'Lights that are off do not mean you can cross without looking. Be careful, look for trains and drive so you can stop before the track. Then cross without stopping on it. Example: you slow down, look both ways, then cross calmly.' },
+  b16_21: {
+    sv: 'En grupp som går med ledare längs vägen i mörker ska synas som ett fordon: en lampa med vitt eller gult ljus fram och en med rött ljus bak. Exempel: en scoutgrupp går längs vägrenen. Du ser den vita lampan först, sedan den röda.',
+    es: 'Un grupo con monitor que camina por la vía de noche debe verse como un vehículo: una luz blanca o amarilla delante y una roja detrás. Ejemplo: un grupo de scouts camina por el arcén. Ves primero la luz blanca y luego la roja.',
+    en: 'A group walking with a leader along the road in the dark must be seen like a vehicle: a white or yellow light at the front and a red one at the back. Example: a scout group walks on the shoulder. You see the white light first, then the red.' },
+  b18_09: {
+    sv: 'Ett fordon utan egna lyktor, t.ex. häst och vagn, ska i mörker ha en lampa med vitt eller gult ljus fram och rött bak, på sidan mot vägens mitt. Exempel: i skymningen ser du ett rött ljus långt fram. Det kan vara en häst och vagn.',
+    es: 'Un vehículo sin luces propias, como un carro de caballos, debe llevar de noche una luz blanca o amarilla delante y roja detrás, en el lado hacia el centro de la vía. Ejemplo: al anochecer ves una luz roja a lo lejos. Puede ser un carro de caballos.',
+    en: 'A vehicle without its own lamps, like a horse and cart, must show a white or yellow light at the front and red at the back in the dark, on the side facing the middle of the road. Example: at dusk you see a red light far ahead. It may be a horse and cart.' },
+  b16_25: {
+    sv: 'I dagsljus räcker varselljuset, och då behöver bakljusen inte lysa. Annars, t.ex. i skymning, ska du ha halvljus. Exempel: en solig dag kör du med varselljus. När det börjar mörkna slår du på halvljuset.',
+    es: 'De día bastan las luces diurnas, y entonces no hace falta que se enciendan las traseras. Si no, por ejemplo al anochecer, llevas las de cruce. Ejemplo: un día de sol vas con las diurnas. Cuando empieza a oscurecer pones las de cruce.',
+    en: 'In daylight running lights are enough, and then the rear lights need not be on. Otherwise, for example at dusk, use dipped beams. Example: on a sunny day you drive with running lights. When it starts getting dark you switch on dipped beams.' },
+  b9_03: {
+    sv: 'Den som är under 15 år måste ha hjälm på elsparkcykel, och alla rekommenderas hjälm. Exempel: din lillebror på 13 vill hyra en sparkcykel. Han måste ha hjälm.',
+    es: 'Los menores de 15 tienen que llevar casco en patinete eléctrico, y se recomienda a todos. Ejemplo: tu hermano de 13 quiere alquilar un patinete. Tiene que llevar casco.',
+    en: 'Anyone under 15 must wear a helmet on an e-scooter, and everyone is advised to. Example: your 13-year-old brother wants to rent a scooter. He must wear a helmet.' },
+  b9_05: {
+    sv: 'En elsparkcykel räknas som cykel om motorn hjälper till högst 20 km/h och har högst 250 watt. Går den fortare räknas den som något annat, t.ex. moped. Exempel: en trimmad sparkcykel som går 35 är inte längre en cykel.',
+    es: 'Un patinete eléctrico cuenta como bici si el motor ayuda hasta 20 km/h como máximo y tiene 250 W como máximo. Si va más rápido cuenta como otra cosa, por ejemplo un ciclomotor. Ejemplo: un patinete trucado que va a 35 ya no es una bici.',
+    en: 'An e-scooter counts as a bicycle if the motor assists up to 20 km/h at most and has at most 250 watts. If faster, it counts as something else, such as a moped. Example: a tuned scooter doing 35 is no longer a bicycle.' },
+  b5_26: {
+    sv: 'Följ markeringar och skyltar i rondellen. Finns inga, passar höger fält ofta för de första utfarterna, t.ex. rakt fram. Exempel: du ska ta andra utfarten och inga pilar finns. Lägg dig i höger fält.',
+    es: 'Sigue las marcas y señales de la rotonda. Si no hay, el carril derecho suele servir para las primeras salidas, como seguir recto. Ejemplo: vas a la segunda salida y no hay flechas. Ponte en el carril derecho.',
+    en: 'Follow the markings and signs in the roundabout. If there are none, the right lane often suits the first exits, such as straight ahead. Example: you are taking the second exit and there are no arrows. Use the right lane.' },
+  b16_15: {
+    sv: 'En bussfil till höger får även cyklister och moped klass II använda. Exempel: du cyklar och bussfilen ligger längs högerkanten. Du får cykla i den, men håll koll på bussar bakom.',
+    es: 'Un carril bus a la derecha también lo pueden usar ciclistas y ciclomotores clase II. Ejemplo: vas en bici y el carril bus va pegado al borde derecho. Puedes usarlo, pero vigila los autobuses que vienen detrás.',
+    en: 'A bus lane on the right may also be used by cyclists and class II mopeds. Example: you are cycling and the bus lane runs along the right kerb. You may ride in it, but watch for buses behind.' },
+  b16_06: {
+    sv: 'Den som en myndighet har utsett att kontrollera fordon får ge dig tecken att stanna, och då ska du stanna. Exempel: vid en vägkontroll vinkar en kontrollant in din bil. Blinka och stanna där hen visar.',
+    es: 'Quien una autoridad ha designado para controlar vehículos puede indicarte que pares, y debes hacerlo. Ejemplo: en un control un inspector te hace señas para que te detengas. Pon el intermitente y para donde te indique.',
+    en: 'Someone an authority has appointed to check vehicles may signal you to stop, and you must stop. Example: at a roadside check an inspector waves your car in. Signal and stop where they show.' },
+  b11_24: {
+    sv: 'Kameramärket betyder att en kamera kan övervaka trafikregler, skatter eller avgifter, och att personuppgifter kan registreras. Exempel: vid infarten till en stad med trängselskatt ser du märket. Kameran läser av registreringsskylten.',
+    es: 'La señal de cámara indica que una cámara puede vigilar normas de tráfico, impuestos o tasas, y que pueden registrarse datos personales. Ejemplo: al entrar en una ciudad con peaje urbano ves la señal. La cámara lee la matrícula.',
+    en: 'The camera sign means a camera may monitor traffic rules, taxes or charges, and personal data may be recorded. Example: entering a city with a congestion charge you see the sign. The camera reads your number plate.' },
+  b10_01: {
+    sv: 'Trafiksäkerhetskameran mäter farten och tar bara bild om du kör för fort. Exempel: du kör 70 där det är 70. Kameran blixtrar inte. Kör du 80 tas en bild på bil, skylt och förare.',
+    es: 'La cámara de velocidad mide la velocidad y solo saca foto si vas demasiado rápido. Ejemplo: vas a 70 donde el límite es 70. No dispara. Si vas a 80, fotografía coche, matrícula y conductor.',
+    en: 'The speed camera measures speed and only takes a photo if you are too fast. Example: you do 70 where the limit is 70. No flash. At 80 it photographs the car, plate and driver.' },
+  b10_03: {
+    sv: 'Det är föraren som får böter, inte ägaren. Därför tar kameran bild på föraren. Exempel: du lånar mammas bil och kör för fort. Det är du som får böterna.',
+    es: 'Quien recibe la multa es el conductor, no el propietario. Por eso la cámara fotografía al conductor. Ejemplo: coges el coche de tu madre y vas demasiado rápido. La multa es para ti.',
+    en: 'It is the driver who is fined, not the owner. That is why the camera photographs the driver. Example: you borrow your mum’s car and speed. You get the fine.' },
+  b14_10: {
+    sv: 'Det gröna märket i tunneln visar riktning och avstånd till närmaste nödutgång. De sitter tätt, högst 25 meter isär. Exempel: det brinner framför dig. Följ pilen till den närmaste utgången, bort från röken.',
+    es: 'La señal verde del túnel indica dirección y distancia a la salida de emergencia más cercana. Están muy juntas, como mucho a 25 metros. Ejemplo: hay un incendio delante. Sigue la flecha a la salida más cercana, lejos del humo.',
+    en: 'The green sign in the tunnel shows the direction and distance to the nearest emergency exit. They are close together, at most 25 metres apart. Example: there is a fire ahead. Follow the arrow to the nearest exit, away from the smoke.' },
+  // ---------- Syn, bälte, miljö, tunnel, kameror ----------
+  b8_36: {
+    sv: 'För B-körkort måste du se minst 0,5 när du använder båda ögonen tillsammans. Glasögon eller linser får hjälpa dig att klara det. Exempel: synundersökningen visar 0,4 utan glasögon men 0,8 med. Då klarar du kravet med glasögon.',
+    es: 'Para el carné B tienes que ver al menos 0,5 con los dos ojos juntos. Puedes usar gafas o lentillas para conseguirlo. Ejemplo: en la revisión ves 0,4 sin gafas pero 0,8 con ellas. Cumples el requisito con gafas.',
+    en: 'For a B licence you must see at least 0.5 with both eyes together. Glasses or contact lenses may help you reach it. Example: the eye test shows 0.4 without glasses but 0.8 with them. You meet the requirement with glasses.' },
+  b8_37: {
+    sv: 'Behövde du glasögon eller linser för att klara synkravet får körkortet ett villkor, en sifferkod. Då måste du alltid ha dem när du kör. Exempel: du ska köra till skolan men glömde glasögonen hemma. Gå tillbaka och hämta dem.',
+    es: 'Si necesitaste gafas o lentillas para aprobar la vista, el carné lleva una condición, un código numérico. Siempre tienes que llevarlas al conducir. Ejemplo: vas a conducir al instituto y te dejaste las gafas. Vuelve a por ellas.',
+    en: 'If you needed glasses or lenses to pass the eyesight requirement, the licence gets a condition, a number code. You must always wear them when driving. Example: you are driving to school but left your glasses at home. Go back and get them.' },
+  b10_11: {
+    sv: 'Åker du buss och det finns en ledig plats med bälte ska du sitta där och använda bältet. Det gäller alla äldre än tre år. Exempel: på bussen till fjällen finns lediga platser med bälte. Sätt dig och spänn fast dig.',
+    es: 'Si vas en autobús y hay un asiento libre con cinturón, debes sentarte ahí y ponértelo. Vale para todos los mayores de tres años. Ejemplo: en el autobús a la montaña hay asientos libres con cinturón. Siéntate y abróchatelo.',
+    en: 'On a bus, if there is a free seat with a seat belt, you must sit there and wear it. It applies to everyone over three. Example: on the coach to the mountains there are free seats with belts. Sit down and buckle up.' },
+  b8_05: {
+    sv: 'Kommunerna bestämmer själva hur länge motorn får gå på tomgång. I Malmö och många andra kommuner är det högst en minut, men inte när du står i kö. Exempel: du väntar på en kompis utanför hennes hus. Stäng av motorn.',
+    es: 'Cada municipio decide cuánto tiempo puede estar el motor al ralentí. En Malmö y muchos otros es un minuto como máximo, salvo en una cola. Ejemplo: esperas a una amiga delante de su casa. Apaga el motor.',
+    en: 'Each municipality decides how long an engine may idle. In Malmö and many others it is at most one minute, but not when you are in a queue. Example: you wait for a friend outside her house. Switch off the engine.' },
+  ph_18: {
+    sv: 'Miljözon betyder att bara fordon som klarar zonens miljökrav får köra där. Klass 2 är en av nivåerna. Exempel: innan du kör in i stadskärnan med en gammal bil, kolla på Transportstyrelsens webb om bilen klarar kraven.',
+    es: 'Zona ambiental significa que solo pueden entrar vehículos que cumplen sus requisitos ambientales. La clase 2 es uno de los niveles. Ejemplo: antes de entrar al centro con un coche antiguo, mira en la web de Transportstyrelsen si lo cumple.',
+    en: 'Environmental zone means only vehicles that meet its environmental requirements may drive there. Class 2 is one of the levels. Example: before driving into the city centre in an old car, check on the Transportstyrelsen website whether it qualifies.' },
+  b11_26: {
+    sv: 'Siffran på tunnelmärket visar hur lång tunneln är. Märket upprepas varje kilometer och visar då hur mycket som är kvar. Exempel: vid infarten står 2,0 km. Efter en kilometer står ett nytt märke som visar vad som är kvar.',
+    es: 'El número de la señal de túnel indica su longitud. La señal se repite cada kilómetro y muestra lo que queda. Ejemplo: a la entrada pone 2,0 km. Tras un kilómetro hay otra señal que indica lo que falta.',
+    en: 'The number on the tunnel sign shows how long the tunnel is. The sign repeats every kilometre and then shows how much is left. Example: at the entrance it says 2.0 km. After a kilometre a new sign shows what remains.' },
+  b10_02: {
+    sv: 'Alla sträckor med trafiksäkerhetskameror är skyltade. Före varje kamera står en skylt med kamerasymbol, ofta ihop med hastighetsgränsen. Exempel: du ser kameraskylten med 80. Titta på hastighetsmätaren.',
+    es: 'Todos los tramos con cámaras de velocidad están señalizados. Antes de cada cámara hay una señal con el dibujo de una cámara, a menudo junto al límite. Ejemplo: ves la señal de cámara con un 80. Mira el velocímetro.',
+    en: 'All stretches with speed cameras are signed. Before each camera there is a sign with a camera symbol, often with the speed limit. Example: you see the camera sign with 80. Check your speedometer.' },
 });
