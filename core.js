@@ -146,7 +146,7 @@ window.KF = (() => {
     }
     function kick(ms = 1500) { clearTimeout(timer); timer = setTimeout(flush, ms); }
     async function flush() {
-      if (!fb || !ready || busy || !code) return; busy = true;
+      if (!fb || !ready || busy || !code || wiping) return; busy = true;
       let failed = false;
       for (const id of [...pending]) { pending.delete(id); try { await put(code, id); } catch (e) { pending.add(id); failed = true; break; } }
       busy = false; if (pending.size) kick(failed ? 30000 : 1500);
@@ -186,11 +186,20 @@ window.KF = (() => {
     }
     function leave() { unsub && unsub(); unsub = null; code = ''; ready = false; on = false; localStorage.removeItem(CODEKEY); status(); }
     // Erase this family's copy in the cloud, then unlink this phone. Other linked phones keep their own copy.
+    // Since Dec 14 (right to erasure) this also deletes the family group chat and every profile's mailbox
+    // (challenges, friend list and private messages, see KF.eraseBox in inbox.js). Progress stays on this phone.
+    let wiping = false;
     async function wipe() {
       if (!code) return; await lib();
-      const snap = await fb.F.getDocsFromServer(col(code));
-      await Promise.all(snap.docs.map(d => fb.F.deleteDoc(d.ref)));
-      pending.clear(); leave();
+      const F = fb.F;
+      if (KF.eraseBox) for (const p of S.profiles) if (p.addr && p.sk) { try { await KF.eraseBox(p); } catch (e) { console.warn('eraseBox', e && e.message); } }
+      wiping = true; pending.clear();
+      try { const m = await F.getDocsFromServer(F.collection(fb.db, 'families', code, 'msgs')); await Promise.all(m.docs.map(d => F.deleteDoc(d.ref))); } catch (e) { console.warn('msgs', e && e.message); }
+      try {
+        const snap = await F.getDocsFromServer(col(code));
+        await Promise.all(snap.docs.map(d => F.deleteDoc(d.ref)));
+      } finally { wiping = false; }
+      pending.clear(); leave(); saveLocal();
     }
     // Anonymous usage count for the beta: once a day each device adds 1 to that day's counter
     // (and 1 to the total on its first day). Nothing identifies the device or the person.

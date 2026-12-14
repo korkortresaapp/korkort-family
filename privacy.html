@@ -35,133 +35,217 @@
   <section id="es" lang="es">
     <h2>Privacidad y condiciones</h2>
     <p class="note">Körkort Family es una app de práctica independiente. No es material oficial de Trafikverket ni de Transportstyrelsen, y no está vinculada a ellos. Las normas pueden cambiar: consulta siempre las fuentes oficiales.</p>
-    <p class="small">Versión beta. Última actualización: 14 de diciembre de 2026.</p>
+    <p class="small">Versión beta. Última actualización: 14 de diciembre de 2026. Índice: <a href="#es-priv">Privacidad</a> · <a href="#es-terms">Condiciones de uso</a> · <a href="credits.html#es">Fotos y licencias</a></p>
+
+    <h2 id="es-priv">Quién es responsable</h2>
+    <p>Körkort Family la desarrolla una persona particular en Suecia, que es la responsable del tratamiento de los datos. Contacto: <a href="mailto:korkortresa.app@gmail.com">korkortresa.app@gmail.com</a>.</p>
 
     <h2>Qué datos se guardan y dónde</h2>
     <ul>
-      <li><b>En tu teléfono</b> (memoria del navegador): perfiles (nombre o apodo, emoji, color, idioma), progreso, premios y el PIN de padres. Si no conectas una familia, nada de esto sale del teléfono.</li>
+      <li><b>En tu teléfono</b> (memoria del navegador): perfiles (nombre o apodo, emoji, color, idioma), progreso, premios y el PIN de padres (solo una huella cifrada, nunca los números). Si no conectas una familia, nada de esto sale del teléfono.</li>
       <li><b>Si conectas la familia</b>: una copia de esos mismos datos se guarda en Google Firebase (base de datos Firestore, región europe-north1, Finlandia, dentro de la UE), bajo vuestro código familiar de 16 caracteres. Quien tenga el código puede ver y cambiar esos datos: compártelo solo con tu familia.</li>
       <li><b>Inicio de sesión anónimo</b>: Firebase da a cada dispositivo un identificador aleatorio. No pedimos email, teléfono ni nombre real. Te recomendamos usar apodos.</li>
-      <li><b>Retos, amigos y chat familiar</b>: para enviarte retos, cada perfil tiene un buzón en Firebase con una dirección aleatoria. Solo pueden escribirte tu familia y los amigos que tú aceptas (os conectáis con un enlace y los dos tenéis que aceptar; no hay buscador de personas). Entre amigos solo se envían tipos fijos: retos, resultados, emojis y mensajes ya escritos; no hay texto libre. Se guardan el apodo, el emoji, los números de las preguntas y las puntuaciones. El texto libre solo existe dentro de la familia: el chat de grupo lo ven todos los teléfonos con el código familiar; los mensajes privados entre dos personas de la familia solo los pueden leer los teléfonos donde esas dos personas usan su perfil (los padres no los ven). Cada persona decide en <i>Yo</i> si comparte sus estadísticas con los padres; si no, solo ven su nivel. Puedes quitar o bloquear a un amigo en <i>Familia › 👥</i>. Los mensajes se borran a los 30 días.</li>
+      <li><b>Retos, amigos y chat familiar</b>: para enviarte retos, cada perfil tiene un buzón en Firebase con una dirección aleatoria. Solo pueden escribirte tu familia y los amigos que tú aceptas (os conectáis con un enlace y los dos tenéis que aceptar; no hay buscador de personas). Entre amigos solo se envían tipos fijos: retos, resultados, emojis y mensajes ya escritos; no hay texto libre. Se guardan el apodo, el emoji, los números de las preguntas y las puntuaciones. El texto libre solo existe dentro de la familia: el chat de grupo lo ven todos los teléfonos con el código familiar; los mensajes privados entre dos personas de la familia solo los pueden leer los teléfonos donde esas dos personas usan su perfil (los padres no los ven). Cada persona decide en <i>Yo</i> si comparte sus estadísticas con los padres; si no, solo ven su nivel. Puedes quitar o bloquear a un amigo en <i>Familia › 👥</i>.</li>
       <li><b>Estadísticas anónimas</b>: una vez al día, cada dispositivo suma 1 al contador de ese día (y 1 al total de instalaciones la primera vez). Solo se guardan esos números; no se guarda quién ni qué dispositivo. Puedes desactivarlo en <i>Yo › Beta</i>.</li>
-      <li><b>Opiniones e informes de errores</b>: el texto que escribas, el tipo de mensaje, el idioma, la versión de la app y, si reportas una pregunta, su número. Puedes añadir hasta 2 capturas de pantalla, que la app reduce antes de enviarlas (vídeos no). No escribas datos personales ni envíes capturas que los muestren. El teléfono guarda el número aleatorio de cada opinión para poder mostrarte la respuesta (por ejemplo «ya está arreglado»); esa respuesta solo la ve el teléfono que envió la opinión.</li>
+      <li><b>Opiniones e informes de errores</b>: el texto que escribas, el tipo de mensaje, el idioma, la versión de la app y, si reportas una pregunta, su número. Puedes añadir hasta 2 capturas de pantalla, que la app reduce antes de enviarlas (vídeos no). No escribas datos personales ni envíes capturas que los muestren. El teléfono guarda el número aleatorio de cada opinión para poder mostrarte la respuesta; esa respuesta solo la ve el teléfono que envió la opinión.</li>
     </ul>
 
-    <h2>Para qué</h2>
-    <p>Solo para que la app funcione (sincronizar el progreso entre los teléfonos de la familia) y para mejorarla durante la beta. No hay publicidad, no vendemos datos y no se comparten con nadie más.</p>
+    <h2>Para qué y con qué base legal</h2>
+    <ul>
+      <li><b>Hacer funcionar la app que pides</b> (perfiles, sincronizar la familia, retos, chat, traducir premios): base legal, prestarte el servicio que has pedido (RGPD art. 6.1 b).</li>
+      <li><b>Responder opiniones y mejorar la app durante la beta</b>, y los contadores anónimos: nuestro interés legítimo en que la app funcione bien (RGPD art. 6.1 f). Puedes oponerte: desactiva las estadísticas o pide que borremos tu opinión.</li>
+    </ul>
+    <p>No hay publicidad, no hacemos perfiles comerciales, no vendemos datos y no se comparten con nadie más que los proveedores técnicos de abajo.</p>
 
     <h2>Proveedores técnicos</h2>
     <ul>
-      <li><b>GitHub Pages</b> aloja la app. Como cualquier servidor web, puede registrar datos técnicos de la conexión, como la dirección IP.</li>
-      <li><b>Google Firebase</b> guarda los datos de la familia, las estadísticas y las opiniones, y la app descarga sus bibliotecas de gstatic.com.</li>
+      <li><b>GitHub Pages</b> (GitHub, Inc., EE. UU.) aloja la app. Como cualquier servidor web, puede registrar datos técnicos de la conexión, como la dirección IP.</li>
+      <li><b>Google Firebase</b> (Google) guarda los datos de la familia, las estadísticas y las opiniones en la UE, y la app descarga sus bibliotecas de gstatic.com.</li>
+      <li>GitHub y Google son empresas de EE. UU. y algunos datos técnicos pueden tratarse allí. Ambas están certificadas en el Marco de Privacidad de Datos UE-EE. UU. (EU-U.S. Data Privacy Framework), que la Comisión Europea considera un nivel de protección adecuado.</li>
       <li>Las fuentes tipográficas se sirven desde la propia app; no se cargan desde Google Fonts.</li>
-      <li><b>MyMemory</b> (servicio gratuito de traducción) recibe solo el texto de un premio familiar cuando una madre o un padre lo guarda, para traducirlo a sueco, español e inglés. No se envían nombres ni otros datos.</li>
+      <li><b>MyMemory</b> (servicio gratuito de traducción) recibe solo el texto de un premio familiar cuando una madre o un padre lo guarda, para traducirlo. No se envían nombres ni otros datos.</li>
+      <li><b>Botón «Pregúntale a ChatGPT»</b>: solo abre la web chatgpt.com con la pregunta y la respuesta de la app ya escritas. La app no envía nada por su cuenta; si lo usas, lo que escribas allí lo trata OpenAI según sus propias condiciones (OpenAI pide tener al menos 13 años y, si eres menor de 18, permiso de tu madre, padre o tutor).</li>
     </ul>
 
     <h2>Menores</h2>
-    <p>La app está pensada para familias. Si quien la usa tiene menos de 13 años, debe configurarla su madre, padre o tutor.</p>
+    <p>La app está pensada para familias y para jóvenes que se preparan para el carnet. En Suecia, si quien la usa tiene menos de 13 años, debe configurarla su madre, padre o tutor (ley sueca de protección de datos, 2 cap. 4 §). Por eso, al abrir la app por primera vez se pide confirmar que se tienen 13 años o que un adulto ayuda. Para proteger a los menores: entre amigos no hay texto libre, solo te pueden escribir personas que has aceptado, puedes bloquear a cualquiera y puedes avisarnos con <i>Enviar opinión</i>.</p>
 
     <h2>Cuánto tiempo</h2>
-    <p>Los datos de la familia en la nube se conservan hasta que los borres. Las opiniones, sus capturas y las respuestas se borran automáticamente a los 90 días, o antes si ya no hacen falta. Los contadores son solo números agregados.</p>
+    <ul>
+      <li>Datos de la familia en la nube: hasta que los borres.</li>
+      <li>Retos y mensajes: la app borra los que tienen más de 30 días.</li>
+      <li>Opiniones, sus capturas y las respuestas: se borran a los 90 días, o antes si ya no hacen falta.</li>
+      <li>Contadores: son solo números agregados, sin datos personales.</li>
+      <li>El identificador anónimo de Firebase: hasta que borres todo en el teléfono.</li>
+    </ul>
 
     <h2>Tus derechos y cómo borrar datos</h2>
     <ul>
-      <li><b>Ver y copiar</b> tus datos: <i>Yo › Copia de seguridad</i>.</li>
+      <li><b>Ver y copiar</b> tus datos (acceso y portabilidad): <i>Yo › Copia de seguridad</i>.</li>
       <li><b>Corregir</b>: <i>Yo › Editar</i>.</li>
-      <li><b>Borrar</b> el progreso de un perfil: <i>Yo › Empezar de cero</i>.</li>
-      <li><b>Borrar los datos de la familia en la nube</b>: <i>Yo › Teléfonos de la familia › Borrar los datos de la familia en la nube</i>. Desconecta también los demás teléfonos.</li>
-      <li><b>Borrar todo lo del teléfono</b>: elimina la app o los datos del sitio en el navegador.</li>
+      <li><b>Borrar solo el progreso</b> de un perfil: <i>Yo › Empezar de cero</i>.</li>
+      <li><b>Borrar tu perfil por completo</b> (progreso, nombre, buzón, amigos, mensajes privados y tus mensajes del chat familiar, también en la nube): <i>Yo › Tus datos › Borrar mi perfil por completo</i>.</li>
+      <li><b>Borrar todos los datos de la familia en la nube</b> (perfiles, chat y buzones): <i>Yo › Teléfonos de la familia › Borrar los datos de la familia en la nube</i>. Desconecta también los demás teléfonos.</li>
+      <li><b>Borrar todo lo del teléfono</b>: <i>Yo › Tus datos › Borrar todo en este teléfono</i>.</li>
+      <li><b>Borrar una opinión que enviaste</b>, oponerte o limitar el tratamiento: escríbenos.</li>
       <li><b>No enviar estadísticas</b>: desactívalo en <i>Yo › Beta</i>.</li>
     </ul>
-    <p>Para cualquier consulta o para ejercer tus derechos, escribe a <a href="mailto:korkortresa.app@gmail.com">korkortresa.app@gmail.com</a> o usa <i>Enviar opinión</i> en la app. Si crees que tus datos no se tratan bien, puedes reclamar ante la autoridad sueca de protección de datos, <a href="https://www.imy.se/" target="_blank" rel="noopener">IMY</a>.</p>
+    <p>Para cualquier consulta o para ejercer tus derechos, escribe a <a href="mailto:korkortresa.app@gmail.com">korkortresa.app@gmail.com</a> o usa <i>Enviar opinión</i> en la app. Respondemos en un mes como máximo. Si crees que tus datos no se tratan bien, puedes reclamar ante la autoridad sueca de protección de datos, <a href="https://www.imy.se/" target="_blank" rel="noopener">IMY</a>.</p>
+
+    <h2 id="es-terms">Condiciones de uso</h2>
+    <ul>
+      <li><b>Beta</b>: durante la prueba la app es gratuita. Más adelante algunas partes pueden ser de pago (por ejemplo, un paquete familiar). Verás el precio y las condiciones antes de pagar, y nunca se cobra nada automáticamente.</li>
+      <li><b>Material de práctica</b>: hacemos todo lo posible para que las preguntas sean correctas y citen la norma oficial, pero puede haber errores y las normas cambian. La app no garantiza aprobar el examen. Lo que cuenta es la normativa oficial y la información de Trafikverket y Transportstyrelsen. Si ves un error, avísanos.</li>
+      <li><b>Buen uso</b>: trata bien a los demás en el chat y en los retos, no compartas datos personales de nadie y no uses la app para molestar. Si alguien te molesta, bloquéale y avísanos. Podemos quitar el acceso a quien abuse de la app.</li>
+      <li><b>Contenido</b>: los textos, preguntas, dibujos y el diseño de la app son de Körkort Family. Las fotos y las tipografías tienen sus propias licencias: <a href="credits.html#es">Fotos y licencias</a>.</li>
+      <li><b>Responsabilidad</b>: la app se ofrece tal cual. No respondemos de daños por usarla, en la medida en que la ley sueca lo permita. Tus derechos como consumidor no cambian.</li>
+      <li><b>Cambios</b>: si cambiamos estas condiciones o la política de privacidad de forma importante, te lo diremos en la app.</li>
+      <li><b>Ley aplicable</b>: la ley sueca. Si eres consumidor y no nos ponemos de acuerdo, puedes acudir a la <a href="https://www.arn.se/" target="_blank" rel="noopener">Junta Nacional de Reclamaciones de Consumo (ARN)</a>.</li>
+    </ul>
   </section>
 
   <section id="sv" lang="sv" hidden>
     <h2>Integritet och villkor</h2>
     <p class="note">Körkort Family är en fristående övningsapp. Den är inte officiellt material från Trafikverket eller Transportstyrelsen och har ingen koppling till dem. Regler kan ändras: kontrollera alltid de officiella källorna.</p>
-    <p class="small">Betaversion. Senast uppdaterad: 14 december 2026.</p>
+    <p class="small">Betaversion. Senast uppdaterad: 14 december 2026. Innehåll: <a href="#sv-priv">Integritet</a> · <a href="#sv-terms">Användarvillkor</a> · <a href="credits.html#sv">Bilder och licenser</a></p>
+
+    <h2 id="sv-priv">Vem är ansvarig</h2>
+    <p>Körkort Family utvecklas av en privatperson i Sverige, som är personuppgiftsansvarig. Kontakt: <a href="mailto:korkortresa.app@gmail.com">korkortresa.app@gmail.com</a>.</p>
 
     <h2>Vilka uppgifter sparas och var</h2>
     <ul>
-      <li><b>I din telefon</b> (webbläsarens minne): profiler (namn eller smeknamn, emoji, färg, språk), framsteg, priser och föräldra-PIN. Om du inte kopplar ihop en familj lämnar inget av detta telefonen.</li>
+      <li><b>I din telefon</b> (webbläsarens minne): profiler (namn eller smeknamn, emoji, färg, språk), framsteg, priser och föräldra-PIN (bara ett krypterat fingeravtryck, aldrig siffrorna). Om du inte kopplar ihop en familj lämnar inget av detta telefonen.</li>
       <li><b>Om du kopplar ihop familjen</b>: en kopia av samma uppgifter sparas i Google Firebase (databasen Firestore, region europe-north1, Finland, inom EU) under er familjekod på 16 tecken. Den som har koden kan se och ändra uppgifterna: dela den bara med familjen.</li>
       <li><b>Anonym inloggning</b>: Firebase ger varje enhet ett slumpmässigt id. Vi frågar inte efter e-post, telefonnummer eller riktigt namn. Använd gärna smeknamn.</li>
-      <li><b>Utmaningar, vänner och familjechatt</b>: för att ta emot utmaningar har varje profil en brevlåda i Firebase med en slumpmässig adress. Bara din familj och vänner som du godkänner kan skriva till dig (ni kopplas ihop med en länk och båda måste godkänna; det finns ingen sökning efter personer). Mellan vänner skickas bara fasta typer: utmaningar, resultat, emojis och färdiga meddelanden; ingen fri text. Smeknamn, emoji, frågornas nummer och poäng sparas. Fri text finns bara inom familjen: gruppchatten syns på alla telefoner med familjekoden; privata meddelanden mellan två i familjen kan bara läsas på telefonerna där de två använder sin profil (inte av föräldrarna). Var och en väljer under <i>Jag</i> om statistiken delas med föräldrarna; annars ser de bara nivån. Du kan ta bort eller blockera en vän under <i>Familj › 👥</i>. Meddelandena raderas efter 30 dagar.</li>
+      <li><b>Utmaningar, vänner och familjechatt</b>: för att ta emot utmaningar har varje profil en brevlåda i Firebase med en slumpmässig adress. Bara din familj och vänner som du godkänner kan skriva till dig (ni kopplas ihop med en länk och båda måste godkänna; det finns ingen sökning efter personer). Mellan vänner skickas bara fasta typer: utmaningar, resultat, emojis och färdiga meddelanden; ingen fri text. Smeknamn, emoji, frågornas nummer och poäng sparas. Fri text finns bara inom familjen: gruppchatten syns på alla telefoner med familjekoden; privata meddelanden mellan två i familjen kan bara läsas på telefonerna där de två använder sin profil (inte av föräldrarna). Var och en väljer under <i>Jag</i> om statistiken delas med föräldrarna; annars ser de bara nivån. Du kan ta bort eller blockera en vän under <i>Familj › 👥</i>.</li>
       <li><b>Anonym statistik</b>: en gång om dagen lägger varje enhet till 1 i dagens räknare (och 1 i totalen för installationer första gången). Bara siffrorna sparas, inte vem eller vilken enhet. Du kan stänga av det under <i>Jag › Beta</i>.</li>
-      <li><b>Åsikter och felrapporter</b>: texten du skriver, typ av meddelande, språk, appens version och, om du rapporterar en fråga, dess nummer. Du kan lägga till högst 2 skärmbilder, som appen förminskar innan de skickas (inga videor). Skriv inga personuppgifter och skicka inga skärmbilder som visar sådana. Telefonen sparar det slumpmässiga numret på varje åsikt för att kunna visa svaret (till exempel ”det är fixat”); bara telefonen som skickade åsikten ser svaret.</li>
+      <li><b>Åsikter och felrapporter</b>: texten du skriver, typ av meddelande, språk, appens version och, om du rapporterar en fråga, dess nummer. Du kan lägga till högst 2 skärmbilder, som appen förminskar innan de skickas (inga videor). Skriv inga personuppgifter och skicka inga skärmbilder som visar sådana. Telefonen sparar det slumpmässiga numret på varje åsikt för att kunna visa svaret; bara telefonen som skickade åsikten ser svaret.</li>
     </ul>
 
-    <h2>Varför</h2>
-    <p>Bara för att appen ska fungera (synka framsteg mellan familjens telefoner) och för att förbättra den under betan. Ingen reklam, vi säljer inga uppgifter och delar dem inte med någon annan.</p>
+    <h2>Varför och med vilken rättslig grund</h2>
+    <ul>
+      <li><b>För att appen du använder ska fungera</b> (profiler, synka familjen, utmaningar, chatt, översätta priser): rättslig grund är att vi tillhandahåller tjänsten du har bett om (GDPR art. 6.1 b).</li>
+      <li><b>För att svara på åsikter och förbättra appen under betan</b>, samt de anonyma räknarna: vårt berättigade intresse av att appen fungerar bra (GDPR art. 6.1 f). Du kan invända: stäng av statistiken eller be oss radera din åsikt.</li>
+    </ul>
+    <p>Ingen reklam, ingen kommersiell profilering, vi säljer inga uppgifter och delar dem inte med andra än de tekniska leverantörerna nedan.</p>
 
     <h2>Tekniska leverantörer</h2>
     <ul>
-      <li><b>GitHub Pages</b> är värd för appen. Som alla webbservrar kan den logga tekniska uppgifter om anslutningen, till exempel IP-adress.</li>
-      <li><b>Google Firebase</b> lagrar familjens data, statistiken och åsikterna, och appen laddar dess bibliotek från gstatic.com.</li>
+      <li><b>GitHub Pages</b> (GitHub, Inc., USA) är värd för appen. Som alla webbservrar kan den logga tekniska uppgifter om anslutningen, till exempel IP-adress.</li>
+      <li><b>Google Firebase</b> (Google) lagrar familjens data, statistiken och åsikterna inom EU, och appen laddar dess bibliotek från gstatic.com.</li>
+      <li>GitHub och Google är amerikanska företag och vissa tekniska uppgifter kan behandlas i USA. Båda är certifierade enligt EU–US Data Privacy Framework, som EU-kommissionen anser ger en adekvat skyddsnivå.</li>
       <li>Typsnitten levereras av appen själv, inte från Google Fonts.</li>
-      <li><b>MyMemory</b> (gratis översättningstjänst) får bara texten för ett familjepris när en förälder sparar det, för att översätta det till svenska, spanska och engelska. Inga namn eller andra uppgifter skickas.</li>
+      <li><b>MyMemory</b> (gratis översättningstjänst) får bara texten för ett familjepris när en förälder sparar det, för att översätta det. Inga namn eller andra uppgifter skickas.</li>
+      <li><b>Knappen ”Fråga ChatGPT”</b>: öppnar bara webbplatsen chatgpt.com med frågan och appens svar ifyllda. Appen skickar inget själv; använder du den behandlar OpenAI det du skriver där enligt sina egna villkor (OpenAI kräver att du är minst 13 år och, under 18, har förälders eller vårdnadshavares tillåtelse).</li>
     </ul>
 
     <h2>Barn</h2>
-    <p>Appen är gjord för familjer. Är användaren under 13 år ska en förälder eller vårdnadshavare ställa in den.</p>
+    <p>Appen är gjord för familjer och unga som tar körkort. Är användaren under 13 år ska en förälder eller vårdnadshavare ställa in den (dataskyddslagen 2 kap. 4 §). Därför frågar appen första gången den öppnas om du är 13 år eller om en vuxen hjälper dig. För att skydda barn: mellan vänner finns ingen fri text, bara personer du godkänt kan skriva till dig, du kan blockera vem som helst och du kan meddela oss via <i>Skicka åsikt</i>.</p>
 
     <h2>Hur länge</h2>
-    <p>Familjens data i molnet sparas tills du raderar dem. Åsikter, deras skärmbilder och svaren raderas automatiskt efter 90 dagar, eller tidigare om de inte längre behövs. Räknarna är bara sammanräknade siffror.</p>
+    <ul>
+      <li>Familjens data i molnet: tills du raderar dem.</li>
+      <li>Utmaningar och meddelanden: appen raderar dem som är äldre än 30 dagar.</li>
+      <li>Åsikter, deras skärmbilder och svaren: raderas efter 90 dagar, eller tidigare om de inte längre behövs.</li>
+      <li>Räknarna: bara sammanräknade siffror, inga personuppgifter.</li>
+      <li>Firebase anonyma id: tills du raderar allt i telefonen.</li>
+    </ul>
 
     <h2>Dina rättigheter och hur du raderar</h2>
     <ul>
-      <li><b>Se och kopiera</b> dina uppgifter: <i>Jag › Säkerhetskopia</i>.</li>
+      <li><b>Se och kopiera</b> dina uppgifter (tillgång och dataportabilitet): <i>Jag › Säkerhetskopia</i>.</li>
       <li><b>Rätta</b>: <i>Jag › Ändra</i>.</li>
-      <li><b>Radera</b> en profils framsteg: <i>Jag › Börja om från noll</i>.</li>
-      <li><b>Radera familjens data i molnet</b>: <i>Jag › Familjens telefoner › Radera familjens data i molnet</i>. Koppla bort de andra telefonerna också.</li>
-      <li><b>Radera allt i telefonen</b>: ta bort appen eller webbplatsens data i webbläsaren.</li>
+      <li><b>Radera bara framstegen</b> i en profil: <i>Jag › Börja om från noll</i>.</li>
+      <li><b>Radera din profil helt</b> (framsteg, namn, brevlåda, vänner, privata meddelanden och dina meddelanden i familjechatten, även i molnet): <i>Jag › Dina uppgifter › Radera min profil helt</i>.</li>
+      <li><b>Radera all familjens data i molnet</b> (profiler, chatt och brevlådor): <i>Jag › Familjens telefoner › Radera familjens data i molnet</i>. Koppla bort de andra telefonerna också.</li>
+      <li><b>Radera allt i telefonen</b>: <i>Jag › Dina uppgifter › Radera allt i den här telefonen</i>.</li>
+      <li><b>Radera en åsikt du skickat</b>, invända eller begränsa behandlingen: skriv till oss.</li>
       <li><b>Ingen statistik</b>: stäng av under <i>Jag › Beta</i>.</li>
     </ul>
-    <p>Frågor eller vill du använda dina rättigheter? Skriv till <a href="mailto:korkortresa.app@gmail.com">korkortresa.app@gmail.com</a> eller använd <i>Skicka åsikt</i> i appen. Om du anser att dina uppgifter inte hanteras rätt kan du klaga hos <a href="https://www.imy.se/" target="_blank" rel="noopener">Integritetsskyddsmyndigheten (IMY)</a>.</p>
+    <p>Frågor eller vill du använda dina rättigheter? Skriv till <a href="mailto:korkortresa.app@gmail.com">korkortresa.app@gmail.com</a> eller använd <i>Skicka åsikt</i> i appen. Vi svarar inom en månad. Om du anser att dina uppgifter inte hanteras rätt kan du klaga hos <a href="https://www.imy.se/" target="_blank" rel="noopener">Integritetsskyddsmyndigheten (IMY)</a>.</p>
+
+    <h2 id="sv-terms">Användarvillkor</h2>
+    <ul>
+      <li><b>Beta</b>: under testperioden är appen gratis. Senare kan vissa delar kosta pengar (till exempel ett familjepaket). Du ser pris och villkor innan du betalar, och inget dras automatiskt.</li>
+      <li><b>Övningsmaterial</b>: vi gör vårt bästa för att frågorna ska vara rätt och hänvisa till de officiella reglerna, men fel kan finnas och reglerna ändras. Appen garanterar inte att du klarar provet. Det som gäller är de officiella reglerna och informationen från Trafikverket och Transportstyrelsen. Ser du ett fel, säg till.</li>
+      <li><b>Uppförande</b>: var schysst i chatten och i utmaningarna, dela inga personuppgifter om någon och använd inte appen för att trakassera. Om någon stör dig, blockera och meddela oss. Vi kan stänga av den som missbrukar appen.</li>
+      <li><b>Innehåll</b>: appens texter, frågor, ritningar och design tillhör Körkort Family. Foton och typsnitt har egna licenser: <a href="credits.html#sv">Bilder och licenser</a>.</li>
+      <li><b>Ansvar</b>: appen tillhandahålls i befintligt skick. Vi ansvarar inte för skador av användningen, i den mån svensk lag tillåter. Dina rättigheter som konsument påverkas inte.</li>
+      <li><b>Ändringar</b>: ändrar vi villkoren eller integritetspolicyn på ett viktigt sätt berättar vi det i appen.</li>
+      <li><b>Lag</b>: svensk lag gäller. Om du är konsument och vi inte blir överens kan du vända dig till <a href="https://www.arn.se/" target="_blank" rel="noopener">Allmänna reklamationsnämnden (ARN)</a>.</li>
+    </ul>
   </section>
 
   <section id="en" lang="en" hidden>
     <h2>Privacy and terms</h2>
     <p class="note">Körkort Family is an independent practice app. It is not official material from Trafikverket or Transportstyrelsen and has no link to them. Rules can change: always check the official sources.</p>
-    <p class="small">Beta version. Last updated: 14 December 2026.</p>
+    <p class="small">Beta version. Last updated: 14 December 2026. Contents: <a href="#en-priv">Privacy</a> · <a href="#en-terms">Terms of use</a> · <a href="credits.html#en">Photos and licences</a></p>
+
+    <h2 id="en-priv">Who is responsible</h2>
+    <p>Körkort Family is developed by a private individual in Sweden, who is the data controller. Contact: <a href="mailto:korkortresa.app@gmail.com">korkortresa.app@gmail.com</a>.</p>
 
     <h2>What is stored and where</h2>
     <ul>
-      <li><b>On your phone</b> (browser storage): profiles (name or nickname, emoji, colour, language), progress, prizes and the parent PIN. If you do not link a family, none of this leaves the phone.</li>
+      <li><b>On your phone</b> (browser storage): profiles (name or nickname, emoji, colour, language), progress, prizes and the parent PIN (only an encrypted fingerprint, never the digits). If you do not link a family, none of this leaves the phone.</li>
       <li><b>If you link the family</b>: a copy of the same data is stored in Google Firebase (Firestore database, region europe-north1, Finland, inside the EU) under your 16-character family code. Anyone with the code can see and change it: share it with your family only.</li>
       <li><b>Anonymous sign-in</b>: Firebase gives each device a random id. We do not ask for an email, phone number or real name. Nicknames are recommended.</li>
-      <li><b>Challenges, friends and family chat</b>: to receive challenges, each profile has a mailbox in Firebase with a random address. Only your family and friends you accept can write to you (you connect with a link and both must accept; there is no people search). Between friends only fixed kinds are sent: challenges, scores, emojis and ready-made messages; no free text. The nickname, emoji, question numbers and scores are stored. Free text exists only inside the family: the group chat is visible on every phone with the family code; private messages between two family members can only be read on the phones where those two use their profile (parents cannot see them). Each person decides under <i>Me</i> whether to share their statistics with the parents; if not, they only see the level. You can remove or block a friend under <i>Family › 👥</i>. Messages are deleted after 30 days.</li>
+      <li><b>Challenges, friends and family chat</b>: to receive challenges, each profile has a mailbox in Firebase with a random address. Only your family and friends you accept can write to you (you connect with a link and both must accept; there is no people search). Between friends only fixed kinds are sent: challenges, scores, emojis and ready-made messages; no free text. The nickname, emoji, question numbers and scores are stored. Free text exists only inside the family: the group chat is visible on every phone with the family code; private messages between two family members can only be read on the phones where those two use their profile (parents cannot see them). Each person decides under <i>Me</i> whether to share their statistics with the parents; if not, they only see the level. You can remove or block a friend under <i>Family › 👥</i>.</li>
       <li><b>Anonymous statistics</b>: once a day each device adds 1 to that day's counter (and 1 to the install total the first time). Only the numbers are stored, not who or which device. You can switch it off under <i>Me › Beta</i>.</li>
-      <li><b>Feedback and error reports</b>: the text you write, the type of message, the language, the app version and, when you report a question, its number. You can add up to 2 screenshots, which the app shrinks before sending (no videos). Do not write personal details or send screenshots that show them. The phone keeps the random number of each feedback so it can show you the reply (for example "it is fixed"); only the phone that sent the feedback sees that reply.</li>
+      <li><b>Feedback and error reports</b>: the text you write, the type of message, the language, the app version and, when you report a question, its number. You can add up to 2 screenshots, which the app shrinks before sending (no videos). Do not write personal details or send screenshots that show them. The phone keeps the random number of each feedback so it can show you the reply; only the phone that sent the feedback sees that reply.</li>
     </ul>
 
-    <h2>Why</h2>
-    <p>Only to make the app work (syncing progress between the family's phones) and to improve it during the beta. No ads; we do not sell data or share it with anyone else.</p>
+    <h2>Why, and on what legal basis</h2>
+    <ul>
+      <li><b>To run the app you use</b> (profiles, family sync, challenges, chat, translating prizes): legal basis, providing the service you asked for (GDPR Art. 6(1)(b)).</li>
+      <li><b>To answer feedback and improve the app during the beta</b>, and the anonymous counters: our legitimate interest in the app working well (GDPR Art. 6(1)(f)). You can object: switch off statistics or ask us to delete your feedback.</li>
+    </ul>
+    <p>No ads, no commercial profiling; we do not sell data or share it with anyone except the technical providers below.</p>
 
     <h2>Technical providers</h2>
     <ul>
-      <li><b>GitHub Pages</b> hosts the app. Like any web server it may log technical connection data, such as the IP address.</li>
-      <li><b>Google Firebase</b> stores the family data, statistics and feedback, and the app loads its libraries from gstatic.com.</li>
+      <li><b>GitHub Pages</b> (GitHub, Inc., USA) hosts the app. Like any web server it may log technical connection data, such as the IP address.</li>
+      <li><b>Google Firebase</b> (Google) stores the family data, statistics and feedback in the EU, and the app loads its libraries from gstatic.com.</li>
+      <li>GitHub and Google are US companies and some technical data may be processed in the USA. Both are certified under the EU-U.S. Data Privacy Framework, which the European Commission considers to give an adequate level of protection.</li>
       <li>Fonts are served by the app itself, not from Google Fonts.</li>
-      <li><b>MyMemory</b> (a free translation service) receives only the text of a family prize when a parent saves it, to translate it into Swedish, Spanish and English. No names or other data are sent.</li>
+      <li><b>MyMemory</b> (a free translation service) receives only the text of a family prize when a parent saves it, to translate it. No names or other data are sent.</li>
+      <li><b>"Ask ChatGPT" button</b>: it only opens the chatgpt.com website with the question and the app's answer filled in. The app sends nothing by itself; if you use it, OpenAI handles what you write there under its own terms (OpenAI requires you to be at least 13 and, under 18, to have a parent's or guardian's permission).</li>
     </ul>
 
     <h2>Children</h2>
-    <p>The app is made for families. If the user is under 13, a parent or guardian should set it up.</p>
+    <p>The app is made for families and young people learning to drive. In Sweden, if the user is under 13, a parent or guardian must set it up (Swedish Data Protection Act, chapter 2, section 4). That is why the app asks, the first time it opens, whether you are 13 or whether an adult is helping. To protect children: there is no free text between friends, only people you accepted can write to you, you can block anyone, and you can tell us via <i>Send feedback</i>.</p>
 
     <h2>How long</h2>
-    <p>Family data in the cloud is kept until you delete it. Feedback, its screenshots and the replies are deleted automatically after 90 days, or sooner when no longer needed. Counters are aggregate numbers only.</p>
+    <ul>
+      <li>Family data in the cloud: until you delete it.</li>
+      <li>Challenges and messages: the app deletes those older than 30 days.</li>
+      <li>Feedback, its screenshots and the replies: deleted after 90 days, or sooner when no longer needed.</li>
+      <li>Counters: aggregate numbers only, no personal data.</li>
+      <li>The anonymous Firebase id: until you delete everything on the phone.</li>
+    </ul>
 
     <h2>Your rights and how to delete</h2>
     <ul>
-      <li><b>See and copy</b> your data: <i>Me › Backup</i>.</li>
+      <li><b>See and copy</b> your data (access and portability): <i>Me › Backup</i>.</li>
       <li><b>Correct</b>: <i>Me › Edit</i>.</li>
-      <li><b>Delete</b> a profile's progress: <i>Me › Start from zero</i>.</li>
-      <li><b>Delete the family data in the cloud</b>: <i>Me › Family phones › Delete the family data in the cloud</i>. Unlink the other phones too.</li>
-      <li><b>Delete everything on the phone</b>: remove the app or the site data in the browser.</li>
+      <li><b>Delete only the progress</b> of a profile: <i>Me › Start from zero</i>.</li>
+      <li><b>Delete your profile completely</b> (progress, name, mailbox, friends, private messages and your family chat messages, also in the cloud): <i>Me › Your data › Delete my profile completely</i>.</li>
+      <li><b>Delete all the family data in the cloud</b> (profiles, chat and mailboxes): <i>Me › Family phones › Delete the family data in the cloud</i>. Unlink the other phones too.</li>
+      <li><b>Delete everything on the phone</b>: <i>Me › Your data › Delete everything on this phone</i>.</li>
+      <li><b>Delete feedback you sent</b>, object or restrict processing: write to us.</li>
       <li><b>No statistics</b>: switch off under <i>Me › Beta</i>.</li>
     </ul>
-    <p>Questions, or want to use your rights? Write to <a href="mailto:korkortresa.app@gmail.com">korkortresa.app@gmail.com</a> or use <i>Send feedback</i> in the app. If you think your data is not handled correctly, you can complain to the Swedish data protection authority, <a href="https://www.imy.se/" target="_blank" rel="noopener">IMY</a>.</p>
+    <p>Questions, or want to use your rights? Write to <a href="mailto:korkortresa.app@gmail.com">korkortresa.app@gmail.com</a> or use <i>Send feedback</i> in the app. We answer within one month. If you think your data is not handled correctly, you can complain to the Swedish data protection authority, <a href="https://www.imy.se/" target="_blank" rel="noopener">IMY</a>.</p>
+
+    <h2 id="en-terms">Terms of use</h2>
+    <ul>
+      <li><b>Beta</b>: during the test period the app is free. Later some parts may cost money (for example a family pack). You will see the price and terms before paying, and nothing is ever charged automatically.</li>
+      <li><b>Practice material</b>: we do our best to keep the questions correct and to cite the official rules, but mistakes can happen and rules change. The app does not guarantee that you pass the test. What counts are the official rules and the information from Trafikverket and Transportstyrelsen. If you see a mistake, tell us.</li>
+      <li><b>Behaviour</b>: be kind in the chat and in challenges, do not share anyone's personal details and do not use the app to harass. If someone bothers you, block them and tell us. We may remove access for anyone who abuses the app.</li>
+      <li><b>Content</b>: the app's texts, questions, drawings and design belong to Körkort Family. Photos and fonts have their own licences: <a href="credits.html#en">Photos and licences</a>.</li>
+      <li><b>Liability</b>: the app is provided as is. We are not liable for damage from using it, to the extent Swedish law allows. Your consumer rights are not affected.</li>
+      <li><b>Changes</b>: if we change these terms or the privacy policy in an important way, we will tell you in the app.</li>
+      <li><b>Law</b>: Swedish law applies. If you are a consumer and we cannot agree, you can turn to the <a href="https://www.arn.se/" target="_blank" rel="noopener">National Board for Consumer Disputes (ARN)</a>.</li>
+    </ul>
   </section>
 
   <p style="margin-top:18px"><a class="back" href="./#me">← Körkort Family</a></p>
@@ -169,10 +253,11 @@
 <script>
   // Show the language from the link (#sv/#es/#en), else the browser language.
   function show() {
-    var l = (location.hash || '').slice(1);
+    var id = (location.hash || '').slice(1), l = id.slice(0, 2);
     if (['sv', 'es', 'en'].indexOf(l) < 0) { var n = (navigator.language || 'es').slice(0, 2); l = ['sv', 'es', 'en'].indexOf(n) >= 0 ? n : 'es'; }
     ['sv', 'es', 'en'].forEach(function (k) { document.getElementById(k).hidden = k !== l; var a = document.querySelector('nav a[data-l="' + k + '"]'); if (k === l) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     document.documentElement.lang = l;
+    var target = id.length > 2 && document.getElementById(id); if (target) target.scrollIntoView();
   }
   window.addEventListener('hashchange', show); show();
 </script>

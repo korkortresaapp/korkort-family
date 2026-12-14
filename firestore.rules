@@ -50,17 +50,21 @@ service cloud.firestore {
       allow update: if isDev() && okBox();
       allow delete: if isDev();
       match /sec/{s} {
-        allow read, update, delete: if false;
+        allow read, update: if false;
+        // Borrar el buzón (derecho de supresión): un teléfono registrado puede borrar el secreto.
+        allow delete: if isDev();
         allow create: if request.auth != null && s.matches('^[A-Z2-9]{20}$')
           && !exists(boxPath(a)) && existsAfter(boxPath(a)) && request.resource.data.keys().hasOnly(['t']);
       }
       match /dev/{u} {
-        allow read: if false;
+        // Al borrar el buzón, un teléfono registrado puede ver y borrar los registros de los demás teléfonos.
+        allow get: if false;
+        allow list: if isDev();
         allow create, update: if request.auth != null && u == request.auth.uid
           && request.resource.data.keys().hasOnly(['sk']) && request.resource.data.sk is string
           && request.resource.data.sk.matches('^[A-Z2-9]{20}$')
           && existsAfter(/databases/$(database)/documents/box/$(a)/sec/$(request.resource.data.sk));
-        allow delete: if request.auth != null && u == request.auth.uid;
+        allow delete: if request.auth != null && (u == request.auth.uid || isDev());
       }
       match /in/{m} {
         function d() { return request.resource.data; }
