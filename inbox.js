@@ -81,7 +81,8 @@
       const now = Date.now(), list = [];
       snap.forEach(d => { const x = Object.assign({ id: d.id }, d.data()); if (now - (x.t || 0) > MAXAGE) { F.deleteDoc(d.ref).catch(() => { }); return; } list.push(x); });
       items = list.filter(x => KINDS.includes(x.k) && !(P().blk || {})[x.fa]).sort((a, b) => b.t - a.t); ready = true;
-      autoAccept(); badge(); const c = document.getElementById('ibcard'); if (c && !document.querySelector('.modal')) { c.outerHTML = inboxCard(); bindInbox(); }
+      autoAccept(); badge(); const c = document.getElementById('ibcard'); if (c && !document.querySelector('.modal')) { c.outerHTML = inboxCard(); bindInbox(); watchSeen(); }
+      if (KF.route === 'family' && document.visibilityState === 'visible') { const ks = [...(inView.r ? ['r'] : []), ...(inView.c ? curKeys() : [])]; if (ks.length) setTimeout(() => markSeen(ks), 1500); }
       const fc = document.getElementById('fchat'); if (fc && Array.isArray(chatWith)) { const l = document.getElementById('fcl'); l.innerHTML = chatRows(); l.scrollTop = l.scrollHeight; }
     }, () => { });
   }
@@ -109,7 +110,7 @@
     munsub = F.onSnapshot(F.query(F.collection(fb.db, 'families', c, 'msgs'), F.orderBy('t', 'desc'), F.limit(150)), snap => {
       const now = Date.now(), list = [];
       snap.forEach(d => { const x = Object.assign({ id: d.id }, d.data()); if (now - (x.t || 0) > MAXAGE || x.to != null) { F.deleteDoc(d.ref).catch(() => { }); return; } list.push(x); });
-      msgs = list.reverse(); badge();
+      msgs = list.reverse(); badge(); if (KF.route === 'family' && chatWith === 'all' && inView.c && document.visibilityState === 'visible') setTimeout(() => markSeen(['all']), 1500);
       const box = document.getElementById('fcl'); if (box) { box.innerHTML = chatRows(); box.scrollTop = box.scrollHeight; const ch = document.querySelector('#fchat .fchips'); if (ch) { ch.outerHTML = chatChips(); bindChat(); } }
     }, () => { });
   }
@@ -120,6 +121,7 @@
   let chatWith = 'all';
   const sel = () => Array.isArray(chatWith) ? chatWith : [];
   const addrOf = (k) => (S.profiles[k] || {}).addr;
+  const curKeys = () => chatWith === 'all' ? ['all'] : sel().map(addrOf).filter(Boolean);
   // Messages with the selected people: received from any of them, sent to any of them (one bubble per send).
   function dmRows() {
     const ad = new Set(sel().map(addrOf).filter(Boolean)), out = [], sent = {};
@@ -136,20 +138,20 @@
       const lab = mine ? (many && m.to ? '→ ' + m.to.map(nameOfAddr).map(esc).join(', ') + ' · ' : '') : (!pm || many ? esc(m.n) + ' · ' : '');
       return `<div class="fcm${mine ? ' me' : ''}">${mine ? '' : `<span class="av emo" style="background:var(--t1)">${esc(m.e || '🙂')}</span>`}<span><small>${pm ? '🔒 ' : ''}${lab}${fmtT(m.t)}</small>${esc(m.x)}</span></div>`; }).join('')
     : `<p class="small">${esc(pm ? (many ? tr(T('Bara ni ser de här meddelandena.', 'Solo vosotros veréis estos mensajes.', 'Only you will see these messages.')) : tr(T('Bara ni två ser de här meddelandena.', 'Solo vosotros dos veréis estos mensajes.', 'Only the two of you will see these messages.'))) : tr(T('Skriv det första meddelandet till familjen.', 'Escribe el primer mensaje a la familia.', 'Write the first message to the family.')))}</p>`; };
-  const unseenFrom = (k) => { const s = P().ibSeen || 0; if (k === 'all') return msgs.some(m => m.t > s && m.i !== S.cur); const a = addrOf(k); return !!a && items.some(x => x.k === 'dm' && x.fa === a && x.t > s); };
+  const unseenFrom = (k) => k === 'all' ? nGroup() : nFrom(addrOf(k));
   // Everyone in the family gets a chip. Someone who has not opened the new version yet has no box: their chip
   // explains that instead of hiding them.
   function chatChips() {
     const ppl = S.profiles.map((q, i) => i).filter(i => i !== S.cur && KF.used(S.profiles[i]));
     const on = (k) => k === 'all' ? chatWith === 'all' : sel().includes(k);
-    const chip = (k, label, wait) => `<button class="fchip${on(k) ? ' on' : ''}${wait ? ' wait' : ''}" data-cw="${k}" aria-pressed="${on(k)}">${label}${wait ? ' ⏳' : ''}${!on(k) && unseenFrom(k) ? '<i class="fdot"></i>' : ''}</button>`;
+    const chip = (k, label, wait) => `<button class="fchip${on(k) ? ' on' : ''}${wait ? ' wait' : ''}" data-cw="${k}" aria-pressed="${on(k)}">${label}${wait ? ' ⏳' : ''}${on(k) ? '' : pill(unseenFrom(k))}</button>`;
     return `<div class="fchips">${chip('all', '👨‍👩‍👧 ' + esc(tr(T('Alla', 'Todos', 'Everyone'))))}${ppl.map(i => chip(i, KF.avatar(i, 22) + ' ' + esc(KF.pname(i)), !S.profiles[i].addr)).join('')}</div>
       ${ppl.length ? `<p class="small" style="margin:0 0 6px">${esc(tr(T('Tryck på ett eller flera namn för ett privat meddelande.', 'Toca uno o varios nombres para un mensaje privado.', 'Tap one or more names for a private message.')))}</p>` : ''}`;
   }
   function chatCard() {
     if (!famCode() || broken) return '';
     const names = sel().map(k => KF.pname(k)), pm = names.length > 0;
-    return `<section class="card fchat" id="fchat"><h3 style="margin:0 0 8px">💬 ${esc(tr(T('Familjechatt', 'Chat familiar', 'Family chat')))}</h3>${chatChips()}<div class="fcl" id="fcl">${chatRows()}</div>
+    return `<section class="card fchat" id="fchat"><h3 style="margin:0 0 8px">💬 ${esc(tr(T('Familjechatt', 'Chat familiar', 'Family chat')))} ${pill(unread() - nRetos())}</h3>${chatChips()}<div class="fcl" id="fcl">${chatRows()}</div>
       <form class="row" id="fcf" style="margin-top:8px;flex-wrap:nowrap"><input id="fci" maxlength="300" autocomplete="off" placeholder="${esc(pm ? tr(T(`Skriv till ${names.join(', ')}…`, `Escribe a ${names.join(', ')}…`, `Write to ${names.join(', ')}…`)) : tr(T('Skriv till alla i familjen…', 'Escribe a toda la familia…', 'Write to the whole family…')))}" style="flex:1;min-height:44px;border-radius:14px;border:2px solid var(--line);padding:8px 12px;background:var(--card);color:var(--ink)"><button class="pri" aria-label="${esc(tr(T('Skicka', 'Enviar', 'Send')))}">➤</button></form>
       <p class="small" style="margin:6px 0 0">🔒 ${esc(pm ? tr(T('Privat: bara ni som är med kan läsa det, inte heller föräldrarna.', 'Privado: solo lo leéis quienes estáis en la conversación, tampoco los padres.', 'Private: only the people in the conversation can read it, not parents either.')) : tr(T('Gruppen: alla i familjen ser det.', 'Grupo: lo ve toda la familia.', 'Group: the whole family sees it.')))}</p></section>`;
   }
@@ -160,7 +162,7 @@
       if (v === 'all') chatWith = 'all';
       else { const k = +v; if (!S.profiles[k].addr) return KF.toast(tr(T(`${KF.pname(k)} måste öppna den nya versionen av appen en gång för att få privata meddelanden.`, `${KF.pname(k)} tiene que abrir la versión nueva de la app una vez para recibir mensajes privados.`, `${KF.pname(k)} has to open the new version of the app once to receive private messages.`)), '⏳ ');
         const cur = sel().slice(), at = cur.indexOf(k); at >= 0 ? cur.splice(at, 1) : cur.push(k); chatWith = cur.length ? cur : 'all'; }
-      c.outerHTML = chatCard(); bindChat();
+      c.outerHTML = chatCard(); bindChat(); markSeen(curKeys()); watchSeen(); const c2 = document.getElementById('fchat'); if (c2) c2.querySelector('.fchips').outerHTML = chatChips(), bindChat();
     });
     const l = document.getElementById('fcl'); l.scrollTop = l.scrollHeight;
     const f = document.getElementById('fcf'); if (!f) return;
@@ -173,15 +175,34 @@
       catch (err) { i.value = x; KF.toast(sel().length ? tr(T('Det gick inte. Den andra måste kanske öppna den nya versionen först.', 'No se pudo. Puede que la otra persona tenga que abrir la versión nueva primero.', 'Could not send. The other person may need to open the new version first.')) : tr(T('Det gick inte att skicka.', 'No se pudo enviar.', 'Could not send.')), '⚠️ '); } };
   }
 
-  // ---------------- badge on the Family tab ----------------
-  const unread = () => { const s = P().ibSeen || 0; return items.filter(x => x.t > s && x.k !== 'acc' && x.k !== 'dmo').length + msgs.filter(m => m.t > s && m.i !== S.cur && m.to == null).length; };
+  // ---------------- unread counters (Valeria, Dec 14) ----------------
+  // Seen times per place: r = Challenges list, all = group chat, <addr> = private messages from that person.
+  // (p.ibSeen is the older single value, used as the starting point.)
+  const seenOf = (k) => { const p = P(); return Math.max((p.seen || {})[k] || 0, p.ibSeen || 0); };
+  function markSeen(keys) {
+    const p = P(); p.seen = p.seen || {}; let ch = false;
+    keys.forEach(k => { const t = k === 'r' ? Math.max(0, ...items.filter(CHAL).map(x => x.t)) : k === 'all' ? Math.max(0, ...msgs.map(m => m.t)) : Math.max(0, ...items.filter(x => x.k === 'dm' && x.fa === k).map(x => x.t));
+      if (t > (p.seen[k] || 0)) { p.seen[k] = t; ch = true; } });
+    if (ch) { p.mt = Date.now(); KF.touch(); }
+    badge();
+  }
+  const nRetos = () => { const s = seenOf('r'); return items.filter(x => CHAL(x) && x.k !== 'acc' && x.t > s).length; };
+  const nGroup = () => { const s = seenOf('all'); return msgs.filter(m => m.t > s && m.i !== S.cur).length; };
+  const nFrom = (a) => { if (!a) return 0; const s = seenOf(a); return items.filter(x => x.k === 'dm' && x.fa === a && x.t > s).length; };
+  const unread = () => nRetos() + nGroup() + [...new Set(items.filter(x => x.k === 'dm').map(x => x.fa))].reduce((n, a) => n + nFrom(a), 0);
+  const pill = (n) => n ? `<b class="ibn">${n > 9 ? '9+' : n}</b>` : '';
   function badge() {
     const b = document.querySelector('#tabs [data-go="family"]'); if (!b) return;
     let d = b.querySelector('.ibdot'); const n = S.cur == null ? 0 : unread();
+    appBadge(n);
     if (!n) { d && d.remove(); return; }
     if (!d) { d = document.createElement('span'); d.className = 'ibdot'; b.appendChild(d); }
     d.textContent = n > 9 ? '9+' : n; b.setAttribute('aria-label', `${t('navFamily')} (${n})`);
   }
+  // Number on the app icon too, where the phone allows it (installed app; iPhone asks for notification permission first,
+  // so there it only appears if notifications were allowed). Never asks by itself.
+  let lastApp = -1;
+  const appBadge = (n) => { if (n === lastApp || !('setAppBadge' in navigator)) return; lastApp = n; try { (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => { }); } catch (e) { } };
   new MutationObserver(() => badge()).observe(document.getElementById('tabs'), { childList: true });
 
   // ---------------- contacts ----------------
@@ -252,7 +273,7 @@
   // ---------------- inbox card on the Family tab ----------------
   const fmtT = (ms) => { const m = Math.round((Date.now() - ms) / 60000); return m < 60 ? `${Math.max(1, m)} min` : m < 1440 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} d`; };
   function itemRow(x) {
-    const who = `<b>${esc(x.n)}</b>`, s = P().ibSeen || 0, nw = x.t > s ? ' new' : '';
+    const who = `<b>${esc(x.n)}</b>`, s = seenOf('r'), nw = x.t > s ? ' new' : '';
     let txt = '', act = '';
     if (x.k === 'req') { txt = tr(T('vill bli din vän', 'quiere conectar contigo', 'wants to connect with you')); act = `<button class="pri" data-ib="acc" data-id="${x.id}">${esc(tr(T('Godkänn', 'Aceptar', 'Accept')))}</button><button class="ghost" data-ib="del" data-id="${x.id}">${esc(tr(T('Nej', 'No', 'No')))}</button><button class="ghost" data-ib="blk" data-id="${x.id}">🚫</button>`; }
     else if (x.k === 'duel') { txt = tr(T(`utmanar dig: ${x.s}/${(x.ids || []).length}. Kan du slå det?`, `te reta: ${x.s}/${(x.ids || []).length}. ¿Le ganas?`, `challenges you: ${x.s}/${(x.ids || []).length}. Can you beat it?`)); act = `<button class="acc" data-ib="play" data-id="${x.id}">${esc(tr(T('Spela', 'Jugar', 'Play')))}</button>`; }
@@ -267,7 +288,7 @@
   function inboxCard() {
     if (!KF.inboxOk()) return '';
     const shown = items.filter(CHAL).slice(0, 12);
-    return `<section class="card ibcard" id="ibcard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">⚔️ ${esc(tr(T('Utmaningar', 'Retos', 'Challenges')))}</h3>
+    return `<section class="card ibcard" id="ibcard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">⚔️ ${esc(tr(T('Utmaningar', 'Retos', 'Challenges')))} ${pill(nRetos())}</h3>
       <span class="row" style="gap:6px"><button class="ghost" id="ib-add">➕ ${esc(tr(T('Vän', 'Amigo', 'Friend')))}</button><button class="ghost" id="ib-fr" aria-label="${esc(tr(T('Mina vänner', 'Mis amigos', 'My friends')))}">👥</button></span></div>
       ${!ready ? `<p class="small">${esc(tr(T('Laddar…', 'Cargando…', 'Loading…')))}</p>` : shown.length ? `<div class="iblist">${shown.map(itemRow).join('')}</div>` : `<p class="small">${esc(tr(T('Inga utmaningar än. Utmana familjen eller en vän från vilken fråga som helst (⚔️).', 'Aún no hay retos. Reta a tu familia o a un amigo desde cualquier pregunta (⚔️).', 'No challenges yet. Challenge family or a friend from any question (⚔️).')))}</p>`}
       <button class="pri" id="ib-new" style="width:100%;margin-top:10px">⚔️ ${esc(tr(T('Ny utmaning: 10 frågor', 'Nuevo reto: 10 preguntas', 'New challenge: 10 questions')))}</button></section>`;
@@ -314,6 +335,15 @@
     const a = $('#ib-add'); if (!a) return; a.onclick = addFriend; $('#ib-fr').onclick = friendsSheet; $('#ib-new').onclick = () => KF.duelNew();
     document.querySelectorAll('[data-ib]').forEach(b => b.onclick = () => { b.disabled = true; act(b).catch(() => { }); });
   }
+  // A list counts as seen only once it is really on the screen (the chat is further down the Family tab).
+  const inView = { r: false, c: false }; let io = null;
+  function watchSeen() {
+    io && io.disconnect(); inView.r = inView.c = false;
+    if (!('IntersectionObserver' in window)) { inView.r = inView.c = true; setTimeout(() => markSeen(['r', ...curKeys()]), 1500); return; }
+    io = new IntersectionObserver(es => es.forEach(e => { const k = e.target.id === 'ibcard' ? 'r' : 'c'; inView[k] = e.isIntersecting;
+      if (e.isIntersecting) setTimeout(() => { if (inView[k] && KF.route === 'family') markSeen(k === 'r' ? ['r'] : curKeys()); }, 1200); }), { threshold: .4 });
+    ['ibcard', 'fchat'].forEach(id => { const el = document.getElementById(id); if (el) io.observe(el); });
+  }
   const famView = V.family;
   V.family = () => {
     famView();
@@ -322,8 +352,8 @@
     // Valeria (Dec 14): the Sunday Cup and the week's points stay on top; challenges and chat come after them.
     const play = w.querySelector(':scope > h2'); if (play) play.insertAdjacentHTML('beforebegin', inboxCard() + chatCard()); else (h || w.firstChild).insertAdjacentHTML(h ? 'afterend' : 'beforebegin', inboxCard() + chatCard()); bindChat();
     bindInbox();
-    // Opening the tab marks everything as seen.
-    const p = P(), top = Math.max((items[0] || {}).t || 0, (msgs[msgs.length - 1] || {}).t || 0); if (top > (p.ibSeen || 0)) { p.ibSeen = top; p.mt = Date.now(); KF.touch(); setTimeout(badge, 0); }
+    // Opening the tab marks the Challenges and the open conversation as seen; other conversations keep their number.
+    watchSeen();
     if (!ready || broken) refresh(); else if (fb) listenFam();
   };
   // Start: after the app has drawn, and again when the player changes.
