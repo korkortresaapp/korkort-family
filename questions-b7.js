@@ -7,16 +7,16 @@
   // ---------- new signs ----------
   A('b7_01', 2, 'VMF', 'warnTwoWay',
     'Du kör på en enkelriktad väg och ser det här märket. Vad betyder det?|Mötande trafik från och med märket|Du måste vända, för vägen tar slut|Två körfält åt ditt håll börjar här#Märket varnar för att en körbana med enkelriktad trafik övergår i dubbelriktad trafik.',
-    'Vas por una vía de sentido único y ves esta señal. ¿Qué significa?|Empieza doble sentido: vendrán de frente|Debes dar la vuelta, la vía acaba|Empiezan dos carriles en tu sentido#La señal avisa de que una calzada de sentido único pasa a tener tráfico en ambos sentidos.',
-    'You are on a one-way road and see this sign. What does it mean?|Two-way traffic, expect oncoming cars|You must turn round, the road ends|Two lanes in your direction begin#The sign warns that a one-way carriageway becomes two-way.');
+    'Vas por una vía de sentido único y ves esta señal. ¿Qué significa?|Doble sentido: vendrán de frente|Debes dar la vuelta, la vía acaba|Empiezan dos carriles en tu sentido#La señal avisa de que una calzada de sentido único pasa a tener tráfico en ambos sentidos.',
+    'You are on a one-way road and see this sign. What does it mean?|Two-way traffic, expect oncoming cars|You must turn round, the road ends here|Two lanes in your direction begin#The sign warns that a one-way carriageway becomes two-way.');
   A('b7_02', 2, 'VMF', 'warnNarrow',
     'Vad varnar märket för?|Vägen smalnar av|Vägen blir bredare|Ett körfält försvinner på motorväg#Avsmalnande väg: sänk farten och var beredd att släppa fram mötande.',
     '¿De qué avisa esta señal?|De que la vía se estrecha|De que la vía se ensancha|De que desaparece un carril en autopista#Estrechamiento: reduce y prepárate para dejar pasar a los vehículos que vienen de frente.',
     'What does the sign warn of?|The road narrows|The road widens|A motorway lane ends#Road narrows: slow down and be ready to let oncoming traffic through.');
   A('b7_03', 2, 'VMF', 'warnWind',
-    'Du drar en husvagn och ser det här märket. Vad är klokt?|Sänka farten och hålla stadigt i ratten|Öka farten för att komma förbi snabbt|Köra nära mittlinjen#Stark sidvind kan flytta ekipaget i sidled. Höga och lätta fordon och släp påverkas ofta mer.',
+    'Du drar en husvagn och ser det här märket. Vad är klokt?|Sänka farten och hålla stadigt i ratten|Öka farten för att komma förbi snabbt|Köra nära mittlinjen hela vägen#Stark sidvind kan flytta ekipaget i sidled. Höga och lätta fordon och släp påverkas ofta mer.',
     'Llevas una caravana y ves esta señal. ¿Qué es lo sensato?|Reducir y sujetar firme el volante|Acelerar para pasar cuanto antes|Ir pegado a la línea central#El viento lateral fuerte puede desplazar el conjunto. Los vehículos altos y ligeros y los remolques suelen notarlo más.',
-    'You are towing a caravan and see this sign. What is wise?|Slow down and hold the wheel firmly|Speed up to get through quickly|Drive close to the centre line#Strong side wind can push the combination sideways. Tall, light vehicles and trailers are often affected more.');
+    'You are towing a caravan and see this sign. What is wise?|Slow down and hold the wheel firmly|Speed up to get through it quickly|Drive close to the centre line#Strong side wind can push the combination sideways. Tall, light vehicles and trailers are often affected more.');
   A('b7_04', 2, 'VMF', 'warnSteep',
     'Vad betyder siffran på märket?|Vägens lutning i procent|Hur långt backen är i km|Högsta tillåtna hastighet#Siffran anger lutningen i procent. 10 % betyder 10 meters höjdskillnad på 100 meter vågrätt.',
     '¿Qué indica la cifra de la señal?|El porcentaje de pendiente|La longitud de la cuesta en km|La velocidad máxima#La cifra es la pendiente en porcentaje. Un 10 % son 10 metros de desnivel cada 100 metros en horizontal.',
@@ -30,12 +30,12 @@
     '¿De qué avisa esta señal?|Desprendimientos: puede haber piedras|Camino de grava con piedras sueltas|Obras con excavadoras en la vía#Reduce y cuenta con piedras en la calzada, sobre todo tras lluvias y deshielos.',
     'What does the sign warn of?|Falling rocks, stones may lie there|Gravel road with lots of loose stones|Roadworks with large diggers#Slow down and expect stones on the road, especially after rain and thaw.');
   A('b7_07', 2, 'VMF', 'warnUneven',
-    'Vad varnar märket för?|Ojämnheter eller skador i vägbanan|Farthinder i ett bostadsområde|Backkrön#Ojämn väg kan få bilen att studsa och tappa grepp. Sänk farten.',
+    'Vad varnar märket för?|Ojämnheter eller skador i vägbanan|Farthinder i ett bostadsområde här|Backkrön med dålig sikt framåt#Ojämn väg kan få bilen att studsa och tappa grepp. Sänk farten.',
     '¿De qué avisa esta señal?|De baches o daños en el firme|De reductores en una zona residencial|De un cambio de rasante#Un firme irregular puede hacer que el coche rebote y pierda agarre. Reduce.',
     'What does the sign warn of?|Bumps or damage in the surface|Speed humps in a housing area|A hill crest with poor view#An uneven road can make the car bounce and lose grip. Slow down.');
   A('b7_08', 2, 'VMF', 'warnCurves',
     'Vad varnar märket för?|Flera farliga kurvor, först åt höger|En enda skarp kurva åt vänster|Slirig vägbana i båda riktningarna#Märket visar flera farliga kurvor och åt vilket håll den första går.',
-    '¿De qué avisa esta señal?|Varias curvas peligrosas, primero a la derecha|Una sola curva muy cerrada a la izquierda|Calzada deslizante en ambos sentidos#La señal indica varias curvas peligrosas y hacia dónde gira la primera.',
+    '¿De qué avisa esta señal?|Varias curvas, la primera a la derecha|Una sola curva muy cerrada a la izquierda|Calzada deslizante en ambos sentidos#La señal indica varias curvas peligrosas y hacia dónde gira la primera.',
     'What does the sign warn of?|Bends, the first one to the right|A single sharp bend to the left|Slippery road in both directions#The sign shows several dangerous bends and which way the first goes.');
   A('b7_09', 3, 'VMF', 'mandDir',
     'Du står vid en korsning med det här märket. Vad gäller?|Du får bara köra rakt fram|Du får inte köra rakt fram|Rekommenderad väg för cyklister#Påbjuden körriktning: fordon får bara köras i pilens riktning.',
@@ -43,8 +43,8 @@
     'You are at a junction with this sign. What applies?|You may only go straight on|You may not go straight on|Recommended route for cyclists#Mandatory direction: vehicles may only go in the direction of the arrow.');
   A('b7_10', 3, 'VMF', 'mandPass',
     'Märket står på en refug mitt i vägen. Hur kör du?|Till höger, som pilen visar|På vänster sida om refugen|På vilken sida som helst#Påbjuden körbana: du får bara passera märket där pilen visar.',
-    'La señal está en una isleta en medio de la vía. ¿Cómo pasas?|Por la derecha, como indica la flecha|Por el lado izquierdo de la isleta|Por cualquiera de los dos lados#Paso obligatorio: solo puedes pasar la señal por donde indica la flecha.',
-    'The sign stands on an island in the middle of the road. How do you drive?|On the right, as the arrow shows|On the left side of the island|On either side#Pass this side: you may only pass the sign where the arrow points.');
+    'La señal está en una isleta en medio de la vía. ¿Cómo pasas?|Por la derecha, como la flecha|Por el lado izquierdo de la isleta|Por cualquiera de los dos lados#Paso obligatorio: solo puedes pasar la señal por donde indica la flecha.',
+    'The sign stands on an island in the middle of the road. How do you drive?|On the right, as the arrow shows|On the left side of the island|On either side of it#Pass this side: you may only pass the sign where the arrow points.');
 
   // ---------- mixed exam-style situations ----------
   A('b7_11', 4, 'TF', null,
@@ -56,9 +56,9 @@
     'Un tranvía llega por la izquierda en un cruce sin señales. ¿Qué se aplica?|Le dejas vía libre al tranvía|Prioridad a la derecha: el tranvía te cede|Pasa el primero que llegue#Debes dejar vía libre al tranvía, salvo que una señal le obligue a ceder (trafikförordningen cap. 2, § 5).',
     'A tram comes from the left at an unsigned junction. What applies?|You give way to the tram|Right-hand rule – the tram gives way to you|Whoever arrives first goes#You must give way to a tram unless a sign makes the tram give way (Traffic Ordinance ch. 2 s. 5).');
   A('b7_13', 6, 'FYS', null,
-    'Du vill köra om men bilen framför dig håller jämn fart nära hastighetsgränsen. Vad är klokt?|Avstå om det inte går säkert inom gränsen|Köra om över gränsen en kort stund|Ligga tätt bakom tills den släpper förbi#Att köra om någon som kör nästan lika fort tar lång tid. Kör bara om när du kan göra det säkert utan att överskrida hastighetsgränsen.',
-    'Quieres adelantar, pero el coche de delante va a una velocidad estable cerca del límite. ¿Qué es sensato?|No adelantar si no es seguro dentro del límite|Adelantar pasándote del límite un momento|Pegarte detrás hasta que te deje pasar#Adelantar a alguien que va casi igual de rápido lleva mucho tiempo. Adelanta solo si puedes hacerlo con seguridad sin superar el límite.',
-    'You want to overtake but the car ahead holds a steady speed close to the limit. What is wise?|Only if it is safe within the limit|Overtake above the limit briefly|Tailgate until it lets you past#Overtaking someone nearly as fast takes a long time. Only overtake when you can do it safely without breaking the speed limit.');
+    'Du vill köra om men bilen framför dig håller jämn fart nära hastighetsgränsen. Vad är klokt?|Avstå om det inte går inom gränsen|Köra om över gränsen en kort stund|Ligga tätt bakom tills den släpper förbi#Att köra om någon som kör nästan lika fort tar lång tid. Kör bara om när du kan göra det säkert utan att överskrida hastighetsgränsen.',
+    'Quieres adelantar, pero el coche de delante va a una velocidad estable cerca del límite. ¿Qué es sensato?|No adelantar si no cabe en el límite|Adelantar pasándote del límite un momento|Pegarte detrás hasta que te deje pasar#Adelantar a alguien que va casi igual de rápido lleva mucho tiempo. Adelanta solo si puedes hacerlo con seguridad sin superar el límite.',
+    'You want to overtake but the car ahead holds a steady speed close to the limit. What is wise?|Only if it is safe within the limit|Overtake above the limit, briefly|Tailgate until it lets you past#Overtaking someone nearly as fast takes a long time. Only overtake when you can do it safely without breaking the speed limit.');
   A('b7_14', 5, 'FYS', null,
     'Hur lång är ungefär reaktionssträckan i 50 km/h om du reagerar på 1 sekund?|Cirka 14 meter|Cirka 5 meter|Cirka 50 meter#50 km/h är knappt 14 meter per sekund. Först efter den sträckan börjar bilen bromsa.',
     '¿Cuánto mide aproximadamente la distancia de reacción a 50 km/h si reaccionas en 1 segundo?|Unos 14 metros|Unos 5 metros|Unos 50 metros#50 km/h son casi 14 metros por segundo. Solo después de esa distancia empieza a frenar el coche.',
@@ -68,7 +68,7 @@
     'Pasas junto a un colegio a 30 km/h en lugar de a 50. ¿Qué parte de la distancia de frenado a 50 km/h necesitas, con la misma capacidad de frenado?|Un 36 %|Un 60 %|Un 100 %#La frenada crece con el cuadrado de la velocidad: (30/50)² ≈ 0,36. Puede decidir si llegas a parar.',
     'You drive past a school at 30 km/h instead of 50. How long is the braking distance compared with 50 km/h, with the same braking ability?|About 36 %|About 60 %|About 100 %#Braking distance grows with the square of speed: (30/50)² ≈ 0.36. It can decide whether you stop in time.');
   A('b7_16', 7, 'TF', null,
-    'Hur ska bilen stå när du parkerar längs en gata?|Parallellt och nära kanten|Snett ut mot gatan|En meter ut från kanten#Fordon ska stanna och parkera parallellt med vägen och så nära kanten som möjligt, om inte vägmarkeringar eller skyltar visar något annat (trafikförordningen 3 kap. 52 §).',
+    'Hur ska bilen stå när du parkerar längs en gata?|Parallellt och nära kanten|Snett ut mot gatan i vinkel|En meter ut från kanten#Fordon ska stanna och parkera parallellt med vägen och så nära kanten som möjligt, om inte vägmarkeringar eller skyltar visar något annat (trafikförordningen 3 kap. 52 §).',
     '¿Cómo debe quedar el coche al aparcar en una calle?|En paralelo y cerca del borde|En diagonal hacia la calzada|A un metro del borde#Hay que parar y aparcar en paralelo a la vía y lo más cerca posible del borde, salvo que marcas o señales indiquen otra cosa (trafikförordningen cap. 3, § 52).',
     'How should the car stand when you park along a street?|Parallel, close to the edge|At an angle into the road|A metre out from the edge#Vehicles must stop and park parallel to the road and as close to the edge as possible, unless markings or signs show otherwise (Traffic Ordinance ch. 3 s. 52).');
   A('b7_17', 7, 'TF', null,
@@ -94,14 +94,14 @@
   A('b7_22', 10, 'FYS', null,
     'Vilka risker medför för lågt däcktryck?|Sämre väggrepp och däckskador|Det påverkar inte säkerheten alls|Bättre grepp i alla kurvor#För lågt tryck ger sämre styrning, längre bromssträcka, högre förbrukning och risk för däckhaveri.',
     '¿Qué riesgos implica una presión de neumáticos demasiado baja?|Peor agarre y daños en la rueda|No afecta a la seguridad en nada|Más agarre en todas las curvas#La presión baja empeora la dirección, alarga la frenada, sube el consumo y puede causar un reventón.',
-    'What risks arise from underinflated tyres?|Longer braking and the tyre can fail|It does not affect safety at all|Better grip in bends#Low pressure means worse steering, longer braking, higher consumption and risk of tyre failure.');
+    'What risks arise from underinflated tyres?|Longer braking, the tyre can fail|It does not affect safety at all|Better grip in all the bends#Low pressure means worse steering, longer braking, higher consumption and risk of tyre failure.');
   A('b7_23', 10, 'TSUT', null,
     'Vilken utrustning ska en svensk personbil ha enligt reglerna?|En varningstriangel|En reflexväst per person|En brandsläckare#Personbilen ska ha en varningstriangel. Reflexväst, förbandslåda och brandsläckare är inget krav men är bra att ha lätt åtkomligt.',
     '¿Qué equipo es obligatorio en un turismo sueco?|Un triángulo de emergencia|Un chaleco por persona|Un extintor de incendios#El turismo debe llevar un triángulo de emergencia. El chaleco reflectante, el botiquín y el extintor no son obligatorios, pero conviene llevarlos a mano.',
     'What equipment must a Swedish car carry by law?|A warning triangle|A hi-vis vest per person|A fire extinguisher#A car must carry a warning triangle. A hi-vis vest, first-aid kit and fire extinguisher are not required but are good to keep within reach.');
   A('b7_24', 4, 'FYS', null,
-    'Det är rött och du ser ett utryckningsfordon närma sig korsningen från vänster med sirener. Du får grönt. Vad gör du?|Väntar och låter det passera först|Kör eftersom du har grönt ljus|Tutar och kör över snabbt#Utryckningsfordon med larm ska få fri väg även om du har grönt.',
-    'Estás en rojo y ves llegar por la izquierda un vehículo de emergencia con sirenas. Se te pone verde. ¿Qué haces?|Esperas y le dejas pasar primero|Arrancas porque tienes verde|Pitas y cruzas rápido#Los vehículos de emergencia en servicio urgente deben tener vía libre aunque tengas verde.',
+    'Det är rött och du ser ett utryckningsfordon närma sig korsningen från vänster med sirener. Du får grönt. Vad gör du?|Väntar och låter det passera först|Kör, eftersom du har grönt ljus nu|Tutar och kör över snabbt#Utryckningsfordon med larm ska få fri väg även om du har grönt.',
+    'Estás en rojo y ves llegar por la izquierda un vehículo de emergencia con sirenas. Se te pone verde. ¿Qué haces?|Esperas y le dejas pasar primero|Arrancas, porque tienes el verde|Pitas y cruzas rápido#Los vehículos de emergencia en servicio urgente deben tener vía libre aunque tengas verde.',
     'You are at red and see an emergency vehicle approaching the junction from the left with sirens. Your light turns green. What do you do?|Wait and let it go first|Go, because you have a green light|Honk and cross quickly#Emergency vehicles on an urgent call must have a free road even when you have green.');
   A('b7_25', 6, 'FYS', null,
     'Du kör om en cyklist på en 70-väg. Hur gör du?|Stort sidavstånd, annars väntar du|Kör om tätt intill, det går fort|Tutar så att cyklisten flyttar sig#Luftdraget från en bil i hög fart kan få cyklisten att vingla. Ju högre fart, desto större avstånd. Går det inte att köra om säkert väntar du.',
