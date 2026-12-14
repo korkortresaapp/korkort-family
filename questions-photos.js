@@ -20,6 +20,7 @@
     pavgift: P('pavgift.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-Hejdegarden-Boende.jpg'),
     pcykel: P('pcykel.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-Resecentrum-Cykel.jpg'),
     pdatum: P('pdatum.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-Ekkallan-Datum.jpg'),
+    phandi: P('phandi.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-Garnisonen-Handikapp.jpg'),
     plast: P('plast.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-Garnisonen-Lastplats.jpg'),
     ppaav: P('ppaav.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-Innerstaden-Pa-Av.jpg'),
     pskola: P('pskola.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-Berga-Zon.jpg'),
@@ -160,4 +161,8 @@ A('ph_21', 7, 'VMF', 'pskola',
     'Vid vägen på bilden står en gul skylt med texten "Vändplats" och ett märke för parkeringsförbud. Får du parkera där?|Nej, platsen är till för att vända|Ja, om ingen behöver vända just då|Ja, men högst en timme#Märket C42 Vändplats anger en plats för vändning av fordon och att det är förbjudet att parkera där (vägmärkesförordningen 2 kap. 8 §).',
     'Junto a la calle de la foto hay una señal amarilla con el texto "Vändplats" (zona de giro) y prohibido aparcar. ¿Puedes aparcar ahí?|No, es un sitio para dar la vuelta|Sí, si nadie necesita girar en ese momento|Sí, pero como máximo una hora#La señal C42 (zona de giro) indica un lugar para que los vehículos den la vuelta y que está prohibido aparcar (vägmärkesförordningen 2 kap. 8 §).',
     'By the road in the photo is a yellow sign saying "Vändplats" (turning place) with a no-parking sign. May you park there?|No, the place is for turning|Yes, if nobody needs to turn just then|Yes, but for an hour at most#Sign C42 (turning place) marks a place for vehicles to turn and bans parking there (Road Signs Ordinance ch. 2 § 8).');
+  A('ph_31', 7, 'VMF', 'phandi',
+    'Skylten på bilden: P, en symbol för rörelsehindrade och tavlan "Avgift". Du har inget parkeringstillstånd för rörelsehindrade. Får du parkera här om du betalar?|Nej, bara med parkeringstillstånd|Ja, om du betalar avgiften i automaten|Ja, men bara en kort stund#Tavlan T7 anger att parkeringen bara gäller den som får parkera enligt ett parkeringstillstånd för rörelsehindrade. Avgiften (T16) ändrar inte det (vägmärkesförordningen 2 kap. 30 §).',
+    'La señal de la foto: P, el símbolo de movilidad reducida y el panel "Avgift" (de pago). No tienes permiso de estacionamiento para movilidad reducida. ¿Puedes aparcar aquí si pagas?|No, solo con el permiso especial|Sí, si pagas la tarifa en la máquina|Sí, pero solo un rato corto#El panel T7 indica que la plaza solo es para quien puede aparcar con un permiso para movilidad reducida. Que sea de pago (T16) no cambia eso (vägmärkesförordningen 2 kap. 30 §).',
+    'The sign in the photo: P, the disabled symbol and the plate "Avgift" (fee). You do not have a disabled parking permit. May you park here if you pay?|No, only with a parking permit|Yes, if you pay the fee|Yes, but only for a short while#Plate T7 means the parking is only for those allowed to park under a disabled parking permit. The fee (T16) does not change that (Road Signs Ordinance ch. 2 § 30).');
 })();
