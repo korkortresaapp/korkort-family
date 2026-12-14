@@ -7,7 +7,7 @@
 (function () {
   const SCALED = { sv: 'förminskad', es: 'reducida', en: 'resized' };
   const P = (f, by, lic, file) => ({ f: 'photos/' + f, by, lic, mod: SCALED, u: 'https://commons.wikimedia.org/wiki/' + encodeURI(file.replace(/ /g, '_')),
-    lu: { 'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC BY 3.0': 'https://creativecommons.org/licenses/by/3.0/', 'CC BY 2.0': 'https://creativecommons.org/licenses/by/2.0/', 'Public domain': 'https://creativecommons.org/publicdomain/mark/1.0/', 'CC0': 'https://creativecommons.org/publicdomain/zero/1.0/' }[lic] });
+    lu: { 'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY-SA 2.0': 'https://creativecommons.org/licenses/by-sa/2.0/', 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC BY 3.0': 'https://creativecommons.org/licenses/by/3.0/', 'CC BY 2.0': 'https://creativecommons.org/licenses/by/2.0/', 'Public domain': 'https://creativecommons.org/publicdomain/mark/1.0/', 'CC0': 'https://creativecommons.org/publicdomain/zero/1.0/' }[lic] });
   window.KF_PHOTOS = {
     gravel: P('gravel.jpg', 'Sebbe (Wikimedia Commons)', 'Public domain', 'File:Swedish road BD613.jpg'),
     hornsgatan: P('hornsgatan.jpg', 'Per W', 'CC BY-SA 4.0', 'File:Hornsgatan dubbdäcksförbud miljözon.jpg'),
@@ -26,6 +26,7 @@
     phandi: P('phandi.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-Garnisonen-Handikapp.jpg'),
     pkudde: P('pkudde.jpg', 'LA2', 'CC BY-SA 4.0', 'File:Busskudde 1.jpg'),
     plast: P('plast.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-Garnisonen-Lastplats.jpg'),
+    pledcykel: P('pledcykel.jpg', 'Rolf Broberg', 'CC BY-SA 2.0', 'File:For your security - Walk with your bicycle.jpg'),
     ppaav: P('ppaav.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-Innerstaden-Pa-Av.jpg'),
     pskola: P('pskola.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-Berga-Zon.jpg'),
     pstopp: P('pstopp.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-Garnisonen-Stopp.jpg'),
@@ -246,5 +247,13 @@ A('ph_21', 7, 'VMF', 'pskola',
   window.KF_SIMPLE = Object.assign(window.KF_SIMPLE || {}, {
     ph_44: { sv: 'Den övre skylten visar en cykelöverfart. Där ska bilar släppa fram cyklister, även om bilen kör rakt fram. Exempel: som ett övergångsställe, fast för cyklar.', es: 'La señal de arriba indica un paso para bicis. Ahí los coches dejan pasar a los ciclistas, aunque el coche vaya recto. Ejemplo: como un paso de cebra, pero para bicis.', en: 'The top sign shows a cycle crossing. There, cars let cyclists go, even when the car goes straight on. Example: like a zebra crossing, but for bikes.' },
     ph_45: { sv: 'Stanna inte mitt på en överfart, då blockerar du dem som ska gå eller cykla över. Exempel: vänta tills bilen framför har flyttat sig så att du får plats efter överfarten.', es: 'No te quedes en medio de un paso: bloqueas a quien va a cruzar andando o en bici. Ejemplo: espera a que el coche de delante avance y tengas sitio después del paso.', en: 'Do not stop in the middle of a crossing: you block people walking or cycling across. Example: wait until the car ahead moves and you have room after the crossing.' }
+  });
+  A('ph_46', 7, 'TF', 'pledcykel',
+    'Du cyklar fram till vägarbetet på bilden. Den gula skylten säger "För din säkerhet – Led cykeln". Vad är klokast?|Kliva av och leda cykeln förbi arbetet|Cykla fort förbi innan maskinerna kör|Cykla ut på körbanan bland bilarna#Märket A40 varnar för en annan fara, här ett vägarbete där det inte är säkert att cykla. Leder du cykeln räknas du som gående och använder gångvägar och övergångsställen (vägmärkesförordningen 2 kap. 5 §; trafikförordningen 1 kap. 4 §).',
+    'Vas en bici y llegas a las obras de la foto. El cartel amarillo dice "Por tu seguridad – Lleva la bici andando". ¿Qué es lo más sensato?|Bajarme y pasar las obras llevando la bici|Pasar rápido antes de que se muevan las máquinas|Meterme en la calzada entre los coches#La señal A40 avisa de "otro peligro", aquí unas obras donde no es seguro ir en bici. Si llevas la bici andando cuentas como peatón y usas aceras y pasos de peatones (vägmärkesförordningen 2 kap. 5 §; trafikförordningen 1 kap. 4 §).',
+    'You cycle up to the roadworks in the photo. The yellow sign says "For your safety – Walk your bike". What is wisest?|Get off and walk the bike past the works|Ride fast past before the machines move|Ride out onto the road among the cars#Sign A40 warns of "other danger", here roadworks where it is not safe to cycle. If you walk your bike you count as a pedestrian and use footways and crossings (Road Signs Ordinance ch. 2 § 5; Traffic Ordinance ch. 1 § 4).');
+
+  window.KF_SIMPLE = Object.assign(window.KF_SIMPLE || {}, {
+    ph_46: { sv: 'Vid vägarbeten kan marken vara ojämn och maskiner köra. Gå av och led cykeln en bit, då är du gående. Exempel: led cykeln till övergångsstället och gå över där.', es: 'En las obras el suelo puede estar irregular y hay máquinas. Bájate y lleva la bici un tramo: así eres peatón. Ejemplo: llévala hasta el paso de peatones y cruza por ahí.', en: 'At roadworks the ground can be uneven and machines may move. Get off and walk the bike for a bit: then you are a pedestrian. Example: walk it to the zebra crossing and cross there.' }
   });
 })();
