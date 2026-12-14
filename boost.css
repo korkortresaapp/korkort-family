@@ -77,7 +77,7 @@ nav.tabs button{position:relative}
 .helprow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.helprow button{min-height:40px;padding:6px 12px;font-size:14px}
 .simple{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
 .btnlink{display:inline-block;margin-top:8px;padding:10px 16px;border-radius:16px;font-weight:800;text-decoration:none;color:var(--on-pri)}
-.fchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:6px;margin-bottom:2px}
 .fchip{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px 4px 6px;border-radius:999px;background:var(--bg);border:2px solid var(--line);font-size:14px;position:relative}
 .fchip.on{background:var(--pri);color:var(--on-pri);border-color:var(--pri)}
 .fchip .av{width:22px;height:22px;font-size:12px}
@@ -89,3 +89,4 @@ nav.tabs button{position:relative}
 .cupspark{animation:cupspark 2.4s ease-in-out infinite;transform-origin:center}
 @keyframes cupspark{0%,100%{opacity:.25}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.cupshine,.cupspark{animation:none}}
+.fchip.wait{opacity:.6}
