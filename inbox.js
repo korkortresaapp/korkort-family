@@ -60,6 +60,7 @@
       const p = P(); await ensureBox(p);
       for (const q of S.profiles) if (q !== p && KF.used(q) && q.addr && q.sk) { try { await ensureBox(q); } catch (e) { } }
       listen(p); listenFam();
+      if (broken) { broken = false; if (KF.route === 'family') V.family(); }
     } catch (e) { console.warn('inbox', e && e.message); if (/permission|PERMISSION/.test(String(e && (e.code || e.message)))) broken = true; }
     syncing = false;
   }
@@ -267,7 +268,7 @@
     bindInbox();
     // Opening the tab marks everything as seen.
     const p = P(), top = Math.max((items[0] || {}).t || 0, (msgs[msgs.length - 1] || {}).t || 0); if (top > (p.ibSeen || 0)) { p.ibSeen = top; p.mt = Date.now(); KF.touch(); setTimeout(badge, 0); }
-    if (!ready) refresh(); else if (fb) listenFam();
+    if (!ready || broken) refresh(); else if (fb) listenFam();
   };
   // Start: after the app has drawn, and again when the player changes.
   let lastCur = null; catchFriend();
