@@ -99,6 +99,38 @@
   }
   KF.inboxSend = send;
 
+  // ---------------- right to erasure (Dec 14) ----------------
+  // Deletes a profile's mailbox in the cloud: every item in it (challenges, results, private messages and
+  // this person's own copies), the other phones' registrations, the secret and the box itself. Any phone of
+  // the family can do it because the secret travels in the profile. Afterwards the profile gets no address:
+  // friends are forgotten and a new, unrelated mailbox is made the next time it is needed.
+  // Items this person sent to friends live in the friends' boxes and disappear there after 30 days.
+  async function eraseBox(p) {
+    if (!on() || !p || !p.addr || !p.sk) return;
+    await lib(); const F = fb.F, uid = fb.auth.currentUser.uid, a = p.addr;
+    if (curAddr === a) { unsub && unsub(); unsub = null; curAddr = ''; items = []; }
+    try { await F.setDoc(D('box', a, 'dev', uid), { sk: p.sk }); } catch (e) { } // may fail if the box was never made
+    const del = async (refs) => { for (let i = 0; i < refs.length; i += 400) { const b = F.writeBatch(fb.db); refs.slice(i, i + 400).forEach(r => b.delete(r)); await b.commit(); } };
+    try { const s = await F.getDocsFromServer(F.collection(fb.db, 'box', a, 'in')); await del(s.docs.map(d => d.ref)); } catch (e) { }
+    // Needs the Dec 14 rules (list + delete of other phones' registrations, delete of the secret).
+    try { const s = await F.getDocsFromServer(F.collection(fb.db, 'box', a, 'dev')); await del(s.docs.filter(d => d.id !== uid).map(d => d.ref)); } catch (e) { }
+    try { await F.deleteDoc(D('box', a, 'sec', p.sk)); } catch (e) { }
+    try { await F.deleteDoc(D('box', a)); } catch (e) { }
+    try { await F.deleteDoc(D('box', a, 'dev', uid)); } catch (e) { }
+    try { localStorage.removeItem(regKey(p)); localStorage.removeItem(regKey(p) + '.ok');
+      const UK = 'korkortFamily.usedHere', here = JSON.parse(localStorage.getItem(UK) || '[]').filter(x => x !== a); localStorage.setItem(UK, JSON.stringify(here)); } catch (e) { }
+    delete p.addr; delete p.sk; p.fr = {}; p.blk = {}; p.seen = {}; p.mt = Date.now();
+    const i = S.profiles.indexOf(p); if (i >= 0) KF.touch(i);
+  }
+  // The family group-chat messages written by one profile (index i).
+  async function eraseGroupMsgs(i) {
+    const c = famCode(); if (!on() || !c) return;
+    await lib(); const F = fb.F;
+    const s = await F.getDocsFromServer(F.query(F.collection(fb.db, 'families', c, 'msgs'), F.where('i', '==', i)));
+    await Promise.all(s.docs.map(d => F.deleteDoc(d.ref)));
+  }
+  KF.eraseBox = eraseBox; KF.eraseGroupMsgs = eraseGroupMsgs;
+
   // ---------------- family chat (free text, only inside the family) ----------------
   // families/{code}/msgs/{id} { i, n, e, x, t }: everyone with the family code (the family's phones) reads it,
   // parents included. Messages older than 30 days are deleted.
