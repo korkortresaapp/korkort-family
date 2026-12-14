@@ -11,9 +11,9 @@
     '¿Puedes parar en una glorieta para que baje un pasajero?|No, está prohibido|Sí, un momento|Sí, con luces de emergencia#En una glorieta está prohibido parar y aparcar (trafikförordningen cap. 3, § 53).',
     'May you stop in a roundabout to drop off a passenger?|No, it is forbidden|Yes, briefly|Yes, with hazard lights on#Stopping and parking in a roundabout are both forbidden (Traffic Ordinance ch. 3 s. 53).');
   A('b4_02', 7, 'TF', null,
-    'Får du stanna i en tunnel?|Nej, utom vid kö eller nödläge|Ja, om du har varningsblinkers|Ja, i högst fem minuter#Det är förbjudet att stanna och parkera i en tunnel eller vägport (trafikförordningen 3 kap. 53 §).',
-    '¿Puedes parar dentro de un túnel?|No, salvo por atasco o emergencia|Sí, con luces de emergencia|Sí, como máximo cinco minutos#Está prohibido parar y aparcar en un túnel o paso inferior (trafikförordningen cap. 3, § 53).',
-    'May you stop in a tunnel?|No, except in queues or emergencies|Yes, with hazard lights on|Yes, for up to five minutes#Stopping and parking in a tunnel or underpass is forbidden (Traffic Ordinance ch. 3 s. 53).');
+    'Får du stanna i en tunnel?|Nej, utom vid kö eller nödläge|Ja, om du har varningsblinkers på|Ja, i högst fem minuter åt gången#Det är förbjudet att stanna och parkera i en tunnel eller vägport (trafikförordningen 3 kap. 53 §).',
+    '¿Puedes parar dentro de un túnel?|No, salvo por atasco o emergencia|Sí, con las luces de emergencia|Sí, como máximo cinco minutos#Está prohibido parar y aparcar en un túnel o paso inferior (trafikförordningen cap. 3, § 53).',
+    'May you stop in a tunnel?|No, except in queues or emergencies|Yes, with your hazard lights on|Yes, for up to five minutes at a time#Stopping and parking in a tunnel or underpass is forbidden (Traffic Ordinance ch. 3 s. 53).');
   A('b4_03', 7, 'TF', null,
     'Får du stanna i ett cykelfält för att lämna en kompis?|Nej|Ja, om ingen cyklist syns|Ja, i högst en minut#Det är förbjudet att stanna eller parkera i ett cykelfält (trafikförordningen 3 kap. 53 §).',
     '¿Puedes parar en un carril bici pintado en la calzada para dejar a un amigo?|No|Sí, si no se ve ningún ciclista|Sí, como máximo un minuto#Está prohibido parar o aparcar en un carril bici (trafikförordningen cap. 3, § 53).',
@@ -35,9 +35,9 @@
     'Estás en zona urbana. ¿Puedes aparcar el coche en la acera?|No|Sí, con dos ruedas|Sí, si queda sitio para peatones#En zona urbana los vehículos de motor no pueden parar ni aparcar en aceras ni carriles bici (trafikförordningen cap. 3, § 48).',
     'You are in a built-up area. May you park on the pavement?|No|Yes, with two wheels|Yes, if there is room for pedestrians#In built-up areas motor vehicles may not stop or park on a footway or cycle path (Traffic Ordinance ch. 3 s. 48).');
   A('b4_08', 7, 'TF', null,
-    'Du parkerar i en markerad parkeringsruta. Vad gäller?|Bilen ska stå inom rutan – inget hjul utanför|Det räcker att fronten är innanför|Du får ta två rutor om det finns plats#Du får inte parkera med något hjul utanför en markerad plats, och inte så att andra blockeras (trafikförordningen 3 kap. 49 §).',
-    'Aparcas en una plaza marcada. ¿Qué se aplica?|El coche debe quedar dentro: ninguna rueda fuera|Basta con que el morro esté dentro|Puedes ocupar dos plazas si hay sitio#No puedes aparcar con ninguna rueda fuera de una plaza marcada ni bloquear a otros (trafikförordningen cap. 3, § 49).',
-    'You park in a marked bay. What applies?|The car must be inside the bay – no wheel outside|It is enough that the front is inside|You may take two bays if there is room#You may not park with any wheel outside a marked space, nor so that others are blocked (Traffic Ordinance ch. 3 s. 49).');
+    'Du parkerar i en markerad parkeringsruta. Vad gäller?|Bilen ska stå inom rutan, inget hjul utanför|Det räcker att fronten är innanför rutan|Du får ta två rutor om det finns gott om plats#Du får inte parkera med något hjul utanför en markerad plats, och inte så att andra blockeras (trafikförordningen 3 kap. 49 §).',
+    'Aparcas en una plaza marcada. ¿Qué se aplica?|Dentro de la plaza, ninguna rueda fuera|Basta con que el morro esté dentro de la plaza|Puedes ocupar dos plazas si hay sitio de sobra#No puedes aparcar con ninguna rueda fuera de una plaza marcada ni bloquear a otros (trafikförordningen cap. 3, § 49).',
+    'You park in a marked bay. What applies?|Inside the bay, with no wheel outside|It is enough that the front is inside|You may take two bays if there is plenty of room#You may not park with any wheel outside a marked space, nor so that others are blocked (Traffic Ordinance ch. 3 s. 49).');
   A('b4_09', 7, 'TF', null,
     'Du har parkerat och ska gå ut. Vad måste du tänka på?|Att bilen står säkert, dörren öppnas varsamt|Bara att du låser bilen ordentligt när du går|Att motorn får gå en stund på tomgång#Föraren ska se till att fordonet inte kan komma i rörelse av sig självt och att ingen obehörig kan använda det. Dörrar får inte öppnas så att det blir fara (trafikförordningen 3 kap. 50 §).',
     'Has aparcado y vas a bajarte. ¿Qué debes tener en cuenta?|Que quede seguro y abrir con cuidado|Solo cerrar bien con llave al marcharte|Dejar el motor un rato al ralentí#El conductor debe impedir que el vehículo se mueva solo o lo use alguien sin permiso. Las puertas no se pueden abrir causando peligro (trafikförordningen cap. 3, § 50).',
@@ -57,9 +57,9 @@
 
   // ---------- cyclists, pedestrians and others (lv 4, 6, 9) ----------
   A('b4_13', 6, 'TF', null,
-    'Får två cyklister cykla bredvid varandra?|Ja, om det inte ger fara eller hinder|Nej, aldrig på väg|Ja, alltid på cykelbana#Cyklister ska normalt cykla efter varandra men får cykla i bredd när det kan ske utan fara eller hinder (trafikförordningen 6 kap. 1 §).',
-    '¿Pueden dos ciclistas ir uno al lado del otro?|Sí, si no causa peligro ni estorbo|No, nunca en la vía|Sí, siempre en un carril bici#Normalmente van en fila, pero pueden ir en paralelo si no causa peligro ni molestias (trafikförordningen cap. 6, § 1).',
-    'May two cyclists ride side by side?|Yes, if it causes no danger or hindrance|No, never on a road|Yes, always on a cycle path#Cyclists should normally ride in single file but may ride side by side when it causes no danger or obstruction (Traffic Ordinance ch. 6 s. 1).');
+    'Får två cyklister cykla bredvid varandra?|Ja, om det inte ger fara eller hinder|Nej, aldrig när de cyklar på en väg|Ja, alltid när de är på en cykelbana#Cyklister ska normalt cykla efter varandra men får cykla i bredd när det kan ske utan fara eller hinder (trafikförordningen 6 kap. 1 §).',
+    '¿Pueden dos ciclistas ir uno al lado del otro?|Sí, si no causa peligro ni estorbo|No, nunca cuando van por la vía|Sí, siempre que vayan por carril bici#Normalmente van en fila, pero pueden ir en paralelo si no causa peligro ni molestias (trafikförordningen cap. 6, § 1).',
+    'May two cyclists ride side by side?|Yes, if it causes no danger|No, never when riding on a road|Yes, always when on a cycle path#Cyclists should normally ride in single file but may ride side by side when it causes no danger or obstruction (Traffic Ordinance ch. 6 s. 1).');
   A('b4_14', 9, 'TF', null,
     'Upp till vilken ålder måste den som cyklar ha hjälm?|Under 15 år|Under 12 år|Alla åldrar#Den som är under 15 år ska ha cykelhjälm eller annat lämpligt huvudskydd (trafikförordningen 6 kap. 4 a §).',
     '¿Hasta qué edad es obligatorio el casco en bicicleta?|Menores de 15 años|Menores de 12 años|A cualquier edad#Los menores de 15 años deben llevar casco u otra protección adecuada (trafikförordningen cap. 6, § 4 a).',
@@ -69,9 +69,9 @@
     'Un niño pequeño va en bici por la acera. ¿Está permitido?|Sí, hasta el año en que cumple 8|No, los niños deben ir por la calzada|Solo con un adulto pedaleando al lado#Los niños pequeños pueden ir en bici por la acera si no hay carril bici. Cuenta con ellos en aceras y salidas (trafikförordningen cap. 3, § 12 a).',
     'A small child is cycling on the pavement. Is that allowed?|Yes, up to the year they turn 8|No, children must always use the road|Only with an adult cycling alongside#Small children may cycle on the footway where there is no cycle path. Expect cycling children on pavements and at exits (Traffic Ordinance ch. 3 s. 12 a).');
   A('b4_16', 6, 'TF', null,
-    'En vuxen cyklist cyklar på körbanan fast det finns en cykelbana bredvid. Gatan har 50 km/h. Får hen det?|Ja, från 15 år där gränsen är högst 50|Nej, cykelbanan måste alltid användas|Bara om cykelbanan är snöig#Cyklister ska normalt använda cykelbanan, men den som fyllt 15 får cykla på körbanan där högsta hastighet är 50 km/h eller lägre (trafikförordningen 3 kap.).',
-    'Un ciclista adulto va por la calzada aunque hay carril bici al lado. La calle es de 50 km/h. ¿Puede?|Sí, desde los 15 donde el límite es 50 o menos|No, siempre debe usar el carril bici|Solo si el carril bici tiene nieve#Normalmente deben usar el carril bici, pero desde los 15 años pueden ir por la calzada donde el límite es de 50 km/h o menos (trafikförordningen cap. 3).',
-    'An adult cyclist rides on the carriageway although there is a cycle path beside it. The street is 50 km/h. Is that allowed?|Yes, from 15 where the limit is 50 or less|No, the cycle path must always be used|Only if the cycle path is snowy#Cyclists should normally use the cycle path, but those aged 15+ may ride on the carriageway where the limit is 50 km/h or lower (Traffic Ordinance ch. 3).');
+    'En vuxen cyklist cyklar på körbanan fast det finns en cykelbana bredvid. Gatan har 50 km/h. Får hen det?|Ja, från 15 år där gränsen är högst 50|Nej, cykelbanan måste alltid användas|Bara om cykelbanan är täckt av snö#Cyklister ska normalt använda cykelbanan, men den som fyllt 15 får cykla på körbanan där högsta hastighet är 50 km/h eller lägre (trafikförordningen 3 kap.).',
+    'Un ciclista adulto va por la calzada aunque hay carril bici al lado. La calle es de 50 km/h. ¿Puede?|Sí, desde los 15, con límite de 50 o menos|No, siempre debe usar el carril bici|Solo si el carril bici está cubierto de nieve#Normalmente deben usar el carril bici, pero desde los 15 años pueden ir por la calzada donde el límite es de 50 km/h o menos (trafikförordningen cap. 3).',
+    'An adult cyclist rides on the carriageway although there is a cycle path beside it. The street is 50 km/h. Is that allowed?|Yes, from 15 where the limit is 50 or less|No, the cycle path must always be used|Only if the cycle path is covered in snow#Cyclists should normally use the cycle path, but those aged 15+ may ride on the carriageway where the limit is 50 km/h or lower (Traffic Ordinance ch. 3).');
   A('b4_17', 4, 'TF', null,
     'En person går på skidor längs vägen. Vilka regler gäller för hen?|Samma regler som för gående|Samma regler som för cyklister|Inga regler#Den som åker skidor, skridskor, sparkcykel eller leder en cykel räknas som gående i trafiken (trafikförordningen 1 kap. 4 §).',
     'Una persona va con esquís por el borde de la carretera. ¿Qué normas se le aplican?|Las de los peatones|Las de los ciclistas|Ninguna#Quien va con esquís, patines, patinete de empuje o llevando una bici de la mano cuenta como peatón (trafikförordningen cap. 1, § 4).',
@@ -97,9 +97,9 @@
     'Te acercas a un autobús escolar parado para que bajen niños. ¿Qué exige la ley?|Que reduzcas la velocidad|Que pites para avisar a los niños|Que lo adelantes rápido#Debes bajar la velocidad al acercarte a un autobús o transporte escolar parado (trafikförordningen cap. 3, § 15). Los niños pueden salir corriendo.',
     'You approach a school bus that has stopped to let children off. What does the law require?|That you slow down|That you honk to warn the children|That you overtake quickly#You must slow down when approaching a stationary bus or school transport (Traffic Ordinance ch. 3 s. 15). Children may run out.');
   A('b4_23', 5, 'TF', null,
-    'Det går kor på vägen framför dig. Vad gör du?|Sänker farten och kör förbi lugnt|Tutar för att få bort dem|Kör förbi i vanlig fart#Farten ska sänkas när du närmar dig tamdjur på vägen (trafikförordningen 3 kap. 15 §). Djur kan bli skrämda och röra sig oväntat.',
-    'Hay vacas en la carretera delante de ti. ¿Qué haces?|Reduces y pasas con calma|Pitas para apartarlas|Pasas a velocidad normal#Debes bajar la velocidad al acercarte a animales domésticos en la vía (trafikförordningen cap. 3, § 15). Pueden asustarse y moverse de repente.',
-    'There are cows on the road ahead. What do you do?|Slow down and pass calmly|Honk to move them|Pass at normal speed#You must slow down when approaching livestock on the road (Traffic Ordinance ch. 3 s. 15). Animals can get scared and move unexpectedly.');
+    'Det går kor på vägen framför dig. Vad gör du?|Sänker farten och kör förbi lugnt|Tutar för att få bort dem från vägen|Kör förbi i vanlig fart som vanligt#Farten ska sänkas när du närmar dig tamdjur på vägen (trafikförordningen 3 kap. 15 §). Djur kan bli skrämda och röra sig oväntat.',
+    'Hay vacas en la carretera delante de ti. ¿Qué haces?|Reduces y pasas con calma|Pitas para que se aparten de la vía|Pasas a tu velocidad normal#Debes bajar la velocidad al acercarte a animales domésticos en la vía (trafikförordningen cap. 3, § 15). Pueden asustarse y moverse de repente.',
+    'There are cows on the road ahead. What do you do?|Slow down and pass calmly|Honk to get them off the road|Pass at your normal speed#You must slow down when approaching livestock on the road (Traffic Ordinance ch. 3 s. 15). Animals can get scared and move unexpectedly.');
   A('b4_24', 5, 'FYS', null,
     'Du ska köra förbi en ryttare på häst. Hur gör du?|Saktar in och håller stort avstånd|Kör nära så att det går fort|Tutar så att hästen hör dig#Hästar är flyktdjur och kan bli rädda för ljud och snabba rörelser. Ryttare följer fordonsreglerna och kan finnas på vägrenen.',
     'Vas a pasar a una persona a caballo. ¿Cómo lo haces?|Reduces y dejas mucha distancia|Pasas cerca para tardar poco|Pitas para que el caballo te oiga#Los caballos se asustan con ruidos y movimientos rápidos. Los jinetes siguen las normas de los vehículos y pueden ir por el arcén.',
@@ -113,9 +113,9 @@
     'Una persona con bastón blanco está en el borde de la vía. ¿Qué significa?|Que tiene visión reducida|Que quiere que la lleven|Que es de una patrulla escolar#Un bastón blanco indica que la persona ve poco o nada. Dale tiempo y espacio.',
     'A person with a white cane is standing at the roadside. What does it mean?|They have impaired sight|They want a lift|They are a school patrol#A white cane shows the person sees poorly or not at all. Give them time and space.');
   A('b4_27', 9, 'FYS', null,
-    'Var finns den största risken att en cyklist blir påkörd av en bil som svänger höger?|När cyklisten fortsätter rakt fram bredvid|När cyklisten cyklar framför bilen|När cyklisten väntar vid rött#Titta i spegeln och över axeln innan du svänger. Cyklisten som fortsätter rakt fram har företräde.',
+    'Var finns den största risken att en cyklist blir påkörd av en bil som svänger höger?|När cyklisten kör rakt fram bredvid|När cyklisten cyklar framför bilen|När cyklisten väntar vid rött ljus#Titta i spegeln och över axeln innan du svänger. Cyklisten som fortsätter rakt fram har företräde.',
     '¿Dónde es mayor el riesgo de que un coche que gira a la derecha atropelle a un ciclista?|Cuando el ciclista sigue recto a tu lado|Cuando el ciclista va delante del coche|Cuando el ciclista espera en rojo#Mira por el espejo y por encima del hombro antes de girar. El ciclista que sigue recto tiene preferencia.',
-    'Where is the greatest risk of a right-turning car hitting a cyclist?|When the cyclist goes straight on alongside|When the cyclist is ahead of the car|When the cyclist waits at red#Check the mirror and over your shoulder before turning. The cyclist going straight on has priority.');
+    'Where is the greatest risk of a right-turning car hitting a cyclist?|When the cyclist goes straight on|When the cyclist is ahead of the car|When the cyclist waits at a red light#Check the mirror and over your shoulder before turning. The cyclist going straight on has priority.');
 
   // ---------- lights, tunnels and visibility (lv 8) ----------
   A('b4_28', 8, 'FYS', null,
@@ -149,9 +149,9 @@
     'El pedal de freno se nota de repente blando y baja mucho. ¿Qué significa?|Una avería en los frenos|Que los frenos son nuevos y se asientan|Que es normal cuando hace frío#Un pedal blando puede deberse a una fuga o aire en el sistema. Es peligroso seguir circulando.',
     'The brake pedal suddenly feels soft and goes down far. What does it mean?|A fault in the brake system|New brakes bedding in|That it is normal in cold weather#A soft brake pedal can be caused by a leak or air in the system. Driving on is dangerous.');
   A('b4_35', 10, 'FYS', null,
-    'Bilen drar åt ena sidan när du bromsar. Vad kan det bero på?|Fel på bromsar eller lufttryck|Att vägen lutar uppåt|Att bilen har ABS#Om bilen drar snett vid inbromsning kan bromsarna eller däcken ha fel. Låt kontrollera det.',
-    'El coche tira hacia un lado al frenar. ¿A qué puede deberse?|Fallo en frenos o en la presión|Que la carretera sube|Que el coche tiene ABS#Si el coche se desvía al frenar, puede haber un fallo en frenos o neumáticos. Hazlo revisar.',
-    'The car pulls to one side when you brake. What could be the cause?|Faulty brakes or tyre pressure|The road going uphill|The car having ABS#If the car pulls when braking, the brakes or tyres may be faulty. Have it checked.');
+    'Bilen drar åt ena sidan när du bromsar. Vad kan det bero på?|Fel på bromsar eller lufttryck|Att vägen lutar uppåt där|Att bilen är utrustad med ABS#Om bilen drar snett vid inbromsning kan bromsarna eller däcken ha fel. Låt kontrollera det.',
+    'El coche tira hacia un lado al frenar. ¿A qué puede deberse?|Fallo en frenos o en la presión|Que la carretera va cuesta arriba|Que el coche lleva ABS de serie#Si el coche se desvía al frenar, puede haber un fallo en frenos o neumáticos. Hazlo revisar.',
+    'The car pulls to one side when you brake. What could be the cause?|Faulty brakes or tyre pressure|The road going uphill there|The car being fitted with ABS#If the car pulls when braking, the brakes or tyres may be faulty. Have it checked.');
   A('b4_36', 10, 'FYS', null,
     'Var ska däcken med mest mönster sitta?|Bak|Fram, där bilen styr|Det spelar ingen roll#Däcktillverkare och experter rekommenderar de bästa däcken bak. Bättre grepp bak minskar risken för sladd i kurvor och på halt väglag.',
     '¿Dónde deben ir los neumáticos con más dibujo?|Detrás|Delante, que es donde se gira|Da igual#Fabricantes y expertos recomiendan los mejores neumáticos detrás. Más agarre atrás reduce el riesgo de derrape en curvas y con hielo.',
@@ -169,9 +169,9 @@
     '¿Por qué es peligroso llevar una carga pesada muy atrás en el maletero?|El coche puede volverse inestable|El coche sube mejor las cuestas|Ahorra combustible#La carga pesada cambia el comportamiento del coche. Coloca lo pesado abajo y lo más adelante posible, y ajusta la presión para carga completa.',
     'Why is it dangerous to carry a heavy load far back in the boot?|The car can become unstable|The car climbs hills better|It saves fuel#A heavy load changes how the car behaves. Put heavy items low and well forward, and set tyre pressure for a full load.');
   A('b4_40', 10, 'FYS', null,
-    'Hur påverkar luftkonditionering (AC) bränsleförbrukningen?|Den ökar förbrukningen något|Den minskar förbrukningen|Ingen påverkan#AC drar energi. Använd den med förnuft, men det är bättre än att köra med öppna fönster i hög fart.',
-    '¿Cómo afecta el aire acondicionado al consumo?|Lo aumenta algo|Lo reduce|No influye#El aire acondicionado gasta energía. Úsalo con cabeza, aunque a alta velocidad es mejor que ir con las ventanillas abiertas.',
-    'How does air conditioning affect fuel consumption?|It increases it somewhat|It reduces it|No effect#AC uses energy. Use it sensibly, though at high speed it is better than driving with open windows.');
+    'Hur påverkar luftkonditionering (AC) bränsleförbrukningen?|Den ökar förbrukningen något|Den minskar förbrukningen tydligt|Den påverkar inte förbrukningen#AC drar energi. Använd den med förnuft, men det är bättre än att köra med öppna fönster i hög fart.',
+    '¿Cómo afecta el aire acondicionado al consumo?|Lo aumenta algo|Lo reduce claramente|No influye en el consumo#El aire acondicionado gasta energía. Úsalo con cabeza, aunque a alta velocidad es mejor que ir con las ventanillas abiertas.',
+    'How does air conditioning affect fuel consumption?|It increases it somewhat|It clearly reduces it|It has no effect at all#AC uses energy. Use it sensibly, though at high speed it is better than driving with open windows.');
 
   // ---------- licence and responsibility (lv 1) ----------
   A('b4_41', 1, 'TST', null,
@@ -179,7 +179,7 @@
     'Tu permiso de aprendizaje ha caducado. ¿Qué se aplica?|Debes solicitar uno nuevo|Se prorroga automáticamente|Puedes examinarte igualmente#El körkortstillstånd vale cinco años y no se prorroga. Después necesitas uno nuevo.',
     'Your learner\'s permit has expired. What applies?|You must apply for a new one|It is renewed automatically|You may still take the tests#The permit is valid for five years and cannot be extended. After that you need a new one.');
   A('b4_42', 1, 'TSO', null,
-    'Får du ha passagerare med dig när du övningskör privat?|Ja, om det kan ske säkert|Nej, aldrig|Bara föräldrar och syskon#Passagerare är tillåtna om det går att övningsköra säkert.',
-    '¿Puedes llevar pasajeros cuando practicas en privado?|Sí, si se puede hacer con seguridad|No, nunca|Solo padres y hermanos#Se permiten pasajeros si la práctica se puede hacer con seguridad.',
-    'May you carry passengers during private practice driving?|Yes, if it can be done safely|No, never|Only parents and siblings#Passengers are allowed if the practice can be done safely.');
+    'Får du ha passagerare med dig när du övningskör privat?|Ja, om det kan ske säkert|Nej, aldrig under övningskörning|Bara föräldrar och syskon får åka#Passagerare är tillåtna om det går att övningsköra säkert.',
+    '¿Puedes llevar pasajeros cuando practicas en privado?|Sí, si puede hacerse con seguridad|No, nunca durante las prácticas|Solo pueden ir padres y hermanos#Se permiten pasajeros si la práctica se puede hacer con seguridad.',
+    'May you carry passengers during private practice driving?|Yes, if it can be done safely|No, never during practice driving|Only parents and siblings may ride#Passengers are allowed if the practice can be done safely.');
 })();
