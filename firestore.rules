@@ -19,11 +19,13 @@ service cloud.firestore {
     }
 
     // Chat familiar (solo texto entre los teléfonos de la familia, que conocen el código).
+    // "to" = mensaje para una persona; los padres pueden verlo igualmente.
     match /families/{fam}/msgs/{id} {
       allow read, delete: if request.auth != null && fam.matches('^[A-Z2-9]{16}$');
       allow update: if false;
       allow create: if request.auth != null && fam.matches('^[A-Z2-9]{16}$')
-        && request.resource.data.keys().hasOnly(['i', 'n', 'e', 'x', 't'])
+        && request.resource.data.keys().hasOnly(['i', 'n', 'e', 'x', 't', 'to'])
+        && (!('to' in request.resource.data) || (request.resource.data.to is int && request.resource.data.to >= 0 && request.resource.data.to < 10))
         && request.resource.data.i is int && request.resource.data.i >= 0 && request.resource.data.i < 10
         && request.resource.data.n is string && request.resource.data.n.size() <= 16
         && request.resource.data.e is string && request.resource.data.e.size() <= 8

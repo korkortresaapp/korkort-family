@@ -77,3 +77,8 @@ nav.tabs button{position:relative}
 .helprow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.helprow button{min-height:40px;padding:6px 12px;font-size:14px}
 .simple{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
 .btnlink{display:inline-block;margin-top:8px;padding:10px 16px;border-radius:16px;font-weight:800;text-decoration:none;color:var(--on-pri)}
+.fchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none}
+.fchip{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px 4px 6px;border-radius:999px;background:var(--bg);border:2px solid var(--line);font-size:14px;position:relative}
+.fchip.on{background:var(--pri);color:var(--on-pri);border-color:var(--pri)}
+.fchip .av{width:22px;height:22px;font-size:12px}
+.fdot{position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--bad)}
