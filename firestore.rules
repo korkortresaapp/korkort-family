@@ -2,7 +2,7 @@ rules_version = '2';
 // Körkort Family: cada familia solo puede leer y escribir sus propios datos,
 // y para eso hay que conocer su código secreto de 16 caracteres.
 // Beta: contadores anónimos (solo se pueden sumar de 1 en 1, nadie los lee desde la app)
-// y opiniones (solo se pueden crear; se leen en la consola de Firebase).
+// y opiniones (solo se pueden crear; las lee la administradora en admin.html).
 service cloud.firestore {
   match /databases/{database}/documents {
     match /families/{fam}/docs/{doc} {
@@ -29,17 +29,43 @@ service cloud.firestore {
         && step('devices') && step('family') && step('installs');
     }
 
+    // Opiniones: se crean desde la app (con hasta 2 capturas JPEG comprimidas) y solo las lee
+    // la administradora en admin.html, con su cuenta de Google. "at" es la hora del servidor:
+    // la política TTL de Firestore las borra 90 días después (y admin.html borra las antiguas).
+    function admin() {
+      return request.auth != null && request.auth.token.get('email', '') == 'korkortresa.app@gmail.com'
+        && request.auth.token.get('email_verified', false) == true;
+    }
+    function okImg(s) { return s is string && s.size() <= 180000 && s.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+'); }
+    function okImgs(l) { return l is list && l.size() <= 2 && (l.size() < 1 || okImg(l[0])) && (l.size() < 2 || okImg(l[1])); }
     match /feedback/{id} {
-      allow read, update, delete: if false;
+      allow read, delete: if admin();
+      allow update: if false;
       allow create: if request.auth != null
-        && request.resource.data.keys().hasOnly(['kind', 'text', 'lang', 'v', 'q', 't'])
+        && request.resource.data.keys().hasOnly(['kind', 'text', 'lang', 'v', 'q', 't', 'img', 'at'])
         && request.resource.data.kind in ['idea', 'error', 'question', 'other']
         && request.resource.data.text is string
         && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000
         && request.resource.data.lang in ['sv', 'es', 'en']
         && request.resource.data.v is string && request.resource.data.v.size() <= 10
         && request.resource.data.q is string && request.resource.data.q.size() <= 24
-        && request.resource.data.t is int;
+        && request.resource.data.t is int
+        && okImgs(request.resource.data.get('img', []))
+        && request.resource.data.get('at', request.time) == request.time;
+    }
+
+    // Respuesta a una opinión: mismo id que la opinión. Solo la escribe la administradora;
+    // el teléfono que la envió (el único que conoce ese id aleatorio) puede leer su respuesta.
+    // Nadie puede listar las respuestas desde la app.
+    match /fbstatus/{id} {
+      allow get: if request.auth != null;
+      allow list, delete: if admin();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['st', 'r', 't', 'at'])
+        && request.resource.data.st in ['seen', 'fixed', 'answer']
+        && request.resource.data.r is string && request.resource.data.r.size() <= 500
+        && request.resource.data.t is int
+        && request.resource.data.at == request.time;
     }
   }
 }
