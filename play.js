@@ -209,6 +209,7 @@
     const test = full ? new Set(KF.shuffle([...Array(n).keys()]).slice(0, 5)) : new Set();
     return { full, items, test, i: 0, flags: new Set(), end: Date.now() + (full ? 50 : 15) * 60000, running: true, result: null };
   }
+  KF.examStart = (full) => { exam = newExam(full); KF.go('exam'); };
   V.exam = () => {
     const lang = L(); clearInterval(tick);
     if (!exam) {
@@ -260,14 +261,26 @@
     const p = P(), fr = KF.free(p) && !KF.unlocked(p, 9); p.exams.push(fr ? { d: Date.now(), s, n, pass, full: E.full, free: 1 } : { d: Date.now(), s, n, pass, full: E.full }); KF.addXp(s * 2 + (pass && !fr ? 50 : 0)); if (pass && E.full && !fr) p.best[9] = Math.max(p.best[9] || 0, 100); if (pass && E.full && KF.unlocked(p, 9) && KF.req(p, 9).ready) KF.winLevel(p, 9);
     KF.touch(); KF.badges(); KF.go('exam'); V.exam();
   }
+  // Result by Trafikverket area (scored questions only), weakest first, plus a button to practise the mistakes.
+  function areaBreak(E) {
+    const AR = KF.AREAS_N || {}, by = {};
+    E.items.forEach((x, k) => { if (E.test.has(k)) return; const a = x.id === 'jx' ? 'tr' : (x.q.ar || 'tr'); by[a] = by[a] || [0, 0]; by[a][0]++; if (x.pick === 0) by[a][1]++; });
+    const rows = Object.entries(by).sort((x, y) => x[1][1] / x[1][0] - y[1][1] / y[1][0]);
+    const nWrong = E.items.filter(x => x.id !== 'jx' && x.pick !== 0).length;
+    return `<div class="card" style="margin-bottom:14px"><h3>${esc(tr(T('Per område', 'Por áreas', 'By area')))}</h3>${rows.map(([a, [n, ok]]) => { const pc = Math.round(100 * ok / n);
+      return `<div class="arow"><span>${esc(tr(AR[a] || T(a, a, a)))}</span><b>${ok}/${n}</b><span class="bar"><i style="width:${pc}%;background:${pc >= 80 ? 'var(--ok)' : pc >= 60 ? 'var(--pri)' : 'var(--bad)'}"></i></span></div>`; }).join('')}
+      ${nWrong ? `<button class="pri" id="ex-fix" style="margin-top:12px;width:100%">↺ ${esc(tr(T(`Öva på dina ${nWrong} fel nu`, `Practica tus ${nWrong} fallos ahora`, `Practise your ${nWrong} mistakes now`)))}</button>` : ''}</div>`;
+  }
   function result() {
     const E = exam, R = E.result, lang = L();
     $('#main').innerHTML = `<div class="wrap qcard"><div class="result" style="background:${R.pass ? 'var(--ok)' : 'var(--pri)'}"><h2>${esc(R.pass ? t('passed') : tr(T('Bra försök – du lär dig av varje prov', 'Buen intento: cada simulacro te enseña algo', 'Good try – every test teaches you something')))}</h2><b>${R.s} / ${R.n}</b><p>${esc(tr(T(`Gräns: ${R.need} poäng`, `Para aprobar: ${R.need} puntos`, `Pass mark: ${R.need} points`)))}</p></div>
-      <div class="row center" style="margin:16px 0"><button class="acc" id="ex-new">${esc(t('retry'))}</button><button class="ghost" data-go="play">${esc(t('continue'))}</button></div>
+      <div class="row center" style="margin:16px 0"><button class="acc" id="ex-new">${esc(t('retry'))}</button><button class="ghost" data-go="play">${esc(t('continue'))}</button>${KF.cardBtn ? KF.cardBtn({ emoji: R.pass ? '🎉' : '💪', eyebrow: E.full ? tr(T('Helt provtest', 'Simulacro completo', 'Full mock test')) : tr(T('Snabbt prov', 'Examen rápido', 'Quick test')), big: `${R.s}/${R.n}`, title: R.pass ? tr(T('Godkänd!', '¡Aprobado!', 'Passed!')) : tr(T('På väg mot körkortet', 'En camino al carnet', 'On the way to the licence')), sub: KF.pname(KF.S.cur) }) : ''}</div>
+      ${areaBreak(E, lang)}
       <h2>${esc(t('review'))}</h2>${E.items.map((x, k) => { const v = x.v[lang], ok = x.pick === 0; return `<div class="card" style="margin:10px 0;border-color:${ok ? 'var(--ok)' : 'var(--bad)'}">
         <p class="small">${k + 1}. ${E.test.has(k) ? esc(t('testQ')) : ''}</p>${x.q.sign ? `<div style="width:64px;height:64px">${KF_SIGN[x.q.sign].svg}</div>` : ''}${x.q.ph ? KF.photoImg(x.q, true) : ''}${x.q.scene ? `<svg viewBox="0 0 400 400" style="width:140px;border-radius:14px">${KF_crossRenderer(x.q.scene)(null)}</svg>` : ''}<p style="font-weight:800">${esc(v.q)}</p>
         <p>${esc(t('yourAnswer'))}: <b style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${x.pick == null ? esc(t('unanswered')) : esc(v.opts[x.pick])}</b>${ok ? '' : `<br>${esc(t('rightAnswer'))}: <b>${esc(v.opts[0])}</b>`}</p>
         <p class="small">${esc(v.ex)} · ${KF.srcLink(x.q.src)}</p></div>`; }).join('')}</div>`;
     $('#ex-new').onclick = () => { exam = null; V.exam(); };
+    const fx = $('#ex-fix'); if (fx) fx.onclick = () => { const ids = [...new Set(E.items.filter(x => x.id !== 'jx' && x.pick !== 0).map(x => x.id))]; exam = null; KF.startQuiz({ title: tr(T('Öva på dina fel', 'Practica tus fallos', 'Practise your mistakes')), items: ids.map(KF.item), back: 'exam' }); };
   }
 })();

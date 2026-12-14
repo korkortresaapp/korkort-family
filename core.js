@@ -43,7 +43,13 @@ window.KF = (() => {
   const used = (p) => !!(p && (p.name || p.xp > 0 || Object.keys(p.ans || {}).length));
   const active = () => { const a = S.profiles.map((p, i) => i).filter(i => used(S.profiles[i]) || i === S.cur); return a.length ? a : [0, 1, 2, 3]; };
   const pname = (i) => S.profiles[i].name || (t('player') + ' ' + (i + 1));
-  function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+  // Saving can fail (storage full, some private modes). Say so once a minute instead of failing silently;
+  // the session keeps the progress in memory and the next successful save writes all of it.
+  let saveFailAt = 0, saveRetry = 0;
+  function saveLocal() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); if (saveFailAt) { saveFailAt = 0; try { toast(tr(T('Sparat igen på den här telefonen.', 'Guardado de nuevo en este móvil.', 'Saved again on this phone.')), '✅'); } catch (x) { } } }
+    catch (e) { const now = Date.now(); clearTimeout(saveRetry); saveRetry = setTimeout(saveLocal, 30000); if (now - saveFailAt > 60000) { saveFailAt = now; try { toast(tr(T('Kunde inte spara på den här telefonen (fullt minne eller privat läge). Stäng inte appen – vi försöker igen.', 'No se pudo guardar en este móvil (memoria llena o modo privado). No cierres la app: lo volvemos a intentar.', 'Could not save on this phone (storage full or private mode). Keep the app open – we will try again.')), '⚠️'); } catch (x) { } } }
+  }
   function touch(i = S.cur) { S.profiles[i].t = Date.now(); saveLocal(); Sync.dirty('p' + i); }
   // Start one profile from zero. keepName: keep name, colour, language and theme. Other profiles are not touched.
   function resetProfile(i, keepName = true) {
@@ -117,7 +123,7 @@ window.KF = (() => {
       const emu = window.KF_FIREBASE_EMU; // only used by tests
       if (emu) { Au.connectAuthEmulator(auth, 'http://' + emu.auth, { disableWarnings: true }); F.connectFirestoreEmulator(db, emu.host, emu.port); }
       await auth.authStateReady(); if (!auth.currentUser) await Au.signInAnonymously(auth);
-      fb = { F, db }; return fb;
+      fb = { F, db, auth }; return fb;
     }
     const col = (c) => fb.F.collection(fb.db, 'families', c, 'docs');
     const put = (c, id) => fb.F.setDoc(fb.F.doc(fb.db, 'families', c, 'docs', id), { p: JSON.stringify(local(id)), t: Date.now() });
@@ -209,14 +215,57 @@ window.KF = (() => {
         localStorage.setItem(PINGKEY, day);
       } catch (e) { }
     }
-    // Beta feedback: free text, the kind, the app language and version, and a question id when reporting one.
-    async function feedback(kind, text, q) {
-      await lib();
-      return fb.F.addDoc(fb.F.collection(fb.db, 'feedback'), { kind, text: String(text).slice(0, 1000), lang: L(), v: VER, q: q || '', t: Date.now() });
+    // Beta feedback: free text, the kind, the app language and version, a question id when reporting one,
+    // and up to 2 screenshots already shrunk to small JPEGs (data URLs). "at" is the server time, used to
+    // delete it after 90 days. The phone keeps the random id so it can later read the answer (fbstatus/{id}).
+    const MINEKEY = 'korkortFamily.fbMine', DAY = 864e5;
+    const mine = () => { try { return JSON.parse(localStorage.getItem(MINEKEY) || '[]').filter(x => x && x.id && Date.now() - x.t < 100 * DAY); } catch (e) { return []; } };
+    const saveMine = (l) => { try { localStorage.setItem(MINEKEY, JSON.stringify(l)); } catch (e) { } };
+    async function feedback(kind, text, q, img) {
+      await lib(); const F = fb.F;
+      const data = { kind, text: String(text).slice(0, 1000), lang: L(), v: VER, q: q || '', t: Date.now(), at: F.serverTimestamp() };
+      if (img && img.length) data.img = img.slice(0, 2);
+      const ref = await F.addDoc(F.collection(fb.db, 'feedback'), data);
+      saveMine([...mine(), { id: ref.id, t: Date.now(), k: kind, s: '' }]);
+      return ref.id;
+    }
+    // Valeria's phone only: after she signs in once in admin.html with the app's Google account,
+    // that page leaves a flag here, and the app counts feedback that arrived since she last opened it.
+    const ADMKEY = 'korkortFamily.admin', ADMEMAIL = 'korkortresa.app@gmail.com';
+    const isAdminPhone = () => { try { return localStorage.getItem(ADMKEY) === '1'; } catch (e) { return false; } };
+    async function adminNew() {
+      if (!configured() || !isAdminPhone() || !navigator.onLine) return null;
+      try {
+        await lib(); const u = fb.auth.currentUser;
+        if (!u || u.isAnonymous || u.email !== ADMEMAIL) return null;
+        const seen = +localStorage.getItem(ADMKEY + '.seen') || 0, F = fb.F;
+        const c = await F.getCountFromServer(F.query(F.collection(fb.db, 'feedback'), F.where('t', '>', seen)));
+        return c.data().count;
+      } catch (e) { return null; }
+    }
+    // Answers to this phone's feedback: Valeria marks a report as seen, fixed or answered in admin.html.
+    // Checked at most every 6 hours; each new answer is shown once.
+    async function replies(force) {
+      const l = mine(); saveMine(l);
+      if (!configured() || !navigator.onLine || !l.length) return [];
+      try { if (!force && Date.now() - (+localStorage.getItem(MINEKEY + '.chk') || 0) < 6 * 3600e3) return []; } catch (e) { return []; }
+      const out = [];
+      try {
+        await lib();
+        for (const x of l) {
+          const d = await fb.F.getDoc(fb.F.doc(fb.db, 'fbstatus', x.id));
+          if (!d.exists()) continue;
+          const r = d.data(), key = r.st + ':' + r.t;
+          if (x.s !== key) { x.s = key; out.push({ id: x.id, k: x.k, ft: x.t, st: r.st, r: r.r || '' }); }
+        }
+        saveMine(l); localStorage.setItem(MINEKEY + '.chk', String(Date.now()));
+      } catch (e) { }
+      return out;
     }
     return {
-      init: () => { listen(); setTimeout(ping, 4000); }, create, join, leave, wipe, configured, feedback, statsOn, setStats,
+      init: () => { listen(); setTimeout(ping, 4000); setTimeout(() => KF.showReplies && KF.showReplies(), 7000); setTimeout(() => KF.adminNudge && KF.adminNudge(), 9000); }, create, join, leave, wipe, configured, feedback, replies, mine, isAdminPhone, adminNew, statsOn, setStats,
       dirty(id) { pending.add(id); if (fb && ready) kick(); },
+      lib, // inbox.js (challenges between family and friends) uses the same Firebase app and anonymous user
       get on() { return on; }, get linked() { return !!code; }, get code() { return code ? fmtCode(code) : ''; }
     };
   })();
@@ -397,18 +446,20 @@ window.KF = (() => {
     const it = Q.items[Q.i], v = it.v[lang], reveal = it.pick != null, ok = it.pick === 0;
     const sv = P().showSv && lang !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.q)}</p>` : '';
     main.innerHTML = `<div class="wrap qcard">
-      <div class="qhead"><span>${esc(Q.title)}</span><span>${Q.i + 1} / ${Q.items.length}</span></div><div class="prog"><i style="width:${100 * Q.i / Q.items.length}%"></i></div>
+      <div class="qhead"><span>${esc(Q.title)}</span><span class="qmeta">${P().run >= 3 ? `<b class="combo" aria-label="${P().run}">🔥 ×${P().run}</b>` : ''}${it.id !== 'jx' && KF.toggleBm ? `<button class="bmk${KF.isBm(it.id) ? ' on' : ''}" id="qz-bm" aria-pressed="${KF.isBm(it.id)}" aria-label="${esc(tr(T('Spara frågan', 'Guardar la pregunta', 'Save the question')))}">${KF.isBm(it.id) ? '★' : '☆'}</button>` : ''}<span>${Q.i + 1} / ${Q.items.length}</span></span></div><div class="prog"><i style="width:${100 * Q.i / Q.items.length}%"></i></div>
       ${signImg(it.q)}<p class="qtext">${esc(v.q)}</p>${sv}<div class="opts">${optList(it, lang, reveal)}</div>
-      ${reveal ? `<div class="fb"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(v.ex)}</p>${P().showSv && lang !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.ex)}</p>` : ''}<p class="small">${esc(t('source'))}: ${srcLink(it.q.src)}${Sync.configured() && !it.q.gen ? ` · <button class="linkbtn" id="qz-rep">⚑ ${esc(tr(T('Rapportera fel', 'Reportar un error', 'Report a mistake')))}</button>` : ''}</p></div>` : ''}
+      ${reveal ? `<div class="fb"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(v.ex)}</p>${P().showSv && lang !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.ex)}</p>` : ''}${KF.helpHtml ? KF.helpHtml(it, lang) : ''}<p class="small">${esc(t('source'))}: ${srcLink(it.q.src)}${Sync.configured() && !it.q.gen ? ` · <button class="linkbtn" id="qz-rep">⚑ ${esc(tr(T('Rapportera fel', 'Reportar un error', 'Report a mistake')))}</button>` : ''}</p></div>` : ''}
       <div class="row" style="margin-top:14px"><button class="ghost" id="qz-say">🔊 ${esc(t('listen'))}</button>${P().showSv && lang !== 'sv' ? `<button class="ghost" id="qz-sv">🇸🇪 ${esc(t('listenSv'))}</button>` : ''}<span class="grow"></span>${reveal ? `<button class="pri" id="qz-next">${esc(t('next'))}</button>` : ''}</div></div>`;
     // Listen = always the language chosen in the app; Swedish only as an extra button when "also show in Swedish" is on.
     const sayIn = (l) => { const w = it.v[l]; hush(); speak(w.q + (/[.?!]$/.test(w.q) ? ' ' : '. ') + it.order.map((oi, k) => 'ABCD'[k] + ': ' + w.opts[oi]).join('. ') + (reveal ? '. ' + w.ex : ''), l); };
     $('#qz-say').onclick = () => sayIn(lang);
     const qsv = $('#qz-sv'); if (qsv) qsv.onclick = () => sayIn('sv');
     const rep = $('#qz-rep'); if (rep) rep.onclick = () => KF.feedbackForm('error', it.id);
+    KF.helpBind && KF.helpBind(it, lang);
+    const bm = $('#qz-bm'); if (bm) bm.onclick = () => { const on = KF.toggleBm(it.id); bm.classList.toggle('on', on); bm.textContent = on ? '★' : '☆'; bm.setAttribute('aria-pressed', String(on)); toast(tr(on ? T('Sparad under Sparade', 'Guardada en Guardadas', 'Saved under Saved') : T('Borttagen', 'Quitada', 'Removed')), on ? '★ ' : ''); };
     if (!reveal) main.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       it.pick = +b.dataset.oi; const ok = it.pick === 0; if (ok) Q.right++;
-      KF.sfx && KF.sfx(ok ? 'ok' : 'bad');
+      KF.sfx && KF.sfx(ok ? 'ok' : 'bad'); try { navigator.vibrate && navigator.vibrate(ok ? 12 : [30, 40, 30]); } catch (e) { }
       if (!Q.noRecord) record(it.id, ok); addXp(ok ? 10 : 2); if (it.q.isSign && ok) P().signOk++;
       touch(); KF.badges(); quizView();
     });

@@ -88,7 +88,22 @@
     const isSunday = new Date().getDay() === 0;
     $('#main').innerHTML = `<div class="wrap"><h1>${esc(t('navFamily'))}</h1>
       <div class="lvcard"><div><div class="small" style="color:inherit;opacity:.85">Sunday Cup · ${esc(tr(T('vecka från', 'semana desde', 'week from')))} ${esc(w)}</div><div class="big">${esc(KF.pname(cup[0].i))}${cup[0].pts ? '' : ' ?'}</div><div>${esc(isSunday ? tr(T('Idag avgörs cupen!', '¡Hoy se decide la copa!', 'The cup is decided today!')) : tr(T('Poäng: rätta svar, dagens utmaning, spel och battles.', 'Puntos: aciertos, reto diario, juegos y batallas.', 'Points: right answers, daily challenge, games and battles.')))}</div></div>
-        <svg viewBox="0 0 60 60" style="width:80px;height:80px">${'<path d="M18 8 H42 V22 Q42 36 30 38 Q18 36 18 22 Z" fill="#f2b705"/><path d="M18 12 H10 Q10 26 20 28 M42 12 H50 Q50 26 40 28" fill="none" stroke="#f2b705" stroke-width="4"/><rect x="26" y="38" width="8" height="8" fill="#e2a500"/><rect x="18" y="46" width="24" height="7" rx="2" fill="#fff"/>'}</svg></div>
+        <svg class="cupsvg" viewBox="0 0 120 130" aria-hidden="true">
+          <defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#b9810f"/><stop offset=".35" stop-color="#ffe38a"/><stop offset=".55" stop-color="#f6c64a"/><stop offset="1" stop-color="#a86f08"/></linearGradient>
+            <linearGradient id="cb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2b2350"/><stop offset="1" stop-color="#15112b"/></linearGradient>
+            <radialGradient id="cgl"><stop offset="0" stop-color="#ffe38a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe38a" stop-opacity="0"/></radialGradient>
+            <clipPath id="cc"><path d="M30 14 H90 V44 Q90 76 60 82 Q30 76 30 44 Z"/></clipPath></defs>
+          <circle cx="60" cy="52" r="56" fill="url(#cgl)"/>
+          <path d="M30 22 H14 Q10 22 10 27 Q12 52 36 58 M90 22 H106 Q110 22 110 27 Q108 52 84 58" fill="none" stroke="url(#cg)" stroke-width="7" stroke-linecap="round"/>
+          <path d="M30 14 H90 V44 Q90 76 60 82 Q30 76 30 44 Z" fill="url(#cg)"/>
+          <g clip-path="url(#cc)"><rect class="cupshine" x="-30" y="0" width="16" height="90" fill="#fff" opacity=".55" transform="skewX(-20)"/></g>
+          <path d="M30 14 H90" stroke="#fff3c4" stroke-width="3" stroke-linecap="round"/>
+          <path d="M60 30 l5 10 11 1.5 -8 7.5 2 11 -10 -5.5 -10 5.5 2 -11 -8 -7.5 11 -1.5z" fill="#fff8dc" opacity=".9"/>
+          <path d="M53 82 H67 L65 96 H55 Z" fill="url(#cg)"/>
+          <rect x="44" y="96" width="32" height="8" rx="3" fill="url(#cg)"/>
+          <rect x="36" y="104" width="48" height="18" rx="5" fill="url(#cb)"/><rect x="48" y="109" width="24" height="8" rx="2" fill="url(#cg)" opacity=".9"/>
+          <g class="cupspark" fill="#fff"><path d="M100 8 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/><path d="M18 70 l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5z" opacity=".8"/></g>
+        </svg></div>
       <div class="card" style="margin-top:14px"><h3>${esc(tr(T('Veckans poäng', 'Puntos de la semana', 'Points this week')))}</h3>
         ${cup.map(c => `<div class="brow"><span class="row" style="gap:6px;flex-wrap:nowrap">${KF.avatar(c.i, 26)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(KF.pname(c.i))}</span></span><div class="bar"><i style="width:${Math.round(100 * c.pts / maxP)}%;background:${S.profiles[c.i].color}"></i></div><b>${c.pts}</b></div>`).join('')}
         <p class="small">${esc(tr(T('Flitpris: flest studiedagar denna vecka', 'Premio a la constancia: más días de estudio esta semana', 'Effort award: most study days this week')))} → <b>${esc(KF.pname(list.slice().sort((a, b) => b.days - a.days)[0].i))}</b></p></div>
@@ -121,18 +136,20 @@
     const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     const last14 = [...Array(14).keys()].map(k => { const d = new Date(); d.setDate(d.getDate() - 13 + k); return dk(d); });
     const fmt = (k) => k ? new Date(k + 'T12:00').toLocaleDateString(L() === 'sv' ? 'sv-SE' : L() === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'short' }) : '–';
-    const ids = KF.active(), rows = ids.map(i => {
+    const ids = KF.active(); let rows = ids.map(i => {
       const p = S.profiles[i], days = [...p.days].sort(), ans = Object.values(p.ans), right = ans.filter(a => a[2] === 1).length;
       const wk = last14.slice(7).reduce((n, d) => n + ((p.dq || {})[d] || 0), 0), rd = KF.readiness(p), ex = p.exams.filter(e => e.full);
       return { i, p, first: days[0], lastDay: days[days.length - 1], nd: days.length, st: KF.streak(p), seen: ans.length, acc: ans.length ? Math.round(100 * right / ans.length) : null, wk, rd, ex, bestEx: ex.length ? Math.max(...ex.map(e => e.s)) : null };
     });
+    // Each person decides (Valeria, Dec 14): with "Compartir mis estadísticas" off (p.noStats), parents only see the level.
+    const hidden = rows.filter(r => r.p.noStats && r.i !== S.cur); rows = rows.filter(r => !hidden.includes(r));
     const max = Math.max(5, ...rows.flatMap(r => last14.map(d => (r.p.dq || {})[d] || 0)));
     const bars = (r) => `<svg class="sbars" viewBox="0 0 280 56" preserveAspectRatio="none" aria-hidden="true">${last14.map((d, k) => { const n = (r.p.dq || {})[d] || 0, on = r.p.days.includes(d), h = n ? Math.max(5, 50 * n / max) : on ? 4 : 2;
       return `<rect x="${k * 20 + 2}" y="${54 - h}" width="16" height="${h}" rx="3" fill="${n ? r.p.color : on ? '#b9b3d6' : '#e6e2f5'}"><title>${fmt(d)}: ${n}</title></rect>`; }).join('')}</svg>`;
     const lbl = (sv, es, en) => esc(tr(T(sv, es, en)));
     $('#main').innerHTML = `<div class="wrap">${KF.sub(tr(T('Familjens statistik', 'Estadísticas de la familia', 'Family statistics')), tr(T('Från profilerna som familjen redan delar. Staplarna: svar per dag, de senaste 14 dagarna.', 'A partir de los perfiles que la familia ya comparte. Barras: respuestas por día en los últimos 14 días.', 'From the profiles the family already shares. Bars: answers per day over the last 14 days.')), 'family')}
       <div class="statsum">
-        <div><b>${ids.length}</b><span>${lbl('profiler', 'perfiles', 'profiles')}</span></div>
+        <div><b>${rows.length}</b><span>${lbl('profiler', 'perfiles', 'profiles')}</span></div>
         <div><b>${rows.filter(r => r.lastDay === KF.today()).length}</b><span>${lbl('övade i dag', 'han practicado hoy', 'practised today')}</span></div>
         <div><b>${rows.reduce((n, r) => n + r.wk, 0)}</b><span>${lbl('svar senaste 7 dagarna', 'respuestas en 7 días', 'answers in 7 days')}</span></div>
       </div>
@@ -148,6 +165,7 @@
           <div><span>${lbl('Provtester', 'Simulacros', 'Mock tests')}</span><b>${r.ex.length}${r.bestEx != null ? ` · ${lbl('bäst', 'mejor', 'best')} ${r.bestEx}/65` : ''}</b></div>
           <div><span>${lbl('Svårast', 'Le cuesta más', 'Hardest')}</span><b>${r.rd.ok ? esc(tr(KF.AREAS_N[r.rd.weak])) : lbl('för lite data', 'pocos datos aún', 'not enough data')}</b></div>
         </div></div>`).join('')}
+      ${hidden.map(r => `<div class="card scard"><div class="row" style="flex-wrap:nowrap">${KF.avatar(r.i, 44)}<div class="grow"><b>${esc(KF.pname(r.i))}</b><br><span class="small">${lbl('Nivå', 'Nivel', 'Level')} ${KF.curLevel(r.p)} · 🔒 ${lbl('Har valt att inte dela sin statistik.', 'Ha elegido no compartir sus estadísticas.', 'Has chosen not to share their statistics.')}</span></div></div></div>`).join('')}
       <p class="small">${lbl('Svar per dag räknas från och med version 29. Dagar med övning innan dess visas som grå streck.', 'Las respuestas por día se cuentan desde la versión 29. Los días practicados antes aparecen como rayas grises.', 'Answers per day are counted from version 29. Days practised before that show as grey marks.')}</p></div>`;
   };
 
