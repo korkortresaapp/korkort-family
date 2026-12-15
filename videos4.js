@@ -70,6 +70,29 @@
         if (t > 5.5 && t < 9) s += `<g transform="translate(256 186)"><circle r="16" fill="#fff" stroke="#e63946" stroke-width="2.5"/><text y="6" text-anchor="middle" font-size="17">👋</text></g>`;
         return s;
       } },
+    { id: 'busLaneV', title: T('Bussfält: vem får köra där?', 'Carril bus: ¿quién puede usarlo?', 'Bus lane: who may use it?'), dur: 12,
+      caps: [[0, T('I bussfältet (märke D10) får fordon i linjetrafik köra. Ligger fältet till höger får även cykel och moped klass II köra där (TF 8 kap. 2 §).', 'Por el carril bus (señal D10) circulan los vehículos de línea. Si el carril está a la derecha, también bicicletas y ciclomotores clase II (TF cap. 8 § 2).', 'Scheduled-service vehicles may use the bus lane (sign D10). When it is on the right, bicycles and class II mopeds may too (TF ch. 8 § 2).')],
+             [4, T('Vanliga bilar får bara korsa bussfältet, till exempel för att svänga (3 kap. 10 §). Du får inte stanna eller parkera i det (3 kap. 53 §).', 'Los coches normales solo pueden cruzar el carril bus, por ejemplo para girar (cap. 3 § 10). No puedes parar ni aparcar en él (cap. 3 § 53).', 'Ordinary cars may only cross the bus lane, for example to turn (ch. 3 § 10). You may not stop or park in it (ch. 3 § 53).')],
+             [8, T('Taxi och andra fordon bara om en tilläggstavla tillåter det. Polis, ambulans och räddningstjänst i arbete får köra där (11 kap. 1 §).', 'Taxis y otros vehículos, solo si una placa complementaria lo permite. Policía, ambulancia y bomberos de servicio sí pueden (cap. 11 § 1).', 'Taxis and other vehicles only if a supplementary plate allows it. Police, ambulance and rescue services on duty may use it (ch. 11 § 1).')]],
+      draw(t) {
+        let s = `<rect width="400" height="220" fill="#6fbf73"/><rect y="56" width="400" height="112" fill="#4a515c"/><rect x="292" y="168" width="52" height="52" fill="#4a515c"/>`;
+        for (let x = 0; x < 400; x += 20) if (x < 284 || x > 344) s += `<rect x="${x}" y="110" width="10" height="4" fill="#f4f4f4"/>`;
+        for (const x of [60, 200]) s += `<text x="${x}" y="146" font-family="Arial" font-weight="900" font-size="16" fill="#f4f4f4" letter-spacing="2">BUSS</text>`;
+        s += G.signAt('busLane', 30, 196, 26);
+        const ok = (x, y, good) => `<g transform="translate(${x.toFixed(1)} ${y})"><circle r="9" fill="${good ? '#14783b' : '#c62828'}"/><text y="4.5" text-anchor="middle" font-family="Arial" font-weight="900" font-size="12" fill="#fff">${good ? '✓' : '✕'}</text></g>`;
+        if (t < 4.2) {
+          const bx = -40 + t * 95; s += G.bus(bx, 138, 0, '#f2b705', 'B') + ok(bx + 46, 128, 1);
+          const kx = -20 + Math.max(0, t - 1) * 60; s += G.bike(kx, 156, 0, 'K') + ok(kx + 18, 150, 1);
+          s += car(-20 + t * 70, 84, 0, '#1d6fdc', 'A');
+        } else if (t < 8.2) {
+          const u = t - 4.2, p = at(poly([[80, 84], [250, 84], [292, 110], [312, 140], [318, 170], [318, 240]]), u * 70);
+          s += car(p.x, p.y, p.a, '#e63946', 'A', { blink: u < 2.4 ? 'R' : null, flash: flash(t) }) + ok(p.x + 22, p.y - 18, 1);
+          const cx2 = -40 + u * 60; s += car(cx2, 138, 0, '#9aa3ad', 'C') + ok(cx2 + 30, 128, 0);
+        } else {
+          const u = t - 8.2, ux = -40 + u * 120; s += car(ux, 138, 0, '#f4f4f4', 'U', { siren: true, flash: flash(t) }) + ok(ux + 30, 128, 1);
+        }
+        return s;
+      } },
     { id: 'policeV', title: T('Polisen vill att du stannar', 'La policía te pide que pares', 'The police want you to stop'), dur: 12,
       caps: [[0, T('En polisbil bakom dig blinkar växelvis blått och rött: kör in till vägkanten och stanna framför polisbilen (tecken P11, VMF 7 kap. 2 §).', 'Un coche de policía detrás de ti alterna luz azul y roja: arrímate al borde de la vía y para delante del coche de policía (señal P11, VMF cap. 7 § 2).', 'A police car behind you flashes blue and red alternately: pull in to the edge of the road and stop in front of the police car (sign P11, VMF ch. 7 § 2).')],
              [4.5, T('Blinka, sakta ner och stanna där det är säkert. Polisens anvisningar gäller före andra regler (TF 2 kap. 3 §).', 'Pon el intermitente, frena suavemente y para donde sea seguro. Las indicaciones de la policía van por delante de las demás normas (TF cap. 2 § 3).', 'Signal, slow down and stop where it is safe. Police directions come before other rules (TF ch. 2 § 3).')],
