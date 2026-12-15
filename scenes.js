@@ -197,6 +197,11 @@
       actors: [{ id: 'B', kind: 'bus', col: '#f2b705', blink: 'L', path: [[248, 245], [248, 215], [215, 150], [215, -60]], wait: 0, go: 1.0, slow: 0.75 }, { id: 'A', col: '#e63946', path: [[215, 430], [215, -40]], wait: 40, go: 2.6 }],
       order: [['B'], ['A']],
       ex: T('Bussen blinkar för att lämna hållplatsen. Där högsta tillåtna hastighet är 50 km/h eller lägre ska A sakta ner och ge bussen möjlighet att köra ut, och stanna om det behövs (TF 3 kap. 45 §). Bussföraren ska ändå vara särskilt försiktig.', 'El autobús pone el intermitente para salir de la parada. Donde el límite es 50 km/h o menos, A debe frenar y dejarle salir, y parar si hace falta (TF cap. 3 § 45). Aun así, el conductor del autobús debe tener especial cuidado.', 'The bus signals to leave the stop. Where the limit is 50 km/h or lower, A must slow down and let the bus pull out, stopping if needed (TF ch. 3 § 45). The bus driver must still take special care.'), src: 'TF' },
+    { id: 'rbTwo', title: T('Cirkulationsplats med två körfält', 'Rotonda de dos carriles', 'Two-lane roundabout'),
+      bg: ring([...Array(36).keys()].map(i => { const a = i * 10 * Math.PI / 180; return `<circle cx="${(200 + 81 * Math.cos(a)).toFixed(1)}" cy="${(200 + 81 * Math.sin(a)).toFixed(1)}" r="2" fill="#f4f4f4"/>`; }).join('')),
+      actors: [{ id: 'A', col: '#e63946', blink: 'R', path: [...arc(65, 150, 25), [287, 212], [305, 215], [440, 215]], wait: 0, go: 1.4 }, { id: 'B', col: '#1d6fdc', path: [...arc(97, 120, -80), [216, 90], [216, -40]], wait: 0, go: 0 }],
+      order: [['B'], ['A']],
+      ex: T('A kör i det inre körfältet och ska ut. Då måste A byta till det yttre körfältet, där B kör vidare. Ett körfältsbyte får bara göras utan fara eller onödigt hinder för andra (TF 3 kap. 43 §), så A väntar på B. A blinkar höger i god tid innan avfarten (3 kap. 65 §).', 'A va por el carril interior y quiere salir. Para eso tiene que pasar al carril exterior, por donde sigue B. Solo se puede cambiar de carril sin peligro ni molestias para otros (TF cap. 3 § 43), así que A espera a B. A pone el intermitente derecho con tiempo antes de la salida (cap. 3 § 65).', 'A is in the inner lane and wants to exit, so A must move into the outer lane, where B is driving on. A lane change may only be made without danger or unnecessary obstruction to others (TF ch. 3 § 43), so A waits for B. A signals right in good time before the exit (ch. 3 § 65).'), src: 'TF' },
     { id: 'rbBike', title: T('Cykelpassage vid utfarten', 'Paso ciclista a la salida', 'Cycle passage at the exit'),
       bg: ring([164, 176, 188, 200, 212, 224].map(y => `<rect x="326" y="${y}" width="6" height="6" fill="#fff"/><rect x="342" y="${y}" width="6" height="6" fill="#fff"/>`).join('')), actors: [{ id: 'A', col: '#e63946', blink: 'R', path: [...arc(80, 175, 12), [300, 215], [440, 215]], wait: 0, go: 0.3 }, { id: 'K', kind: 'bike', path: [[337, 110], [337, 262]], go: 0 }],
       order: [['K'], ['A']],
@@ -254,6 +259,10 @@
       actors: [{ id: 'A', col: '#e63946', path: [[215, 430], [215, -40]], wait: 120, go: 4.4 }, { id: 'L', kind: 'ped', path: [[268, 190], [140, 190]], go: 0 }, { id: 'B', kind: 'ped', path: [[290, 210], [150, 210]], go: 0.6 }, { id: 'C', kind: 'ped', path: [[312, 200], [160, 200]], go: 1.2 }],
       order: [['L', 'B', 'C'], ['A']], dur: 8,
       ex: T('En grupp barn under en ledares uppsikt får inte brytas eller hindras (TF 2 kap. 6 §). Vänta tills hela gruppen har gått över. Visa särskild hänsyn mot barn (2 kap. 1 §).', 'No se puede cortar ni estorbar a un grupo de niños que va con un monitor (TF cap. 2 § 6). Espera a que haya cruzado todo el grupo. Ten especial cuidado con los niños (cap. 2 § 1).', 'A group of children supervised by a leader must not be broken up or obstructed (TF ch. 2 § 6). Wait until the whole group has crossed. Show special care for children (ch. 2 § 1).'), src: 'TF' },
+    { id: 'sirenBehind', title: T('Utryckningsfordon bakifrån', 'Emergencia por detrás', 'Emergency vehicle from behind'),
+      bg: junction(), actors: [{ id: 'A', from: 'S', to: 'N', col: '#e63946', go: 4.0 }, { id: 'U', col: '#f4f4f4', siren: true, path: [[185, 385], [185, -40]], wait: 0, go: 0.6 }, { id: 'B', from: 'E', to: 'W', col: '#1d6fdc', go: 2.6 }],
+      order: [['U'], ['B'], ['A']], dur: 7,
+      ex: T('Utryckningsfordonet U kommer bakifrån med blåljus och siren. Alla ska lämna fri väg och stanna om det behövs (TF 2 kap. 5 §), så både A och B väntar. Sedan gäller vanliga regler: B kommer från höger om A och kör före A (3 kap. 18 §).', 'El vehículo de emergencia U viene por detrás con luces azules y sirena. Todos deben dejarle paso libre y parar si hace falta (TF cap. 2 § 5), así que A y B esperan. Después vuelven las normas de siempre: B viene por la derecha de A y pasa antes que A (cap. 3 § 18).', 'Emergency vehicle U comes from behind with blue lights and siren. Everyone must make way and stop if needed (TF ch. 2 § 5), so both A and B wait. Then the normal rules apply again: B comes from A\'s right and goes before A (ch. 3 § 18).'), src: 'TF' },
     { id: 'siren', title: T('Utryckningsfordon', 'Vehículo de emergencia', 'Emergency vehicle'),
       bg: junction(), actors: [{ id: 'A', from: 'S', to: 'N', col: '#e63946' }, { id: 'B', from: 'W', to: 'E', col: '#f4f4f4', siren: true }],
       order: [['B'], ['A']],
@@ -274,9 +283,9 @@
 
   // Topic groups shown as chips in the junction view; scenes are listed group by group.
   const GROUPS = [
-    { id: 'jx', ic: '🚦', n: T('Korsningar', 'Cruces', 'Junctions'), ids: ['right', 'yield', 'left', 'three', 'stop', 'siren', 'tram', 'lightSign', 'police'] },
+    { id: 'jx', ic: '🚦', n: T('Korsningar', 'Cruces', 'Junctions'), ids: ['right', 'yield', 'left', 'three', 'stop', 'siren', 'sirenBehind', 'tram', 'lightSign', 'police'] },
     { id: 'ped', ic: '🚶', n: T('Gående', 'Peatones', 'Pedestrians'), ids: ['ped', 'pedR', 'pedRed', 'pedLate', 'pedL', 'pedBike', 'kidsGroup'] },
-    { id: 'rb', ic: '🔄', n: T('Cirkulationsplatser', 'Rotondas', 'Roundabouts'), ids: ['rbIn', 'rbPed', 'rbBike'] },
+    { id: 'rb', ic: '🔄', n: T('Cirkulationsplatser', 'Rotondas', 'Roundabouts'), ids: ['rbIn', 'rbTwo', 'rbPed', 'rbBike'] },
     { id: 'road', ic: '🛣️', n: T('Köra om och köra in', 'Adelantar e incorporarse', 'Overtaking and merging'), ids: ['zip', 'accel', 'ovRight', 'pedPass', 'narrow'] },
     { id: 'bk', ic: '🚲', n: T('Cyklister', 'Ciclistas', 'Cyclists'), ids: ['bike', 'cycleOver', 'cyclePass'] },
     { id: 'city', ic: '🏙️', n: T('Stad och parkering', 'Ciudad y aparcamiento', 'Town and parking'), ids: ['parkOut', 'reverse', 'driveway', 'gangfart', 'bus'] }
