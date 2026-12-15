@@ -50,7 +50,7 @@
       <ellipse cx="2" cy="3" rx="22" ry="13" fill="rgba(0,0,0,.25)"/>
       <rect x="-20" y="-11" width="40" height="22" rx="7" fill="${col}"/>
       <rect x="2" y="-9" width="10" height="18" rx="3" fill="rgba(255,255,255,.55)"/>
-      <rect x="-15" y="-9" width="7" height="18" rx="2" fill="rgba(255,255,255,.35)"/>${blue}${blink}
+      <rect x="-15" y="-9" width="7" height="18" rx="2" fill="rgba(255,255,255,.35)"/><rect x="17" y="-9" width="3" height="5" rx="1" fill="#fff6b0"/><rect x="17" y="4" width="3" height="5" rx="1" fill="#fff6b0"/><rect x="-20" y="-9" width="2" height="5" fill="#b3001b"/><rect x="-20" y="4" width="2" height="5" fill="#b3001b"/>${blue}${blink}
       <g transform="rotate(${(-ang).toFixed(1)})"><circle r="10" cx="0" cy="-22" fill="#fff" stroke="${col}" stroke-width="2.5"/><text x="0" y="-18" text-anchor="middle" font-size="12" font-weight="800" fill="#111" font-family="Arial,sans-serif">${label}</text></g></g>`;
   }
   function walker(x, y, label, phase, led) {
@@ -273,7 +273,8 @@
   // ---- explainer videos ----
   // Each video: {id, title, dur (s), caps:[[from s, T()]], draw(t, opt) -> svg inner (viewBox 0 0 400 220)}
   const sky = (c1, c2) => `<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="400" height="220" fill="url(#sk)"/>`;
-  const sideCar = (x, y, col, s = 1) => `<g transform="translate(${x.toFixed(1)} ${y}) scale(${s})"><path d="M-30 0 L-30 -12 L-18 -14 L-8 -26 L14 -26 L24 -14 L32 -11 L32 0 Z" fill="${col}"/><path d="M-5 -23 L12 -23 L19 -14 L-14 -14 Z" fill="#cfe8ff"/><circle cx="-17" cy="1" r="7" fill="#222"/><circle cx="19" cy="1" r="7" fill="#222"/><circle cx="-17" cy="1" r="3" fill="#aaa"/><circle cx="19" cy="1" r="3" fill="#aaa"/></g>`;
+  // Side view, front to the RIGHT: low hood + sloped windscreen + headlight at the front, upright rear with a red tail light.
+  const sideCar = (x, y, col, s = 1) => `<g transform="translate(${x.toFixed(1)} ${y}) scale(${s})"><path d="M-32 0 L-32 -15 L-24 -17 L-15 -28 L4 -28 L16 -17 L30 -14 L34 -7 L34 0 Z" fill="${col}"/><path d="M-12 -25 L-4 -25 L-4 -17 L-19 -17 Z M0 -25 L3 -25 L12 -17 L0 -17 Z" fill="#cfe8ff"/><rect x="-33" y="-14" width="4" height="6" rx="1" fill="#b3001b"/><ellipse cx="31" cy="-9" rx="3" ry="2.4" fill="#fff6b0"/><circle cx="-18" cy="1" r="7" fill="#222"/><circle cx="20" cy="1" r="7" fill="#222"/><circle cx="-18" cy="1" r="3" fill="#aaa"/><circle cx="20" cy="1" r="3" fill="#aaa"/></g>`;
   const ball = (x, y) => `<circle cx="${x}" cy="${y}" r="8" fill="#ff3d6e"/><path d="M${x - 8} ${y} Q${x} ${y - 6} ${x + 8} ${y}" stroke="#fff" stroke-width="2" fill="none"/>`;
 
   const VIDEOS = [
