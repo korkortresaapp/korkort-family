@@ -116,3 +116,6 @@ button.ptspill{min-height:44px;cursor:pointer}
 .labbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .labbtns button{width:100%;min-width:0;padding-left:8px;padding-right:8px}
 .xgrp button small{opacity:.75;font-weight:700}
+/* Junction scene names wrap instead of running off the screen (Valeria's iPhone, Dec 15). */
+.xgrp ~ .pills button{max-width:calc(100% - 8px);white-space:normal;text-align:left}
+.ptsnote{margin:2px 0 6px}

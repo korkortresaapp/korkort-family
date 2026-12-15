@@ -370,6 +370,8 @@ window.KF = (() => {
     'From now on your answers earn points and count for your level, your practice days and your results. You can go back to practice whenever you like.'));
   function setPts(on) { const p = P(); p.pts = on ? 1 : 0; p.mt = Date.now(); touch(); }
   // The switch shown on every answering screen. Graded rounds show a fixed "counts" badge instead.
+  // One line under each answer's feedback: did this answer count?
+  const ptsNote = (Q) => `<p class="small ptsnote">${(Q && Q.graded) || (!(Q && Q.practice) && counting()) ? '🏆 ' + esc(tr(T('Det här svaret räknades.', 'Esta respuesta ha puntuado.', 'This answer counted.'))) : '🧪 ' + esc(tr(T('Övning: det här svaret räknades inte.', 'Práctica: esta respuesta no ha puntuado.', 'Practice: this answer did not count.')))}</p>`;
   function ptsPill(Q) {
     if (Q && Q.graded) return `<span class="ptspill on">🏆 ${esc(tr(T('Räknas: poäng och resultat', 'Puntúa y califica', 'Counts: points and score')))}</span>`;
     if (Q && Q.practice) return `<span class="ptspill">🧪 ${esc(tr(T('Övning: inga poäng', 'Práctica: sin puntos', 'Practice: no points')))}</span>`;
@@ -515,7 +517,7 @@ window.KF = (() => {
       <div class="qhead"><span>${esc(Q.title)}</span><span class="qmeta">${run >= 3 ? `<b class="combo" aria-label="${run}">🔥 ×${run}</b>` : ''}${it.id !== 'jx' && KF.toggleBm ? `<button class="bmk${KF.isBm(it.id) ? ' on' : ''}" id="qz-bm" aria-pressed="${KF.isBm(it.id)}" aria-label="${esc(tr(T('Spara frågan', 'Guardar la pregunta', 'Save the question')))}">${KF.isBm(it.id) ? '★' : '☆'}</button>` : ''}<span>${Q.i + 1} / ${Q.items.length}</span></span></div><div class="prog"><i style="width:${100 * Q.i / Q.items.length}%"></i></div>
       <div class="ptsrow">${ptsPill(Q)}</div>
       ${signImg(it.q)}<p class="qtext">${esc(v.q)}</p>${sv}<div class="opts">${optList(it, lang, reveal)}</div>
-      ${reveal ? `<div class="fb"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(v.ex)}</p>${P().showSv && lang !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.ex)}</p>` : ''}${KF.helpHtml ? KF.helpHtml(it, lang) : ''}<p class="small">${esc(t('source'))}: ${srcLink(it.q.src)}${Sync.configured() && !it.q.gen ? ` · <button class="linkbtn" id="qz-rep">⚑ ${esc(tr(T('Rapportera fel', 'Reportar un error', 'Report a mistake')))}</button>` : ''}</p></div>` : ''}
+      ${reveal ? `<div class="fb"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3>${ptsNote(Q)}<p>${esc(v.ex)}</p>${P().showSv && lang !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.ex)}</p>` : ''}${KF.helpHtml ? KF.helpHtml(it, lang) : ''}<p class="small">${esc(t('source'))}: ${srcLink(it.q.src)}${Sync.configured() && !it.q.gen ? ` · <button class="linkbtn" id="qz-rep">⚑ ${esc(tr(T('Rapportera fel', 'Reportar un error', 'Report a mistake')))}</button>` : ''}</p></div>` : ''}
       <div class="row" style="margin-top:14px"><button class="ghost" id="qz-say">🔊 ${esc(t('listen'))}</button>${P().showSv && lang !== 'sv' ? `<button class="ghost" id="qz-sv">🇸🇪 ${esc(t('listenSv'))}</button>` : ''}<span class="grow"></span>${reveal ? `<button class="pri" id="qz-next">${esc(t('next'))}</button>` : ''}</div></div>`;
     // Listen = always the language chosen in the app; Swedish only as an extra button when "also show in Swedish" is on.
     const sayIn = (l) => { const w = it.v[l]; hush(); speak(w.q + (/[.?!]$/.test(w.q) ? ' ' : '. ') + it.order.map((oi, k) => 'ABCD'[k] + ': ' + w.opts[oi]).join('. ') + (reveal ? '. ' + w.ex : ''), l); };
@@ -603,6 +605,6 @@ window.KF = (() => {
   }
 
   return { top, merge, resetProfile, EMO, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, hasPin, checkPin, savePin, fixPin, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf, req, mastered, winLevel, levelPool,
-    QBY, SIGNQ, dueIds, openUpTo, openIds, free, item, jxItem, record, markDay, addWeek, addXp, counting, setPts, ptsPill, ptsBind, ptsMount, graded, totals, accLv, toast, modal, speak, hush, avatar, srcLink, signImg, photoImg, star, startQuiz, optList, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
+    QBY, SIGNQ, dueIds, openUpTo, openIds, free, item, jxItem, record, markDay, addWeek, addXp, counting, setPts, ptsPill, ptsNote, ptsBind, ptsMount, graded, totals, accLv, toast, modal, speak, hush, avatar, srcLink, signImg, photoImg, star, startQuiz, optList, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
     get quiz() { return quiz; }, set quiz(q) { quiz = q; }, get route() { return route; } };
 })();

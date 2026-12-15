@@ -103,10 +103,11 @@
 
       <svg class="stage" id="cx" viewBox="0 0 400 400" role="img" aria-label="${esc(sc.title[lang])}">${draw(null)}</svg>
       <p class="cap">${esc(t('whoFirst'))}</p>
+      <div class="ptsrow center">${KF.ptsPill()}</div>
       <div class="pickrow">${sc.actors.map(a => `<button class="pri" data-a="${a.id}" style="${a.col ? `background:${a.col};color:#fff` : ''}">${esc(label(a))} ${a.id}</button>`).join('')}</div>
       <div id="cx-fb"></div></div>`;
     document.querySelectorAll('.pills [aria-pressed=true]').forEach(pp => pp.scrollIntoView({ inline: 'center', block: 'nearest' }));
-    KF.ptsMount();
+    KF.ptsBind(); // the switch sits right above the answer buttons, so it is in view when answering
     $('#m-fix').onclick = () => { genMode = false; V.cross(); };
     $('#m-gen').onclick = () => { genMode = true; genSc = null; V.cross(); };
     document.querySelectorAll('[data-ci]').forEach(b => b.onclick = () => { crossIdx = +b.dataset.ci; V.cross(); });
@@ -123,7 +124,7 @@
       else { if (ok && !p.cross[sc.id] && KF.counting()) { p.cross[sc.id] = 1; KF.addXp(15); } KF.markDay(); if (ok) KF.addWeek(1); }
       KF.touch(); KF.badges();
       document.querySelectorAll('[data-a]').forEach(x => { x.disabled = !sc.order[0].includes(x.dataset.a); });
-      $('#cx-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:0 auto"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(sc.ex[lang])}</p><p class="small">${esc(t('source'))}: ${KF.srcLink(sc.src)}</p>
+      $('#cx-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:0 auto"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3>${KF.ptsNote()}<p>${esc(sc.ex[lang])}</p><p class="small">${esc(t('source'))}: ${KF.srcLink(sc.src)}</p>
         <div class="row"><button class="ghost" id="cx-re">${esc(t('replay'))}</button><button class="ghost" id="cx-say">${esc(t('listen'))}</button><span class="grow"></span>${genMode || crossIdx < KF_CROSS.length - 1 ? `<button class="pri" id="cx-next">${esc(t('next'))}</button>` : ''}</div></div>`;
       $('#cx-re').onclick = play; $('#cx-say').onclick = () => { KF.hush(); KF.speak(sc.ex[lang]); };
       const n = $('#cx-next'); if (n) n.onclick = () => { if (genMode) genSc = KF_genJunction(); else crossIdx++; V.cross(); KF.top(); };
