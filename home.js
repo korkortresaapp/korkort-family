@@ -571,13 +571,13 @@
       if (lv === 3) its.push(KF.jxItem(), KF.jxItem(), KF.jxItem());
       return KF.shuffle(its);
     };
-    KF.startQuiz({ title: 'Boss · ' + L1.n, items: make(), remake: make, back: 'road', onSave: (pct) => {
+    KF.graded(() => KF.startQuiz({ title: 'Boss · ' + L1.n, items: make(), remake: make, back: 'road', graded: true, onSave: (pct) => {
       const prev = p.best[lv] || 0, need = KF.req(p, lv).boss;
       if (pct > prev) { p.best[lv] = pct; KF.addXp(25 * Math.max(0, KF.starsOf(pct) - KF.starsOf(prev))); }
       if (pct < need && !KF.passed(p, lv)) p.failed[lv] = 1;
       if (pct >= need && KF.req(p, lv).ready && KF.winLevel(p, lv)) setTimeout(() => KF.sfx && KF.sfx('win'), 900);
       return KF.passed(p, lv) && pct >= need ? `<p>${esc(tr(T('Nivån är klar!', '¡Nivel superado!', 'Level complete!')))} ${esc(tr(VNAME[L1.veh]))}</p>${KF.cardBtn ? KF.cardBtn({ emoji: '🏁', eyebrow: `${t('level')} ${lv} / 10`, big: `${pct} %`, title: L1.n, sub: tr(VNAME[L1.veh]) + ' · ' + KF.pname(S.cur) }) : ''}` : `<p>${esc(tr(T(`Du behöver ${need} %. Inget går förlorat – försök igen när du vill.`, `Necesitas ${need} %. No pierdes nada: inténtalo otra vez cuando quieras.`, `You need ${need} %. Nothing is lost – try again whenever you like.`)))}</p>`;
-    } });
+    } }), () => KF.startQuiz({ title: tr(T('Öva', 'Practicar', 'Practise')) + ' · Boss · ' + L1.n, items: make(), remake: make, back: 'road', practice: true }));
   }
   KF.levelSheet = levelSheet;
 

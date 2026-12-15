@@ -258,7 +258,7 @@
       m.querySelectorAll('[data-team]').forEach(b => b.onclick = () => { team[+b.dataset.team] = b.dataset.t; draw(m); });
     };
     const title = { battle: 'Family Battle', duel: '1 vs 1', team: 'Team Challenge' }[mode];
-    KF.modal(`<h2>${title}</h2><p class="small">${esc(tr(T('10 frågor, samma för alla. Skicka telefonen vidare mellan spelarna.', '10 preguntas, las mismas para todos. Pasaos el móvil por turnos.', '10 questions, the same for everyone. Pass the phone between players.')))}</p><div id="who-list"></div>
+    KF.modal(`<h2>${title}</h2><p class="small">${esc(tr(T('10 frågor, samma för alla. Skicka telefonen vidare mellan spelarna.', '10 preguntas, las mismas para todos. Pasaos el móvil por turnos.', '10 questions, the same for everyone. Pass the phone between players.')))}</p><p class="small">🏆 ${esc(tr(T('Den här matchen räknas: poäng och resultat för varje spelare.', 'Esta partida puntúa: suma puntos y nota para cada jugador.', 'This match counts: points and a score for each player.')))}</p><div id="who-list"></div>
       <div class="row" style="margin-top:14px"><button class="pri grow" id="b-go">${esc(t('start'))}</button><button class="ghost" id="b-x">${esc(t('cancel'))}</button></div>`, (m, close) => {
       draw(m); m.querySelector('#b-x').onclick = close;
       m.querySelector('#b-go').onclick = () => {
@@ -281,7 +281,7 @@
     $('#h-go').onclick = () => {
       S.cur = i; // answers are recorded in this player's own profile
       const base = KF.totals(p).acc;
-      KF.startQuiz({ title: `${B.title} · ${KF.pname(i)}`, items: B.ids.map(KF.item).concat([{ ...B.jx, pick: null, v: B.jx.v, order: KF.shuffle([0, 1, 2]) }]), back: 'family', onDone: (pct, Q) => {
+      KF.startQuiz({ title: `${B.title} · ${KF.pname(i)}`, items: B.ids.map(KF.item).concat([{ ...B.jx, pick: null, v: B.jx.v, order: KF.shuffle([0, 1, 2]) }]), back: 'family', graded: true, onDone: (pct, Q) => {
         if (!Q.saved) { Q.saved = true; KF.touch(); KF.badges(); }
         B.res[i] = { right: Q.right, pct, gain: pct - base };
         S.cur = prevCur; KF.saveLocal();

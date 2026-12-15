@@ -354,7 +354,60 @@ window.KF = (() => {
     const key = (a) => a[4] != null ? a[4] : weak(a) ? 0 : now;
     return Object.entries(p.ans).filter(([id, a]) => QBY[id] && key(a) <= now).sort((x, y) => key(x[1]) - key(y[1]) || weak(y[1]) - weak(x[1])).map(([id]) => id);
   }
+  // ---------------- practice vs scoring ----------------
+  // Every profile starts in practice: answers add no points, no level progress, no practice days, no marks.
+  // Scoring starts only when the profile switches it on (after a warning) or opens a graded round
+  // (Boss, mock exam, daily challenge, battles, friend challenges), which always warns before it starts.
+  // record/addXp/markDay/addWeek do nothing while this is false, so every screen follows the same rule.
+  function counting() {
+    if (S.cur == null) return false;
+    if (route === 'quiz' && quiz) return quiz.graded ? true : quiz.practice ? false : !!P().pts;
+    if (route === 'exam') return true;
+    return !!P().pts;
+  }
+  const PTS_ON = () => tr(T('Från och med nu ger dina svar poäng och räknas för din nivå, dina övningsdagar och dina resultat. Du kan gå tillbaka till övning när du vill.',
+    'A partir de ahora tus respuestas suman puntos y cuentan para tu nivel, tus días de práctica y tus resultados. Puedes volver a práctica cuando quieras.',
+    'From now on your answers earn points and count for your level, your practice days and your results. You can go back to practice whenever you like.'));
+  function setPts(on) { const p = P(); p.pts = on ? 1 : 0; p.mt = Date.now(); touch(); }
+  // The switch shown on every answering screen. Graded rounds show a fixed "counts" badge instead.
+  function ptsPill(Q) {
+    if (Q && Q.graded) return `<span class="ptspill on">🏆 ${esc(tr(T('Räknas: poäng och resultat', 'Puntúa y califica', 'Counts: points and score')))}</span>`;
+    if (Q && Q.practice) return `<span class="ptspill">🧪 ${esc(tr(T('Övning: inga poäng', 'Práctica: sin puntos', 'Practice: no points')))}</span>`;
+    const on = !!(S.cur != null && P().pts);
+    return `<button type="button" class="ptspill${on ? ' on' : ''}" id="pts-tg" aria-pressed="${on}">${on ? '🏆 ' + esc(tr(T('Räknas: poäng och resultat', 'Puntúa y califica', 'Counts: points and score'))) : '🧪 ' + esc(tr(T('Övning: inga poäng', 'Práctica: sin puntos', 'Practice: no points')))}<small>${esc(on ? tr(T('Byt till övning', 'Cambiar a práctica', 'Switch to practice')) : tr(T('Börja räkna', 'Empezar a puntuar', 'Start scoring')))}</small></button>`;
+  }
+  function ptsBind(after) {
+    const b = document.getElementById('pts-tg'); if (!b) return;
+    after = after || (() => { const r = b.closest('.ptsrow'); if (r) { r.innerHTML = ptsPill(); ptsBind(); } });
+    b.onclick = () => {
+      if (P().pts) { setPts(0); toast(tr(T('Övning: inget räknas förrän du väljer att räkna igen.', 'Práctica: nada cuenta hasta que vuelvas a elegir puntuar.', 'Practice: nothing counts until you choose scoring again.')), '🧪 '); after && after(); return; }
+      modal(`<h2>🏆 ${esc(tr(T('Börja räkna?', '¿Empezar a puntuar?', 'Start scoring?')))}</h2><p>${esc(PTS_ON())}</p>
+        <div class="row" style="margin-top:14px"><button class="ghost" id="pt-no">🧪 ${esc(tr(T('Fortsätt öva', 'Seguir practicando', 'Keep practising')))}</button><span class="grow"></span><button class="pri" id="pt-yes">🏆 ${esc(tr(T('Ja, räkna', 'Sí, puntuar', 'Yes, score')))}</button></div>`, (m, close) => {
+        m.querySelector('#pt-no').onclick = close;
+        m.querySelector('#pt-yes').onclick = () => { close(); setPts(1); toast(tr(T('Nu räknas dina svar.', 'Ahora tus respuestas cuentan.', 'Your answers count now.')), '🏆 '); after && after(); };
+      });
+    };
+  }
+  // Same switch on the other answering screens (junctions, spot the error, danger, parking, lab, videos):
+  // placed under the screen's title and intro.
+  function ptsMount() {
+    const w = document.querySelector('#main .wrap'); if (!w || w.querySelector('.ptsrow')) return;
+    const r = document.createElement('div'); r.className = 'ptsrow center'; r.innerHTML = ptsPill();
+    let at = w.firstElementChild; if (at && at.nextElementSibling && at.nextElementSibling.tagName === 'P') at = at.nextElementSibling;
+    at ? at.after(r) : w.prepend(r); ptsBind();
+  }
+  // Warning before any graded round. practice() (optional) runs the same thing without points.
+  function graded(start, practice, what) {
+    modal(`<h2>🏆 ${esc(tr(T('Det här räknas', 'Esto puntúa y califica', 'This one counts')))}</h2><p>${esc(what || tr(T('Dina svar ger poäng och ett resultat, och räknas för din nivå och familjens statistik.', 'Tus respuestas suman puntos y tienen nota, y cuentan para tu nivel y las estadísticas de la familia.', 'Your answers earn points and a score, and count for your level and the family stats.')))}</p>
+      <p class="small">${esc(tr(T('Vill du först öva utan poäng? Det kan du alltid göra.', '¿Prefieres practicar antes sin puntos? Siempre puedes.', 'Rather practise first without points? You always can.')))}</p>
+      <div class="row" style="margin-top:14px">${practice ? `<button class="ghost" id="gd-pr">🧪 ${esc(tr(T('Öva först', 'Practicar primero', 'Practise first')))}</button>` : `<button class="ghost" id="gd-x">${esc(t('cancel'))}</button>`}<span class="grow"></span><button class="pri" id="gd-go">🏆 ${esc(tr(T('Starta, det räknas', 'Empezar, puntúa', 'Start, it counts')))}</button></div>`, (m, close) => {
+      const pr = m.querySelector('#gd-pr'); if (pr) pr.onclick = () => { close(); practice(); };
+      const x = m.querySelector('#gd-x'); if (x) x.onclick = close;
+      m.querySelector('#gd-go').onclick = () => { close(); start(); };
+    });
+  }
   function record(id, ok) {
+    if (!counting()) return;
     const p = P(), d = today(); p.dq = p.dq || {}; p.dq[d] = (p.dq[d] || 0) + 1; // answers per day, for the family stats
     const dks = Object.keys(p.dq).sort(); if (dks.length > 120) dks.slice(0, dks.length - 120).forEach(k => delete p.dq[k]);
     if (id === 'jx') { if (ok) p.jx++; } else {
@@ -373,9 +426,9 @@ window.KF = (() => {
     if (ok) addWeek(1);
     markDay();
   }
-  function markDay() { const p = P(), d = today(); if (!p.days.includes(d)) p.days.push(d); }
-  function addWeek(n) { const p = P(), w = weekKey(); p.week[w] = (p.week[w] || 0) + n; }
-  const addXp = (n) => { P().xp += n; };
+  function markDay() { if (!counting()) return; const p = P(), d = today(); if (!p.days.includes(d)) p.days.push(d); }
+  function addWeek(n) { if (!counting()) return; const p = P(), w = weekKey(); p.week[w] = (p.week[w] || 0) + n; }
+  const addXp = (n) => { if (counting()) P().xp += n; };
   const totals = (p) => { let r = 0, w = 0; Object.values(p.ans).forEach(a => { r += a[0]; w += a[1]; }); return { r, w, n: r + w, acc: r + w ? Math.round(100 * r / (r + w)) : 0 }; };
   const accLv = (p, qlv) => { let r = 0, w = 0; KF_QUESTIONS.filter(q => q.lv === qlv).forEach(q => { const a = p.ans[q.id]; if (a) { r += a[0]; w += a[1]; } }); return { r, w, n: r + w, pc: r + w ? Math.round(100 * r / (r + w)) : null }; };
 
@@ -440,7 +493,10 @@ window.KF = (() => {
 
   // ---------------- practice quiz (instant feedback) ----------------
   let quiz = null;
-  function startQuiz(cfg) { quiz = Object.assign({ i: 0, right: 0, done: false }, cfg); go('quiz'); }
+  function startQuiz(cfg) {
+    quiz = Object.assign({ i: 0, right: 0, run: 0, done: false }, cfg); go('quiz');
+    if (!quiz.graded && !quiz.practice && P().pts) setTimeout(() => toast(tr(T('Den här rundan räknas: poäng och nivå.', 'Esta ronda puntúa: suma puntos y cuenta para tu nivel.', 'This round counts: points and level.')), '🏆 '), 300);
+  }
   function optList(it, lang, reveal) {
     const v = it.v[lang];
     return it.order.map((oi, k) => {
@@ -454,8 +510,10 @@ window.KF = (() => {
     if (Q.done) { const pct = Math.round(100 * Q.right / Q.items.length); Q.onDone ? Q.onDone(pct, Q) : quizEnd(pct, Q); return; }
     const it = Q.items[Q.i], v = it.v[lang], reveal = it.pick != null, ok = it.pick === 0;
     const sv = P().showSv && lang !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.q)}</p>` : '';
+    const run = counting() ? P().run : Q.run;
     main.innerHTML = `<div class="wrap qcard">
-      <div class="qhead"><span>${esc(Q.title)}</span><span class="qmeta">${P().run >= 3 ? `<b class="combo" aria-label="${P().run}">🔥 ×${P().run}</b>` : ''}${it.id !== 'jx' && KF.toggleBm ? `<button class="bmk${KF.isBm(it.id) ? ' on' : ''}" id="qz-bm" aria-pressed="${KF.isBm(it.id)}" aria-label="${esc(tr(T('Spara frågan', 'Guardar la pregunta', 'Save the question')))}">${KF.isBm(it.id) ? '★' : '☆'}</button>` : ''}<span>${Q.i + 1} / ${Q.items.length}</span></span></div><div class="prog"><i style="width:${100 * Q.i / Q.items.length}%"></i></div>
+      <div class="qhead"><span>${esc(Q.title)}</span><span class="qmeta">${run >= 3 ? `<b class="combo" aria-label="${run}">🔥 ×${run}</b>` : ''}${it.id !== 'jx' && KF.toggleBm ? `<button class="bmk${KF.isBm(it.id) ? ' on' : ''}" id="qz-bm" aria-pressed="${KF.isBm(it.id)}" aria-label="${esc(tr(T('Spara frågan', 'Guardar la pregunta', 'Save the question')))}">${KF.isBm(it.id) ? '★' : '☆'}</button>` : ''}<span>${Q.i + 1} / ${Q.items.length}</span></span></div><div class="prog"><i style="width:${100 * Q.i / Q.items.length}%"></i></div>
+      <div class="ptsrow">${ptsPill(Q)}</div>
       ${signImg(it.q)}<p class="qtext">${esc(v.q)}</p>${sv}<div class="opts">${optList(it, lang, reveal)}</div>
       ${reveal ? `<div class="fb"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(v.ex)}</p>${P().showSv && lang !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.ex)}</p>` : ''}${KF.helpHtml ? KF.helpHtml(it, lang) : ''}<p class="small">${esc(t('source'))}: ${srcLink(it.q.src)}${Sync.configured() && !it.q.gen ? ` · <button class="linkbtn" id="qz-rep">⚑ ${esc(tr(T('Rapportera fel', 'Reportar un error', 'Report a mistake')))}</button>` : ''}</p></div>` : ''}
       <div class="row" style="margin-top:14px"><button class="ghost" id="qz-say">🔊 ${esc(t('listen'))}</button>${P().showSv && lang !== 'sv' ? `<button class="ghost" id="qz-sv">🇸🇪 ${esc(t('listenSv'))}</button>` : ''}<span class="grow"></span>${reveal ? `<button class="pri" id="qz-next">${esc(t('next'))}</button>` : ''}</div></div>`;
@@ -465,12 +523,14 @@ window.KF = (() => {
     const qsv = $('#qz-sv'); if (qsv) qsv.onclick = () => sayIn('sv');
     const rep = $('#qz-rep'); if (rep) rep.onclick = () => KF.feedbackForm('error', it.id);
     KF.helpBind && KF.helpBind(it, lang);
+    ptsBind(quizView);
     const bm = $('#qz-bm'); if (bm) bm.onclick = () => { const on = KF.toggleBm(it.id); bm.classList.toggle('on', on); bm.textContent = on ? '★' : '☆'; bm.setAttribute('aria-pressed', String(on)); toast(tr(on ? T('Sparad under Sparade', 'Guardada en Guardadas', 'Saved under Saved') : T('Borttagen', 'Quitada', 'Removed')), on ? '★ ' : ''); };
     if (!reveal) main.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       it.pick = +b.dataset.oi; const ok = it.pick === 0; if (ok) Q.right++;
       KF.sfx && KF.sfx(ok ? 'ok' : 'bad'); try { navigator.vibrate && navigator.vibrate(ok ? 12 : [30, 40, 30]); } catch (e) { }
-      if (!Q.noRecord) record(it.id, ok); addXp(ok ? 10 : 2); if (it.q.isSign && ok) P().signOk++;
-      touch(); KF.badges(); quizView();
+      Q.run = ok ? Q.run + 1 : 0;
+      if (counting()) { if (!Q.noRecord) record(it.id, ok); addXp(ok ? 10 : 2); if (it.q.isSign && ok) P().signOk++; touch(); KF.badges(); }
+      quizView();
     });
     else $('#qz-next').onclick = () => { Q.i++; if (Q.i >= Q.items.length) Q.done = true; quizView(); top(); };
   }
@@ -479,12 +539,14 @@ window.KF = (() => {
     if (!Q.saved) { Q.saved = true; if (Q.onSave) extra = Q.onSave(pct) || ''; touch(); KF.badges(); }
     else if (Q.extra) extra = Q.extra;
     Q.extra = extra;
+    if (!Q.graded && !counting()) extra += `<p class="small">🧪 ${esc(tr(T('Övning: den här rundan räknades inte.', 'Práctica: esta ronda no ha contado.', 'Practice: this round did not count.')))}</p>`;
     const st = starsOf(pct);
     if (!Q.sfx) { Q.sfx = 1; KF.sfx && KF.sfx(pct >= 80 ? 'win' : 'done'); }
     main.innerHTML = `<div class="wrap qcard"><div class="result"><h2>${esc(Q.title)}</h2><b>${pct} %</b><p>${Q.right} / ${Q.items.length}</p>
       <svg viewBox="0 0 120 40" width="180" aria-label="${st}">${[0, 1, 2].map(k => star(20 + k * 40, 20, 1.2, k < st)).join('')}</svg>${extra}</div>
       <div class="row center" style="margin-top:16px"><button class="pri" id="qz-again">${esc(t('retry'))}</button><button class="ghost" data-go="${Q.back || 'home'}">${esc(t('continue'))}</button></div></div>`;
-    $('#qz-again').onclick = () => startQuiz(Object.assign({}, Q, { items: Q.remake ? Q.remake() : Q.items.map(i => item(i.id)), saved: false, extra: '' }));
+    const again = () => startQuiz(Object.assign({}, Q, { items: Q.remake ? Q.remake() : Q.items.map(i => item(i.id)), saved: false, extra: '', i: 0, right: 0, run: 0, done: false, sfx: 0 }));
+    $('#qz-again').onclick = () => Q.graded ? graded(again, () => startQuiz({ title: Q.title, items: Q.remake ? Q.remake() : Q.items.map(i => item(i.id)), back: Q.back, practice: true })) : again();
   }
 
   // ---------------- navigation ----------------
@@ -541,6 +603,6 @@ window.KF = (() => {
   }
 
   return { top, merge, resetProfile, EMO, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, hasPin, checkPin, savePin, fixPin, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf, req, mastered, winLevel, levelPool,
-    QBY, SIGNQ, dueIds, openUpTo, openIds, free, item, jxItem, record, markDay, addWeek, addXp, totals, accLv, toast, modal, speak, hush, avatar, srcLink, signImg, photoImg, star, startQuiz, optList, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
+    QBY, SIGNQ, dueIds, openUpTo, openIds, free, item, jxItem, record, markDay, addWeek, addXp, counting, setPts, ptsPill, ptsBind, ptsMount, graded, totals, accLv, toast, modal, speak, hush, avatar, srcLink, signImg, photoImg, star, startQuiz, optList, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
     get quiz() { return quiz; }, set quiz(q) { quiz = q; }, get route() { return route; } };
 })();

@@ -238,8 +238,8 @@
   const me = () => ({ n: KF.pname(S.cur).slice(0, 16), e: P().emo || '' });
   function runDuel(ids, vs) {
     const items = ids.filter(id => KF.QBY[id]).map(KF.item);
-    KF.startQuiz({ title: vs ? tr(T(`Utmaning mot ${vs.n}`, `Reto contra ${vs.n}`, `Challenge vs ${vs.n}`)) : tr(T('Utmana en kompis', 'Reta a un amigo', 'Challenge a friend')), items, back: 'home',
-      onDone: (pct, Q) => duelEnd(Q, ids, vs) });
+    KF.graded(() => KF.startQuiz({ title: vs ? tr(T(`Utmaning mot ${vs.n}`, `Reto contra ${vs.n}`, `Challenge vs ${vs.n}`)) : tr(T('Utmana en kompis', 'Reta a un amigo', 'Challenge a friend')), items, back: 'home', graded: true,
+      onDone: (pct, Q) => duelEnd(Q, ids, vs) }));
   }
   KF.runDuel = (ids, vs) => runDuel(ids, vs);
   KF.duelNew = () => duelNew();

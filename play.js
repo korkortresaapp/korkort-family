@@ -21,10 +21,11 @@
   KF.daily = () => {
     const d = KF.today(), r = seeded(d), ids = KF.openIds(P()).sort();
     const pick = []; while (pick.length < 5) { const id = ids[Math.floor(r() * ids.length)]; if (!pick.includes(id)) pick.push(id); }
-    KF.startQuiz({ title: tr(T('Dagens utmaning', 'Reto diario', 'Daily challenge')), items: pick.map(KF.item), back: 'home', onSave: (pct) => {
+    const title = tr(T('Dagens utmaning', 'Reto diario', 'Daily challenge'));
+    KF.graded(() => KF.startQuiz({ title, items: pick.map(KF.item), back: 'home', graded: true, onSave: (pct) => {
       const p = P(); if (p.daily[d] == null) { KF.addWeek(5); KF.addXp(20); } p.daily[d] = Math.max(p.daily[d] || 0, pct);
       return `<p>${esc(tr(T('+5 poäng i veckans Sunday Cup', '+5 puntos en la Sunday Cup de esta semana', '+5 points in this week\'s Sunday Cup')))}</p>`;
-    } });
+    } }), () => KF.startQuiz({ title: tr(T('Öva', 'Practicar', 'Practise')) + ' · ' + title, items: pick.map(KF.item), back: 'home', practice: true }));
   };
 
   // ---------------- spot the error ----------------
@@ -39,12 +40,12 @@
       <p class="cap">${esc(tr(e.q))}</p><div class="opts" style="max-width:720px;margin:0 auto">${order.map((oi, k) => `<button class="opt" data-oi="${oi}"><span class="k">${'ABC'[k]}</span><span>${esc(tr(e.opts[oi]))}</span></button>`).join('')}</div><div id="e-fb"></div></div>`;
     const svg = $('#es');
     const play = () => { const t0 = performance.now(), a = KF.setAnim({ raf: 0 }); const st = (now) => { const s = (now - t0) / 1000; svg.innerHTML = e.draw(Math.min(s, e.dur)); if (s < e.dur && a === KF.anim()) a.raf = requestAnimationFrame(st); }; a.raf = requestAnimationFrame(st); };
-    play(); $('#e-play').onclick = play;
+    KF.ptsMount(); play(); $('#e-play').onclick = play;
     document.querySelectorAll('[data-ei]').forEach(b => b.onclick = () => { errIdx = +b.dataset.ei; V.err(); });
     document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       const ok = b.dataset.oi === '0';
       document.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.oi === '0') x.classList.add('ok'); else if (x === b) x.classList.add('no'); });
-      if (ok && !p.err[e.id]) { p.err[e.id] = 1; KF.addXp(15); KF.addWeek(2); } KF.markDay(); KF.touch(); KF.badges();
+      if (ok && !p.err[e.id] && KF.counting()) { p.err[e.id] = 1; KF.addXp(15); KF.addWeek(2); } KF.markDay(); KF.touch(); KF.badges();
       $('#e-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:14px auto 0"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(tr(e.ex))}</p><p class="small">${esc(t('source'))}: ${KF.srcLink(e.src)}</p><div class="row"><span class="grow"></span><button class="pri" id="e-next">${esc(t('next'))}</button></div></div>`;
       $('#e-next').onclick = () => { errIdx = (errIdx + 1) % KF_ERR.length; V.err(); KF.top(); };
     });
@@ -59,6 +60,7 @@
       <p class="cap">${esc(tr(h.q))}</p>
       <svg class="hstage" id="hs" viewBox="0 0 400 260" role="img" aria-label="${esc(tr(h.q))}">${h.bg}${KF_G.car(40, 150, 0, 'var(--pri)', '', {}).replace(/<g transform="rotate[^]*?<\/g><\/g>$/, '</g>')}<g id="hmark"></g></svg>
       <div id="h-fb"></div></div>`;
+    KF.ptsMount();
     document.querySelectorAll('[data-hi]').forEach(b => b.onclick = () => { hazIdx = +b.dataset.hi; V.haz(); });
     const svg = $('#hs');
     svg.addEventListener('click', (ev) => {
@@ -69,7 +71,7 @@
       if (hit || tries >= 2) {
         done = true;
         $('#hmark').innerHTML += `<circle cx="${hx}" cy="${hy}" r="${hr}" fill="rgba(200,242,108,.25)" stroke="#c8f26c" stroke-width="4"/>`;
-        if (hit && !p.haz[h.id]) { p.haz[h.id] = 1; KF.addXp(15); KF.addWeek(2); } KF.markDay(); KF.touch(); KF.badges();
+        if (hit && !p.haz[h.id] && KF.counting()) { p.haz[h.id] = 1; KF.addXp(15); KF.addWeek(2); } KF.markDay(); KF.touch(); KF.badges();
         $('#h-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:14px auto 0"><h3 style="color:${hit ? 'var(--ok)' : 'var(--bad)'}">${esc(hit ? t('correct') : tr(T('Här var faran', 'Aquí estaba el peligro', 'Here was the danger')))}</h3><p>${esc(tr(h.ex))}</p><div class="row"><button class="ghost" id="h-say">${esc(t('listen'))}</button><span class="grow"></span><button class="pri" id="h-next">${esc(t('next'))}</button></div></div>`;
         $('#h-say').onclick = () => { KF.hush(); KF.speak(tr(h.ex)); };
         $('#h-next').onclick = () => { hazIdx = (hazIdx + 1) % KF_HAZ.length; V.haz(); KF.top(); };
@@ -106,6 +108,7 @@
       <p class="cap" id="pmsg" aria-live="polite"></p>
       <div class="card"><h3>${esc(tr(T('Så gör du', 'Cómo hacerlo', 'How to do it')))}</h3><ol class="small" style="margin:0;padding-left:1.2em">${cfg.steps.map(x => `<li>${esc(tr(x))}</li>`).join('')}</ol>
         <div class="row" style="margin-top:8px"><button class="ghost" id="preset">↺ ${esc(tr(T('Börja om', 'Empezar otra vez', 'Start again')))}</button></div></div></div>`;
+    KF.ptsMount();
     $('#pm-b').onclick = () => { parkMode = 'bay'; V.park(); }; $('#pm-p').onclick = () => { parkMode = 'par'; V.park(); };
     $('#preset').onclick = () => V.park();
     const svg = $('#ps'), msg = $('#pmsg'), sl = $('#pst');
@@ -161,7 +164,7 @@
       const inSpot = corners(me()).every(pt => inside(pt, spot));
       if (!won) {
         if (inSpot && Math.abs(car.v) < 2 && aligned() <= 10) {
-          won = true; keys.f = keys.b = 0; p.parks++; KF.sfx('win'); KF.addXp(20); KF.addWeek(2); KF.markDay(); KF.touch(); KF.badges();
+          won = true; keys.f = keys.b = 0; if (KF.counting()) p.parks++; KF.sfx('win'); KF.addXp(20); KF.addWeek(2); KF.markDay(); KF.touch(); KF.badges();
           const stars = bumps ? 1 : flips <= (parkMode === 'par' ? 3 : 1) ? 3 : 2;
           msg.textContent = '⭐'.repeat(stars) + ' ' + tr(T('Snyggt parkerat!', '¡Bien aparcado!', 'Nicely parked!')) + ' ' + (bumps ? tr(T(`${bumps} knuffar.`, `${bumps} toques.`, `${bumps} bumps.`)) : tr(T('Utan en enda knuff.', 'Sin un solo toque.', 'Without a single bump.')));
         } else if (!car.v && inSpot) msg.textContent = tr(T(`Nästan! Räta upp bilen (${Math.round(aligned())}° snett).`, `¡Casi! Endereza el coche (${Math.round(aligned())}° torcido).`, `Almost! Straighten the car (${Math.round(aligned())}° off).`));
@@ -209,7 +212,7 @@
     const test = full ? new Set(KF.shuffle([...Array(n).keys()]).slice(0, 5)) : new Set();
     return { full, items, test, i: 0, flags: new Set(), end: Date.now() + (full ? 50 : 15) * 60000, running: true, result: null };
   }
-  KF.examStart = (full) => { exam = newExam(full); KF.go('exam'); };
+  KF.examStart = (full) => KF.graded(() => { exam = newExam(full); KF.go('exam'); }, () => KF.startQuiz({ title: tr(T('Öva inför provet', 'Práctica antes del simulacro', 'Practice before the mock')), items: KF.shuffle(KF.openIds(P())).slice(0, 20).map(KF.item), back: 'exam', practice: true }));
   V.exam = () => {
     const lang = L(); clearInterval(tick);
     if (!exam) {
@@ -220,8 +223,10 @@
         <p class="small" style="margin-top:8px">${esc(tr(T(`Frågor upplåsta: ${nOpen} av ${nAll}. Fler öppnas för varje nivå du klarar.`, `Preguntas desbloqueadas: ${nOpen} de ${nAll}. Se abren más con cada nivel que superas.`, `Questions unlocked: ${nOpen} of ${nAll}. More open with every level you pass.`)))}</p>
         <div class="row" style="margin-top:12px"><button class="ghost" id="ex-short">${esc(t('examShort'))}</button></div>
         <p class="small" style="margin-top:12px">${esc(t('source'))}: ${KF.srcLink('TVP')}</p></div>`;
-      if (fullOk) $('#ex-full').onclick = () => { exam = newExam(true); V.exam(); };
-      $('#ex-short').onclick = () => { exam = newExam(false); V.exam(); };
+      // A mock exam always counts, so it always warns first and offers a practice round without points.
+      const exPr = () => KF.startQuiz({ title: tr(T('Öva inför provet', 'Práctica antes del simulacro', 'Practice before the mock')), items: KF.shuffle(KF.openIds(P())).slice(0, 20).map(KF.item), back: 'exam', practice: true });
+      if (fullOk) $('#ex-full').onclick = () => KF.graded(() => { exam = newExam(true); V.exam(); }, exPr);
+      $('#ex-short').onclick = () => KF.graded(() => { exam = newExam(false); V.exam(); }, exPr);
       return;
     }
     if (!exam.running) return result();

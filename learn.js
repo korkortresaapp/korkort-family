@@ -104,6 +104,7 @@
       <div class="pickrow">${sc.actors.map(a => `<button class="pri" data-a="${a.id}" style="${a.col ? `background:${a.col};color:#fff` : ''}">${esc(label(a))} ${a.id}</button>`).join('')}</div>
       <div id="cx-fb"></div></div>`;
     const pp = document.querySelector('.pills [aria-pressed=true]'); if (pp) pp.scrollIntoView({ inline: 'center', block: 'nearest' });
+    KF.ptsMount();
     $('#m-fix').onclick = () => { genMode = false; V.cross(); };
     $('#m-gen').onclick = () => { genMode = true; genSc = null; V.cross(); };
     document.querySelectorAll('[data-ci]').forEach(b => b.onclick = () => { crossIdx = +b.dataset.ci; V.cross(); });
@@ -116,7 +117,7 @@
     document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
       const ok = sc.order[0].includes(b.dataset.a);
       if (genMode) { KF.record('jx', ok); genStreak = ok ? genStreak + 1 : 0; KF.addXp(ok ? 10 : 2); }
-      else { if (ok && !p.cross[sc.id]) { p.cross[sc.id] = 1; KF.addXp(15); } KF.markDay(); if (ok) KF.addWeek(1); }
+      else { if (ok && !p.cross[sc.id] && KF.counting()) { p.cross[sc.id] = 1; KF.addXp(15); } KF.markDay(); if (ok) KF.addWeek(1); }
       KF.touch(); KF.badges();
       document.querySelectorAll('[data-a]').forEach(x => { x.disabled = !sc.order[0].includes(x.dataset.a); });
       $('#cx-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:0 auto"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(sc.ex[lang])}</p><p class="small">${esc(t('source'))}: ${KF.srcLink(sc.src)}</p>
@@ -159,7 +160,7 @@
       svg.innerHTML = v.draw(Math.min(s, v.dur), opt);
       const k = capAt(s); if (k !== lastCap) { lastCap = k; cap.textContent = v.caps[k][1][lang]; if (narr) { KF.hush(); KF.speak(v.caps[k][1][lang]); } }
       if (s < v.dur && playing && a === KF.anim()) a.raf = requestAnimationFrame(frame);
-      else if (s >= v.dur) { playing = false; elapsed = 0; btn.textContent = t('replay'); if (!p.vids[v.id]) { p.vids[v.id] = 1; KF.addXp(10); KF.markDay(); KF.touch(); KF.badges(); } }
+      else if (s >= v.dur) { playing = false; elapsed = 0; btn.textContent = t('replay'); if (!p.vids[v.id] && KF.counting()) { p.vids[v.id] = 1; KF.addXp(10); KF.markDay(); KF.touch(); KF.badges(); } }
     }
     function start() { a = KF.setAnim({ raf: 0 }); playing = true; lastCap = -1; t0 = performance.now(); btn.textContent = t('pause'); a.raf = requestAnimationFrame(frame); }
     btn.onclick = () => { if (playing) { playing = false; elapsed += (performance.now() - t0) / 1000; btn.textContent = t('play'); KF.hush(); return; } start(); };
@@ -217,7 +218,7 @@
     $('#lr').oninput = (e) => { lab.kmh = +e.target.value; draw(); };
     document.querySelectorAll('[data-surf]').forEach(b => b.onclick = () => { lab.surf = b.dataset.surf; document.querySelectorAll('[data-surf]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); });
     document.querySelectorAll('[data-gap]').forEach(b => b.onclick = () => { lab.gap = +b.dataset.gap; document.querySelectorAll('[data-gap]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); });
-    draw(); KF.markDay();
+    draw(); KF.markDay(); KF.ptsMount();
 
     // --- lane change: what the driver has seen. Road eastbound, left lane y 42-108, own car right lane.
     let lc;
