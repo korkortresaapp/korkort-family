@@ -1,5 +1,6 @@
 // Körkort Family – learn by seeing: hub, sign library, junction trainer, videos, driving lab, voice/travel tutor.
 (() => {
+  const btnCol = (c) => { const h = c.replace('#', ''), f = h.length === 3 ? h.split('').map(x => x + x).join('') : h, [r, g, b] = [0, 2, 4].map(i => parseInt(f.substr(i, 2), 16) / 255), L = 0.2126 * r + 0.7152 * g + 0.0722 * b; return L > 0.6 ? `background:${c};color:#111;border:2px solid #555` : `background:${c};color:#fff`; };
   const { $, esc, T, tr, t, P, L, V } = KF;
   const sub = (title, intro, back = 'learn') => `<div class="row" style="margin-bottom:6px"><button class="ghost" data-go="${back}" aria-label="${esc(t('close'))}">←</button><h1 style="margin:0">${esc(title)}</h1></div>${intro ? `<p>${esc(intro)}</p>` : ''}`;
   KF.sub = sub;
@@ -105,7 +106,7 @@
       <svg class="stage" id="cx" viewBox="0 0 400 400" role="img" aria-label="${esc(sc.title[lang])}">${draw(null)}</svg>
       <p class="cap">${esc(t('whoFirst'))}</p>
       <div class="ptsrow center">${KF.ptsPill()}</div>
-      <div class="pickrow">${sc.actors.map(a => `<button class="pri" data-a="${a.id}" style="${a.col ? `background:${a.col};color:#fff` : ''}">${esc(label(a))} ${a.id}</button>`).join('')}</div>
+      <div class="pickrow">${sc.actors.map(a => `<button class="pri" data-a="${a.id}" style="${a.col ? btnCol(a.col) : ''}">${esc(label(a))} ${a.id}</button>`).join('')}</div>
       <div id="cx-fb"></div></div>`;
     document.querySelectorAll('.pills [aria-pressed=true]').forEach(pp => pp.scrollIntoView({ inline: 'center', block: 'nearest' }));
     KF.ptsBind(); // the switch sits right above the answer buttons, so it is in view when answering
