@@ -5,7 +5,7 @@
 // A question's main aim decides its area, not its game level. Add every new question id here.
 (function () {
   const AREAS = {
-    tr: 'sc_63 sc_64 sc_65 sc_66 sc_67 sc_68 sc_69 sc_70 sc_71 sc_72 sc_51 sc_52 sc_53 sc_54 sc_55 sc_56 sc_57 sc_58 sc_59 sc_60 sc_61 sc_62 sc_40 sc_41 sc_42 sc_43 sc_44 sc_45 sc_46 sc_47 sc_48 sc_25 sc_26 sc_27 sc_28 sc_29 sc_30 sc_31 sc_32 sc_33 sc_34 sc_35 sc_38 sc_39 sc_13 sc_14 sc_15 sc_16 sc_17 sc_18 sc_19 sc_20 sc_21 sc_22 sc_23 sc_24 sc_01 sc_02 sc_03 sc_04 sc_05 sc_06 sc_07 sc_08 sc_09 sc_10 sc_11 sc_12 q5 q8 q9 q10 q11 q12 q14 q15 q16 q17 q18 q19 q20 q21 q22 q23' +
+    tr: 'sc_87 sc_88 sc_89 sc_90 sc_91 sc_92 sc_93 sc_94 sc_95 sc_96 sc_97 sc_98 sc_63 sc_64 sc_65 sc_66 sc_67 sc_68 sc_69 sc_70 sc_71 sc_72 sc_51 sc_52 sc_53 sc_54 sc_55 sc_56 sc_57 sc_58 sc_59 sc_60 sc_61 sc_62 sc_40 sc_41 sc_42 sc_43 sc_44 sc_45 sc_46 sc_47 sc_48 sc_25 sc_26 sc_27 sc_28 sc_29 sc_30 sc_31 sc_32 sc_33 sc_34 sc_35 sc_38 sc_39 sc_13 sc_14 sc_15 sc_16 sc_17 sc_18 sc_19 sc_20 sc_21 sc_22 sc_23 sc_24 sc_01 sc_02 sc_03 sc_04 sc_05 sc_06 sc_07 sc_08 sc_09 sc_10 sc_11 sc_12 q5 q8 q9 q10 q11 q12 q14 q15 q16 q17 q18 q19 q20 q21 q22 q23' +
       ' q24 q25 q26 q27 q28 q29 q30 q31 q32 q33 q34 q37 q41 q42 q43 q44' +
       ' q45 q46 q48 q49 q50 q51 q52 q53 q54 q55 q56 q57 q58 q59 q60 q62' +
       ' q74 q75 b1_20 b1_21 b1_41 b1_42 b1_44 b1_45 b1_47 b1_48 b1_49 b1_50 b1_56 b1_57 b1_60 b1_63' +
