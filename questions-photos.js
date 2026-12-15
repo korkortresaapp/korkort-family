@@ -33,6 +33,7 @@
     pskola: P('pskola.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-Berga-Zon.jpg'),
     pstopp: P('pstopp.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-Garnisonen-Stopp.jpg'),
     ptaxi: P('ptaxi.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-US-Tid-Taxiplats.jpg'),
+    ptid30: P('ptid30.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-Garnisonen-Tid.jpg'),
     ptid4: P('ptid4.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-Berga-Tid.jpg'),
     ptillstand: P('ptillstand.jpg', 'AleWi', 'CC BY-SA 4.0', 'File:Malung, motordriven fordonstrafik förbjuden, 20230717, 15.jpg'),
     putryck: P('putryck.jpg', 'Christoffer Rydström', 'CC BY-SA 4.0', 'File:Swedish warning sign, emergency vehicles.jpg'),
@@ -287,5 +288,13 @@ A('ph_21', 7, 'VMF', 'pskola',
 
   window.KF_SIMPLE = Object.assign(window.KF_SIMPLE || {}, {
     ph_50: { sv: '"4 tim" betyder att du får stå högst fyra timmar. Utan klockslag på skylten gäller det jämt, även helger. Exempel: parkerar du 10.00 ska bilen vara borta senast 14.00.', es: '"4 tim" significa que puedes quedarte como máximo cuatro horas. Si la señal no tiene horario, vale siempre, también los fines de semana. Ejemplo: si aparcas a las 10:00, el coche debe irse antes de las 14:00.', en: '"4 tim" means you may stay at most four hours. Without times on the sign it always applies, weekends too. Example: park at 10:00 and the car must be gone by 14:00.' }
+  });
+  A('ph_51', 7, 'VMF', 'ptid30',
+    'Du parkerar vid P-skylten på bilden, där tavlan säger "30 min". Det finns ingen tavla om parkeringsskiva. Måste du lägga en parkeringsskiva i rutan?|Nej, men du får stå högst 30 minuter|Ja, alltid när en tid står på skylten|Nej, och du får stå hur länge du vill#Tavlan T18 anger längsta tillåtna tid för parkering. Krav på parkeringsskiva anges med tavlan T17 Parkeringsskiva, och den finns inte här (vägmärkesförordningen 2 kap. 30 §).',
+    'Aparcas junto a la señal P de la foto, con la placa "30 min". No hay placa de disco de aparcamiento. ¿Tienes que poner un disco horario en el parabrisas?|No, pero solo puedes quedarte 30 minutos|Sí, siempre que la señal indique un tiempo|No, y puedes quedarte el tiempo que quieras#La placa T18 indica el tiempo máximo de aparcamiento. La obligación de usar disco horario se indica con la placa T17 Parkeringsskiva, que aquí no está (vägmärkesförordningen 2 kap. 30 §).',
+    'You park by the P sign in the photo, with the plate "30 min". There is no parking-disc plate. Must you put a parking disc in the windscreen?|No, but you may stay at most 30 minutes|Yes, whenever a time is shown on the sign|No, and you may stay as long as you like#Plate T18 gives the longest permitted parking time. A requirement to use a parking disc is shown with plate T17 Parking disc, and there is none here (Road Signs Ordinance ch. 2 § 30).');
+
+  window.KF_SIMPLE = Object.assign(window.KF_SIMPLE || {}, {
+    ph_51: { sv: 'Tidsgränsen gäller ändå, men skiva behövs bara när en tavla med en parkeringsskiva sitter under P-märket. Exempel: kolla klockan när du parkerar och var tillbaka i tid.', es: 'El límite de tiempo vale igual, pero el disco solo hace falta cuando hay una placa con un disco bajo la señal P. Ejemplo: mira la hora al aparcar y vuelve a tiempo.', en: 'The time limit still applies, but a disc is only needed when a plate with a parking disc is under the P sign. Example: check the time when you park and be back in time.' }
   });
 })();
