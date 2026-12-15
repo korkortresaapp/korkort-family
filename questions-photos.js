@@ -27,11 +27,13 @@
     pkudde: P('pkudde.jpg', 'LA2', 'CC BY-SA 4.0', 'File:Busskudde 1.jpg'),
     plast: P('plast.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-Garnisonen-Lastplats.jpg'),
     pledcykel: P('pledcykel.jpg', 'Rolf Broberg', 'CC BY-SA 2.0', 'File:For your security - Walk with your bicycle.jpg'),
+    pmc: P('pmc.jpg', 'Per W', 'CC BY-SA 4.0', 'File:Mc-parkering.jpg'),
     ppaav: P('ppaav.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-Innerstaden-Pa-Av.jpg'),
     psidvind: P('psidvind.jpg', 'Johan Wessman / News Oresund', 'CC BY 2.0', 'File:Oresundsbron vindkansliga fordon avrades 20131027 0001.jpg'),
     pskola: P('pskola.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-Berga-Zon.jpg'),
     pstopp: P('pstopp.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-Garnisonen-Stopp.jpg'),
     ptaxi: P('ptaxi.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-US-Tid-Taxiplats.jpg'),
+    ptid4: P('ptid4.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-Berga-Tid.jpg'),
     ptillstand: P('ptillstand.jpg', 'AleWi', 'CC BY-SA 4.0', 'File:Malung, motordriven fordonstrafik förbjuden, 20230717, 15.jpg'),
     putryck: P('putryck.jpg', 'Christoffer Rydström', 'CC BY-SA 4.0', 'File:Swedish warning sign, emergency vehicles.jpg'),
     pvand: P('pvand.jpg', 'Riiga', 'CC BY-SA 4.0', 'File:Parkering-Lkpg-Berga-Vandplats.jpg'),
@@ -269,5 +271,21 @@ A('ph_21', 7, 'VMF', 'pskola',
   window.KF_SIMPLE = Object.assign(window.KF_SIMPLE || {}, {
     ph_47: { sv: 'Höga och lätta fordon tar mycket vind, som ett segel. Vid stark sidvind kan en husvagn välta. Exempel: vänta på en rastplats tills vinden mojnat.', es: 'Los vehículos altos y ligeros cogen mucho viento, como una vela. Con viento lateral fuerte una caravana puede volcar. Ejemplo: espera en un área de descanso hasta que amaine.', en: 'Tall, light vehicles catch a lot of wind, like a sail. In strong crosswind a caravan can tip over. Example: wait at a rest area until the wind drops.' },
     ph_48: { sv: 'En vindby kan plötsligt knuffa bilen åt sidan. Kör lugnare och håll ratten stadigt. Exempel: när du kör förbi en lastbil kan vinden ta tag i bilen direkt efteråt.', es: 'Una racha puede empujar el coche de lado de repente. Ve más tranquilo y sujeta bien el volante. Ejemplo: al pasar un camión, el viento puede empujar el coche justo después.', en: 'A gust can suddenly push the car sideways. Drive calmer and hold the wheel firmly. Example: after passing a lorry the wind can grab the car straight away.' }
+  });
+  A('ph_49', 7, 'VMF', 'pmc',
+    'På en gata i Stockholm är rutan på bilden målad med texten "MC". Alla andra platser är upptagna. Får du ställa din bil där?|Nej, rutan är till för motorcyklar|Ja, om du bara står där en kort stund|Ja, om det inte står någon skylt bredvid#Markeringen M31 Ändamålsplats upplyser om en uppställningsplats som är avsedd för ett visst ändamål, och texten visar vilket. Här är det plats för motorcyklar (vägmärkesförordningen 4 kap. 9 §).',
+    'En una calle de Estocolmo la plaza de la foto tiene pintado "MC". Todas las demás están ocupadas. ¿Puedes dejar tu coche ahí?|No, la plaza es para motocicletas|Sí, si solo te quedas un momento|Sí, si no hay ninguna señal al lado#La marca M31 Ändamålsplats indica una plaza destinada a un uso concreto, y el texto dice cuál. Aquí es una plaza para motos (vägmärkesförordningen 4 kap. 9 §).',
+    'On a street in Stockholm the bay in the photo is painted "MC". All other spaces are taken. May you leave your car there?|No, the bay is for motorcycles|Yes, if you only stay a short while|Yes, if there is no sign next to it#Marking M31 Designated space shows a parking space for a particular purpose, and the text says which. Here it is for motorcycles (Road Signs Ordinance ch. 4 § 9).');
+
+  window.KF_SIMPLE = Object.assign(window.KF_SIMPLE || {}, {
+    ph_49: { sv: 'Text som är målad i en parkeringsruta säger vem platsen är till för. MC betyder motorcyklar. Exempel: leta en vanlig ruta längre bort.', es: 'El texto pintado en una plaza dice para quién es. MC significa motos. Ejemplo: busca una plaza normal un poco más allá.', en: 'Text painted in a parking bay says who it is for. MC means motorcycles. Example: look for an ordinary space further on.' }
+  });
+  A('ph_50', 7, 'VMF', 'ptid4',
+    'Det är söndag förmiddag. Du parkerar vid P-skylten på bilden, där tavlan under säger "4 tim". Någon tavla med klockslag finns inte. Hur länge får du stå där?|Högst 4 timmar, även på söndagar|Hur länge som helst, det är söndag|Högst 4 timmar, men bara på vardagar#Tavlan T18 anger längsta tillåtna tid för parkering. Det finns ingen tidstavla (T6) som begränsar när regeln gäller, så den gäller alla dagar och tider (vägmärkesförordningen 2 kap. 30 §).',
+    'Es domingo por la mañana. Aparcas junto a la señal P de la foto, con la placa "4 tim" debajo. No hay placa de horario. ¿Cuánto tiempo puedes quedarte?|Como máximo 4 horas, también en domingo|Todo el tiempo que quieras, es domingo|Como máximo 4 horas, pero solo en días laborables#La placa T18 indica el tiempo máximo de aparcamiento. No hay placa de horario (T6) que limite cuándo vale, así que se aplica todos los días y a todas horas (vägmärkesförordningen 2 kap. 30 §).',
+    'It is Sunday morning. You park by the P sign in the photo, with the plate "4 tim" below. There is no plate with times. How long may you stay?|At most 4 hours, Sundays too|As long as you like, it is Sunday|At most 4 hours, but only on weekdays#Plate T18 gives the longest permitted parking time. There is no time plate (T6) limiting when it applies, so it applies on all days and at all times (Road Signs Ordinance ch. 2 § 30).');
+
+  window.KF_SIMPLE = Object.assign(window.KF_SIMPLE || {}, {
+    ph_50: { sv: '"4 tim" betyder att du får stå högst fyra timmar. Utan klockslag på skylten gäller det jämt, även helger. Exempel: parkerar du 10.00 ska bilen vara borta senast 14.00.', es: '"4 tim" significa que puedes quedarte como máximo cuatro horas. Si la señal no tiene horario, vale siempre, también los fines de semana. Ejemplo: si aparcas a las 10:00, el coche debe irse antes de las 14:00.', en: '"4 tim" means you may stay at most four hours. Without times on the sign it always applies, weekends too. Example: park at 10:00 and the car must be gone by 14:00.' }
   });
 })();
