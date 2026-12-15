@@ -69,8 +69,9 @@
   }
   function bike(x, y, ang, label) {
     // upright side view like the walker, so it reads as a person on a bike; mirrored when riding leftwards
+    // turned to the direction of travel (wheels in line with the road); flipped so the rider is never upside down
     const f = Math.cos(ang * Math.PI / 180) < -0.05 ? -1 : 1;
-    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><ellipse cx="0" cy="8" rx="16" ry="3" fill="rgba(0,0,0,.25)"/><g transform="scale(${f} 1)">
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g transform="rotate(${ang.toFixed(1)}) scale(1 ${f})"><ellipse cx="0" cy="8" rx="16" ry="3" fill="rgba(0,0,0,.25)"/>
       <circle cx="-10" cy="1" r="6.5" fill="rgba(255,255,255,.25)" stroke="#111" stroke-width="2.4"/><circle cx="10" cy="1" r="6.5" fill="rgba(255,255,255,.25)" stroke="#111" stroke-width="2.4"/>
       <path d="M-10 1 L-3 -7 L7 -7 L10 1 M-3 -7 L0 1 L-10 1 M7 -7 L6 -11 L9 -12" stroke="#1d6fdc" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M-3 -9 L1 -1 L0 2 M-3 -9 L-1 -3 L3 1" stroke="#2b3a67" stroke-width="2.8" fill="none" stroke-linecap="round"/>
