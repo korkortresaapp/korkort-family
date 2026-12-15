@@ -66,6 +66,48 @@
         const ky = t < 4 ? 196 : Math.max(52, 196 - (t - 4) * 30);
         if (t > 3.2) s += walker(248, ky, 'B', t * 7);
         return s;
+      } },
+    { id: 'tiredV', title: T('Trött bakom ratten', 'Cansancio al volante', 'Tired at the wheel'), dur: 10,
+      caps: [[0, T('Du får inte köra om du är så trött att du inte kan köra på ett betryggande sätt (TF 3 kap. 1 §).', 'No puedes conducir si estás tan cansado que no puedes hacerlo con seguridad (TF cap. 3 § 1).', 'You may not drive if you are so tired that you cannot drive safely (TF ch. 3 § 1).')],
+             [3.5, T('En mikrosömn på 2 sekunder: bilen driver iväg utan att du märker det.', 'Un microsueño de 2 segundos: el coche se desvía sin que te des cuenta.', 'A 2-second micro-sleep: the car drifts without you noticing.')],
+             [7, T('Gäspar du och blinkar tungt? Stanna på en säker plats och vila. Kaffe och öppet fönster räcker inte.', '¿Bostezas y te pesan los ojos? Para en un lugar seguro y descansa. El café y la ventanilla abierta no bastan.', 'Yawning and heavy eyelids? Stop somewhere safe and rest. Coffee and an open window are not enough.')]],
+      draw(t) {
+        let s = `<rect width="400" height="220" fill="#6fbf73"/><rect y="66" width="400" height="98" fill="#4a515c"/><rect y="70" width="400" height="3" fill="#fff"/><rect y="157" width="400" height="3" fill="#fff"/>`;
+        for (let x = 0; x < 400; x += 36) s += `<rect x="${(x - (t * 60) % 36).toFixed(1)}" y="113" width="20" height="4" fill="#fff"/>`;
+        const drift = t < 3.5 ? 0 : t < 5.5 ? (t - 3.5) * 9 : Math.max(0, 18 - (t - 5.5) * 12);
+        s += car(200, 138 + drift, drift > 0 && t < 5.5 ? 8 : 0, '#e63946', 'A', {});
+        const eyes = t > 3.5 && t < 5.5;
+        s += `<g transform="translate(330 30)"><circle r="20" fill="#ffd8b0" stroke="#222" stroke-width="2"/>${eyes ? '<path d="M-10 -3 h7 M3 -3 h7" stroke="#222" stroke-width="2.5"/>' : '<circle cx="-6" cy="-3" r="2.5" fill="#222"/><circle cx="6" cy="-3" r="2.5" fill="#222"/>'}<path d="M-6 8 q6 ${eyes ? 0 : 4} 12 0" stroke="#222" stroke-width="2" fill="none"/>${eyes ? '<text x="16" y="-12" font-size="14" font-family="Arial" font-weight="800" fill="#1b1f3b">z</text>' : ''}</g>`;
+        if (eyes) s += `<rect x="0" y="0" width="400" height="220" fill="#000" opacity="${(0.25 + 0.2 * Math.sin(t * 6)).toFixed(2)}"/>`;
+        return s;
+      } },
+    { id: 'winterV', title: T('Vinterdäck', 'Neumáticos de invierno', 'Winter tyres'), dur: 10,
+      caps: [[0, T('1 december–31 mars ska personbil ha vinterdäck när det är vinterväglag (TF 4 kap. 18 a §).', 'Del 1 de diciembre al 31 de marzo los turismos deben llevar neumáticos de invierno si hay condiciones invernales (TF cap. 4 § 18 a).', 'From 1 December to 31 March cars must have winter tyres when there are winter road conditions (TF ch. 4 § 18 a).')],
+             [3.5, T('På is blir bromssträckan flera gånger längre än på torr asfalt. Vinterdäck greppar bättre än sommardäck.', 'Sobre hielo la distancia de frenado es varias veces mayor que en asfalto seco. Los de invierno agarran mejor que los de verano.', 'On ice the braking distance is several times longer than on dry asphalt. Winter tyres grip better than summer tyres.')],
+             [7, T('Kör mjukt, håll längre avstånd och sänk farten – även med bra däck.', 'Conduce con suavidad, deja más distancia y reduce la velocidad, incluso con buenos neumáticos.', 'Drive smoothly, keep a longer gap and slow down, even with good tyres.')]],
+      draw(t) {
+        let s = sky('#cfe3f5', '#eef6ff') + `<rect y="150" width="400" height="70" fill="#c9d6e3"/><rect y="148" width="400" height="4" fill="#f4f8fc"/>` + [...Array(30).keys()].map(i => `<circle cx="${(i * 47 + t * 20) % 400}" cy="${(i * 29 + t * 40) % 140}" r="2" fill="#fff"/>`).join('');
+        s += `<g transform="translate(330 70)"><rect x="-38" y="-26" width="76" height="52" rx="10" fill="#fff"/><text y="-6" text-anchor="middle" font-family="Nunito,Arial" font-weight="800" font-size="13" fill="#0a4ea2">1/12 – 31/3</text><text y="14" text-anchor="middle" font-size="18">❄️🛞</text></g>`;
+        // two cars brake from the same speed at the same line: winter tyres stop sooner
+        const stopAt = (k, tb) => { const u = Math.min(1, Math.max(0, (t - 2) / tb)); return 30 + k * (1 - (1 - u) * (1 - u)); };
+        s += `<line x1="60" y1="150" x2="60" y2="218" stroke="#e63946" stroke-dasharray="4 4"/>`;
+        s += sideCar(Math.min(t, 2) * 15 + stopAt(110, 2.5), 175, '#2a9d4b', .7) + `<text x="250" y="168" font-family="Nunito,Arial" font-weight="800" font-size="11" fill="#2a9d4b">${KF.L ? ({ sv: 'vinterdäck', es: 'invierno', en: 'winter' })[KF.L()] || 'winter' : ''}</text>`;
+        s += sideCar(Math.min(t, 2) * 15 + stopAt(260, 4), 205, '#e63946', .7) + `<text x="250" y="198" font-family="Nunito,Arial" font-weight="800" font-size="11" fill="#e63946">${KF.L ? ({ sv: 'sommardäck', es: 'verano', en: 'summer' })[KF.L()] || 'summer' : ''}</text>`;
+        return s;
+      } },
+    { id: 'beamV', title: T('Helljus och halvljus', 'Luces largas y cortas', 'Main and dipped beam'), dur: 10,
+      caps: [[0, T('Halvljus ska alltid vara tänt när du kör (TF 3 kap. 69 §).', 'Las luces de cruce deben ir siempre encendidas al conducir (TF cap. 3 § 69).', 'Dipped beam must always be on when you drive (TF ch. 3 § 69).')],
+             [3, T('I mörker på oupplyst väg: helljus när det behövs för att se tillräckligt långt (3 kap. 70 §).', 'De noche en vía sin iluminar: luces largas cuando las necesites para ver lo suficiente (cap. 3 § 70).', 'In the dark on an unlit road: main beam when you need it to see far enough (ch. 3 § 70).')],
+             [5.5, T('Byt till halvljus i god tid vid möte, så att du inte bländar, och nära bakom en annan bil (3 kap. 70 §).', 'Cambia a cortas con tiempo al cruzarte con alguien, para no deslumbrar, y cuando vas cerca detrás de otro coche (cap. 3 § 70).', 'Switch to dipped beam in good time when meeting someone, so you do not dazzle them, and when close behind another car (ch. 3 § 70).')]],
+      draw(t) {
+        let s = `<rect width="400" height="220" fill="#0b1430"/><circle cx="360" cy="30" r="12" fill="#f2f2d0"/><rect y="150" width="400" height="70" fill="#1d2230"/>`;
+        for (let i = 0; i < 400; i += 40) s += `<rect x="${(i - (t * 50) % 40).toFixed(1)}" y="183" width="22" height="3" fill="#888"/>`;
+        const meet = t > 5.5 && t < 9, high = t > 3 && !meet;
+        s += `<path d="M86 172 L${high ? 400 : 230} ${high ? 120 : 150} L${high ? 400 : 230} ${high ? 220 : 200} Z" fill="rgba(255,240,170,${high ? .28 : .2})"/>`;
+        s += sideCar(55, 178, '#e63946', .85);
+        if (t > 5) { const mx = 470 - (t - 5) * 70; if (mx > -60) s += `<g transform="translate(${mx.toFixed(1)} 0) scale(-1 1)">` + sideCar(0, 178, '#1d6fdc', .85) + `</g><path d="M${(mx - 30).toFixed(1)} 172 L${(mx - 150).toFixed(1)} 152 L${(mx - 150).toFixed(1)} 196 Z" fill="rgba(255,240,170,.18)"/>`; }
+        s += `<g font-family="Nunito,Arial" font-weight="800"><rect x="12" y="12" width="96" height="30" rx="10" fill="rgba(255,255,255,.9)"/><text x="60" y="32" text-anchor="middle" font-size="14" fill="${high ? '#0a4ea2' : '#333'}">${(high ? { sv: 'Helljus', es: 'Largas', en: 'Main beam' } : { sv: 'Halvljus', es: 'Cortas', en: 'Dipped' })[(KF.L && KF.L()) || 'es']}</text></g>`;
+        return s;
       } }
   ];
   window.KF_VIDEOS.push(...V3);

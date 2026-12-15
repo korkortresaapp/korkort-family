@@ -50,7 +50,7 @@
       <ellipse cx="2" cy="3" rx="22" ry="13" fill="rgba(0,0,0,.25)"/>
       <rect x="-20" y="-11" width="40" height="22" rx="7" fill="${col}"/>
       <rect x="2" y="-9" width="10" height="18" rx="3" fill="rgba(255,255,255,.55)"/>
-      <rect x="-15" y="-9" width="7" height="18" rx="2" fill="rgba(255,255,255,.35)"/><rect x="17" y="-9" width="3" height="5" rx="1" fill="#fff6b0"/><rect x="17" y="4" width="3" height="5" rx="1" fill="#fff6b0"/><rect x="-20" y="-9" width="2" height="5" fill="#b3001b"/><rect x="-20" y="4" width="2" height="5" fill="#b3001b"/>${blue}${blink}
+      <rect x="-15" y="-9" width="7" height="18" rx="2" fill="rgba(255,255,255,.35)"/><rect x="17" y="-9" width="3" height="5" rx="1" fill="#fff6b0"/><rect x="17" y="4" width="3" height="5" rx="1" fill="#fff6b0"/><rect x="-20" y="-9" width="2" height="5" fill="${opt.rev ? '#ffffff' : '#b3001b'}"/><rect x="-20" y="4" width="2" height="5" fill="${opt.rev ? '#ffffff' : '#b3001b'}"/>${blue}${blink}
       <g transform="rotate(${(-ang).toFixed(1)})"><circle r="10" cx="0" cy="-22" fill="#fff" stroke="${col}" stroke-width="2.5"/><text x="0" y="-18" text-anchor="middle" font-size="12" font-weight="800" fill="#111" font-family="Arial,sans-serif">${label}</text></g></g>`;
   }
   function walker(x, y, label, phase, led) {
@@ -228,6 +228,20 @@
       bg: junction(`<rect x="0" y="193" width="400" height="3" fill="#9aa3ad"/><rect x="0" y="205" width="400" height="3" fill="#9aa3ad"/>`), actors: [{ id: 'T', kind: 'tram', col: '#2a6ad8', path: [[-60, 200], [480, 200]], wait: 0, go: 0, slow: 0.8 }, { id: 'A', from: 'S', to: 'N', col: '#e63946', go: 3.4 }],
       order: [['T'], ['A']], dur: 7.5,
       ex: T('Alla trafikanter ska lämna fri väg för spårvagn, om inte spårvagnen har väjningsplikt utmärkt med vägmärke (TF 2 kap. 5 §). Högerregeln gäller inte mot spårvagnen här.', 'Todos deben dejar paso libre al tranvía, salvo que una señal le obligue a él a ceder (TF cap. 2 § 5). Aquí no se aplica la regla de la derecha frente al tranvía.', 'Everyone must make way for a tram unless a sign tells the tram to give way (TF ch. 2 § 5). The right-hand rule does not apply to the tram here.'), src: 'TF' },
+    { id: 'police', title: T('Polisen dirigerar', 'Un policía dirige el tráfico', 'A police officer directs traffic'),
+      bg: junction(lamp(262, 300, 'g') + `<g transform="translate(262 140)"><circle cy="-22" r="6" fill="#ffd8b0" stroke="#222" stroke-width="1.5"/><rect x="-6" y="-28" width="12" height="4" fill="#1a2a55"/><rect x="-7" y="-15" width="14" height="20" rx="3" fill="#d7ff3a" stroke="#1a2a55" stroke-width="1.5"/><path d="M-7 -12 L-18 -26 M7 -12 L18 -26" stroke="#1a2a55" stroke-width="3" stroke-linecap="round"/><rect x="-6" y="5" width="5" height="14" fill="#1a2a55"/><rect x="1" y="5" width="5" height="14" fill="#1a2a55"/></g>`),
+      actors: [{ id: 'A', from: 'S', to: 'N', col: '#e63946' }, { id: 'B', from: 'W', to: 'E', col: '#1d6fdc' }],
+      order: [['B'], ['A']],
+      ex: T('A har grönt, men polisen visar stopp mot A och vinkar fram B. En polismans anvisning gäller före trafiksignaler, vägmärken och trafikregler (TF 2 kap. 3 §).', 'A tiene verde, pero el policía le indica que pare y hace pasar a B. Las indicaciones de un policía van por delante de semáforos, señales y normas (TF cap. 2 § 3).', 'A has green, but the officer signals A to stop and waves B through. A police officer\'s directions come before signals, signs and traffic rules (TF ch. 2 § 3).'), src: 'TF' },
+    { id: 'lightSign', title: T('Grönt ljus och väjningspliktsmärke', 'Semáforo en verde y señal de ceda', 'Green light and give way sign'),
+      bg: junction(signAt('yield', 262, 268) + lamp(262, 318, 'g') + lamp(280, 118, 'r')), actors: [{ id: 'A', from: 'S', to: 'N', col: '#e63946' }, { id: 'B', from: 'E', to: 'W', col: '#1d6fdc' }],
+      order: [['A'], ['B']],
+      ex: T('A har både väjningspliktsmärke och grönt ljus. Fast sken i en trafiksignal gäller före stopplikt eller väjningsplikt på vägmärke (TF 2 kap. 2 §). B har rött och väntar. Märket gäller igen om signalen släcks eller blinkar gult.', 'A tiene una señal de ceda el paso y además semáforo en verde. La luz fija del semáforo va por delante de la señal de stop o ceda (TF cap. 2 § 2). B tiene rojo y espera. Si el semáforo se apaga o parpadea en ámbar, vuelve a valer la señal.', 'A has a give way sign and a green light. A steady signal light comes before a stop or give way sign (TF ch. 2 § 2). B has red and waits. If the signal goes dark or flashes amber, the sign applies again.'), src: 'TF' },
+    { id: 'reverse', title: T('Backa ut från parkeringen', 'Salir marcha atrás del aparcamiento', 'Reversing out of a parking space'),
+      bg: street(`<rect x="254" y="150" width="146" height="110" fill="#8a919c"/>` + [0, 1, 2, 3, 4].map(i => `<rect x="${262 + i * 30}" y="150" width="3" height="50" fill="#fff"/>`).join('') + signAt('parking', 372, 120, 28), false),
+      actors: [{ id: 'A', col: '#e63946', rev: true, stay: true, path: [[307, 175], [307, 225], [300, 235], [280, 240], [255, 240]], wait: 0, go: 3.0, slow: 0.35 }, { id: 'P', kind: 'ped', path: [[380, 245], [262, 245], [262, 330]], go: 0 }],
+      order: [['P'], ['A']], dur: 8,
+      ex: T('Du får bara backa om det kan ske utan fara eller hinder för andra (TF 3 kap. 46 §). P går bakom bilen, där A ser sämst. Vänta, titta bakåt och backa långsamt.', 'Solo puedes ir marcha atrás si no creas peligro ni molestias a otros (TF cap. 3 § 46). P pasa por detrás del coche, donde A ve peor. Espera, mira hacia atrás y retrocede despacio.', 'You may only reverse if it causes no danger or obstruction to others (TF ch. 3 § 46). P walks behind the car, where A sees worst. Wait, look back and reverse slowly.'), src: 'TF' },
     { id: 'siren', title: T('Utryckningsfordon', 'Vehículo de emergencia', 'Emergency vehicle'),
       bg: junction(), actors: [{ id: 'A', from: 'S', to: 'N', col: '#e63946' }, { id: 'B', from: 'W', to: 'E', col: '#f4f4f4', siren: true }],
       order: [['B'], ['A']],
@@ -248,12 +262,12 @@
 
   // Topic groups shown as chips in the junction view; scenes are listed group by group.
   const GROUPS = [
-    { id: 'jx', ic: '🚦', n: T('Korsningar', 'Cruces', 'Junctions'), ids: ['right', 'yield', 'left', 'three', 'stop', 'siren', 'tram'] },
+    { id: 'jx', ic: '🚦', n: T('Korsningar', 'Cruces', 'Junctions'), ids: ['right', 'yield', 'left', 'three', 'stop', 'siren', 'tram', 'lightSign', 'police'] },
     { id: 'ped', ic: '🚶', n: T('Gående', 'Peatones', 'Pedestrians'), ids: ['ped', 'pedR', 'pedRed', 'pedLate', 'pedL', 'pedBike'] },
     { id: 'rb', ic: '🔄', n: T('Cirkulationsplatser', 'Rotondas', 'Roundabouts'), ids: ['rbIn', 'rbPed', 'rbBike'] },
     { id: 'road', ic: '🛣️', n: T('Köra om och köra in', 'Adelantar e incorporarse', 'Overtaking and merging'), ids: ['zip', 'accel', 'ovRight', 'pedPass', 'narrow'] },
     { id: 'bk', ic: '🚲', n: T('Cyklister', 'Ciclistas', 'Cyclists'), ids: ['bike', 'cycleOver', 'cyclePass'] },
-    { id: 'city', ic: '🏙️', n: T('Stad och parkering', 'Ciudad y aparcamiento', 'Town and parking'), ids: ['parkOut', 'driveway', 'gangfart', 'bus'] }
+    { id: 'city', ic: '🏙️', n: T('Stad och parkering', 'Ciudad y aparcamiento', 'Town and parking'), ids: ['parkOut', 'reverse', 'driveway', 'gangfart', 'bus'] }
   ];
   const ORDERED = GROUPS.flatMap(g => g.ids.map(id => { const c = CROSS.find(x => x.id === id); c.g = g.id; return c; }));
   CROSS.forEach(c => { if (!c.g) { c.g = 'jx'; GROUPS[0].ids.push(c.id); ORDERED.push(c); } });
@@ -280,7 +294,8 @@
           const start = a.go != null ? a.go : groupOf[a.id] * 1.8;
           if (t > start) d += (t - start) * SPEED * slow;
         }
-        if (a.kind !== 'ped' && d >= r.L - 1) return; // has left the picture: never pile up at the edge
+        if (a.stay) d = Math.min(d, r.L - 2);
+        else if (a.kind !== 'ped' && d >= r.L - 1) return; // has left the picture: never pile up at the edge
         if (a.kind === 'ped') {
           const p = at(r, d); s += walker(p.x, p.y, a.id, d / 6, a.led);
         } else if (a.kind === 'bus' || a.kind === 'tram') {
@@ -288,7 +303,7 @@
         } else if (a.kind === 'bike') {
           const p = at(r, d); s += bike(p.x, p.y, p.a, a.id);
         } else {
-          const p = at(r, d); s += car(p.x, p.y, p.a, a.col, a.id, { siren: a.siren, blink: a.blink, flash });
+          const p = at(r, d); s += car(p.x, p.y, a.rev ? p.a + 180 : p.a, a.col, a.id, { siren: a.siren, blink: a.blink, flash, rev: a.rev });
         }
       });
       return s;
