@@ -246,8 +246,8 @@
       ex: T('A har både väjningspliktsmärke och grönt ljus. Fast sken i en trafiksignal gäller före stopplikt eller väjningsplikt på vägmärke (TF 2 kap. 2 §). B har rött och väntar. Märket gäller igen om signalen släcks eller blinkar gult.', 'A tiene una señal de ceda el paso y además semáforo en verde. La luz fija del semáforo va por delante de la señal de stop o ceda (TF cap. 2 § 2). B tiene rojo y espera. Si el semáforo se apaga o parpadea en ámbar, vuelve a valer la señal.', 'A has a give way sign and a green light. A steady signal light comes before a stop or give way sign (TF ch. 2 § 2). B has red and waits. If the signal goes dark or flashes amber, the sign applies again.'), src: 'TF' },
     { id: 'reverse', title: T('Backa ut från parkeringen', 'Salir marcha atrás del aparcamiento', 'Reversing out of a parking space'),
       bg: street(`<rect x="254" y="150" width="146" height="110" fill="#8a919c"/>` + [0, 1, 2, 3, 4].map(i => `<rect x="${262 + i * 30}" y="150" width="3" height="50" fill="#fff"/>`).join('') + parked(308, 176, -90, '#7b8794') + parked(338, 176, -90, '#2a9d4b') + signAt('parking', 372, 120, 28), false),
-      actors: [{ id: 'A', col: '#e63946', rev: true, stay: true, path: [[278, 172], [278, 232]], wait: 0, go: 3.0, slow: 0.3 }, { id: 'P', kind: 'ped', path: [[380, 238], [246, 238], [246, 340]], go: 0 }],
-      order: [['P'], ['A']], dur: 8,
+      actors: [{ id: 'A', col: '#e63946', revTo: 84, blink: 'R', path: [[278, 172], [278, 210], [290, 230], [312, 240], [262, 240], [236, 228], [215, 200], [215, -40]], wait: 0, go: 3.0, slow: 0.4 }, { id: 'P', kind: 'ped', path: [[380, 238], [246, 238], [246, 340]], go: 0 }],
+      order: [['P'], ['A']], dur: 12,
       ex: T('Du får bara backa om det kan ske utan fara eller hinder för andra (TF 3 kap. 46 §). P går bakom bilen, där A ser sämst. Vänta, titta bakåt och backa långsamt.', 'Solo puedes ir marcha atrás si no creas peligro ni molestias a otros (TF cap. 3 § 46). P pasa por detrás del coche, donde A ve peor. Espera, mira hacia atrás y retrocede despacio.', 'You may only reverse if it causes no danger or obstruction to others (TF ch. 3 § 46). P walks behind the car, where A sees worst. Wait, look back and reverse slowly.'), src: 'TF' },
     { id: 'kidsGroup', title: T('Barngrupp med ledare', 'Grupo de niños con monitor', 'Group of children with a leader'),
       bg: street(signAt('warnKids', 128, 330, 30), false),
@@ -315,7 +315,7 @@
         } else if (a.kind === 'bike') {
           const p = at(r, d); s += bike(p.x, p.y, p.a, a.id);
         } else {
-          const p = at(r, d); s += car(p.x, p.y, a.rev ? p.a + 180 : p.a, a.col, a.id, { siren: a.siren, blink: a.blink, flash, rev: a.rev });
+          const p = at(r, d), rv = a.rev || (a.revTo && d < a.revTo); s += car(p.x, p.y, rv ? p.a + 180 : p.a, a.col, a.id, { siren: a.siren, blink: rv ? null : a.blink, flash, rev: rv });
         }
       });
       return s;
