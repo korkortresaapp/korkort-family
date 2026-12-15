@@ -11,7 +11,7 @@
         ${tile('signs', 'signs', t('navSigns'), tr(T(`${KF_SIGNS.filter(s => !s.dup).length} märken, ljud, exempel`, `${KF_SIGNS.filter(s => !s.dup).length} señales, voz, ejemplos`, `${KF_SIGNS.filter(s => !s.dup).length} signs, voice, examples`)))}
         ${tile('cross', 'cross', t('navCross'), tr(T('Animerat + oändlig träning', 'Animados + entrenador infinito', 'Animated + endless trainer')))}
         ${tile('video', 'play', t('navVideo'), tr(T('6 animerade filmer', '6 vídeos animados', '6 animated videos')))}
-        ${tile('theory', 'exam', tr(T('Teori på 2 min', 'Teoría en 2 min', 'Theory in 2 min')), tr(T('5 områden, med bilder', '5 áreas, ilustradas', '5 areas, illustrated')))}
+        ${tile('theory', 'exam', tr(T('Teori på 2 min', 'Teoría en 2 min', 'Theory in 2 min')), tr(T('5 områden + fördjupning', '5 áreas + profundizar', '5 areas + go deeper')))}
         ${tile('photos', 'photo', tr(T('Riktiga bilder', 'Fotos reales', 'Real photos')), tr(T('Riktiga trafiksituationer', 'Situaciones de tráfico reales', 'Real traffic situations')))}
         ${tile('lab', 'lab', tr(T('Labbet', 'Laboratorio', 'Driving lab')), tr(T('Stoppsträcka och avstånd', 'Frenado y distancia', 'Stopping and gaps')))}
         ${tile('tutor', 'ear', tr(T('Röstcoach', 'Tutor por voz', 'Voice tutor')), tr(T('Lyssna som passagerare', 'Escucha como pasajero', 'Listen as a passenger')))}
@@ -321,10 +321,49 @@
         <ol class="thpts">${c.pts.map(pt => `<li><span>${esc(pt[li])}</span><small>${KF.srcLink(pt[3])}</small></li>`).join('')}</ol>
         <div class="row"><button class="ghost" id="th-say">🔊 ${esc(t('listen'))}</button><span class="grow"></span>
           ${open.length ? `<button class="pri" id="th-go">${esc(tr(T('Öva', 'Practicar', 'Practise')))} · ${Math.min(10, open.length)}</button>` : `<span class="small">🔒 ${esc(tr(T(`Frågorna öppnas på nivå ${unlock}`, `Las preguntas se abren en el nivel ${unlock}`, `Questions open at level ${unlock}`)))}</span>`}</div>
-      </section></div>`;
+      </section>${deepHtml(c.ar, li)}</div>`;
     const on = document.querySelector('[data-th][aria-pressed=true]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
-    document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { thAr = b.dataset.th; KF.hush(); V.theory(); });
+    document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { thAr = b.dataset.th; thStep = 1; KF.hush(); V.theory(); });
     $('#th-say').onclick = () => { KF.hush(); KF.speak(name(c.ar) + '. ' + c.intro[li] + ' ' + c.pts.map(pt => pt[li]).join(' '), lang); };
     const go = $('#th-go'); if (go) go.onclick = () => KF.startQuiz({ title: name(c.ar), items: KF.shuffle(open).slice(0, 10).map(KF.item), back: 'theory' });
+    deepWire(c.ar, li, lang);
   };
+
+  // "Profundizar": step 2 (more examples, traps) and step 3 (the law explained) under each 2-minute card.
+  // Read chapters are kept per profile on this device only (korkortFamily.thr), never synced.
+  let thStep = 1;
+  const THR = 'korkortFamily.thr';
+  const thrKey = () => (P().name || 'p') + '|' + (KF.S && KF.S.cur != null ? KF.S.cur : '');
+  const thrAll = () => { try { return JSON.parse(localStorage.getItem(THR)) || {}; } catch (e) { return {}; } };
+  const thrGet = () => thrAll()[thrKey()] || {};
+  const thrSet = (id) => { try { const a = thrAll(), k = thrKey(); (a[k] = a[k] || {})[id] = 1; localStorage.setItem(THR, JSON.stringify(a)); } catch (e) { /* private mode: ignore */ } };
+  const deepList = (ar) => ((window.KF_THEORY_DEEP || {})[ar] || []);
+  const chapter = (c, li, read) => `<details class="thch" data-ch="${c.id}"><summary><span class="thdot${read[c.id] ? ' ok' : ''}" aria-hidden="true">${read[c.id] ? '✓' : ''}</span><span class="grow">${esc(c.t[li])}</span></summary>
+      ${c.p.map(x => `<p>${esc(x[li])}</p>`).join('')}
+      <div class="thbox thex"><b>💡 ${esc(tr(T('Exempel', 'Ejemplo', 'Example')))}</b><p>${esc(c.ex[li])}</p></div>
+      ${c.trap ? `<div class="thbox thtrap"><b>⚠️ ${esc(tr(T('Vanlig fälla', 'Trampa típica', 'Common trap')))}</b><p>${esc(c.trap[li])}</p></div>` : ''}
+      <div class="row thfoot"><small class="grow">${c.law ? esc(c.law) + ' · ' : ''}${KF.srcLink(c.src)}</small><button class="ghost" data-chsay="${c.id}">🔊</button></div></details>`;
+  function deepHtml(ar, li) {
+    const L2 = deepList(ar).filter(c => c.d === 2), L3 = deepList(ar).filter(c => c.d === 3);
+    if (!L2.length) return '';
+    const read = thrGet(), done = (l) => l.filter(c => read[c.id]).length;
+    const stepBtn = (n, ic, label, sub, l) => `<button class="thstep" data-step="${n}" aria-expanded="${thStep >= n}"><span class="thnum">${n}</span><span class="grow"><b>${ic} ${esc(tr(label))}</b><small>${esc(tr(sub))} · ${done(l)}/${l.length} ✓</small></span><span aria-hidden="true">${thStep >= n ? '▴' : '▾'}</span></button>`;
+    return `<section class="card thdeep">
+      ${stepBtn(2, '🔎', T('Fördjupa', 'Profundizar', 'Go deeper'), T('5–8 min · fler exempel och vanliga fällor', '5–8 min · más ejemplos y trampas típicas', '5–8 min · more examples and common traps'), L2)}
+      ${thStep >= 2 ? `<div class="thchs">${L2.map(c => chapter(c, li, read)).join('')}</div>` : ''}
+      ${thStep >= 2 && L3.length ? stepBtn(3, '⚖️', T('Ännu djupare', 'Más a fondo', 'Even deeper'), T('Lagen förklarad och svåra fall', 'La ley explicada y casos difíciles', 'The law explained and tricky cases'), L3) : ''}
+      ${thStep >= 3 ? `<div class="thchs">${L3.map(c => chapter(c, li, read)).join('')}</div>` : ''}
+      <p class="small" style="margin:10px 0 0">${esc(tr(T('Kontrollerat mot lagtexten. Inte en officiell källa: vid tvekan gäller lagen.', 'Comprobado con el texto de la ley. No es una fuente oficial: en caso de duda, manda la ley.', 'Checked against the legal text. Not an official source: if in doubt, the law applies.')))}</p>
+    </section>`;
+  }
+  function deepWire(ar, li, lang) {
+    document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { const n = +b.dataset.step; thStep = thStep >= n ? n - 1 : n; KF.hush(); const y = $('#main').scrollTop; V.theory(); $('#main').scrollTop = y; });
+    document.querySelectorAll('details.thch').forEach(d => d.addEventListener('toggle', () => {
+      if (!d.open) return;
+      thrSet(d.dataset.ch); const dot = d.querySelector('.thdot'); dot.classList.add('ok'); dot.textContent = '✓';
+      const c = deepList(ar).find(x => x.id === d.dataset.ch), l = deepList(ar).filter(x => x.d === c.d);
+      const btn = document.querySelector(`[data-step="${c.d}"] small`); if (btn) btn.textContent = btn.textContent.replace(/\d+\/\d+ ✓$/, `${l.filter(x => thrGet()[x.id]).length}/${l.length} ✓`);
+    }));
+    document.querySelectorAll('[data-chsay]').forEach(b => b.onclick = (e) => { e.preventDefault(); const c = deepList(ar).find(x => x.id === b.dataset.chsay); KF.hush(); KF.speak([c.t[li], ...c.p.map(x => x[li]), c.ex[li], c.trap ? c.trap[li] : ''].join(' '), lang); });
+  }
 })();
