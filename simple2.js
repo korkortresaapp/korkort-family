@@ -1832,9 +1832,9 @@ window.KF_SIMPLE = Object.assign(window.KF_SIMPLE || {}, {
     es: 'Correas, cuerdas y lonas no pueden ir sueltas ni arrastrando. Pueden engancharse o salir volando. Ejemplo: una cinta ondea desde la baca. Para y átala bien.',
     en: 'Straps, ropes and covers must not hang loose or drag on the ground. They can catch or fly off. Example: a strap is flapping from the roof rack. Stop and tie it down.' },
   b16_24: {
-    sv: 'Last som sticker ut mer än 20 cm åt sidan ska märkas ut om den inte syns tydligt ändå. I mörker alltid med lykta och reflexer. Exempel: en planka sticker ut 30 cm åt sidan. Sätt en tydlig markering på änden.',
-    es: 'La carga que sobresale más de 20 cm por un lado debe señalizarse si no se ve claramente. De noche, siempre con luz y reflectantes. Ejemplo: un tablón sobresale 30 cm por el lado. Pon una marca bien visible en el extremo.',
-    en: 'A load sticking out more than 20 cm to the side must be marked unless it is clearly visible anyway. In the dark always with a lamp and reflectors. Example: a plank sticks out 30 cm to the side. Put a clear marker on the end.' },
+    sv: 'Last som sticker ut mer än 20 cm åt sidan ska märkas ut om den inte syns tydligt ändå. I mörker alltid med lykta och reflexer. Exempel: en traktor med ett brett lass hö. Lasset ska märkas ut tydligt.',
+    es: 'La carga que sobresale más de 20 cm por un lado debe señalizarse si no se ve claramente. De noche, siempre con luz y reflectantes. Ejemplo: un tractor con una carga ancha de heno. La carga debe ir bien señalizada.',
+    en: 'A load sticking out more than 20 cm to the side must be marked unless it is clearly visible anyway. In the dark always with a lamp and reflectors. Example: a tractor with a wide load of hay. The load must be clearly marked.' },
   b18_08: {
     sv: 'I mörker ska last som sticker ut åt sidan visa samma färger som en bil: vitt ljus och vita reflexer fram, rött ljus och röda reflexer bak. Exempel: en bred last på släpet i mörker får en vit lampa framtill och en röd baktill.',
     es: 'De noche, la carga que sobresale por los lados debe mostrar los mismos colores que un coche: luz y reflectante blancos delante, luz y reflectante rojos detrás. Ejemplo: una carga ancha en el remolque de noche lleva una luz blanca delante y una roja detrás.',
