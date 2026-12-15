@@ -119,3 +119,12 @@ button.ptspill{min-height:44px;cursor:pointer}
 /* Junction scene names wrap instead of running off the screen (Valeria's iPhone, Dec 15). */
 .xgrp ~ .pills button{max-width:calc(100% - 8px);white-space:normal;text-align:left}
 .ptsnote{margin:2px 0 6px}
+
+/* Junction scenes fit one phone screen (kf-pwa-122): stage shrinks with the screen height, compact answers */
+.xview .stage{width:min(100%,520px,max(230px,calc(100dvh - 400px)))}
+.xview .cap{margin:6px auto 2px;min-height:0;font-size:17px}
+.xview .ptsrow{margin:4px 0}
+.xview .pickrow{margin:6px 0 10px;gap:8px;flex-wrap:nowrap}
+.xview .pickrow button{min-width:0;flex:1 1 0;max-width:170px;font-size:16px;padding:10px 8px;min-height:44px}
+.xview .pills{padding-bottom:4px}
+.xview .pills button{padding:6px 12px}

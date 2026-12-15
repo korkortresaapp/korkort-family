@@ -95,7 +95,7 @@
     const sc = genMode ? (genSc || (genSc = KF_genJunction())) : KF_CROSS[crossIdx];
     const draw = KF_crossRenderer(sc);
     const label = (a) => a.kind === 'bus' ? tr(T('Buss', 'Autobús', 'Bus')) : a.kind === 'ped' ? t('pedestrian') : a.kind === 'bike' ? t('cyclist') : t('car');
-    $('#main').innerHTML = `<div class="wrap">${sub(t('crossTitle'), t('crossIntro'))}
+    $('#main').innerHTML = `<div class="wrap xview">${sub(t('crossTitle'), t('crossIntro'))}
       <div class="seg" style="max-width:520px;margin:0 auto 10px"><button id="m-fix" aria-pressed="${!genMode}">${KF_CROSS.length} ${esc(tr(T('förklarade', 'explicados', 'explained')))}</button><button id="m-gen" aria-pressed="${genMode}">${esc(tr(T('Oändlig träning', 'Entrenamiento infinito', 'Endless trainer')))}</button></div>
       ${genMode ? `<p class="center small">${esc(tr(T('Nya fordon, skyltar och riktningar varje gång.', 'Vehículos, señales y direcciones nuevos cada vez.', 'New vehicles, signs and directions every time.')))} ${esc(tr(T('Rätt i rad', 'Aciertos seguidos', 'Right in a row')))}: <b>${genStreak}</b></p>`
         : `<div class="pills xgrp">${KF_CROSS_GROUPS.map(g => { const n = g.ids.length, done = g.ids.filter(id => p.cross[id]).length; return `<button data-cg="${g.id}" aria-pressed="${g.id === sc.g}">${g.ic} ${esc(tr(g.n))} <small>${done}/${n}</small></button>`; }).join('')}</div>
@@ -108,6 +108,8 @@
       <div id="cx-fb"></div></div>`;
     document.querySelectorAll('.pills [aria-pressed=true]').forEach(pp => pp.scrollIntoView({ inline: 'center', block: 'nearest' }));
     KF.ptsBind(); // the switch sits right above the answer buttons, so it is in view when answering
+    // Fit chips + scene + question + switch + answers in one screen: scroll the title and intro away.
+    const top = document.querySelector('.xview .xgrp') || document.querySelector('.xview .seg'); if (top) top.scrollIntoView({ block: 'start' });
     $('#m-fix').onclick = () => { genMode = false; V.cross(); };
     $('#m-gen').onclick = () => { genMode = true; genSc = null; V.cross(); };
     document.querySelectorAll('[data-ci]').forEach(b => b.onclick = () => { crossIdx = +b.dataset.ci; V.cross(); });
