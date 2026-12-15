@@ -5,7 +5,7 @@
 // A question's main aim decides its area, not its game level. Add every new question id here.
 (function () {
   const AREAS = {
-    tr: 'sc_195 sc_174 sc_175 sc_176 sc_177 sc_178 sc_179 sc_185 sc_165 sc_166 sc_168 sc_169 sc_170 sc_171 sc_173 sc_153 sc_154 sc_156 sc_157 sc_158 sc_159 sc_160 sc_161 sc_162 sc_163 sc_164 sc_141 sc_142 sc_143 sc_144 sc_145 sc_146 sc_147 sc_148 sc_149 sc_151 sc_152 ph_75 ph_74 ph_73 ph_72 ph_71 sc_131 sc_132 sc_133 sc_134 sc_140 sc_118 sc_101 sc_102 sc_87 sc_88 sc_89 sc_90 sc_91 sc_92 sc_93 sc_94 sc_95 sc_96 sc_97 sc_98 sc_63 sc_64 sc_65 sc_66 sc_67 sc_68 sc_69 sc_70 sc_71 sc_72 sc_51 sc_52 sc_53 sc_54 sc_55 sc_56 sc_57 sc_58 sc_59 sc_60 sc_61 sc_62 sc_40 sc_41 sc_42 sc_43 sc_44 sc_45 sc_46 sc_47 sc_48 sc_25 sc_26 sc_27 sc_28 sc_29 sc_30 sc_31 sc_32 sc_33 sc_34 sc_35 sc_38 sc_39 sc_13 sc_14 sc_15 sc_16 sc_17 sc_18 sc_19 sc_20 sc_21 sc_22 sc_23 sc_24 sc_01 sc_02 sc_03 sc_04 sc_05 sc_06 sc_07 sc_08 sc_09 sc_10 sc_11 sc_12 q5 q8 q9 q10 q11 q12 q14 q15 q16 q17 q18 q19 q20 q21 q22 q23' +
+    tr: 'sc_203 sc_204 sc_195 sc_174 sc_175 sc_176 sc_177 sc_178 sc_179 sc_185 sc_165 sc_166 sc_168 sc_169 sc_170 sc_171 sc_173 sc_153 sc_154 sc_156 sc_157 sc_158 sc_159 sc_160 sc_161 sc_162 sc_163 sc_164 sc_141 sc_142 sc_143 sc_144 sc_145 sc_146 sc_147 sc_148 sc_149 sc_151 sc_152 ph_75 ph_74 ph_73 ph_72 ph_71 sc_131 sc_132 sc_133 sc_134 sc_140 sc_118 sc_101 sc_102 sc_87 sc_88 sc_89 sc_90 sc_91 sc_92 sc_93 sc_94 sc_95 sc_96 sc_97 sc_98 sc_63 sc_64 sc_65 sc_66 sc_67 sc_68 sc_69 sc_70 sc_71 sc_72 sc_51 sc_52 sc_53 sc_54 sc_55 sc_56 sc_57 sc_58 sc_59 sc_60 sc_61 sc_62 sc_40 sc_41 sc_42 sc_43 sc_44 sc_45 sc_46 sc_47 sc_48 sc_25 sc_26 sc_27 sc_28 sc_29 sc_30 sc_31 sc_32 sc_33 sc_34 sc_35 sc_38 sc_39 sc_13 sc_14 sc_15 sc_16 sc_17 sc_18 sc_19 sc_20 sc_21 sc_22 sc_23 sc_24 sc_01 sc_02 sc_03 sc_04 sc_05 sc_06 sc_07 sc_08 sc_09 sc_10 sc_11 sc_12 q5 q8 q9 q10 q11 q12 q14 q15 q16 q17 q18 q19 q20 q21 q22 q23' +
       ' q24 q25 q26 q27 q28 q29 q30 q31 q32 q33 q34 q37 q41 q42 q43 q44' +
       ' q45 q46 q48 q49 q50 q51 q52 q53 q54 q55 q56 q57 q58 q59 q60 q62' +
       ' q74 q75 b1_20 b1_21 b1_41 b1_42 b1_44 b1_45 b1_47 b1_48 b1_49 b1_50 b1_56 b1_57 b1_60 b1_63' +
@@ -36,7 +36,7 @@
       ' b9_09 b9_28 b9_29 b9_30 b9_31 ph_03 ph_04 ph_05 ph_06 ph_08 ph_12' +
       ' b10_01 b10_02 b10_04 b10_05 b10_06 b10_08' +
       ' b11_27 b11_28 b11_29 b11_30 b14_10',
-    fm: 'sc_187 sc_167 sc_172 sc_138 sc_139 sc_125 sc_111 sc_112 sc_113 sc_114 sc_115 sc_116 b30_01 b30_02 b30_03 q61 b1_05 b1_22 b1_23 b1_24 b1_25 b1_26 b1_27 b1_54 b1_55 b1_58 b1_66 b1_71 b1_72 b4_34 b4_35' +
+    fm: 'sc_205 sc_206 sc_187 sc_167 sc_172 sc_138 sc_139 sc_125 sc_111 sc_112 sc_113 sc_114 sc_115 sc_116 b30_01 b30_02 b30_03 q61 b1_05 b1_22 b1_23 b1_24 b1_25 b1_26 b1_27 b1_54 b1_55 b1_58 b1_66 b1_71 b1_72 b4_34 b4_35' +
       ' b4_36 b5_42 b5_45 b6_05 b6_07 b6_08 b6_11 b6_12 b6_13 b6_15 b7_19 b7_23 b8_24 b8_25 b8_26 b8_27 b8_28 b8_29 b8_30 b8_31 b8_32 b8_33 b8_34 b8_35' +
       ' b9_11 b9_12 b9_13 b9_14 b9_15 b9_22 b9_23 b9_24 b9_26 b15_17 b16_22 b16_23 b16_24 b18_06 b18_08',
     mi: 'sc_120 sc_121 sc_122 sc_123 sc_124 b24_04 q77 q78 q79 b1_28 b1_29 b1_30 b1_31 b1_32 b1_33 b1_34 b1_35 b4_37 b4_38 b4_40 b6_35 b6_36' +
@@ -47,7 +47,7 @@
       ' b7_21 b8_36 b8_37 b8_38 b8_39 b8_40 b8_41 b8_42' +
       ' b9_06 b9_16 b9_17 b9_19' +
       ' b10_10',
-    ad: 'b27_01 b27_02 b27_03 b22_01 b22_02 b22_03 b22_04 b22_05 q1 q2 q3 q4 q7 b1_09 b2_59 b2_60 b2_61 b2_64 b4_41 b5_47 b5_48 b6_01 b6_02 b6_03' +
+    ad: 'sc_198 sc_199 sc_200 sc_201 sc_202 b27_01 b27_02 b27_03 b22_01 b22_02 b22_03 b22_04 b22_05 q1 q2 q3 q4 q7 b1_09 b2_59 b2_60 b2_61 b2_64 b4_41 b5_47 b5_48 b6_01 b6_02 b6_03' +
       ' b6_04' +
       ' b9_10 b9_18' +
       ' b10_12 b10_13 b10_14',
