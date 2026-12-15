@@ -53,9 +53,10 @@
       <rect x="-15" y="-9" width="7" height="18" rx="2" fill="rgba(255,255,255,.35)"/>${blue}${blink}
       <g transform="rotate(${(-ang).toFixed(1)})"><circle r="10" cx="0" cy="-22" fill="#fff" stroke="${col}" stroke-width="2.5"/><text x="0" y="-18" text-anchor="middle" font-size="12" font-weight="800" fill="#111" font-family="Arial,sans-serif">${label}</text></g></g>`;
   }
-  function walker(x, y, label, phase) {
+  function walker(x, y, label, phase, led) {
     const s = Math.sin(phase) * 5;
-    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle cx="0" cy="-12" r="5" fill="#ffd8b0" stroke="#222" stroke-width="1.5"/>
+    const cyc = led ? `<g transform="translate(0 ${led > 0 ? 14 : -14})"><rect x="-12" y="-1.5" width="24" height="3" rx="1.5" fill="#222"/><circle cx="-10" r="5" fill="none" stroke="#222" stroke-width="2"/><circle cx="10" r="5" fill="none" stroke="#222" stroke-width="2"/></g>` : '';
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${cyc}<circle cx="0" cy="-12" r="5" fill="#ffd8b0" stroke="#222" stroke-width="1.5"/>
       <path d="M0 -7 L0 6 M0 6 L${s} 16 M0 6 L${-s} 16 M0 -4 L${-s} 4 M0 -4 L${s} 4" stroke="#222" stroke-width="3" stroke-linecap="round" fill="none"/>
       <circle r="10" cx="0" cy="-30" fill="#fff" stroke="#e2007a" stroke-width="2.5"/><text x="0" y="-26" text-anchor="middle" font-size="12" font-weight="800" fill="#111" font-family="Arial,sans-serif">${label}</text></g>`;
   }
@@ -78,6 +79,26 @@
     if (side === 'S') for (let x = 164; x < 238; x += 12) z += `<rect x="${x}" y="250" width="7" height="22" fill="${C.walk}"/>`;
     return z;
   };
+  // Zebra on any arm (stripes run along the traffic direction), seen from above.
+  const zebraArm = (side) => {
+    let z = '';
+    if (side === 'E' || side === 'W') { const x0 = side === 'E' ? 250 : 128; for (let y = 164; y < 238; y += 12) z += `<rect x="${x0}" y="${y}" width="22" height="7" fill="${C.walk}"/>`; }
+    else { const y0 = side === 'S' ? 250 : 128; for (let x = 164; x < 238; x += 12) z += `<rect x="${x}" y="${y0}" width="7" height="22" fill="${C.walk}"/>`; }
+    return z;
+  };
+  // Traffic signal for cars (3 lamps) and for pedestrians (red/green figure); state 'r' | 'g'.
+  const lamp = (x, y, st) => `<g transform="translate(${x} ${y})"><rect x="-1.5" y="22" width="3" height="16" fill="#777"/><rect x="-7" y="-20" width="14" height="42" rx="4" fill="#222"/><circle cy="-11" r="4.5" fill="${st === 'r' ? '#ff3b30' : '#4a1d1d'}"/><circle cy="1" r="4.5" fill="#4a3d10"/><circle cy="13" r="4.5" fill="${st === 'g' ? '#34e36a' : '#173d22'}"/></g>`;
+  const pedLamp = (x, y, st) => `<g transform="translate(${x} ${y})"><rect x="-1.5" y="12" width="3" height="14" fill="#777"/><rect x="-7" y="-14" width="14" height="27" rx="3" fill="#222"/><circle cy="-6" r="4" fill="${st === 'r' ? '#ff3b30' : '#4a1d1d'}"/><circle cy="5" r="4" fill="${st === 'g' ? '#34e36a' : '#173d22'}"/></g>`;
+  // Straight two-way street (no junction) with a zebra across it at y 200-222.
+  function street(extra = '') {
+    let dash = '';
+    for (let i = 0; i < 400; i += 26) if (i < 190 || i > 226) dash += `<rect x="198" y="${i}" width="4" height="13" fill="${C.line}"/>`;
+    let z = ''; for (let x = 164; x < 238; x += 12) z += `<rect x="${x}" y="200" width="7" height="22" fill="${C.walk}"/>`;
+    return `<rect width="400" height="400" fill="${C.grass}"/><rect x="40" y="40" width="80" height="110" rx="6" fill="#d9cbb5"/><rect x="290" y="250" width="80" height="110" rx="6" fill="#cfd8e3"/><circle cx="330" cy="70" r="24" fill="#4f9d55"/><circle cx="70" cy="320" r="22" fill="#4f9d55"/>
+      <rect x="146" y="0" width="14" height="400" fill="#b9b2a7"/><rect x="240" y="0" width="14" height="400" fill="#b9b2a7"/><rect x="160" y="0" width="80" height="400" fill="${C.road}"/>${dash}${z}${extra}`;
+  }
+  // Dashed red "forbidden" path with a cross.
+  const banned = (d, x, y) => `<path d="${d}" stroke="#ff3b30" stroke-width="4" stroke-dasharray="8 6" fill="none"/><g transform="translate(${x} ${y})"><circle r="13" fill="#fff" stroke="#ff3b30" stroke-width="3"/><path d="M-6 -6 L6 6 M6 -6 L-6 6" stroke="#ff3b30" stroke-width="3.5" stroke-linecap="round"/></g>`;
   const bikeLane = `<rect x="240" y="245" width="14" height="155" fill="#b8473f"/><rect x="254" y="245" width="2" height="155" fill="#fff"/>`;
 
   // ---- junction scenarios ----
@@ -97,9 +118,33 @@
       order: [['B'], ['A']],
       ex: T('A svänger vänster och korsar B:s väg. Den som svänger vänster väjer för mötande trafik.', 'A gira a la izquierda y cruza la trayectoria de B. Quien gira a la izquierda cede al que viene de frente.', 'A turns left across B\'s path. When turning left you give way to oncoming traffic.'), src: 'TF' },
     { id: 'ped', title: T('Övergångsställe', 'Paso de peatones', 'Pedestrian crossing'),
-      bg: junction(zebra('S') + signAt('crossing', 140, 262, 30)), actors: [{ id: 'A', from: 'S', to: 'N', col: '#e63946', wait: 120 }, { id: 'P', kind: 'ped', path: [[140, 262], [262, 262]] }],
+      bg: junction(zebra('S') + signAt('crossing', 140, 262, 30)), actors: [{ id: 'A', from: 'S', to: 'N', col: '#e63946', wait: 120, go: 2.4 }, { id: 'P', kind: 'ped', path: [[140, 262], [262, 262]], go: 0 }],
       order: [['P'], ['A']],
       ex: T('Vid obevakat övergångsställe ska föraren väja för gående som är på väg ut eller går över.', 'En un paso sin semáforo el conductor cede a los peatones que cruzan o van a cruzar.', 'At an uncontrolled crossing the driver gives way to pedestrians crossing or about to.'), src: 'TF' },
+    { id: 'pedR', title: T('Högersväng mot övergångsställe', 'Giro a la derecha hacia un paso de peatones', 'Right turn into a crossing'),
+      bg: junction(zebraArm('E') + lamp(262, 290, 'g') + pedLamp(288, 140, 'g')), actors: [{ id: 'A', from: 'S', to: 'E', col: '#e63946', blink: 'R', go: 2.6 }, { id: 'P', kind: 'ped', path: [[261, 140], [261, 262]], go: 0 }],
+      order: [['P'], ['A']],
+      ex: T('A har grönt och svänger höger. P har också grönt och går över övergångsstället som A ska passera. Efter en sväng ska föraren köra med låg hastighet och väja för gående som är ute på eller just ska gå ut på ett bevakat övergångsställe (TF 3 kap. 60 §).', 'A tiene verde y gira a la derecha. P también tiene verde y cruza el paso que A va a atravesar. Después de girar, el conductor debe ir despacio y ceder el paso a los peatones que están cruzando o a punto de cruzar un paso con semáforo (TF cap. 3 § 60).', 'A has green and turns right. P also has green and is crossing where A is heading. After turning, a driver must go slowly and give way to pedestrians on or about to step onto a signal-controlled crossing (TF ch. 3 § 60).'), src: 'TF' },
+    { id: 'pedRed', title: T('Gående har rött', 'El peatón tiene rojo', 'Pedestrian has red'),
+      bg: junction(zebraArm('E') + lamp(262, 290, 'g') + pedLamp(288, 140, 'r')), actors: [{ id: 'A', from: 'S', to: 'E', col: '#e63946', blink: 'R', go: 0 }, { id: 'P', kind: 'ped', path: [[261, 140], [261, 262]], go: 2.6 }],
+      order: [['A'], ['P']],
+      ex: T('A har grönt och P har rött och väntar. Då får A köra först. Väjningsplikten gäller gående som gått ut "på rätt sätt", alltså på grönt. A ska ändå köra lugnt efter svängen och vara beredd att stanna (TF 3 kap. 60 §).', 'A tiene verde y P tiene rojo y espera. Entonces A pasa primero. La obligación de ceder es con los peatones que cruzan «de forma correcta», o sea con verde. Aun así, A debe ir despacio tras el giro y estar listo para frenar (TF cap. 3 § 60).', 'A has green and P has red and is waiting, so A goes first. The duty to give way covers pedestrians who stepped out "correctly", that is on green. A should still drive slowly after the turn and be ready to stop (TF ch. 3 § 60).'), src: 'TF' },
+    { id: 'pedLate', title: T('Grönt, men någon går kvar', 'Verde, pero aún hay alguien cruzando', 'Green, but someone is still crossing'),
+      bg: junction(zebraArm('S') + lamp(262, 300, 'g') + pedLamp(140, 236, 'r')), actors: [{ id: 'A', from: 'S', to: 'N', col: '#e63946', wait: 120, go: 1.8 }, { id: 'P', kind: 'ped', path: [[176, 262], [262, 262]], go: 0 }],
+      order: [['P'], ['A']],
+      ex: T('Ljuset har just slagit om: A har fått grönt, men P gick ut på grönt och är fortfarande på övergångsstället. Föraren ska låta P gå klart, även med grönt ljus (TF 3 kap. 60 §).', 'El semáforo acaba de cambiar: A tiene verde, pero P empezó a cruzar con verde y aún está en el paso. El conductor debe dejar que P termine de cruzar, aunque tenga verde (TF cap. 3 § 60).', 'The lights have just changed: A has green, but P stepped out on green and is still on the crossing. The driver must let P finish crossing, even on green (TF ch. 3 § 60).'), src: 'TF' },
+    { id: 'pedL', title: T('Vänstersväng och gående', 'Giro a la izquierda y peatón', 'Left turn and pedestrian'),
+      bg: junction(zebraArm('W') + signAt('crossing', 112, 262, 30)), actors: [{ id: 'A', from: 'S', to: 'W', col: '#e63946', blink: 'L', go: 2.2 }, { id: 'P', kind: 'ped', path: [[139, 262], [139, 140]], go: 0 }],
+      order: [['P'], ['A']],
+      ex: T('Det finns ett obevakat övergångsställe (utan ljus) på vägen A svänger in på. A har väjningsplikt mot gående som är ute på eller just ska gå ut på det. Titta åt det håll du svänger innan du kör (TF 3 kap. 61 §).', 'En la calle a la que gira A hay un paso de peatones sin semáforo. A debe ceder el paso a quien está cruzando o va a cruzar. Mira hacia donde giras antes de avanzar (TF cap. 3 § 61).', 'There is an uncontrolled crossing (no lights) on the road A turns into. A must give way to pedestrians on it or about to step onto it. Look where you are turning before you go (TF ch. 3 § 61).'), src: 'TF' },
+    { id: 'pedBike', title: T('Leder cykeln', 'Lleva la bici a mano', 'Walking the bike'),
+      bg: junction(zebra('S') + signAt('crossing', 140, 236, 30)), actors: [{ id: 'A', from: 'S', to: 'N', col: '#e63946', wait: 120, go: 2.0 }, { id: 'P', kind: 'ped', led: 1, path: [[262, 258], [140, 258]], go: 0 }],
+      order: [['P'], ['A']],
+      ex: T('P leder sin cykel och räknas då som gående (TF 1 kap. 4 §). Vid ett obevakat övergångsställe har A väjningsplikt mot P (TF 3 kap. 61 §). Den regeln gäller gående, inte den som cyklar över.', 'P lleva la bici a mano y por eso cuenta como peatón (TF cap. 1 § 4). En un paso sin semáforo, A debe cederle el paso (TF cap. 3 § 61). Esa regla es para peatones, no para quien cruza montado en la bici.', 'P is walking the bike, so P counts as a pedestrian (TF ch. 1 § 4). At an uncontrolled crossing, A must give way to P (TF ch. 3 § 61). That rule covers pedestrians, not someone riding across.'), src: 'TF' },
+    { id: 'pedPass', title: T('Bil stannar före övergångsstället', 'Un coche para antes del paso', 'Car stopped before the crossing'),
+      bg: street(banned('M 215 318 C 190 300, 185 285, 185 240', 185, 262) + signAt('crossing', 272, 180, 30)), actors: [{ id: 'B', col: '#1d6fdc', path: [[215, 430], [215, -40]], wait: 165, go: 1.9 }, { id: 'A', col: '#e63946', path: [[215, 430], [215, -40]], wait: 95, go: 2.5 }, { id: 'P', kind: 'ped', path: [[262, 211], [140, 211]], go: 0 }],
+      order: [['P'], ['B'], ['A']], dur: 6.4,
+      ex: T('B har stannat före övergångsstället, och bakom B kan en gående vara dold. A får inte köra om strax före eller på ett obevakat övergångsställe (TF 3 kap. 40 §). P går först, sedan kör B och A.', 'B se ha detenido antes del paso, y detrás de B puede haber un peatón escondido. A no puede adelantar justo antes ni sobre un paso sin semáforo (TF cap. 3 § 40). Primero cruza P, luego siguen B y A.', 'B has stopped before the crossing, and a pedestrian may be hidden behind B. A must not overtake just before or on an uncontrolled crossing (TF ch. 3 § 40). P crosses first, then B and A drive on.'), src: 'TF' },
     { id: 'siren', title: T('Utryckningsfordon', 'Vehículo de emergencia', 'Emergency vehicle'),
       bg: junction(), actors: [{ id: 'A', from: 'S', to: 'N', col: '#e63946' }, { id: 'B', from: 'W', to: 'E', col: '#f4f4f4', siren: true }],
       order: [['B'], ['A']],
@@ -122,7 +167,7 @@
   function crossRenderer(sc) {
     const R = {};
     sc.actors.forEach(a => {
-      if (a.kind === 'ped' || a.kind === 'bike') R[a.id] = poly(a.path);
+      if (a.path) R[a.id] = poly(a.path);
       else R[a.id] = route(a.from, a.to);
     });
     const SPEED = 120; // px per second
@@ -136,12 +181,12 @@
         if (a.kind === 'ped' || a.kind === 'bike') d = a.kind === 'bike' ? r.L * 0.2 : 0;
         else d = a.wait != null ? a.wait : r.stop - 18;
         if (t != null) {
-          const start = groupOf[a.id] * 1.8;
+          const start = a.go != null ? a.go : groupOf[a.id] * 1.8;
           if (t > start) d += (t - start) * SPEED * slow;
         }
         if (a.kind !== 'ped' && d >= r.L - 1) return; // has left the picture: never pile up at the edge
         if (a.kind === 'ped') {
-          const p = at(r, d); s += walker(p.x, p.y, a.id, d / 6);
+          const p = at(r, d); s += walker(p.x, p.y, a.id, d / 6, a.led);
         } else if (a.kind === 'bike') {
           const p = at(r, d); s += bike(p.x, p.y, p.a, a.id);
         } else {
@@ -274,7 +319,7 @@
       } }
   ];
 
-  window.KF_G = { route, poly, at, car, walker, bike, junction, signAt, zebra, sideCar, sky, lane };
+  window.KF_G = { route, poly, at, car, walker, bike, junction, street, signAt, zebra, zebraArm, lamp, pedLamp, sideCar, sky, lane };
   window.KF_CROSS = CROSS;
   window.KF_crossRenderer = crossRenderer;
   window.KF_VIDEOS = VIDEOS;

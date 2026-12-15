@@ -88,7 +88,7 @@
     $('#sqa').onclick = () => quiz(KF.SIGNQ.map(q => q.id));
   };
 
-  // ---------------- junctions: 8 explained scenarios + endless generated trainer ----------------
+  // ---------------- junctions: explained scenarios + endless generated trainer ----------------
   let crossIdx = 0, genMode = false, genSc = null, genStreak = 0;
   V.cross = () => {
     const lang = L(), p = P();
@@ -96,7 +96,7 @@
     const draw = KF_crossRenderer(sc);
     const label = (a) => a.kind === 'ped' ? t('pedestrian') : a.kind === 'bike' ? t('cyclist') : t('car');
     $('#main').innerHTML = `<div class="wrap">${sub(t('crossTitle'), t('crossIntro'))}
-      <div class="seg" style="max-width:520px;margin:0 auto 10px"><button id="m-fix" aria-pressed="${!genMode}">${esc(tr(T('8 förklarade', '8 explicados', '8 explained')))}</button><button id="m-gen" aria-pressed="${genMode}">${esc(tr(T('Oändlig träning', 'Entrenamiento infinito', 'Endless trainer')))}</button></div>
+      <div class="seg" style="max-width:520px;margin:0 auto 10px"><button id="m-fix" aria-pressed="${!genMode}">${KF_CROSS.length} ${esc(tr(T('förklarade', 'explicados', 'explained')))}</button><button id="m-gen" aria-pressed="${genMode}">${esc(tr(T('Oändlig träning', 'Entrenamiento infinito', 'Endless trainer')))}</button></div>
       ${genMode ? `<p class="center small">${esc(tr(T('Nya fordon, skyltar och riktningar varje gång.', 'Vehículos, señales y direcciones nuevos cada vez.', 'New vehicles, signs and directions every time.')))} ${esc(tr(T('Rätt i rad', 'Aciertos seguidos', 'Right in a row')))}: <b>${genStreak}</b></p>`
         : `<div class="pills">${KF_CROSS.map((c, i) => `<button data-ci="${i}" aria-pressed="${i === crossIdx}">${p.cross[c.id] ? '✓ ' : ''}${i + 1}. ${esc(c.title[lang])}</button>`).join('')}</div>`}
       <svg class="stage" id="cx" viewBox="0 0 400 400" role="img" aria-label="${esc(sc.title[lang])}">${draw(null)}</svg>
@@ -109,7 +109,7 @@
     document.querySelectorAll('[data-ci]').forEach(b => b.onclick = () => { crossIdx = +b.dataset.ci; V.cross(); });
     const svg = $('#cx');
     const play = () => {
-      const t0 = performance.now(), dur = sc.order.length * 1.8 + 3.2, a = KF.setAnim({ raf: 0 });
+      const t0 = performance.now(), dur = sc.dur || sc.order.length * 1.8 + 3.2, a = KF.setAnim({ raf: 0 });
       const step = (now) => { const s = (now - t0) / 1000; svg.innerHTML = draw(Math.min(s, dur)); if (s < dur && a === KF.anim()) a.raf = requestAnimationFrame(step); };
       a.raf = requestAnimationFrame(step);
     };
