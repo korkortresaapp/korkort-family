@@ -115,3 +115,4 @@ button.ptspill{min-height:44px;cursor:pointer}
 .card.lab .big{color:color-mix(in srgb,var(--lc) 70%,var(--ink))}
 .labbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .labbtns button{width:100%;min-width:0;padding-left:8px;padding-right:8px}
+.xgrp button small{opacity:.75;font-weight:700}

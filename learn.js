@@ -9,11 +9,11 @@
     $('#main').innerHTML = `<div class="wrap"><h1>${esc(t('navLearn'))}</h1><p>${esc(tr(T('Lär dig genom att se, lyssna och prova – inte genom att läsa sidor av teori.', 'Aprende viendo, escuchando y probando, no leyendo páginas de teoría.', 'Learn by seeing, listening and trying, not by reading pages of theory.')))}</p>
       <div class="tiles">
         ${tile('signs', 'signs', t('navSigns'), tr(T(`${KF_SIGNS.filter(s => !s.dup).length} märken, ljud, exempel`, `${KF_SIGNS.filter(s => !s.dup).length} señales, voz, ejemplos`, `${KF_SIGNS.filter(s => !s.dup).length} signs, voice, examples`)))}
-        ${tile('cross', 'cross', t('navCross'), tr(T('Animerat + oändlig träning', 'Animados + entrenador infinito', 'Animated + endless trainer')))}
+        ${tile('cross', 'cross', t('navCross'), tr(T(`${KF_CROSS.length} scener: korsningar, gående, cirkulationsplatser…`, `${KF_CROSS.length} escenas: cruces, peatones, rotondas…`, `${KF_CROSS.length} scenes: junctions, pedestrians, roundabouts…`)))}
         ${tile('video', 'play', t('navVideo'), tr(T('6 animerade filmer', '6 vídeos animados', '6 animated videos')))}
         ${tile('theory', 'exam', tr(T('Teori på 2 min', 'Teoría en 2 min', 'Theory in 2 min')), tr(T('5 områden + fördjupning', '5 áreas + profundizar', '5 areas + go deeper')))}
         ${tile('photos', 'photo', tr(T('Riktiga bilder', 'Fotos reales', 'Real photos')), tr(T('Riktiga trafiksituationer', 'Situaciones de tráfico reales', 'Real traffic situations')))}
-        ${tile('lab', 'lab', tr(T('Labbet', 'Laboratorio', 'Driving lab')), tr(T('Stoppsträcka och avstånd', 'Frenado y distancia', 'Stopping and gaps')))}
+        ${tile('lab', 'lab', tr(T('Labbet', 'Laboratorio', 'Driving lab')), tr(T('Bromsa, avstånd, körfältsbyte, krock', 'Frenar, distancia, carril, choque', 'Braking, gaps, lanes, crash')))}
         ${tile('tutor', 'ear', tr(T('Röstcoach', 'Tutor por voz', 'Voice tutor')), tr(T('Lyssna som passagerare', 'Escucha como pasajero', 'Listen as a passenger')))}
         <button class="tile" id="weak"><svg viewBox="0 0 60 60" style="width:34px;height:34px">${'<path d="M30 6 Q48 6 48 24 Q48 34 38 40 V46 H22 V40 Q12 34 12 24 Q12 6 30 6Z" fill="currentColor"/>'}</svg><span>${esc(t('practiceWeak'))}<br><small>${esc(KF.dueIds(P()).length ? tr(T(`${KF.dueIds(P()).length} att repetera i dag`, `${KF.dueIds(P()).length} para repasar hoy`, `${KF.dueIds(P()).length} to review today`)) : tr(T('Anpassat efter dig', 'Adaptado a ti', 'Adapted to you')))}</small></span></button>
       </div></div>`;
@@ -98,16 +98,19 @@
     $('#main').innerHTML = `<div class="wrap">${sub(t('crossTitle'), t('crossIntro'))}
       <div class="seg" style="max-width:520px;margin:0 auto 10px"><button id="m-fix" aria-pressed="${!genMode}">${KF_CROSS.length} ${esc(tr(T('förklarade', 'explicados', 'explained')))}</button><button id="m-gen" aria-pressed="${genMode}">${esc(tr(T('Oändlig träning', 'Entrenamiento infinito', 'Endless trainer')))}</button></div>
       ${genMode ? `<p class="center small">${esc(tr(T('Nya fordon, skyltar och riktningar varje gång.', 'Vehículos, señales y direcciones nuevos cada vez.', 'New vehicles, signs and directions every time.')))} ${esc(tr(T('Rätt i rad', 'Aciertos seguidos', 'Right in a row')))}: <b>${genStreak}</b></p>`
-        : `<div class="pills">${KF_CROSS.map((c, i) => `<button data-ci="${i}" aria-pressed="${i === crossIdx}">${p.cross[c.id] ? '✓ ' : ''}${i + 1}. ${esc(c.title[lang])}</button>`).join('')}</div>`}
+        : `<div class="pills xgrp">${KF_CROSS_GROUPS.map(g => { const n = g.ids.length, done = g.ids.filter(id => p.cross[id]).length; return `<button data-cg="${g.id}" aria-pressed="${g.id === sc.g}">${g.ic} ${esc(tr(g.n))} <small>${done}/${n}</small></button>`; }).join('')}</div>
+          <div class="pills">${KF_CROSS.map((c, i) => c.g !== sc.g ? '' : `<button data-ci="${i}" aria-pressed="${i === crossIdx}">${p.cross[c.id] ? '✓ ' : ''}${KF_CROSS.filter((x, j) => x.g === c.g && j <= i).length}. ${esc(c.title[lang])}</button>`).join('')}</div>`}
+
       <svg class="stage" id="cx" viewBox="0 0 400 400" role="img" aria-label="${esc(sc.title[lang])}">${draw(null)}</svg>
       <p class="cap">${esc(t('whoFirst'))}</p>
       <div class="pickrow">${sc.actors.map(a => `<button class="pri" data-a="${a.id}" style="${a.col ? `background:${a.col};color:#fff` : ''}">${esc(label(a))} ${a.id}</button>`).join('')}</div>
       <div id="cx-fb"></div></div>`;
-    const pp = document.querySelector('.pills [aria-pressed=true]'); if (pp) pp.scrollIntoView({ inline: 'center', block: 'nearest' });
+    document.querySelectorAll('.pills [aria-pressed=true]').forEach(pp => pp.scrollIntoView({ inline: 'center', block: 'nearest' }));
     KF.ptsMount();
     $('#m-fix').onclick = () => { genMode = false; V.cross(); };
     $('#m-gen').onclick = () => { genMode = true; genSc = null; V.cross(); };
     document.querySelectorAll('[data-ci]').forEach(b => b.onclick = () => { crossIdx = +b.dataset.ci; V.cross(); });
+    document.querySelectorAll('[data-cg]').forEach(b => b.onclick = () => { const g = b.dataset.cg, list = KF_CROSS.map((c, i) => [c, i]).filter(([c]) => c.g === g); const open = list.find(([c]) => !p.cross[c.id]) || list[0]; crossIdx = open[1]; V.cross(); });
     const svg = $('#cx');
     const play = () => {
       const t0 = performance.now(), dur = sc.dur || sc.order.length * 1.8 + 3.2, a = KF.setAnim({ raf: 0 });
@@ -136,6 +139,7 @@
     let narr = false, t0 = 0, playing = false, lastCap = -1, elapsed = 0;
     $('#main').innerHTML = `<div class="wrap">${sub(t('videoTitle'), t('videoIntro'))}
       <div class="pills">${KF_VIDEOS.map((x, i) => `<button data-vi="${x.id}" aria-pressed="${i === vi}">${p.vids[x.id] ? '✓ ' : ''}${esc(x.title[lang])}</button>`).join('')}</div>
+      <button class="card nextrow" data-go="cross" style="margin:0 auto 12px;max-width:720px"><span style="font-size:26px">🎬</span><span class="grow"><b>${esc(tr(T(`${KF_CROSS.length} interaktiva scener till`, `${KF_CROSS.length} escenas interactivas más`, `${KF_CROSS.length} more interactive scenes`)))}</b><br><small>${esc(tr(T('Gående, cirkulationsplatser, köra om… i Korsningar', 'Peatones, rotondas, adelantar… en Intersecciones', 'Pedestrians, roundabouts, overtaking… in Junctions')))}</small></span><span>→</span></button>
       <svg class="vstage" id="vs" viewBox="0 0 400 220" role="img" aria-label="${esc(v.title[lang])}" style="margin-top:8px">${v.draw(0, opt)}</svg>
       <p class="cap" id="vc" aria-live="polite">${esc(v.caps[0][1][lang])}</p>
       ${v.controls === 'speed' ? `<div class="pickrow" id="vsp">${[30, 50, 70, 90].map(k => `<button class="${k === 50 ? 'pri' : 'ghost'}" style="min-width:64px" data-k="${k}">${k}</button>`).join('')}<button class="ghost" style="min-width:64px" id="vice">${esc(tr(T('Halka', 'Hielo', 'Ice')))}</button></div>` : ''}
