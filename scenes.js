@@ -204,6 +204,30 @@
       actors: [{ id: 'C', col: '#2a9d4b', path: [[180, -30], [180, 430]], wait: 0, go: 0 }, { id: 'B', col: '#1d6fdc', blink: 'L', path: [[207, 430], [207, 262], [207, 225], [160, 185], [-40, 185]], wait: 150, go: 2.6 }, { id: 'A', col: '#e63946', path: [[207, 430], [207, 350], [231, 318], [231, -40]], wait: 40, go: 0.2 }],
       order: [['C', 'A'], ['B']],
       ex: T('B ska svänga vänster och väntar på mötande C. Omkörning ska normalt ske till vänster, men när föraren framför svänger vänster eller tydligt förbereder det ska omkörningen ske till höger (TF 3 kap. 31 §). Därför kan både C och A köra före B.', 'B va a girar a la izquierda y espera a C, que viene de frente. Normalmente se adelanta por la izquierda, pero si el de delante gira a la izquierda o se prepara claramente para hacerlo, se adelanta por la derecha (TF cap. 3 § 31). Por eso tanto C como A pasan antes que B.', 'B is turning left and waits for oncoming C. You normally overtake on the left, but when the vehicle ahead turns left or clearly prepares to, you overtake on the right (TF ch. 3 § 31). So both C and A go before B.'), src: 'TF' },
+    { id: 'driveway', title: T('Ut från en tomt över trottoaren', 'Salir de una casa cruzando la acera', 'Out of a driveway across the pavement'),
+      bg: street(`<rect x="254" y="178" width="146" height="44" fill="#8a919c"/><rect x="240" y="178" width="14" height="44" fill="#a7a099"/><rect x="300" y="100" width="80" height="70" rx="6" fill="#e0c9a6"/><polygon points="292,102 340,70 388,102" fill="#b5523b"/>`, false),
+      actors: [{ id: 'A', col: '#e63946', blink: 'L', path: [[330, 200], [262, 200], [232, 186], [215, 160], [215, -40]], wait: 0, go: 2.9 }, { id: 'P', kind: 'ped', path: [[247, 110], [247, 330]], go: 0 }],
+      order: [['P'], ['A']],
+      ex: T('När du kör ut från en fastighet har du väjningsplikt mot gående på trottoaren (TF 3 kap. 58 §) och sedan mot fordonen på vägen (3 kap. 21 §). Kör ut långsamt och titta åt båda hållen.', 'Al salir de una propiedad debes ceder el paso a los peatones de la acera (TF cap. 3 § 58) y después a los vehículos de la calle (cap. 3 § 21). Sal despacio y mira a ambos lados.', 'Coming out of a property you must give way to pedestrians on the pavement (TF ch. 3 § 58) and then to vehicles on the road (ch. 3 § 21). Pull out slowly and look both ways.'), src: 'TF' },
+    { id: 'gangfart', title: T('Gågata', 'Calle peatonal', 'Pedestrian street'),
+      bg: street(`<rect x="160" y="0" width="80" height="400" fill="#c9b9a6"/>` + [...Array(14).keys()].map(i => `<rect x="160" y="${i * 30}" width="80" height="2" fill="#b3a28d"/>`).join('') + signAt('pedStreet', 272, 330, 32), false),
+      actors: [{ id: 'A', col: '#e63946', path: [[215, 430], [215, -40]], wait: 100, go: 0.8, slow: 0.4 }, { id: 'P', kind: 'ped', path: [[150, 205], [262, 190]], go: 0 }],
+      order: [['P'], ['A']], dur: 7,
+      ex: T('På en gågata får fordon bara köras i gångfart, får inte parkeras och föraren har väjningsplikt mot gående (TF 8 kap. 1 §). P går först.', 'En una calle peatonal los vehículos solo pueden ir al paso, no pueden aparcar y el conductor debe ceder el paso a los peatones (TF cap. 8 § 1). P pasa primero.', 'On a pedestrian street vehicles may only go at walking pace, may not park, and drivers must give way to pedestrians (TF ch. 8 § 1). P goes first.'), src: 'TF' },
+    { id: 'cycleOver', title: T('Cykelöverfart', 'Paso para bicicletas con preferencia', 'Cycle crossing with priority'),
+      bg: street([164, 176, 188, 200, 212, 224, 236].map(x => `<rect x="${x - 2}" y="196" width="6" height="6" fill="#fff"/><rect x="${x - 2}" y="220" width="6" height="6" fill="#fff"/>`).join('') + [0, 1, 2, 3, 4, 5].map(i => `<rect x="${166 + i * 12}" y="205" width="6" height="12" fill="#fff"/>`).join('') + signAt('cycleCross', 272, 250, 30), false),
+      actors: [{ id: 'A', col: '#e63946', path: [[215, 430], [215, -40]], wait: 130, go: 1.0 }, { id: 'K', kind: 'bike', path: [[120, 211], [300, 211]], go: 0 }],
+      order: [['K'], ['A']],
+      ex: T('Det här är en cykelöverfart (märket B8 och "sockerbitar" med blocklinje). Föraren har väjningsplikt mot cyklister som är ute på eller just ska ut på den (TF 3 kap. 61 a §).', 'Esto es un paso para bicicletas con preferencia (señal B8 y marcas de cuadrados con línea de bloques). El conductor debe ceder el paso a los ciclistas que lo cruzan o van a cruzarlo (TF cap. 3 § 61 a).', 'This is a cycle crossing (sign B8 and square markings with a block line). Drivers must give way to cyclists on it or about to ride onto it (TF ch. 3 § 61 a).'), src: 'TF' },
+    { id: 'cyclePass', title: T('Cykelpassage', 'Paso para bicicletas sin preferencia', 'Cycle passage without priority'),
+      bg: street([164, 176, 188, 200, 212, 224, 236].map(x => `<rect x="${x - 2}" y="196" width="6" height="6" fill="#fff"/><rect x="${x - 2}" y="220" width="6" height="6" fill="#fff"/>`).join(''), false),
+      actors: [{ id: 'A', col: '#e63946', path: [[215, 430], [215, -40]], wait: 140, go: 0 }, { id: 'K', kind: 'bike', path: [[120, 211], [300, 211]], go: 2.2 }],
+      order: [['A'], ['K']],
+      ex: T('En cykelpassage har bara "sockerbitar" och inget märke B8. Cyklisten ska sänka farten och får bara korsa om det kan ske utan fara (TF 6 kap. 6 §). Föraren ska ändå anpassa farten så att det inte blir farligt för cyklister på passagen (3 kap. 61 §).', 'Un paso ciclista sin preferencia solo tiene marcas de cuadrados y no la señal B8. El ciclista debe reducir y solo puede cruzar si no hay peligro (TF cap. 6 § 6). Aun así, el conductor debe adaptar la velocidad para no poner en peligro a los ciclistas que ya están cruzando (cap. 3 § 61).', 'A cycle passage only has square markings and no B8 sign. The cyclist must slow down and may only cross if it is safe (TF ch. 6 § 6). The driver must still adapt speed so cyclists on the passage are not endangered (ch. 3 § 61).'), src: 'TF' },
+    { id: 'tram', title: T('Spårvagn i korsningen', 'Tranvía en el cruce', 'Tram at the junction'),
+      bg: junction(`<rect x="0" y="193" width="400" height="3" fill="#9aa3ad"/><rect x="0" y="205" width="400" height="3" fill="#9aa3ad"/>`), actors: [{ id: 'T', kind: 'tram', col: '#2a6ad8', path: [[-60, 200], [480, 200]], wait: 0, go: 0, slow: 0.8 }, { id: 'A', from: 'S', to: 'N', col: '#e63946', go: 3.4 }],
+      order: [['T'], ['A']], dur: 7.5,
+      ex: T('Alla trafikanter ska lämna fri väg för spårvagn, om inte spårvagnen har väjningsplikt utmärkt med vägmärke (TF 2 kap. 5 §). Högerregeln gäller inte mot spårvagnen här.', 'Todos deben dejar paso libre al tranvía, salvo que una señal le obligue a él a ceder (TF cap. 2 § 5). Aquí no se aplica la regla de la derecha frente al tranvía.', 'Everyone must make way for a tram unless a sign tells the tram to give way (TF ch. 2 § 5). The right-hand rule does not apply to the tram here.'), src: 'TF' },
     { id: 'siren', title: T('Utryckningsfordon', 'Vehículo de emergencia', 'Emergency vehicle'),
       bg: junction(), actors: [{ id: 'A', from: 'S', to: 'N', col: '#e63946' }, { id: 'B', from: 'W', to: 'E', col: '#f4f4f4', siren: true }],
       order: [['B'], ['A']],
@@ -224,11 +248,12 @@
 
   // Topic groups shown as chips in the junction view; scenes are listed group by group.
   const GROUPS = [
-    { id: 'jx', ic: '🚦', n: T('Korsningar', 'Cruces', 'Junctions'), ids: ['right', 'yield', 'left', 'three', 'stop', 'siren', 'bike'] },
+    { id: 'jx', ic: '🚦', n: T('Korsningar', 'Cruces', 'Junctions'), ids: ['right', 'yield', 'left', 'three', 'stop', 'siren', 'tram'] },
     { id: 'ped', ic: '🚶', n: T('Gående', 'Peatones', 'Pedestrians'), ids: ['ped', 'pedR', 'pedRed', 'pedLate', 'pedL', 'pedBike'] },
     { id: 'rb', ic: '🔄', n: T('Cirkulationsplatser', 'Rotondas', 'Roundabouts'), ids: ['rbIn', 'rbPed', 'rbBike'] },
     { id: 'road', ic: '🛣️', n: T('Köra om och köra in', 'Adelantar e incorporarse', 'Overtaking and merging'), ids: ['zip', 'accel', 'ovRight', 'pedPass', 'narrow'] },
-    { id: 'city', ic: '🏙️', n: T('Stad och parkering', 'Ciudad y aparcamiento', 'Town and parking'), ids: ['parkOut', 'bus'] }
+    { id: 'bk', ic: '🚲', n: T('Cyklister', 'Ciclistas', 'Cyclists'), ids: ['bike', 'cycleOver', 'cyclePass'] },
+    { id: 'city', ic: '🏙️', n: T('Stad och parkering', 'Ciudad y aparcamiento', 'Town and parking'), ids: ['parkOut', 'driveway', 'gangfart', 'bus'] }
   ];
   const ORDERED = GROUPS.flatMap(g => g.ids.map(id => { const c = CROSS.find(x => x.id === id); c.g = g.id; return c; }));
   CROSS.forEach(c => { if (!c.g) { c.g = 'jx'; GROUPS[0].ids.push(c.id); ORDERED.push(c); } });
@@ -258,7 +283,7 @@
         if (a.kind !== 'ped' && d >= r.L - 1) return; // has left the picture: never pile up at the edge
         if (a.kind === 'ped') {
           const p = at(r, d); s += walker(p.x, p.y, a.id, d / 6, a.led);
-        } else if (a.kind === 'bus') {
+        } else if (a.kind === 'bus' || a.kind === 'tram') {
           const p = at(r, d); s += bus(p.x, p.y, p.a, a.col, a.id);
         } else if (a.kind === 'bike') {
           const p = at(r, d); s += bike(p.x, p.y, p.a, a.id);
