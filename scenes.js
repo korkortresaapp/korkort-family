@@ -389,6 +389,91 @@
         s += `<g transform="translate(${px} 160)" opacity="${refl ? 1 : (0.15 + lit * 0.4).toFixed(2)}"><circle cx="0" cy="-14" r="6" fill="#555"/><rect x="-5" y="-8" width="10" height="22" fill="#333"/><rect x="-5" y="14" width="4" height="14" fill="#333"/><rect x="1" y="14" width="4" height="14" fill="#333"/></g>`;
         if (refl) s += `<circle cx="${px + 6}" cy="166" r="5" fill="#eaffff"/><circle cx="${px + 6}" cy="166" r="${8 + (t * 8 % 6)}" fill="none" stroke="#eaffff" stroke-width="1.5" opacity=".7"/>`;
         return s;
+      } },
+    { id: 'zebraV', title: T('Övergångsställe', 'Paso de peatones', 'Pedestrian crossing'), dur: 10,
+      caps: [[0, T('Vid övergångsställen ska du hålla låg hastighet (TF 3 kap. 15 §). Titta efter gående på båda sidor.', 'En los pasos de peatones hay que ir despacio (TF cap. 3 § 15). Mira si hay peatones a ambos lados.', 'Keep a low speed at pedestrian crossings (TF ch. 3 § 15). Look for pedestrians on both sides.')],
+             [3, T('P är på väg ut. Du har väjningsplikt mot gående som är ute på eller just ska gå ut på ett obevakat övergångsställe (3 kap. 61 §).', 'P va a cruzar. Debes ceder el paso a quien está cruzando o va a cruzar un paso sin semáforo (cap. 3 § 61).', 'P is about to cross. You must give way to pedestrians on or about to step onto an uncontrolled crossing (ch. 3 § 61).')],
+             [6.5, T('Stanna före linjen, inte på övergångsstället. Du får inte stanna eller parkera närmare än 10 m före det (3 kap. 53 §).', 'Para antes de la línea, no encima del paso. No puedes parar ni aparcar a menos de 10 m antes de él (cap. 3 § 53).', 'Stop before the line, not on the crossing. You may not stop or park within 10 m before it (ch. 3 § 53).')]],
+      draw(t) {
+        let s = `<rect width="400" height="220" fill="#6fbf73"/><rect y="62" width="400" height="12" fill="#b9b2a7"/><rect y="166" width="400" height="12" fill="#b9b2a7"/><rect y="74" width="400" height="92" fill="#4a515c"/>`;
+        for (let x = 0; x < 400; x += 36) if (x < 236 || x > 300) s += `<rect x="${x}" y="118" width="20" height="4" fill="#fff"/>`;
+        for (let y = 78; y < 164; y += 12) s += `<rect x="246" y="${y}" width="40" height="7" fill="#fff"/>`;
+        s += signAt('crossing', 304, 40, 28);
+        // car: approaches slowly, brakes to a stop before the crossing (front at x 236), waits, drives on
+        const ease = (u) => u <= 0 ? 0 : u >= 1 ? 1 : 1 - (1 - u) * (1 - u);
+        let x;
+        if (t < 4) x = -30 + 240 * ease(t / 4); else if (t < 7.6) x = 210; else x = 210 + (t - 7.6) * 110;
+        // pedestrian: waits at the kerb, crosses 3.2–7.4 s
+        const py = t < 3.2 ? 182 : t < 7.4 ? 182 - (t - 3.2) * 32 : 48;
+        s += walker(266, py, 'P', t * 6);
+        s += car(x, 142, 0, '#e63946', 'A', {});
+        if (t > 3 && t < 7.6) s += `<rect x="232" y="128" width="4" height="28" fill="#ffcd00"/>`;
+        return s;
+      } },
+    { id: 'overtakeV', title: T('Säker omkörning', 'Adelantar con seguridad', 'Overtaking safely'), dur: 12,
+      caps: [[0, T('A ligger bakom en långsam traktor. Mötande trafik: vänta. Vägen måste vara fri tillräckligt långt (TF 3 kap. 36 §).', 'A va detrás de un tractor lento. Viene tráfico de frente: espera. El carril debe estar libre en un tramo suficiente (TF cap. 3 § 36).', 'A is behind a slow tractor. Oncoming traffic: wait. The lane must be clear for long enough (TF ch. 3 § 36).')],
+             [4.2, T('Fritt! Speglar, blinka vänster, axelkoll – och kör om i god fart.', '¡Libre! Retrovisores, intermitente izquierdo, mirar por encima del hombro y adelantar con decisión.', 'Clear! Mirrors, signal left, shoulder check, then overtake briskly.')],
+             [8, T('Kör tillbaka till höger så snart det går utan fara för den du kört om (3 kap. 37 §). Den som blir omkörd får inte öka farten (3 kap. 38 §).', 'Vuelve a la derecha en cuanto puedas sin peligro para quien has adelantado (cap. 3 § 37). Quien es adelantado no debe acelerar (cap. 3 § 38).', 'Move back to the right as soon as it is safe for the vehicle you passed (ch. 3 § 37). The one being overtaken must not speed up (ch. 3 § 38).')]],
+      draw(t) {
+        let s = `<rect width="400" height="220" fill="#6fbf73"/><rect y="70" width="400" height="90" fill="#4a515c"/>`;
+        for (let i = -40; i < 440; i += 40) s += `<rect x="${(i - (t * 30) % 40).toFixed(1)}" y="113" width="22" height="4" fill="#fff"/>`;
+        // camera follows the tractor (slow); tractor fixed at x 210
+        const tr = 210;
+        s += `<g transform="translate(${tr} 138)"><rect x="-22" y="-12" width="44" height="24" rx="4" fill="#2a9d4b"/><rect x="-4" y="-10" width="16" height="20" rx="3" fill="#cfe8ff"/><rect x="-24" y="-15" width="14" height="6" fill="#222"/><rect x="-24" y="9" width="14" height="6" fill="#222"/>
+          <g><circle r="10" cx="0" cy="-24" fill="#fff" stroke="#2a9d4b" stroke-width="2.5"/><text x="0" y="-20" text-anchor="middle" font-size="12" font-weight="800" fill="#111" font-family="Arial,sans-serif">T</text></g></g>`;
+        // oncoming C passes 0.5–4 s
+        const cx = 440 - (t - 0.5) * 150; if (cx > -40 && cx < 440) s += car(cx, 92, 180, '#1d6fdc', 'C', {});
+        // A: waits 70 px behind, pulls out from 4.6 s, passes, returns from ~8 s
+        let ax = 140, ay = 138, ang = 0;
+        if (t > 4.6) { const u = t - 4.6; ax = 140 + u * 62; ay = 138 - Math.min(1, u / 1) * 46; ang = u < 1 ? -24 : 0; }
+        if (t > 8) { const u = t - 8; ay = 92 + Math.min(1, u / 1) * 46; ang = u < 1 ? 24 : 0; }
+        s += car(ax, ay, ang, '#e63946', 'A', { blink: t > 3.8 && t < 5.4 ? 'L' : t > 7.6 && t < 9 ? 'R' : null, flash: Math.floor(t * 3) % 2 === 0 });
+        return s;
+      } },
+    { id: 'mergeV', title: T('Köra in på motorvägen', 'Entrar en la autopista', 'Joining the motorway'), dur: 10,
+      caps: [[0, T('I accelerationsfältet ska du anpassa farten till trafiken i körfältet du ska in i (TF 3 kap. 23 §).', 'En el carril de aceleración adapta tu velocidad a la del carril al que vas a entrar (TF cap. 3 § 23).', 'In the acceleration lane, match the speed of the lane you are joining (TF ch. 3 § 23).')],
+             [3.5, T('Blinka, titta i spegeln och över axeln. Hitta en lucka och kör in så snart det kan ske utan fara.', 'Intermitente, retrovisor y mirar por encima del hombro. Busca un hueco y entra en cuanto sea seguro.', 'Signal, check the mirror and over your shoulder. Find a gap and merge as soon as it is safe.')],
+             [7, T('Den som redan kör på motorvägen ska underlätta när någon vill köra in (3 kap. 43 §). Stanna inte i accelerationsfältet om det inte behövs.', 'Quien ya va por la autopista debe facilitar la entrada (cap. 3 § 43). No te pares en el carril de aceleración si no hace falta.', 'Drivers already on the motorway should make it easier to merge (ch. 3 § 43). Do not stop in the acceleration lane unless needed.')]],
+      draw(t) {
+        let s = `<rect width="400" height="220" fill="#6fbf73"/><rect y="40" width="400" height="100" fill="#4a515c"/><polygon points="0,140 300,140 360,140 0,180" fill="#4a515c"/><rect y="40" width="400" height="3" fill="#fff"/>`;
+        for (let i = -40; i < 440; i += 40) s += `<rect x="${(i - (t * 40) % 40).toFixed(1)}" y="88" width="22" height="4" fill="#fff"/>`;
+        for (let i = 0; i < 300; i += 24) s += `<rect x="${i}" y="138" width="12" height="4" fill="#fff"/>`;
+        // motorway traffic in the right lane (y 115), moving relative to camera
+        [[-10, '#1d6fdc', 'B'], [170, '#5c6b7a', ''], [370, '#f2b705', '']].forEach(([x0, c, l], i) => { const x = x0 + t * 18; if (x < 440) s += car(x, 115, 0, c, l || String.fromCharCode(67 + i), {}); });
+        // A: accelerates in the acceleration lane (y 158), merges behind B at ~5 s into the gap
+        let ax = 30 + Math.min(t, 5) * 24 + Math.max(0, t - 5) * 18, ay = t < 4.6 ? 158 : t < 5.8 ? 158 - (t - 4.6) / 1.2 * 43 : 115;
+        s += car(ax, ay, t > 4.6 && t < 5.8 ? -18 : 0, '#e63946', 'A', { blink: t > 3 && t < 6 ? 'L' : null, flash: Math.floor(t * 3) % 2 === 0 });
+        return s;
+      } },
+    { id: 'mooseV', title: T('Vilt på vägen', 'Animales en la carretera', 'Wildlife on the road'), dur: 10,
+      caps: [[0, T('Varningsmärket för älg betyder: här korsar djur ofta vägen. Sänk farten, särskilt i gryning och skymning.', 'La señal de peligro por alces avisa de que los animales cruzan a menudo. Reduce, sobre todo al amanecer y al anochecer.', 'The moose warning sign means animals often cross here. Slow down, especially at dawn and dusk.')],
+             [3.5, T('Ett djur på vägen? Bromsa, tuta gärna – och räkna med att fler kan komma efter.', '¿Un animal en la vía? Frena, puedes tocar el claxon, y cuenta con que pueden venir más.', 'An animal on the road? Brake, maybe sound the horn, and expect more to follow.')],
+             [7, T('Har du kört på ett större vilt, som älg eller rådjur, ska du märka ut platsen och anmäla till polisen (jaktförordningen 40 §).', 'Si atropellas a un animal grande, como un alce o un corzo, debes señalizar el lugar y avisar a la policía (jaktförordningen § 40).', 'If you hit larger game such as a moose or roe deer, you must mark the place and report it to the police (Hunting Ordinance § 40).')]],
+      draw(t) {
+        let s = sky('#f6b27a', '#fde3c7') + `<rect y="120" width="400" height="30" fill="#3d6b42"/>` + [20, 70, 330, 370].map(x => `<polygon points="${x},122 ${x + 18},60 ${x + 36},122" fill="#2d5233"/>`).join('') + `<rect y="150" width="400" height="70" fill="#4a515c"/><rect y="148" width="400" height="4" fill="#2f7d3a"/>`;
+        for (let i = 0; i < 400; i += 40) s += `<rect x="${i}" y="183" width="22" height="3" fill="#fff"/>`;
+        s += signAt('moose', 140, 108, 30);
+        const ease = (u) => u <= 0 ? 0 : u >= 1 ? 1 : 1 - (1 - u) * (1 - u);
+        const cx = t < 3 ? -40 + t * 55 : 125 + 85 * ease((t - 3) / 2.2);
+        // moose walks onto the road from the right at 3 s, a calf follows at 5 s
+        const mx = Math.max(300, 420 - Math.max(0, t - 2.6) * 60);
+        const moose = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-26" y="-34" width="48" height="24" rx="10" fill="#5a3b22"/><rect x="-22" y="-12" width="5" height="22" fill="#4a2f1b"/><rect x="12" y="-12" width="5" height="22" fill="#4a2f1b"/><rect x="-14" y="-12" width="5" height="22" fill="#4a2f1b"/><rect x="4" y="-12" width="5" height="22" fill="#4a2f1b"/><path d="M-26 -30 l-14 -10 l-6 8 l12 10 Z" fill="#5a3b22"/><path d="M-38 -40 l-6 -10 M-38 -40 l4 -12 M-38 -40 l-14 -4" stroke="#c8b08a" stroke-width="3"/></g>`;
+        if (t > 2.4) s += moose(mx, 178, 1);
+        if (t > 5) s += moose(Math.max(350, 430 - (t - 5) * 50), 182, 0.7);
+        s += sideCar(cx, 178, '#e63946', .9);
+        return s;
+      } },
+    { id: 'aquaV', title: T('Vattenplaning', 'Aquaplaning', 'Aquaplaning'), dur: 9,
+      caps: [[0, T('På en våt väg pressar däcken undan vattnet. I hög fart hinner de inte.', 'En la carretera mojada los neumáticos apartan el agua. A mucha velocidad no les da tiempo.', 'On a wet road the tyres push the water away. At high speed they cannot keep up.')],
+             [3, T('Då flyter bilen på en vattenhinna: ratten känns lätt och bilen går inte att styra.', 'Entonces el coche flota sobre una capa de agua: el volante se nota ligero y no responde.', 'Then the car floats on a film of water: the steering feels light and does not respond.')],
+             [6, T('Släpp gasen, håll ratten rakt och bromsa inte hårt. Förebygg: lägre fart i regn och däck med bra mönsterdjup.', 'Suelta el acelerador, mantén el volante recto y no frenes fuerte. Prevención: menos velocidad con lluvia y buen dibujo en los neumáticos.', 'Ease off the accelerator, keep the wheel straight and do not brake hard. Prevent it: slower in rain and tyres with good tread.')]],
+      draw(t) {
+        let s = sky('#9aa7b8', '#d6dde6') + [...Array(40).keys()].map(i => { const x = (i * 53 + t * 120) % 420 - 10, y = (i * 37 + t * 260) % 150; return `<line x1="${x}" y1="${y}" x2="${x - 4}" y2="${y + 10}" stroke="#eef3fa" stroke-width="1.5" opacity=".7"/>`; }).join('') + `<rect y="150" width="400" height="70" fill="#3f4652"/><rect y="148" width="400" height="4" fill="#2f7d3a"/>`;
+        s += `<rect x="150" y="176" width="200" height="8" rx="4" fill="#8fc3ef" opacity=".85"/>`;
+        const cx = Math.min(330, 20 + t * 60), lift = cx > 150 && cx < 340 && t < 6 ? Math.min(4, (cx - 150) / 10) : 0;
+        s += `<g transform="translate(0 ${-lift})">` + sideCar(cx, 178, '#e63946', .9) + `</g>`;
+        if (lift > 0) s += `<path d="M${cx + 12} 182 q 10 -14 26 -6 M${cx - 22} 182 q -10 -12 -24 -4" stroke="#cfe8ff" stroke-width="3" fill="none"/>`;
+        return s;
       } }
   ];
 

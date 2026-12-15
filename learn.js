@@ -10,7 +10,7 @@
       <div class="tiles">
         ${tile('signs', 'signs', t('navSigns'), tr(T(`${KF_SIGNS.filter(s => !s.dup).length} märken, ljud, exempel`, `${KF_SIGNS.filter(s => !s.dup).length} señales, voz, ejemplos`, `${KF_SIGNS.filter(s => !s.dup).length} signs, voice, examples`)))}
         ${tile('cross', 'cross', t('navCross'), tr(T(`${KF_CROSS.length} scener: korsningar, gående, cirkulationsplatser…`, `${KF_CROSS.length} escenas: cruces, peatones, rotondas…`, `${KF_CROSS.length} scenes: junctions, pedestrians, roundabouts…`)))}
-        ${tile('video', 'play', t('navVideo'), tr(T('6 animerade filmer', '6 vídeos animados', '6 animated videos')))}
+        ${tile('video', 'play', t('navVideo'), tr(T(`${KF_VIDEOS.length} animerade filmer`, `${KF_VIDEOS.length} vídeos animados`, `${KF_VIDEOS.length} animated videos`)))}
         ${tile('theory', 'exam', tr(T('Teori på 2 min', 'Teoría en 2 min', 'Theory in 2 min')), tr(T('5 områden + fördjupning', '5 áreas + profundizar', '5 areas + go deeper')))}
         ${tile('photos', 'photo', tr(T('Riktiga bilder', 'Fotos reales', 'Real photos')), tr(T('Riktiga trafiksituationer', 'Situaciones de tráfico reales', 'Real traffic situations')))}
         ${tile('lab', 'lab', tr(T('Labbet', 'Laboratorio', 'Driving lab')), tr(T('Bromsa, avstånd, körfältsbyte, krock', 'Frenar, distancia, carril, choque', 'Braking, gaps, lanes, crash')))}
