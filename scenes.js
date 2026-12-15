@@ -56,8 +56,14 @@
   function walker(x, y, label, phase, led) {
     const s = Math.sin(phase) * 5;
     const cyc = led ? `<g transform="translate(0 ${led > 0 ? 14 : -14})"><rect x="-12" y="-1.5" width="24" height="3" rx="1.5" fill="#222"/><circle cx="-10" r="5" fill="none" stroke="#222" stroke-width="2"/><circle cx="10" r="5" fill="none" stroke="#222" stroke-width="2"/></g>` : '';
-    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${cyc}<circle cx="0" cy="-12" r="5" fill="#ffd8b0" stroke="#222" stroke-width="1.5"/>
-      <path d="M0 -7 L0 6 M0 6 L${s} 16 M0 6 L${-s} 16 M0 -4 L${-s} 4 M0 -4 L${s} 4" stroke="#222" stroke-width="3" stroke-linecap="round" fill="none"/>
+    const jk = ['#e2007a', '#ff8a3d', '#2a9d4b', '#7b4fd6', '#1d9bd6'][(String(label).charCodeAt(0) || 0) % 5], l = 3 + s * .8, a = s * .9;
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${cyc}<ellipse cx="1" cy="17" rx="8" ry="2.5" fill="rgba(0,0,0,.22)"/>
+      <path d="M-2.5 5 L${(-l).toFixed(1)} 15 M2.5 5 L${l.toFixed(1)} 15" stroke="#2b3a67" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="${(-l - 1).toFixed(1)}" cy="16.2" rx="2.8" ry="1.6" fill="#222"/><ellipse cx="${(l + 1).toFixed(1)}" cy="16.2" rx="2.8" ry="1.6" fill="#222"/>
+      <path d="M-6 -4 L${(-9 - a).toFixed(1)} 5 M6 -4 L${(9 + a).toFixed(1)} 5" stroke="${jk}" stroke-width="3.6" stroke-linecap="round"/>
+      <circle cx="${(-9 - a).toFixed(1)}" cy="6" r="2" fill="#ffd8b0"/><circle cx="${(9 + a).toFixed(1)}" cy="6" r="2" fill="#ffd8b0"/>
+      <rect x="-6.5" y="-7" width="13" height="14" rx="4.5" fill="${jk}" stroke="rgba(0,0,0,.35)" stroke-width="1"/>
+      <circle cx="0" cy="-12.5" r="5.5" fill="#ffd8b0" stroke="#5a3b22" stroke-width="1"/><path d="M-5.6 -13 A5.6 5.6 0 0 1 5.6 -13 L4 -15.5 L-4 -15.5 Z" fill="#5a3b22"/>
       <circle r="10" cx="0" cy="-30" fill="#fff" stroke="#e2007a" stroke-width="2.5"/><text x="0" y="-26" text-anchor="middle" font-size="12" font-weight="800" fill="#111" font-family="Arial,sans-serif">${label}</text></g>`;
   }
   function bike(x, y, ang, label) {
