@@ -16,7 +16,7 @@ const update = process.argv.includes('--update');
 
 // 1. Load the question files exactly as index.html does, in a sandbox with a fake window.
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const files = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]).filter(f => /^(i18n|signs|marks|questions)/.test(f));
+const files = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]).filter(f => /^(i18n|signs|marks|questions|laws)/.test(f));
 const ctx = { window: {}, console, document: { currentScript: null } };
 ctx.window.window = ctx.window; vm.createContext(ctx);
 for (const f of files) { try { vm.runInContext(`with (window) {\n${fs.readFileSync(path.join(ROOT, f), 'utf8')}\n}`, ctx, { filename: f }); } catch (e) { console.error('skip', f, e.message); } }
@@ -63,7 +63,9 @@ for (const [sfs, law] of Object.entries(laws)) {
   const ids = new Set([...Object.keys(old.par), ...Object.keys(now.par)]), ch = [...ids].filter(i => old.par[i] !== now.par[i]);
   lines.push(`- **${law.name}: CAMBIADA** (antes hasta SFS ${old.upto}, ahora hasta SFS ${now.upto}). Párrafos cambiados: ${ch.length}.`);
   for (const i of ch) {
-    const hit = qs.filter(q => cites(q, i)).map(q => q.id);
+    // A question is hit if its text cites the paragraph or laws.js lists it (KF_LAW: 'TF 3:24,VMF 2:6').
+    const LAW = W.KF_LAW || {}, inLaw = (q) => String(LAW[q.id] || '').split(',').some(r => law.keys.some(k => r.trim() === `${k} ${i}`));
+    const hit = QS.filter(q => (law.keys.includes(q.src) && cites(q, i)) || inLaw(q)).map(q => q.id);
     const kind = !old.par[i] ? 'nuevo' : !now.par[i] ? 'derogado' : 'modificado';
     lines.push(`  - ${label(i)} (${kind})${hit.length ? ': **preguntas que lo citan: ' + hit.join(', ') + '**' : ''}`);
   }

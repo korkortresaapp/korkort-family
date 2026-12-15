@@ -46,7 +46,7 @@
       const ok = b.dataset.oi === '0';
       document.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.oi === '0') x.classList.add('ok'); else if (x === b) x.classList.add('no'); });
       if (ok && !p.err[e.id] && KF.counting()) { p.err[e.id] = 1; KF.addXp(15); KF.addWeek(2); } KF.markDay(); KF.touch(); KF.badges();
-      $('#e-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:14px auto 0"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(tr(e.ex))}</p><p class="small">${esc(t('source'))}: ${KF.srcLink(e.src)}</p><div class="row"><span class="grow"></span><button class="pri" id="e-next">${esc(t('next'))}</button></div></div>`;
+      $('#e-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:14px auto 0"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(tr(e.ex))}</p><p class="small">${esc(t('source'))}: ${KF.srcFull(e)}</p><div class="row"><span class="grow"></span><button class="pri" id="e-next">${esc(t('next'))}</button></div></div>`;
       $('#e-next').onclick = () => { errIdx = (errIdx + 1) % KF_ERR.length; V.err(); KF.top(); };
     });
   };
@@ -210,7 +210,7 @@
     const ids = pickExam(full ? Object.keys(KF.QBY) : KF.openIds(P()), n - nj, full);
     const items = KF.shuffle(ids.map(KF.item).concat(Array.from({ length: nj }, () => KF.jxItem())));
     const test = full ? new Set(KF.shuffle([...Array(n).keys()]).slice(0, 5)) : new Set();
-    return { full, items, test, i: 0, flags: new Set(), end: Date.now() + (full ? 50 : 15) * 60000, running: true, result: null };
+    return { full, items, test, i: 0, flags: new Set(), end: Date.now() + (full ? 50 : 15) * 60000, running: true, result: null, lang: ['sv', 'es', 'en'].includes(P().exLang) ? P().exLang : L() };
   }
   KF.examStart = (full) => KF.graded(() => { exam = newExam(full); KF.go('exam'); }, () => KF.startQuiz({ title: tr(T('Öva inför provet', 'Práctica antes del simulacro', 'Practice before the mock')), items: KF.shuffle(KF.openIds(P())).slice(0, 20).map(KF.item), back: 'exam', practice: true }));
   V.exam = () => {
@@ -222,20 +222,25 @@
           ${fullOk ? `<button class="acc" id="ex-full">${esc(t('examStart'))}</button>` : `<span class="small">🔒 ${esc(tr(T('Öppnas på nivå 9 (Exam Challenger)', 'Se abre en el nivel 9 (Exam Challenger)', 'Opens at level 9 (Exam Challenger)')))}</span>`}</div>
         <p class="small" style="margin-top:8px">${esc(tr(T(`Frågor upplåsta: ${nOpen} av ${nAll}. Fler öppnas för varje nivå du klarar.`, `Preguntas desbloqueadas: ${nOpen} de ${nAll}. Se abren más con cada nivel que superas.`, `Questions unlocked: ${nOpen} of ${nAll}. More open with every level you pass.`)))}</p>
         <div class="row" style="margin-top:12px"><button class="ghost" id="ex-short">${esc(t('examShort'))}</button></div>
+        <div class="card" style="margin-top:14px"><h3>🗣️ ${esc(tr(T('Provspråk', 'Idioma del examen', 'Test language')))}</h3>
+          <p class="small">${esc(tr(T('Som på riktigt: Trafikverket har provet på 15 språk, bland annat svenska, spanska och engelska. Du kan alltid lyssna på frågorna på svenska.', 'Como el día real: Trafikverket ofrece el examen en 15 idiomas, entre ellos sueco, español e inglés. Siempre puedes escuchar las preguntas en sueco.', 'Like the real day: Trafikverket offers the test in 15 languages, including Swedish, Spanish and English. You can always listen to the questions in Swedish.')))} <a href="https://www.trafikverket.se/korkort/ta-korkort/personbil-och-latt-lastbil/teoriprovet-pa-annat-sprak/" target="_blank" rel="noopener">Trafikverket ↗</a></p>
+          <div class="pills" id="ex-lang">${[['sv', 'Svenska'], ['es', 'Español'], ['en', 'English']].map(([k, n]) => `<button data-xl="${k}" aria-pressed="${(['sv', 'es', 'en'].includes(P().exLang) ? P().exLang : lang) === k}">${n}</button>`).join('')}</div></div>
         <p class="small" style="margin-top:12px">${esc(t('source'))}: ${KF.srcLink('TVP')}</p></div>`;
       // A mock exam always counts, so it always warns first and offers a practice round without points.
       const exPr = () => KF.startQuiz({ title: tr(T('Öva inför provet', 'Práctica antes del simulacro', 'Practice before the mock')), items: KF.shuffle(KF.openIds(P())).slice(0, 20).map(KF.item), back: 'exam', practice: true });
       if (fullOk) $('#ex-full').onclick = () => KF.graded(() => { exam = newExam(true); V.exam(); }, exPr);
       $('#ex-short').onclick = () => KF.graded(() => { exam = newExam(false); V.exam(); }, exPr);
+      document.querySelectorAll('[data-xl]').forEach(b => b.onclick = () => { P().exLang = b.dataset.xl; KF.touch(); V.exam(); });
       return;
     }
     if (!exam.running) return result();
-    const E = exam, it = E.items[E.i], v = it.v[lang];
-    const sv = P().showSv && lang !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.q)}</p>` : '';
+    const E = exam, xl = E.lang || lang, it = E.items[E.i], v = it.v[xl];
+    const sv = P().showSv && xl !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.q)}</p>` : '';
     $('#main').innerHTML = `<div class="wrap qcard">
       <div class="qhead"><span>${esc(t('question'))} ${E.i + 1} ${esc(t('of'))} ${E.items.length}</span><span class="timer" id="tm">--:--</span></div>
       <div class="prog"><i style="width:${100 * E.items.filter(x => x.pick != null).length / E.items.length}%"></i></div>
-      ${KF.signImg(it.q)}<p class="qtext">${esc(v.q)}</p>${sv}<div class="opts">${KF.optList(it, lang, false)}</div>
+      ${KF.signImg(it.q)}<p class="qtext">${esc(v.q)}</p>${sv}<div class="opts">${KF.optList(it, xl, false)}</div>
+      <button class="ghost" id="ex-say" style="margin-top:10px">🔊 ${esc(tr(T('Lyssna på svenska', 'Escuchar en sueco', 'Listen in Swedish')))}</button>
       <div class="row" style="margin-top:14px"><button class="ghost" id="ex-prev" ${E.i ? '' : 'disabled'}>${esc(t('prev'))}</button>
         <button class="ghost" id="ex-flag" style="${E.flags.has(E.i) ? 'border-color:var(--bad)' : ''}">${esc(E.flags.has(E.i) ? t('flagged') : t('flag'))}</button><span class="grow"></span>
         ${E.i < E.items.length - 1 ? `<button class="pri" id="ex-next">${esc(t('next'))}</button>` : `<button class="acc" id="ex-end2">${esc(t('finish'))}</button>`}</div>
@@ -245,6 +250,7 @@
     document.querySelectorAll('.opt').forEach(b => b.onclick = () => { it.pick = +b.dataset.oi; document.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === b)); });
     const nav = (k) => { E.i = k; V.exam(); KF.top(); };
     $('#ex-prev').onclick = () => E.i && nav(E.i - 1);
+    $('#ex-say').onclick = () => { const w = it.v.sv; KF.hush(); KF.speak(w.q + (/[.?!]$/.test(w.q) ? ' ' : '. ') + it.order.map((oi, k) => 'ABCD'[k] + ': ' + w.opts[oi]).join('. '), 'sv'); };
     const nx = $('#ex-next'); if (nx) nx.onclick = () => nav(E.i + 1);
     $('#ex-flag').onclick = () => { E.flags.has(E.i) ? E.flags.delete(E.i) : E.flags.add(E.i); V.exam(); };
     document.querySelectorAll('[data-j]').forEach(b => b.onclick = () => nav(+b.dataset.j));
@@ -284,7 +290,7 @@
       <h2>${esc(t('review'))}</h2>${E.items.map((x, k) => { const v = x.v[lang], ok = x.pick === 0; return `<div class="card" style="margin:10px 0;border-color:${ok ? 'var(--ok)' : 'var(--bad)'}">
         <p class="small">${k + 1}. ${E.test.has(k) ? esc(t('testQ')) : ''}</p>${x.q.sign ? `<div style="width:64px;height:64px">${KF_SIGN[x.q.sign].svg}</div>` : ''}${x.q.ph ? KF.photoImg(x.q, true) : ''}${x.q.scene ? `<svg viewBox="0 0 400 400" style="width:140px;border-radius:14px">${KF_crossRenderer(x.q.scene)(null)}</svg>` : ''}<p style="font-weight:800">${esc(v.q)}</p>
         <p>${esc(t('yourAnswer'))}: <b style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${x.pick == null ? esc(t('unanswered')) : esc(v.opts[x.pick])}</b>${ok ? '' : `<br>${esc(t('rightAnswer'))}: <b>${esc(v.opts[0])}</b>`}</p>
-        <p class="small">${esc(v.ex)} · ${KF.srcLink(x.q.src)}</p></div>`; }).join('')}</div>`;
+        <p class="small">${esc(v.ex)} · ${KF.srcFull(x.q)}</p></div>`; }).join('')}</div>`;
     $('#ex-new').onclick = () => { exam = null; V.exam(); };
     const fx = $('#ex-fix'); if (fx) fx.onclick = () => { const ids = [...new Set(E.items.filter(x => x.id !== 'jx' && x.pick !== 0).map(x => x.id))]; exam = null; KF.startQuiz({ title: tr(T('Öva på dina fel', 'Practica tus fallos', 'Practise your mistakes')), items: ids.map(KF.item), back: 'exam' }); };
   }
