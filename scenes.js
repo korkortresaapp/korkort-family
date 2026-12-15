@@ -90,12 +90,29 @@
   const lamp = (x, y, st) => `<g transform="translate(${x} ${y})"><rect x="-1.5" y="22" width="3" height="16" fill="#777"/><rect x="-7" y="-20" width="14" height="42" rx="4" fill="#222"/><circle cy="-11" r="4.5" fill="${st === 'r' ? '#ff3b30' : '#4a1d1d'}"/><circle cy="1" r="4.5" fill="#4a3d10"/><circle cy="13" r="4.5" fill="${st === 'g' ? '#34e36a' : '#173d22'}"/></g>`;
   const pedLamp = (x, y, st) => `<g transform="translate(${x} ${y})"><rect x="-1.5" y="12" width="3" height="14" fill="#777"/><rect x="-7" y="-14" width="14" height="27" rx="3" fill="#222"/><circle cy="-6" r="4" fill="${st === 'r' ? '#ff3b30' : '#4a1d1d'}"/><circle cy="5" r="4" fill="${st === 'g' ? '#34e36a' : '#173d22'}"/></g>`;
   // Straight two-way street (no junction) with a zebra across it at y 200-222.
-  function street(extra = '') {
+  function street(extra = '', zeb = true) {
     let dash = '';
     for (let i = 0; i < 400; i += 26) if (i < 190 || i > 226) dash += `<rect x="198" y="${i}" width="4" height="13" fill="${C.line}"/>`;
-    let z = ''; for (let x = 164; x < 238; x += 12) z += `<rect x="${x}" y="200" width="7" height="22" fill="${C.walk}"/>`;
+    let z = ''; if (zeb) for (let x = 164; x < 238; x += 12) z += `<rect x="${x}" y="200" width="7" height="22" fill="${C.walk}"/>`;
+    if (!zeb) dash = ''; if (!zeb) for (let i = 0; i < 400; i += 26) dash += `<rect x="198" y="${i}" width="4" height="13" fill="${C.line}"/>`;
     return `<rect width="400" height="400" fill="${C.grass}"/><rect x="40" y="40" width="80" height="110" rx="6" fill="#d9cbb5"/><rect x="290" y="250" width="80" height="110" rx="6" fill="#cfd8e3"/><circle cx="330" cy="70" r="24" fill="#4f9d55"/><circle cx="70" cy="320" r="22" fill="#4f9d55"/>
       <rect x="146" y="0" width="14" height="400" fill="#b9b2a7"/><rect x="240" y="0" width="14" height="400" fill="#b9b2a7"/><rect x="160" y="0" width="80" height="400" fill="${C.road}"/>${dash}${z}${extra}`;
+  }
+  // Points on a circle round the centre (200,200); angles in degrees, y down (90 = bottom, 0 = right).
+  const arc = (R, a0, a1, n = 24) => [...Array(n + 1).keys()].map(i => { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; return [200 + R * Math.cos(a), 200 + R * Math.sin(a)]; });
+  // Roundabout seen from above: ring 50-110 px round the centre, four arms.
+  function ring(extra = '') {
+    let dash = '';
+    for (let i = 0; i < 400; i += 26) { if (i < 80 || i > 310) dash += `<rect x="198" y="${i}" width="4" height="13" fill="${C.line}"/><rect x="${i}" y="198" width="13" height="4" fill="${C.line}"/>`; }
+    return `<rect width="400" height="400" fill="${C.grass}"/><circle cx="40" cy="40" r="24" fill="#4f9d55"/><circle cx="360" cy="360" r="22" fill="#4f9d55"/>
+      <rect x="160" y="0" width="80" height="400" fill="${C.road}"/><rect x="0" y="160" width="400" height="80" fill="${C.road}"/><circle cx="200" cy="200" r="112" fill="${C.road}"/>${dash}
+      <circle cx="200" cy="200" r="50" fill="#5fae63" stroke="#e8e8e8" stroke-width="4"/><circle cx="200" cy="200" r="20" fill="#4f9d55"/>${extra}`;
+  }
+  const cone = (x, y) => `<polygon points="${x - 5},${y + 6} ${x + 5},${y + 6} ${x},${y - 7}" fill="#ff7a00" stroke="#fff" stroke-width="1.2"/>`;
+  function bus(x, y, ang, col, label) {
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})"><rect x="-34" y="-10" width="72" height="26" rx="5" fill="rgba(0,0,0,.22)"/>
+      <rect x="-36" y="-13" width="72" height="26" rx="5" fill="${col}"/><rect x="24" y="-11" width="9" height="22" rx="2" fill="#cfe8ff"/><rect x="-30" y="-9" width="50" height="18" rx="3" fill="rgba(255,255,255,.35)"/>
+      <g transform="rotate(${(-ang).toFixed(1)})"><circle r="10" cx="0" cy="-26" fill="#fff" stroke="${col}" stroke-width="2.5"/><text x="0" y="-22" text-anchor="middle" font-size="12" font-weight="800" fill="#111" font-family="Arial,sans-serif">${label}</text></g></g>`;
   }
   // Dashed red "forbidden" path with a cross.
   const banned = (d, x, y) => `<path d="${d}" stroke="#ff3b30" stroke-width="4" stroke-dasharray="8 6" fill="none"/><g transform="translate(${x} ${y})"><circle r="13" fill="#fff" stroke="#ff3b30" stroke-width="3"/><path d="M-6 -6 L6 6 M6 -6 L-6 6" stroke="#ff3b30" stroke-width="3.5" stroke-linecap="round"/></g>`;
@@ -145,6 +162,34 @@
       bg: street(banned('M 215 318 C 190 300, 185 285, 185 240', 185, 262) + signAt('crossing', 272, 180, 30)), actors: [{ id: 'B', col: '#1d6fdc', path: [[215, 430], [215, -40]], wait: 165, go: 1.9 }, { id: 'A', col: '#e63946', path: [[215, 430], [215, -40]], wait: 95, go: 2.5 }, { id: 'P', kind: 'ped', path: [[262, 211], [140, 211]], go: 0 }],
       order: [['P'], ['B'], ['A']], dur: 6.4,
       ex: T('B har stannat före övergångsstället, och bakom B kan en gående vara dold. A får inte köra om strax före eller på ett obevakat övergångsställe (TF 3 kap. 40 §). P går först, sedan kör B och A.', 'B se ha detenido antes del paso, y detrás de B puede haber un peatón escondido. A no puede adelantar justo antes ni sobre un paso sin semáforo (TF cap. 3 § 40). Primero cruza P, luego siguen B y A.', 'B has stopped before the crossing, and a pedestrian may be hidden behind B. A must not overtake just before or on an uncontrolled crossing (TF ch. 3 § 40). P crosses first, then B and A drive on.'), src: 'TF' },
+    { id: 'rbIn', title: T('In i cirkulationsplatsen', 'Entrar en la rotonda', 'Entering a roundabout'),
+      bg: ring(signAt('yield', 262, 345, 30) + signAt('round', 262, 300, 30)), actors: [{ id: 'A', col: '#e63946', path: [[215, 430], [215, 330], ...arc(80, 72, -80), [216, 90], [216, -40]], wait: 90, go: 1.8 }, { id: 'B', col: '#1d6fdc', path: [...arc(80, 165, 12), [300, 215], [440, 215]], wait: 0, go: 0 }],
+      order: [['B'], ['A']],
+      ex: T('Den som kör in i en cirkulationsplats har väjningsplikt mot alla fordon som redan är i cirkulationen (TF 3 kap. 22 §). B är redan inne, så A väntar. I cirkulationsplatsen kör man moturs (3 kap. 13 §).', 'Quien entra en una rotonda debe ceder el paso a todos los vehículos que ya circulan por ella (TF cap. 3 § 22). B ya está dentro, así que A espera. En la rotonda se circula en sentido antihorario (cap. 3 § 13).', 'A driver entering a roundabout must give way to every vehicle already in it (TF ch. 3 § 22). B is already inside, so A waits. You drive anticlockwise in a roundabout (ch. 3 § 13).'), src: 'TF' },
+    { id: 'rbPed', title: T('Ut ur cirkulationsplatsen', 'Salir de la rotonda', 'Leaving a roundabout'),
+      bg: ring(zebraArm('E').replace(/x="250"/g, 'x="326"') + signAt('crossing', 372, 262, 30)), actors: [{ id: 'A', col: '#e63946', blink: 'R', path: [...arc(80, 175, 12), [300, 215], [440, 215]], wait: 0, go: 1.0 }, { id: 'P', kind: 'ped', path: [[337, 140], [337, 262]], go: 0 }],
+      order: [['P'], ['A']],
+      ex: T('A blinkar höger och ska lämna cirkulationsplatsen. På utfarten finns ett obevakat övergångsställe, och där har A väjningsplikt mot gående som är ute på eller just ska gå ut på det (TF 3 kap. 61 §).', 'A pone el intermitente derecho para salir de la rotonda. En la salida hay un paso de peatones sin semáforo, y allí A debe ceder el paso a quien cruza o va a cruzar (TF cap. 3 § 61).', 'A signals right to leave the roundabout. There is an uncontrolled crossing on the exit, and A must give way to pedestrians on it or about to step onto it (TF ch. 3 § 61).'), src: 'TF' },
+    { id: 'zip', title: T('Körfälten går ihop (blixtlås)', 'Los carriles se juntan (cremallera)', 'Lanes merge (zip)'),
+      bg: `<rect width="400" height="400" fill="${C.grass}"/><rect x="140" y="0" width="120" height="400" fill="${C.road}"/><polygon points="140,0 200,0 200,120 140,210" fill="${C.grass}"/><rect x="126" y="0" width="14" height="400" fill="#b9b2a7"/>` + [...Array(8).keys()].map(i => `<rect x="198" y="${215 + i * 26}" width="4" height="13" fill="${C.line}"/>`).join('') + signAt('merge', 300, 300, 34),
+      actors: [{ id: 'B', col: '#1d6fdc', path: [[230, 430], [230, -40]], wait: 190, go: 0 }, { id: 'A', col: '#e63946', blink: 'L', path: [[170, 430], [170, 230], [230, 130], [230, -40]], wait: 160, go: 0.55 }, { id: 'C', col: '#2a9d4b', path: [[230, 430], [230, -40]], wait: 95, go: 1.3 }],
+      order: [['B'], ['A'], ['C']], dur: 6,
+      ex: T('Två körfält blir ett. Båda förarna ska anpassa sig med ömsesidig hänsyn (TF 3 kap. 44 §, märket E15 Sammanvävning). Det smidiga sättet är blixtlåset: den som ligger först kör först, sedan varannan bil. B kör, sedan A, sedan C.', 'Dos carriles se convierten en uno. Ambos conductores deben adaptarse con consideración mutua (TF cap. 3 § 44, señal E15). Lo más fluido es la cremallera: pasa primero quien va delante y luego uno y uno. Pasa B, luego A y luego C.', 'Two lanes become one. Both drivers must adapt with mutual consideration (TF ch. 3 § 44, sign E15 Merge). The smooth way is the zip: whoever is ahead goes first, then one car from each lane. B goes, then A, then C.'), src: 'TF' },
+    { id: 'parkOut', title: T('Ut från en parkering', 'Salir de un aparcamiento', 'Leaving a car park'),
+      bg: street(`<rect x="254" y="140" width="146" height="120" fill="#8a919c"/>` + [0, 1, 2, 3].map(i => `<rect x="${300 + i * 26}" y="140" width="3" height="34" fill="#fff"/><rect x="${300 + i * 26}" y="226" width="3" height="34" fill="#fff"/>`).join('') + signAt('parking', 372, 110, 28), false),
+      actors: [{ id: 'A', col: '#e63946', blink: 'R', path: [[352, 200], [258, 200], [215, 160], [215, -40]], wait: 40, go: 1.5 }, { id: 'B', col: '#1d6fdc', path: [[215, 430], [215, -40]], wait: 90, go: 0 }],
+      order: [['B'], ['A']],
+      ex: T('A kör ut på vägen från en parkeringsplats. Då har A väjningsplikt mot alla fordon vars kurs A korsar eller kör in i (TF 3 kap. 21 §). Det gäller även fast B kommer från vänster, högerregeln gäller inte här.', 'A sale a la calle desde un aparcamiento. Entonces A debe ceder el paso a todo vehículo con el que se cruce (TF cap. 3 § 21). Aunque B venga por la izquierda, aquí no rige la regla de la derecha.', 'A is driving out onto the road from a car park, so A must give way to every vehicle whose path it crosses (TF ch. 3 § 21). This applies even though B comes from the left: the right-hand rule does not apply here.'), src: 'TF' },
+    { id: 'narrow', title: T('Smalt förbi ett hinder', 'Estrechamiento por obras', 'Narrow gap past an obstacle'),
+      bg: street(`<rect x="204" y="170" width="34" height="62" rx="4" fill="#f2b705" opacity=".35"/>` + [175, 190, 205, 220].map(y => cone(221, y)).join('') + signAt('yieldOnc', 272, 300, 30) + signAt('oncYield', 128, 100, 30), false),
+      actors: [{ id: 'A', col: '#e63946', blink: 'L', path: [[215, 430], [215, 280], [185, 245], [185, 160], [215, 125], [215, -40]], wait: 140, go: 2.4 }, { id: 'B', col: '#1d6fdc', path: [[185, -30], [185, 430]], wait: 40, go: 0 }],
+      order: [['B'], ['A']],
+      ex: T('A har märket B6 Väjningsplikt mot mötande trafik. A får inte köra förbi hindret om det hindrar mötande B, så A väntar (Vägmärkesförordningen 2 kap. 6 §). B har märket B7 Mötande trafik har väjningsplikt.', 'A tiene la señal B6 «ceda el paso al tráfico de frente». No puede pasar el estrechamiento si molesta a B, que viene de frente, así que espera (VMF cap. 2 § 6). B tiene la señal B7, que le da preferencia.', 'A has sign B6 Give way to oncoming traffic. A may not pass the obstacle if that would hinder oncoming B, so A waits (VMF ch. 2 § 6). B has sign B7 Oncoming traffic gives way.'), src: 'VMF' },
+    { id: 'bus', title: T('Bussen lämnar hållplatsen', 'El autobús sale de la parada', 'Bus leaving the stop'),
+      bg: street(`<path d="M240 120 L262 140 L262 270 L240 290 Z" fill="${C.road}"/><rect x="236" y="140" width="4" height="130" fill="#fff" opacity=".7"/>` + signAt('busStop', 286, 150, 28) + signAt('speed30', 128, 330, 30), false),
+      actors: [{ id: 'B', kind: 'bus', col: '#f2b705', blink: 'L', path: [[248, 245], [248, 215], [215, 150], [215, -60]], wait: 0, go: 1.0, slow: 0.75 }, { id: 'A', col: '#e63946', path: [[215, 430], [215, -40]], wait: 40, go: 2.6 }],
+      order: [['B'], ['A']],
+      ex: T('Bussen blinkar för att lämna hållplatsen. Där högsta tillåtna hastighet är 50 km/h eller lägre ska A sakta ner och ge bussen möjlighet att köra ut, och stanna om det behövs (TF 3 kap. 45 §). Bussföraren ska ändå vara särskilt försiktig.', 'El autobús pone el intermitente para salir de la parada. Donde el límite es 50 km/h o menos, A debe frenar y dejarle salir, y parar si hace falta (TF cap. 3 § 45). Aun así, el conductor del autobús debe tener especial cuidado.', 'The bus signals to leave the stop. Where the limit is 50 km/h or lower, A must slow down and let the bus pull out, stopping if needed (TF ch. 3 § 45). The bus driver must still take special care.'), src: 'TF' },
     { id: 'siren', title: T('Utryckningsfordon', 'Vehículo de emergencia', 'Emergency vehicle'),
       bg: junction(), actors: [{ id: 'A', from: 'S', to: 'N', col: '#e63946' }, { id: 'B', from: 'W', to: 'E', col: '#f4f4f4', siren: true }],
       order: [['B'], ['A']],
@@ -176,7 +221,7 @@
       const groupOf = {}; sc.order.forEach((g, i) => g.forEach(id => groupOf[id] = i));
       const flash = Math.floor((t || performance.now() / 1000) * 3) % 2 === 0;
       sc.actors.forEach(a => {
-        const r = R[a.id], slow = a.kind === 'ped' ? 0.35 : a.kind === 'bike' ? 0.7 : 1;
+        const r = R[a.id], slow = a.slow || (a.kind === 'ped' ? 0.35 : a.kind === 'bike' ? 0.7 : 1);
         let d;
         if (a.kind === 'ped' || a.kind === 'bike') d = a.kind === 'bike' ? r.L * 0.2 : 0;
         else d = a.wait != null ? a.wait : r.stop - 18;
@@ -187,6 +232,8 @@
         if (a.kind !== 'ped' && d >= r.L - 1) return; // has left the picture: never pile up at the edge
         if (a.kind === 'ped') {
           const p = at(r, d); s += walker(p.x, p.y, a.id, d / 6, a.led);
+        } else if (a.kind === 'bus') {
+          const p = at(r, d); s += bus(p.x, p.y, p.a, a.col, a.id);
         } else if (a.kind === 'bike') {
           const p = at(r, d); s += bike(p.x, p.y, p.a, a.id);
         } else {
@@ -319,7 +366,7 @@
       } }
   ];
 
-  window.KF_G = { route, poly, at, car, walker, bike, junction, street, signAt, zebra, zebraArm, lamp, pedLamp, sideCar, sky, lane };
+  window.KF_G = { route, poly, at, car, walker, bike, junction, street, ring, arc, bus, signAt, zebra, zebraArm, lamp, pedLamp, sideCar, sky, lane };
   window.KF_CROSS = CROSS;
   window.KF_crossRenderer = crossRenderer;
   window.KF_VIDEOS = VIDEOS;
