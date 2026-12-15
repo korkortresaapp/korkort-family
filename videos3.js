@@ -108,6 +108,45 @@
         if (t > 5) { const mx = 470 - (t - 5) * 70; if (mx > -60) s += `<g transform="translate(${mx.toFixed(1)} 0) scale(-1 1)">` + sideCar(0, 178, '#1d6fdc', .85) + `</g><path d="M${(mx - 30).toFixed(1)} 172 L${(mx - 150).toFixed(1)} 152 L${(mx - 150).toFixed(1)} 196 Z" fill="rgba(255,240,170,.18)"/>`; }
         s += `<g font-family="Nunito,Arial" font-weight="800"><rect x="12" y="12" width="96" height="30" rx="10" fill="rgba(255,255,255,.9)"/><text x="60" y="32" text-anchor="middle" font-size="14" fill="${high ? '#0a4ea2' : '#333'}">${(high ? { sv: 'Helljus', es: 'Largas', en: 'Main beam' } : { sv: 'Halvljus', es: 'Cortas', en: 'Dipped' })[(KF.L && KF.L()) || 'es']}</text></g>`;
         return s;
+      } },
+    { id: 'motorwayV', title: T('På motorvägen', 'En la autopista', 'On the motorway'), dur: 11,
+      caps: [[0, T('Du kör in på motorvägen bara via en påfart eller vid vägens början. Anpassa farten på accelerationsfältet (TF 9 kap. 1 §).', 'Solo entras en la autopista por un acceso o por su inicio. Ajusta la velocidad en el carril de aceleración (TF cap. 9 § 1).', 'You enter the motorway only via an on-ramp or at its start. Match your speed on the acceleration lane (TF ch. 9 § 1).')],
+             [4, T('Missade du avfarten? Kör vidare till nästa. Du får aldrig vända eller backa på motorväg.', '¿Te pasaste la salida? Sigue hasta la siguiente. En autopista nunca puedes dar la vuelta ni ir marcha atrás.', 'Missed your exit? Drive on to the next one. You may never turn around or reverse on a motorway.')],
+             [7.5, T('Stanna bara på skyltad rast- eller parkeringsplats. Högst 110 km/h, eller 120 där det är skyltat.', 'Solo puedes parar en un área de descanso o aparcamiento señalizado. Máximo 110 km/h, o 120 donde esté señalizado.', 'Stop only at a signed rest or parking area. Max 110 km/h, or 120 where signed.')]],
+      draw(t) {
+        let s = `<rect width="400" height="220" fill="#6fbf73"/><rect y="40" width="400" height="104" fill="#4a515c"/><rect y="88" width="400" height="8" fill="#2f7d3a"/>`;
+        s += `<path d="M0 196 L150 156 L260 156 L260 144 L150 144 L0 180 Z" fill="#4a515c"/>`;
+        for (let x = 0; x < 400; x += 36) s += `<rect x="${x}" y="117" width="20" height="3" fill="#fff"/><rect x="${x}" y="63" width="20" height="3" fill="#fff"/>`;
+        s += `<line x1="150" y1="144" x2="260" y2="144" stroke="#fff" stroke-width="2" stroke-dasharray="6 5"/>`;
+        s += signAt('motorway', 30, 24, 30);
+        // B on the main lane, A joins from the ramp behind it with a clear gap
+        const bx = 120 + t * 32; if (bx < 460) s += car(bx, 131, 0, '#1d6fdc', 'B');
+        const u = Math.min(1, t / 4), ax = 10 + t * 30;
+        let ay = t < 2.5 ? 188 - (t / 2.5) * 38 : 150 - 18 * ease((t - 2.5) / 1.3);
+        const ang = t < 2.5 ? -15 : -15 * (1 - ease((t - 2.5) / 1.3));
+        s += car(ax, Math.max(132, ay), ang, '#e63946', 'A', { blink: t > 1.5 && t < 3.6 ? 'L' : null, flash: flash(t) });
+        if (t > 4 && t < 7.5) s += `<g transform="translate(330 24)"><circle r="16" fill="#fff" stroke="#e63946" stroke-width="4"/><path d="M6 -6 A7 7 0 1 0 6 6" fill="none" stroke="#222" stroke-width="3"/><path d="M6 -10 L10 -4 L2 -4 Z" fill="#222"/><line x1="-11" y1="-11" x2="11" y2="11" stroke="#e63946" stroke-width="4"/></g>`;
+        if (t > 7.5) s += `<g transform="translate(330 24)"><rect x="-20" y="-16" width="40" height="32" rx="6" fill="#fff" stroke="#222" stroke-width="2"/><text y="7" text-anchor="middle" font-family="Nunito,Arial" font-weight="900" font-size="18" fill="#222">110</text></g>`;
+        return s;
+      } },
+    { id: 'breakdownV', title: T('Stopp på vägen och olycka', 'Avería o accidente en la vía', 'Breakdown or crash on the road'), dur: 11,
+      caps: [[0, T('Står bilen still på körbanan eller vägrenen där gränsen är över 50 km/h? Sätt ut varningstriangeln (TF 3 kap. 57 §).', '¿El coche se queda parado en la calzada o el arcén donde el límite es más de 50 km/h? Coloca el triángulo (TF cap. 3 § 57).', 'Is the car stuck on the carriageway or verge where the limit is over 50 km/h? Put out the warning triangle (TF ch. 3 § 57).')],
+             [4, T('Varna också andra på annat sätt som behövs. Sätt på varningsväst och ställ dig i säkerhet bakom räcket.', 'Avisa también a los demás de otras formas si hace falta. Ponte el chaleco y colócate a salvo detrás del guardarraíl.', 'Also warn others in any other way needed. Put on a hi-vis vest and stand safely behind the barrier.')],
+             [7.5, T('Har du varit inblandad i en olycka får du inte bara åka därifrån. Hjälp till, ring 112 vid behov och uppge namn (lag 1951:649, 5 §).', 'Si has participado en un accidente no puedes irte sin más. Ayuda, llama al 112 si hace falta y da tu nombre (ley 1951:649, § 5).', 'If you were involved in a crash you may not just leave. Help, call 112 if needed and give your name (Act 1951:649, § 5).')]],
+      draw(t) {
+        let s = `<rect width="400" height="220" fill="#6fbf73"/><rect y="70" width="400" height="90" fill="#4a515c"/><rect y="160" width="400" height="16" fill="#8a9099"/><rect y="186" width="400" height="5" fill="#b9c0c8"/>`;
+        for (let x = 0; x < 400; x += 36) s += `<rect x="${x}" y="113" width="20" height="3" fill="#fff"/>`;
+        s += `<line x1="0" y1="160" x2="400" y2="160" stroke="#fff" stroke-width="3"/>`;
+        s += car(300, 166, 0, '#e63946', 'A', { blink: 'B', flash: flash(t) });
+        // driver walks back with the triangle, then goes behind the barrier
+        const wx = t < 1 ? 265 : t < 4 ? 265 - (t - 1) * 37 : t < 5 ? 155 : 155 + Math.min(1, t - 5) * 40, wy = t < 5 ? 178 : 178 + Math.min(1, t - 5) * 24;
+        s += walker(wx, wy, 'F', t * 6);
+        const tx = t < 4 ? wx - 8 : 147;
+        if (t > 0.8) s += `<path d="M${tx} 158 l7 12 h-14 Z" fill="#fff" stroke="#e63946" stroke-width="3"/>`;
+        // passing traffic keeps to the left lane
+        const bx = -60 + ((t * 70) % 520); s += car(bx, 94, 0, '#1d6fdc', 'B');
+        if (t > 7.5) s += `<g transform="translate(70 40)"><rect x="-38" y="-20" width="76" height="40" rx="10" fill="#fff"/><text y="9" text-anchor="middle" font-family="Nunito,Arial" font-weight="900" font-size="22" fill="#e63946">112</text></g>`;
+        return s;
       } }
   ];
   window.KF_VIDEOS.push(...V3);

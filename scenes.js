@@ -45,7 +45,7 @@
   // ---- sprites ----
   function car(x, y, ang, col, label, opt = {}) {
     const blue = opt.siren ? `<rect x="-3" y="-9" width="6" height="18" rx="2" fill="${opt.flash ? '#3aa0ff' : '#1a3d8f'}"/>` : '';
-    const blink = opt.blink ? `<circle cx="16" cy="${opt.blink === 'L' ? -9 : 9}" r="3.4" fill="${opt.flash ? '#ffb000' : '#7a5a00'}"/>` : '';
+    const bc = opt.flash ? '#ffb000' : '#7a5a00', blink = opt.blink === 'B' ? [-9, 9].map(y => `<circle cx="16" cy="${y}" r="3.4" fill="${bc}"/><circle cx="-19" cy="${y}" r="3" fill="${bc}"/>`).join('') : opt.blink ? `<circle cx="16" cy="${opt.blink === 'L' ? -9 : 9}" r="3.4" fill="${bc}"/>` : '';
     return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})">
       <ellipse cx="2" cy="3" rx="22" ry="13" fill="rgba(0,0,0,.25)"/>
       <rect x="-20" y="-11" width="40" height="22" rx="7" fill="${col}"/>
@@ -242,6 +242,11 @@
       actors: [{ id: 'A', col: '#e63946', rev: true, stay: true, path: [[307, 175], [307, 225], [300, 235], [280, 240], [255, 240]], wait: 0, go: 3.0, slow: 0.35 }, { id: 'P', kind: 'ped', path: [[380, 245], [262, 245], [262, 330]], go: 0 }],
       order: [['P'], ['A']], dur: 8,
       ex: T('Du får bara backa om det kan ske utan fara eller hinder för andra (TF 3 kap. 46 §). P går bakom bilen, där A ser sämst. Vänta, titta bakåt och backa långsamt.', 'Solo puedes ir marcha atrás si no creas peligro ni molestias a otros (TF cap. 3 § 46). P pasa por detrás del coche, donde A ve peor. Espera, mira hacia atrás y retrocede despacio.', 'You may only reverse if it causes no danger or obstruction to others (TF ch. 3 § 46). P walks behind the car, where A sees worst. Wait, look back and reverse slowly.'), src: 'TF' },
+    { id: 'kidsGroup', title: T('Barngrupp med ledare', 'Grupo de niños con monitor', 'Group of children with a leader'),
+      bg: street(signAt('warnKids', 128, 330, 30), false),
+      actors: [{ id: 'A', col: '#e63946', path: [[215, 430], [215, -40]], wait: 120, go: 4.4 }, { id: 'L', kind: 'ped', path: [[268, 190], [140, 190]], go: 0 }, { id: 'B', kind: 'ped', path: [[290, 210], [150, 210]], go: 0.6 }, { id: 'C', kind: 'ped', path: [[312, 200], [160, 200]], go: 1.2 }],
+      order: [['L', 'B', 'C'], ['A']], dur: 8,
+      ex: T('En grupp barn under en ledares uppsikt får inte brytas eller hindras (TF 2 kap. 6 §). Vänta tills hela gruppen har gått över. Visa särskild hänsyn mot barn (2 kap. 1 §).', 'No se puede cortar ni estorbar a un grupo de niños que va con un monitor (TF cap. 2 § 6). Espera a que haya cruzado todo el grupo. Ten especial cuidado con los niños (cap. 2 § 1).', 'A group of children supervised by a leader must not be broken up or obstructed (TF ch. 2 § 6). Wait until the whole group has crossed. Show special care for children (ch. 2 § 1).'), src: 'TF' },
     { id: 'siren', title: T('Utryckningsfordon', 'Vehículo de emergencia', 'Emergency vehicle'),
       bg: junction(), actors: [{ id: 'A', from: 'S', to: 'N', col: '#e63946' }, { id: 'B', from: 'W', to: 'E', col: '#f4f4f4', siren: true }],
       order: [['B'], ['A']],
@@ -263,7 +268,7 @@
   // Topic groups shown as chips in the junction view; scenes are listed group by group.
   const GROUPS = [
     { id: 'jx', ic: '🚦', n: T('Korsningar', 'Cruces', 'Junctions'), ids: ['right', 'yield', 'left', 'three', 'stop', 'siren', 'tram', 'lightSign', 'police'] },
-    { id: 'ped', ic: '🚶', n: T('Gående', 'Peatones', 'Pedestrians'), ids: ['ped', 'pedR', 'pedRed', 'pedLate', 'pedL', 'pedBike'] },
+    { id: 'ped', ic: '🚶', n: T('Gående', 'Peatones', 'Pedestrians'), ids: ['ped', 'pedR', 'pedRed', 'pedLate', 'pedL', 'pedBike', 'kidsGroup'] },
     { id: 'rb', ic: '🔄', n: T('Cirkulationsplatser', 'Rotondas', 'Roundabouts'), ids: ['rbIn', 'rbPed', 'rbBike'] },
     { id: 'road', ic: '🛣️', n: T('Köra om och köra in', 'Adelantar e incorporarse', 'Overtaking and merging'), ids: ['zip', 'accel', 'ovRight', 'pedPass', 'narrow'] },
     { id: 'bk', ic: '🚲', n: T('Cyklister', 'Ciclistas', 'Cyclists'), ids: ['bike', 'cycleOver', 'cyclePass'] },
