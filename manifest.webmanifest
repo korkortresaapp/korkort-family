@@ -1,13 +1,19 @@
 {
+  "id": "./",
   "name": "Körkort Family",
   "short_name": "Körkort",
-  "description": "Estudia la teoría del carnet B sueco en familia: sueco, español e inglés.",
+  "description": "Estudia la teoría del carnet B sueco en familia: sueco, español e inglés. Cada respuesta cita el artículo exacto de la ley.",
   "lang": "es",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#f4f1ff",
   "theme_color": "#7650e8",
+  "categories": [
+    "education"
+  ],
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -24,6 +30,62 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Simulacro de examen",
+      "short_name": "Simulacro",
+      "url": "./#exam",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Vídeos animados",
+      "short_name": "Vídeos",
+      "url": "./#video",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "icons/shot-home.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Inicio"
+    },
+    {
+      "src": "icons/shot-quiz.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Pregunta con el artículo de la ley"
+    },
+    {
+      "src": "icons/shot-video.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Vídeos animados"
+    },
+    {
+      "src": "icons/shot-exam.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Simulacro como el examen real"
     }
   ]
 }
