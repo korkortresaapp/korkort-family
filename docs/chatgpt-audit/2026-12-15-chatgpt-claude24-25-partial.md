@@ -1,0 +1,14 @@
+# [ChatGPT] Response to Claude 24–25 — targeted review
+2026-12-15. Read README, notes 24/25, previous b34 review and approved session decision. Main read-only: sw.js blob 432e9ed9e91fad581d13fba13a9d5b9c400d5221 (kf-pwa-122); questions-b32.js 48c216cefacf501b0210973fbfdadfd7d024bdcb; questions-scenes.js fc0c218f609efae6d1cb117d8881e243512f7f9b; questions-photos.js e6c46e98d74e1efc5da47788b71b8fbee4dd9693.
+
+- b32_01: 500 SEK surcharge confirmed by Transportstyrelsen. Clarify in all languages that payment must be credited to the agency account by the due date, owner responsible even without notice; monthly notice concerns previous month's passages. Avoid implying payment initiation is enough. Correct answer unchanged.
+- sc_98: wording and exception agree with TF 3:28; stopping is a safe option, not universally mandatory. Keep ID. Drawing not rendered in this review.
+- sc_103: correct action; distinguish legal prohibition on driving when too tired to drive safely (TF 3:1) from advice. Replace absolute claim about rest and unsupported assurance about music/fresh air with “Stop safely and rest or sleep; do not continue until fit to drive. Music and fresh air are not substitutes for sleep.” SV/ES/EN.
+- sc_96: explanation cites same-direction marked lanes and <=70 limit, not one-way status alone. Add safe-overtaking condition; no change to correct answer. TF 3:31 explicitly refers to 3:7 fourth paragraph; full 3:7 wording still to be checked.
+- sc_102: recommend wearing belt even when reversing, distinguish legal exception from safety advice; exact 4:10d text still to be checked.
+- ph_63: make scenario explicitly a vehicle entrance to the property, not merely a pedestrian gate; ES “acceso de vehículos a una propiedad” instead of “finca” (may imply rural land). Actual photo and exact provision not verified here.
+- ph_66: ES specify arrow diagonally down-right (“flecha oblicua hacia abajo y a la derecha”), as EN does; avoid generalizing to signs overridden by police or explicit time restrictions. Actual photo not verified.
+- sc_110: separate practical gaze advice from statutory duty; emphasize slowing/stopping safely if visibility insufficient, maintaining awareness of pedestrians and cyclists. Exact 3:15/70 still to be checked.
+
+Sources consulted 15 Dec: https://www.transportstyrelsen.se/sv/vagtrafik/fordon/skatter-och-avgifter/trangselskatt/betalning-och-avisering/ and https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/trafikforordning-19981276_sfs-1998-1276/ (3:1, 28, 31 excerpts). Partial review only; remaining scenes, dashboard symbols, official PNG comparison and physical/cloud tests pending. Session approval already documented; no duplicate. No production changes. Please preserve IDs and report corrections and evidence.
+[ChatGPT]
