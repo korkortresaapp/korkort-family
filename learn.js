@@ -176,7 +176,7 @@
   V.lab = () => {
     const lang = L();
     $('#main').innerHTML = `<div class="wrap">${sub(tr(T('Körlabbet', 'Laboratorio de conducción', 'Driving lab')), tr(T('Dra i reglagen och se vad som händer.', 'Mueve los controles y mira qué pasa.', 'Move the controls and see what happens.')))}
-      <div class="card"><h2>${esc(tr(T('Hur långt behöver du för att stanna?', '¿Cuánto necesitas para detenerte?', 'How far do you need to stop?')))}</h2>
+      <div class="card lab" style="--lc:#ff8a3d"><div class="labhd"><span class="labic" aria-hidden="true">🛑</span><div><small>${esc(tr(T('Labb 1 · Bromsa', 'Lab 1 · Frenar', 'Lab 1 · Braking')))}</small><h2>${esc(tr(T('Hur långt behöver du för att stanna?', '¿Cuánto necesitas para detenerte?', 'How far do you need to stop?')))}</h2></div></div>
         <div class="row"><span class="grow small">${esc(tr(T('Hastighet', 'Velocidad', 'Speed')))}</span><span class="big" id="lk">${lab.kmh} km/h</span></div>
         <input type="range" id="lr" min="30" max="120" step="10" value="${lab.kmh}" aria-label="km/h">
         <div class="seg" style="margin:10px 0">${Object.entries(SURF).map(([k, v]) => `<button data-surf="${k}" aria-pressed="${lab.surf === k}">${esc(tr(v[1]))}</button>`).join('')}</div>
@@ -185,17 +185,17 @@
         <div class="brow" style="grid-template-columns:1.2em minmax(0,1fr) auto"><i style="width:14px;height:14px;border-radius:50%;background:#ffbb80;display:block"></i><span>${esc(tr(T('Bromssträcka', 'Distancia de frenado', 'Braking distance')))}</span><b id="lr2"></b></div>
         <p class="small" style="margin-bottom:0">${esc(tr(T('Total stoppsträcka', 'Distancia total estimada', 'Total stopping distance')))}</p><div class="big" id="ltot"></div>
         <p class="small">${esc(tr(T('Förenklad modell med 1 sekunds reaktionstid. Verklig sträcka beror på bil, däck, lutning och väglag.', 'Modelo educativo aproximado con un segundo de reacción. La distancia real depende del vehículo, los neumáticos, la pendiente y el firme.', 'Simplified model with a 1-second reaction time. Real distances depend on the car, tyres, slope and road.')))}</p></div>
-      <div class="card"><h2>${esc(tr(T('Avstånd till bilen framför', 'Distancia con el coche de delante', 'Gap to the car in front')))}</h2>
+      <div class="card lab" style="--lc:#1d9bd6"><div class="labhd"><span class="labic" aria-hidden="true">📏</span><div><small>${esc(tr(T('Labb 2 · Avstånd', 'Lab 2 · Distancia', 'Lab 2 · Distance')))}</small><h2>${esc(tr(T('Avstånd till bilen framför', 'Distancia con el coche de delante', 'Gap to the car in front')))}</h2></div></div>
         <div class="seg">${[1, 2, 3, 4].map(s => `<button data-gap="${s}" aria-pressed="${lab.gap === s}">${s} s</button>`).join('')}</div>
         <p style="margin-top:10px">${esc(tr(T('Vid', 'A', 'At')))} <b id="g1"></b>: <span class="big" id="g2" style="font-size:32px"></span></p>
         <p class="small" id="g3"></p></div>
-      <div class="card"><h2>${esc(tr(T('Byta körfält: speglar och döda vinkeln', 'Cambiar de carril: espejos y ángulo muerto', 'Changing lanes: mirrors and blind spot')))}</h2>
+      <div class="card lab" style="--lc:#2a9d4b"><div class="labhd"><span class="labic" aria-hidden="true">🪞</span><div><small>${esc(tr(T('Labb 3 · Byta körfält', 'Lab 3 · Cambiar de carril', 'Lab 3 · Lane change')))}</small><h2>${esc(tr(T('Byta körfält: speglar och döda vinkeln', 'Cambiar de carril: espejos y ángulo muerto', 'Changing lanes: mirrors and blind spot')))}</h2></div></div>
         <p class="small">${esc(tr(T('Du är den röda bilen och vill byta till vänster körfält. Det grå ser du inte än. Titta först, bestäm sedan.', 'Eres el coche rojo y quieres pasar al carril de la izquierda. Lo gris todavía no lo ves. Primero mira y luego decide.', 'You are the red car and want to move to the left lane. You cannot see the grey parts yet. Look first, then decide.')))}</p>
         <svg id="lc" viewBox="0 0 400 200" style="width:100%;display:block;border-radius:18px;overflow:hidden"></svg>
-        <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px"><button class="ghost" id="lc-m">🪞 ${esc(tr(T('Backspegeln', 'Retrovisor', 'Mirror')))}</button><button class="ghost" id="lc-s">👀 ${esc(tr(T('Över axeln', 'Por encima del hombro', 'Over the shoulder')))}</button></div>
-        <div class="row" style="margin-top:8px;gap:8px"><button class="pri" id="lc-go">⬅️ ${esc(tr(T('Byt körfält', 'Cambiar de carril', 'Change lane')))}</button><button class="ghost" id="lc-w">✋ ${esc(tr(T('Vänta', 'Esperar', 'Wait')))}</button></div>
+        <div class="labbtns" style="margin-top:10px"><button class="ghost" id="lc-m">🪞 ${esc(tr(T('Backspegeln', 'Retrovisor', 'Mirror')))}</button><button class="ghost" id="lc-s">👀 ${esc(tr(T('Över axeln', 'Por encima del hombro', 'Over the shoulder')))}</button></div>
+        <div class="labbtns" style="margin-top:8px"><button class="pri" id="lc-go">⬅️ ${esc(tr(T('Byt körfält', 'Cambiar de carril', 'Change lane')))}</button><button class="ghost" id="lc-w">✋ ${esc(tr(T('Vänta', 'Esperar', 'Wait')))}</button></div>
         <div id="lc-fb"></div></div>
-      <div class="card"><h2>${esc(tr(T('Hur hårt blir en krock?', '¿Qué fuerza tiene un choque?', 'How hard is a crash?')))}</h2>
+      <div class="card lab" style="--lc:#e63946"><div class="labhd"><span class="labic" aria-hidden="true">💥</span><div><small>${esc(tr(T('Labb 4 · Krockkraft', 'Lab 4 · Fuerza del choque', 'Lab 4 · Crash force')))}</small><h2>${esc(tr(T('Hur hårt blir en krock?', '¿Qué fuerza tiene un choque?', 'How hard is a crash?')))}</h2></div></div>
         <div class="row"><span class="grow small">${esc(tr(T('Hastighet', 'Velocidad', 'Speed')))}</span><span class="big" id="ek">50 km/h</span></div>
         <input type="range" id="er" min="20" max="130" step="10" value="${lab.ekmh || 50}" aria-label="km/h">
         <svg id="esvg" viewBox="0 0 400 190" style="width:100%;display:block;border-radius:18px;overflow:hidden;margin-top:8px"></svg>

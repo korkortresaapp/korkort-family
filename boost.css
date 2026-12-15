@@ -104,3 +104,14 @@ nav.tabs button{position:relative}
 .ptspill small{font-weight:700;color:var(--pri-ink,var(--pri));text-decoration:underline;text-underline-offset:2px}
 .ptspill.on{border:2px solid color-mix(in srgb,#f2a100 70%,var(--line));background:color-mix(in srgb,#f2a100 14%,var(--card))}
 button.ptspill{min-height:44px;cursor:pointer}
+
+/* Lab cards (kf-pwa-118): each experiment has its own colour, icon and label so they don't look alike */
+.card.lab{border-color:color-mix(in srgb,var(--lc) 40%,var(--line));border-top:6px solid var(--lc);background:linear-gradient(180deg,color-mix(in srgb,var(--lc) 13%,var(--card)) 0,var(--card) 140px)}
+.labhd{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.labhd h2{margin:2px 0 0}
+.labhd small{display:block;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:color-mix(in srgb,var(--lc) 75%,var(--ink))}
+.labic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:color-mix(in srgb,var(--lc) 22%,var(--card));border:2px solid var(--lc)}
+.card.lab input[type=range]{accent-color:var(--lc)}
+.card.lab .big{color:color-mix(in srgb,var(--lc) 70%,var(--ink))}
+.labbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.labbtns button{width:100%;min-width:0;padding-left:8px;padding-right:8px}
