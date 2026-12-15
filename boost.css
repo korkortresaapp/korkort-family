@@ -128,3 +128,9 @@ button.ptspill{min-height:44px;cursor:pointer}
 .xview .pickrow button{min-width:0;flex:1 1 0;max-width:170px;font-size:16px;padding:10px 8px;min-height:44px}
 .xview .pills{padding-bottom:4px}
 .xview .pills button{padding:6px 12px}
+/* kf-pwa-123: smaller titles on the scene screen (Valeria: "aún se ven muy grandes") */
+.xview .pills button{font-size:14px;line-height:1.25;padding:5px 11px;border-radius:18px}
+.xview .xgrp button{font-size:14px}
+.xview .cap{font-size:15px}
+.xview .pickrow button{font-size:15px;padding:8px 8px;min-height:44px}
+.xview .ptsrow .ptspill{font-size:13px}
