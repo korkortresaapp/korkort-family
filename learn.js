@@ -187,7 +187,19 @@
       <div class="card"><h2>${esc(tr(T('Avstånd till bilen framför', 'Distancia con el coche de delante', 'Gap to the car in front')))}</h2>
         <div class="seg">${[1, 2, 3, 4].map(s => `<button data-gap="${s}" aria-pressed="${lab.gap === s}">${s} s</button>`).join('')}</div>
         <p style="margin-top:10px">${esc(tr(T('Vid', 'A', 'At')))} <b id="g1"></b>: <span class="big" id="g2" style="font-size:32px"></span></p>
-        <p class="small" id="g3"></p></div></div>`;
+        <p class="small" id="g3"></p></div>
+      <div class="card"><h2>${esc(tr(T('Byta körfält: speglar och döda vinkeln', 'Cambiar de carril: espejos y ángulo muerto', 'Changing lanes: mirrors and blind spot')))}</h2>
+        <p class="small">${esc(tr(T('Du är den röda bilen och vill byta till vänster körfält. Det grå ser du inte än. Titta först, bestäm sedan.', 'Eres el coche rojo y quieres pasar al carril de la izquierda. Lo gris todavía no lo ves. Primero mira y luego decide.', 'You are the red car and want to move to the left lane. You cannot see the grey parts yet. Look first, then decide.')))}</p>
+        <svg id="lc" viewBox="0 0 400 200" style="width:100%;display:block;border-radius:18px;overflow:hidden"></svg>
+        <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px"><button class="ghost" id="lc-m">🪞 ${esc(tr(T('Backspegeln', 'Retrovisor', 'Mirror')))}</button><button class="ghost" id="lc-s">👀 ${esc(tr(T('Över axeln', 'Por encima del hombro', 'Over the shoulder')))}</button></div>
+        <div class="row" style="margin-top:8px;gap:8px"><button class="pri" id="lc-go">⬅️ ${esc(tr(T('Byt körfält', 'Cambiar de carril', 'Change lane')))}</button><button class="ghost" id="lc-w">✋ ${esc(tr(T('Vänta', 'Esperar', 'Wait')))}</button></div>
+        <div id="lc-fb"></div></div>
+      <div class="card"><h2>${esc(tr(T('Hur hårt blir en krock?', '¿Qué fuerza tiene un choque?', 'How hard is a crash?')))}</h2>
+        <div class="row"><span class="grow small">${esc(tr(T('Hastighet', 'Velocidad', 'Speed')))}</span><span class="big" id="ek">50 km/h</span></div>
+        <input type="range" id="er" min="20" max="130" step="10" value="${lab.ekmh || 50}" aria-label="km/h">
+        <svg id="esvg" viewBox="0 0 400 190" style="width:100%;display:block;border-radius:18px;overflow:hidden;margin-top:8px"></svg>
+        <p id="et" style="margin-bottom:4px"></p><p class="small" id="et2"></p>
+        <p class="small">${esc(tr(T('Fysik: rörelseenergin växer med hastigheten i kvadrat. Fallhöjden h = v² / 2g, utan luftmotstånd. Ungefär 3 m per våning.', 'Física: la energía del movimiento crece con el cuadrado de la velocidad. Altura equivalente h = v² / 2g, sin rozamiento del aire. Unos 3 m por piso.', 'Physics: the energy of motion grows with the square of the speed. Equivalent height h = v² / 2g, ignoring air resistance. About 3 m per floor.')))}</p></div></div>`;
     const draw = () => {
       const v = lab.kmh / 3.6, a = SURF[lab.surf][0], dr = v, db = v * v / (2 * a), tot = dr + db, max = Math.max(120, Math.ceil(tot / 20) * 20);
       const sx = (m) => 20 + m * 360 / max;
@@ -206,6 +218,62 @@
     document.querySelectorAll('[data-surf]').forEach(b => b.onclick = () => { lab.surf = b.dataset.surf; document.querySelectorAll('[data-surf]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); });
     document.querySelectorAll('[data-gap]').forEach(b => b.onclick = () => { lab.gap = +b.dataset.gap; document.querySelectorAll('[data-gap]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); });
     draw(); KF.markDay();
+
+    // --- lane change: what the driver has seen. Road eastbound, left lane y 42-108, own car right lane.
+    let lc;
+    const lcNew = () => { const r = Math.random(); lc = { pos: r < 0.25 ? 'none' : r < 0.5 ? 'mirror' : r < 0.8 ? 'blind' : 'ahead', m: false, sh: false, done: false }; lcDraw(); $('#lc-fb').innerHTML = ''; };
+    const LCX = { mirror: 95, blind: 182, ahead: 330 };
+    const lcDraw = () => {
+      let g = `<rect width="400" height="200" fill="#6fbf73"/><rect y="36" width="400" height="144" fill="#4f5663"/><rect y="36" width="400" height="4" fill="#fff"/><rect y="176" width="400" height="4" fill="#fff"/>`;
+      for (let x = 0; x < 400; x += 36) g += `<rect x="${x}" y="107" width="20" height="4" fill="#fff"/>`;
+      const B = lc.pos !== 'none' ? KF_G.car(LCX[lc.pos], 75, 0, '#1d6fdc', 'B', {}) : '';
+      const seeM = lc.m || lc.done, seeS = lc.sh || lc.done;
+      g += `<polygon points="232,128 0,22 0,118 150,118" fill="#9fd3ff" opacity="${lc.m ? 0.28 : 0.1}"/>`;
+      if (lc.pos === 'ahead' || (lc.pos === 'mirror' && seeM) || (lc.pos === 'blind' && seeS)) g += B;
+      if (!seeM) g += `<rect x="0" y="40" width="150" height="67" fill="#c8ccd3" opacity=".93"/><text x="75" y="80" text-anchor="middle" font-size="22" font-weight="800" fill="#7a8190">?</text>`;
+      if (!seeS) g += `<rect x="150" y="40" width="64" height="67" fill="#c8ccd3" opacity=".93"/><text x="182" y="80" text-anchor="middle" font-size="22" font-weight="800" fill="#7a8190">?</text>`;
+      if (lc.done) g += `<rect x="150" y="40" width="64" height="67" fill="none" stroke="#ff3b30" stroke-width="2.5" stroke-dasharray="6 4"/><text x="182" y="54" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${esc(tr(T('DÖDA VINKELN', 'ÁNGULO MUERTO', 'BLIND SPOT')))}</text>`;
+      g += KF_G.car(240, 145, 0, '#e63946', 'A', { blink: 'L', flash: true });
+      $('#lc').innerHTML = g;
+    };
+    const lcDecide = (go) => {
+      if (lc.done) return; lc.done = true; lcDraw();
+      const safe = lc.pos === 'none' || lc.pos === 'ahead', both = lc.m && lc.sh;
+      const where = { mirror: T('B syntes i backspegeln, alldeles bakom dig.', 'B se veía en el retrovisor, justo detrás de ti.', 'B was visible in the mirror, right behind you.'), blind: T('B låg i döda vinkeln, där spegeln inte når. Bara en blick över axeln visar den.', 'B estaba en el ángulo muerto, donde el espejo no llega. Solo se ve mirando por encima del hombro.', 'B was in the blind spot, where the mirror does not reach. Only a look over your shoulder shows it.'), ahead: T('B ligger framför dig i vänster körfält, med gott om plats bakom.', 'B va delante en el carril izquierdo y hay espacio de sobra detrás.', 'B is ahead in the left lane, with plenty of space behind it.'), none: T('Körfältet var tomt.', 'El carril estaba libre.', 'The lane was clear.') }[lc.pos];
+      let ok, msg;
+      if (go && !safe) { ok = false; msg = T('Krockrisk! ', '¡Riesgo de choque! ', 'Crash risk! '); }
+      else if (go && safe) { ok = both; msg = both ? T('Rätt! ', '¡Bien! ', 'Right! ') : T('Det gick bra, men du tittade inte överallt. Det var tur. ', 'Salió bien, pero no miraste en todos los sitios. Fue suerte. ', 'It went fine, but you did not look everywhere. That was luck. '); }
+      else if (!go && !safe) { ok = true; msg = T('Rätt att vänta! ', '¡Bien hecho esperar! ', 'Right to wait! '); }
+      else { ok = true; msg = T('Att vänta är aldrig farligt, men här hade du kunnat byta. ', 'Esperar nunca es peligroso, pero aquí podías cambiar. ', 'Waiting is never dangerous, but you could have changed lanes here. '); }
+      if (ok && both) KF.addXp(3);
+      KF.touch();
+      $('#lc-fb').innerHTML = `<div class="fb"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(tr(msg))}</h3><p>${esc(tr(where))}</p><p class="small">${esc(tr(T('Före ett körfältsbyte: spegel, blinkers, blick över axeln. Du får bara byta om det kan ske utan fara eller onödigt hinder för andra (TF 3 kap. 43 §).', 'Antes de cambiar de carril: retrovisor, intermitente y mirar por encima del hombro. Solo puedes cambiar si no creas peligro ni molestias innecesarias a otros (TF cap. 3 § 43).', 'Before changing lanes: mirror, signal, look over your shoulder. You may only change if it causes no danger or unnecessary obstruction to others (TF ch. 3 § 43).')))}</p>
+        <div class="row"><span class="grow"></span><button class="pri" id="lc-n">${esc(t('next'))}</button></div></div>`;
+      $('#lc-n').onclick = lcNew;
+    };
+    $('#lc-m').onclick = () => { if (!lc.done) { lc.m = true; lcDraw(); } };
+    $('#lc-s').onclick = () => { if (!lc.done) { lc.sh = true; lcDraw(); } };
+    $('#lc-go').onclick = () => lcDecide(true);
+    $('#lc-w').onclick = () => lcDecide(false);
+    lcNew();
+
+    // --- crash energy as an equivalent fall height
+    const eDraw = () => {
+      const kmh = lab.ekmh || 50, v = kmh / 3.6, h = v * v / (2 * 9.81), fl = Math.max(1, Math.round(h / 3)), ratio = (kmh / 50) ** 2;
+      const H = 160, scale = H / 66, top = 175 - h * scale;
+      let g = `<rect width="400" height="190" fill="#cfe8ff"/><rect y="175" width="400" height="15" fill="#6fbf73"/>`;
+      const bh = Math.min(H + 5, h * scale);
+      g += `<rect x="150" y="${(175 - bh).toFixed(1)}" width="90" height="${bh.toFixed(1)}" fill="#d9cbb5" stroke="#b5a68f"/>`;
+      for (let y = 175 - 3 * scale; y > 175 - bh; y -= 3 * scale) g += `<rect x="160" y="${(y - 6).toFixed(1)}" width="14" height="7" fill="#9fc3e6"/><rect x="216" y="${(y - 6).toFixed(1)}" width="14" height="7" fill="#9fc3e6"/>`;
+      g += `<line x1="270" y1="175" x2="270" y2="${Math.max(10, top).toFixed(1)}" stroke="#e63946" stroke-width="3" stroke-dasharray="6 4"/>`;
+      g += `<g transform="translate(300 ${Math.max(28, top).toFixed(1)}) scale(.8)">` + KF_G.sideCar(0, 0, '#e63946') + `</g>`;
+      g += `<text x="20" y="40" font-size="30" font-weight="800" fill="#1b1f3b" font-family="Nunito,Arial">${h.toFixed(0)} m</text>`;
+      $('#esvg').innerHTML = g; $('#ek').textContent = kmh + ' km/h';
+      $('#et').innerHTML = esc(tr(T(`Att krocka i ${kmh} km/h är som att falla från ${h.toFixed(0)} meter, ungefär ${fl} våningar.`, `Chocar a ${kmh} km/h es como caer desde ${h.toFixed(0)} metros, unos ${fl} pisos.`, `Crashing at ${kmh} km/h is like falling from ${h.toFixed(0)} metres, about ${fl} floors.`)));
+      $('#et2').textContent = kmh === 50 ? '' : kmh < 50 ? tr(T(`Jämfört med 50 km/h: ${Math.round(ratio * 100)} % av energin.`, `Comparado con 50 km/h: el ${Math.round(ratio * 100)} % de la energía.`, `Compared with 50 km/h: ${Math.round(ratio * 100)} % of the energy.`)) : tr(T(`Jämfört med 50 km/h: ${ratio.toFixed(1)} gånger så mycket energi.`, `Comparado con 50 km/h: ${ratio.toFixed(1)} veces más energía.`, `Compared with 50 km/h: ${ratio.toFixed(1)} times the energy.`));
+    };
+    $('#er').oninput = (e) => { lab.ekmh = +e.target.value; eDraw(); };
+    eDraw();
   };
 
   // ---------------- voice tutor / travel mode ----------------
