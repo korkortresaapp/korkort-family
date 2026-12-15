@@ -463,10 +463,10 @@
       ${pend.length ? `<button class="card nextrow" id="h-pick" style="border:2px solid var(--acc)"><span class="nv" style="font-size:26px">🎁</span><span><b>${esc(tr(T('Välj ditt pris', 'Elige tu premio', 'Choose your prize')))}</b><span class="small">${esc(t('level'))} ${pend[0]} · ${esc(tr(T('Föräldrarna har gett dig flera alternativ', 'Tus padres te dan varias opciones', 'Your parents gave you several options')))}</span></span><span class="chev">›</span></button>` : ''}
       <section class="hero lvhero">
         <div class="hero-head"><div><div class="eyebrow">${esc(t('level'))} ${lv} · ${esc(L1.n)}</div><h2>${esc(tr(T('Din körkortsresa', 'Tu ruta al carné', 'Your road to the licence')))}</h2>
-          <p>${esc(tr(T('Nästa mål', 'Siguiente objetivo', 'Next goal')))}: ${esc(tr(L1.m))}</p></div>${ring(pc)}</div>
+          <p>${esc(tr(T('Nästa mål', 'Siguiente objetivo', 'Next goal')))}: <b>${esc(tr(L1.m))}</b></p></div>${ring(pc)}</div>
         <div class="track">${track}</div>
         <button class="acc go" id="h-go">${esc(tr(T('Fortsätt lära dig', 'Continuar aprendiendo', 'Keep learning')))} →</button>
-        <div class="hero-foot"><button class="ghostw" id="h-daily">${doneToday ? '💪 ' + esc(tr(T('Fortsätt träna', 'Seguir entrenando', 'Keep training'))) : '⚡ ' + esc(tr(T('Dagens utmaning', 'Reto de hoy', "Today's challenge"))) + ' · +20 XP'}</button><span>⭐ ${p.xp} XP${act.length > 1 ? ` · 🏆 #${pos}` : ''}</span></div>
+        <div class="hero-foot"><button class="ghostw" id="h-daily">${doneToday ? '💪 ' + esc(tr(T('Fortsätt träna', 'Seguir entrenando', 'Keep training'))) : '⚡ ' + esc(tr(T('Dagens utmaning', 'Reto de hoy', "Today's challenge"))) + ' · +20 XP'}</button><span><span>⭐ ${p.xp} XP</span>${act.length > 1 ? ` <span>· 🏆 #${pos}</span>` : ''}</span></div>
       </section>
       <button class="card ready" data-go="exam"><span class="eyebrow">${esc(tr(T('Din övning per område', 'Tu práctica por áreas', 'Your practice by area')))}</span>
         ${rd.ok ? `<span class="rrow"><b class="big">${rd.pc} %</b><span>${esc(tr(T('Provet: 52 av 65 (80 %)', 'Examen: 52 de 65 (80 %)', 'Test: 52 of 65 (80 %)')))}</span></span>

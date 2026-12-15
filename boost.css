@@ -91,3 +91,9 @@ nav.tabs button{position:relative}
 @media (prefers-reduced-motion:reduce){.cupshine,.cupspark{animation:none}}
 .fchip.wait{opacity:.6}
 .ibn{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--bad);color:#fff;font-size:12px;font-weight:800;line-height:1;margin-inline-start:4px;vertical-align:middle;font-family:Nunito,sans-serif}
+/* Compact home (Dec 15): smaller "today" card */
+.bx-plan{padding:10px;gap:8px}
+.bx-today{padding:10px 12px;gap:12px;border-radius:18px}
+.bx-today .bx-ring{width:48px;height:48px}
+.bx-today b{font-size:16.5px;line-height:1.2}.bx-today .small{line-height:1.3}
+.bx-play{width:40px;height:40px}
