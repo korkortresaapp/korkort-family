@@ -15,6 +15,18 @@
   };
   window.KF_LAW_CHECKED = '2026-12-15';
   window.KF_LAW = {
+  sc_234: 'VMF 2:5,TF 2:5,TF 2:7',
+  sc_235: 'VMF 2:5,TF 3:15',
+  sc_236: 'VMF 2:5,TF 3:14',
+  sc_237: 'VMF 2:5,TF 3:14',
+  sc_238: 'VMF 2:27,TF 3:14',
+  sc_239: 'VMF 2:27,TF 3:43',
+  sc_240: 'VMF 2:27,TF 9:1',
+  sc_241: 'VMF 2:8',
+  sc_242: 'VMF 2:8',
+  sc_243: 'VMF 2:8',
+  sc_244: 'VMF 2:8,TF 3:2',
+  sc_245: 'VMF 2:8',
   sc_229: 'TF 2:7',
   sc_230: 'TF 2:8',
   sc_231: 'TF 4:18a',
