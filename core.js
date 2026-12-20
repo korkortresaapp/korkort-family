@@ -331,10 +331,22 @@ window.KF = (() => {
   // It never wins levels or prizes; answers still feed the spaced review.
   const free = (p) => !!(p && p.free);
   const openIds = (p) => free(p) ? Object.keys(QBY) : openUpTo(curLevel(p));
+  // Wrong answers for a sign question: signs that are easy to mix up with it (signs-confuse.js),
+  // never one with the same artwork or the same name. Only a sign with too few of them gets
+  // signs of its own category, and only then any sign.
+  function signFoils(s) {
+    const ok = (x) => x && x.id !== s.id && !x.dup && x.svg !== s.svg && LANGS.every(l => x.n[l] !== s.n[l]);
+    const pick = [], seen = new Set();
+    const add = (xs) => { for (const x of shuffle(xs)) { if (pick.length >= 3) return; if (ok(x) && !seen.has(x.n.es)) { seen.add(x.n.es); pick.push(x); } } };
+    add(((window.KF_SIGN_CONFUSE || {})[s.id] || []).map(id => KF_SIGN[id]));
+    add(KF_SIGNS.filter(x => x.cat === s.cat));
+    add(KF_SIGNS);
+    return pick;
+  }
   function item(id) {
     const q = QBY[id], v = {};
     if (q.isSign) {
-      const s = KF_SIGN[q.sign], others = shuffle(KF_SIGNS.filter(x => x.id !== s.id && !x.dup && x.svg !== s.svg)).slice(0, 3);
+      const s = KF_SIGN[q.sign], others = signFoils(s);
       LANGS.forEach(l => v[l] = { q: KF_I18N[l].whatSign, opts: [s.n[l], ...others.map(o => o.n[l])], ex: s.m[l] });
     } else LANGS.forEach(l => { const [m, ex] = q.t[l].split('#'); const p = m.split('|'); v[l] = { q: p[0], opts: p.slice(1), ex }; });
     return { id, q, v, order: shuffle([...Array(v.es.opts.length).keys()]), pick: null };
