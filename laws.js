@@ -15,6 +15,8 @@
   };
   window.KF_LAW_CHECKED = '2026-12-15';
   window.KF_LAW = {
+  sc_270: 'TF 2:5,VMF 2:6',
+  sc_272: 'VMF 7:2',
   sc_268: 'VMF 7:2,TF 2:3',
   sc_269: 'VMF 5:2',
   sc_265: 'TF 3:11,VMF 4:6',
