@@ -151,3 +151,7 @@ button.ptspill{min-height:44px;cursor:pointer}
 .lvsteps .s3,.lvleg .s3{background:var(--ok)}.lvsteps .s2,.lvleg .s2{background:var(--pri)}.lvsteps .s1,.lvleg .s1{background:color-mix(in srgb,var(--pri) 45%,var(--card))}
 .lvleg{grid-column:1/-1;list-style:none;margin:0;padding:0;font-size:14px;line-height:1.5}
 .lvleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px}
+.lvway{display:grid;gap:6px;font-size:13.5px;line-height:1.3;font-weight:700}
+.lvguide .lvsteps,.lvline .lvsteps{height:8px}
+.lvguide .lvsteps i,.lvline .lvsteps i{background:rgba(255,255,255,.22)}
+.lvguide .lvsteps .s1,.lvline .lvsteps .s1{background:color-mix(in srgb,var(--acc) 45%,transparent)}.lvguide .lvsteps .s2,.lvline .lvsteps .s2{background:color-mix(in srgb,var(--acc) 72%,transparent)}.lvguide .lvsteps .s3,.lvline .lvsteps .s3{background:var(--acc)}
