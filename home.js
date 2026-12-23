@@ -424,7 +424,9 @@
   // The three requirements as small counters, on the home level card and after each round that counted.
   function lvChips(p, lv) {
     const r = KF.req(p, lv), c = (ok, v, n) => `<span class="${ok ? 'ok' : ''}"><b>${v}</b>${esc(n)}</span>`;
-    return `<span class="lvchips">${c(r.okM, `${r.okM ? '✓ ' : ''}${Math.min(r.m, r.need)}/${r.need}`, tr(T('behärskade', 'dominadas', 'mastered')))}${c(r.okD, `${r.okD ? '✓ ' : ''}${Math.min(r.d, r.days)}/${r.days}`, tr(T('dagar', 'días', 'days')))}${c(false, r.ready ? '🏁' : '🔒', tr(T('bossprov', 'prueba final', 'Boss test')))}</span>`;
+    // Questions with 1 or 2 of the 3 right answers: without them a first good round looks like no progress at all.
+    const k = r.steps[1] + r.steps[2], way = r.okM || !k ? '' : `<span class="lvway"><span class="lvsteps" aria-hidden="true">${[3, 2, 1, 0].map(n => r.steps[n] ? `<i class="s${n}" style="flex:${r.steps[n]}"></i>` : '').join('')}</span><span>📈 ${esc(tr(T(`${k} på väg (1 eller 2 av 3 rätt)`, `${k} en camino (1 o 2 de 3 aciertos)`, `${k} on the way (1 or 2 of 3 right)`)))}</span></span>`;
+    return `<span class="lvchips">${c(r.okM, `${r.okM ? '✓ ' : ''}${Math.min(r.m, r.need)}/${r.need}`, tr(T('behärskade', 'dominadas', 'mastered')))}${c(r.okD, `${r.okD ? '✓ ' : ''}${Math.min(r.d, r.days)}/${r.days}`, tr(T('dagar', 'días', 'days')))}${c(false, r.ready ? '🏁' : '🔒', tr(T('bossprov', 'prueba final', 'Boss test')))}</span>${way}`;
   }
   const lvGoal = (lv) => lv < 10 ? tr(T(`För att nå nivå ${lv + 1}`, `Para pasar al nivel ${lv + 1}`, `To reach level ${lv + 1}`)) : tr(T('För att klara nivå 10', 'Para superar el nivel 10', 'To complete level 10'));
   function lvGuide(p, lv) {
