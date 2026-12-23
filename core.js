@@ -594,7 +594,7 @@ window.KF = (() => {
     if (!Q.sfx) { Q.sfx = 1; KF.sfx && KF.sfx(pct >= 80 ? 'win' : 'done'); }
     main.innerHTML = `<div class="wrap qcard"><div class="result"><h2>${esc(Q.title)}</h2><b>${pct} %</b><p>${Q.right} / ${Q.items.length}</p>
       <svg viewBox="0 0 120 40" width="180" aria-label="${st}">${[0, 1, 2].map(k => star(20 + k * 40, 20, 1.2, k < st)).join('')}</svg>${extra}</div>
-      <div class="row center" style="margin-top:16px"><button class="pri" id="qz-again">${esc(t('retry'))}</button><button class="ghost" data-go="${Q.back || 'home'}">${esc(t('continue'))}</button></div></div>`;
+      <div class="row center" style="margin-top:16px"><button class="pri" id="qz-again">${esc(Q.more ? tr(T('Fler frågor', 'Más preguntas', 'More questions')) : t('retry'))}</button><button class="ghost" data-go="${Q.back || 'home'}">${esc(t('continue'))}</button></div></div>`;
     const again = () => startQuiz(Object.assign({}, Q, { items: Q.remake ? Q.remake() : Q.items.map(i => item(i.id)), saved: false, extra: '', i: 0, right: 0, run: 0, done: false, sfx: 0 }));
     $('#qz-again').onclick = () => Q.graded ? graded(again, () => startQuiz({ title: Q.title, items: Q.remake ? Q.remake() : Q.items.map(i => item(i.id)), back: Q.back, practice: true })) : again();
   }
