@@ -410,6 +410,29 @@
   function ring(pc) { const r = 40, c = 2 * Math.PI * r; return `<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="10"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--acc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(c * pc / 100).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="22" font-weight="600" fill="currentColor">${pc}%</text></svg>`; }
   function levelProgress(p, lv) { if (KF.passed(p, lv)) return 100; const r = KF.req(p, lv); return Math.min(99, r.ready ? 90 + Math.round(Math.min(p.best[lv] || 0, 100) / 10) - 1 : Math.round(r.pc * 0.9)); }
   KF.levelProgress = levelProgress;
+  // What to do now to finish level lv: one sentence, the button label and what the button does.
+  function nextStep(p, lv) {
+    const r = KF.req(p, lv), sheet = () => levelSheet(lv), plan = tr(T('Se vad som saknas', 'Ver qué me falta', "See what's left"));
+    if (KF.passed(p, lv)) return { txt: tr(T('Du har klarat alla nivåer!', '¡Has superado todos los niveles!', 'You have completed every level!')), btn: tr(T('Se nivån', 'Ver el nivel', 'See the level')), run: sheet };
+    if (r.ready) return { txt: tr(T('Allt klart: gör bossprovet!', 'Ya lo tienes todo: ¡haz la prueba final!', 'All set: take the Boss test!')), btn: tr(T('Gör bossprovet', 'Hacer la prueba final', 'Take the Boss test')), run: () => boss(lv) };
+    if (!r.okM && r.now) return { txt: tr(T(`${r.now} frågor kan ge framsteg i dag.`, `Hoy puedes avanzar en ${r.now} ${r.now === 1 ? 'pregunta' : 'preguntas'}.`, `${r.now} ${r.now === 1 ? 'question' : 'questions'} can move you forward today.`)), btn: tr(T(`Öva nivå ${lv}`, `Practicar el nivel ${lv}`, `Practise level ${lv}`)), run: () => practiseLevel(lv) };
+    if (!r.okM) return { wait: 1, txt: tr(T(`Klart för nu! Nästa repetition ${KF.whenTxt(r.next)}.`, `¡Hecho por ahora! El próximo repaso toca ${KF.whenTxt(r.next)}.`, `Done for now! Your next review is ${KF.whenTxt(r.next)}.`)), btn: plan, run: sheet };
+    const n = r.days - r.d, today = p.days.includes(KF.today());
+    return today ? { wait: 1, txt: tr(T(`I dag är räknad. Öva ${n} ${n === 1 ? 'dag' : 'dagar'} till, från i morgon.`, `El día de hoy ya cuenta. Practica ${n} ${n === 1 ? 'día' : 'días'} más, desde mañana.`, `Today already counts. Practise ${n} more ${n === 1 ? 'day' : 'days'}, from tomorrow.`)), btn: plan, run: sheet }
+      : { txt: tr(T(`Öva ${n} ${n === 1 ? 'dag' : 'dagar'} till. Några frågor räcker för i dag.`, `Practica ${n} ${n === 1 ? 'día' : 'días'} más. Con unas preguntas ya cuenta el día de hoy.`, `Practise ${n} more ${n === 1 ? 'day' : 'days'}. A few questions are enough for today.`)), btn: tr(T('Öva i dag', 'Practicar hoy', 'Practise today')), run: () => practiseLevel(lv) };
+  }
+  // The three requirements as small counters, on the home level card and after each round that counted.
+  function lvChips(p, lv) {
+    const r = KF.req(p, lv), c = (ok, v, n) => `<span class="${ok ? 'ok' : ''}"><b>${v}</b>${esc(n)}</span>`;
+    return `<span class="lvchips">${c(r.okM, `${r.okM ? '✓ ' : ''}${Math.min(r.m, r.need)}/${r.need}`, tr(T('behärskade', 'dominadas', 'mastered')))}${c(r.okD, `${r.okD ? '✓ ' : ''}${Math.min(r.d, r.days)}/${r.days}`, tr(T('dagar', 'días', 'days')))}${c(false, r.ready ? '🏁' : '🔒', tr(T('bossprov', 'prueba final', 'Boss test')))}</span>`;
+  }
+  const lvGoal = (lv) => lv < 10 ? tr(T(`För att nå nivå ${lv + 1}`, `Para pasar al nivel ${lv + 1}`, `To reach level ${lv + 1}`)) : tr(T('För att klara nivå 10', 'Para superar el nivel 10', 'To complete level 10'));
+  function lvGuide(p, lv) {
+    if (KF.passed(p, lv)) return '';
+    return `<button class="lvguide" id="h-guide"><span class="lvg-h"><b>${esc(lvGoal(lv))}</b><span>${esc(tr(T('Detaljer', 'Detalles', 'Details')))} ›</span></span>${lvChips(p, lv)}
+      <span class="lvg-n">👉 ${esc(nextStep(p, lv).txt)}</span>${p.pts ? '' : `<span class="lvg-n">🧪 ${esc(tr(T('Övningsläge: svar utan poäng räknas inte för nivån.', 'Modo práctica: sin puntuar, no cuenta para el nivel.', 'Practice mode: answers without points do not count.')))}</span>`}</button>`;
+  }
+  KF.levelLine = () => { const p = P(), lv = KF.curLevel(p); return p.free || KF.passed(p, lv) ? '' : `<div class="lvline"><b>${esc(lvGoal(lv))}</b>${lvChips(p, lv)}<p class="small">👉 ${esc(nextStep(p, lv).txt)}</p></div>`; };
   // Adaptive tip: the weakest topic gets a visual activity.
   const TIPACT = { 1: ['theory', T('Teori i 2 minuter', 'Teoría en 2 minutos', 'Theory in 2 minutes')], 2: ['signs', T('Vägmärken', 'Señales', 'Signs')], 3: ['signs', T('Vägmärken', 'Señales', 'Signs')], 4: ['cross', T('Korsningar', 'Cruces', 'Junctions')], 5: ['lab', T('Bromslabbet', 'Laboratorio de frenado', 'Braking lab')], 6: ['err', T('Hitta felet', 'Detecta el error', 'Spot the error')], 7: ['park', T('Parkering', 'Aparcamiento', 'Parking')], 8: ['video', T('Filmer', 'Vídeos', 'Videos')], 9: ['haz', T('Hitta faran', 'Encuentra el peligro', 'Find the danger')], 10: ['haz', T('Hitta faran', 'Encuentra el peligro', 'Find the danger')] };
   // Colourful illustrated icons for the home tiles (viewBox 0 0 60 60).
@@ -465,7 +488,8 @@
         <div class="hero-head"><div><div class="eyebrow">${esc(t('level'))} ${lv} · ${esc(L1.n)}</div><h2>${esc(tr(T('Din körkortsresa', 'Tu ruta al carné', 'Your road to the licence')))}</h2>
           <p>${esc(tr(T('Nästa mål', 'Siguiente objetivo', 'Next goal')))}: <b>${esc(tr(L1.m))}</b></p></div>${ring(pc)}</div>
         <div class="track">${track}</div>
-        <button class="acc go" id="h-go">${esc(tr(T('Fortsätt lära dig', 'Continuar aprendiendo', 'Keep learning')))} →</button>
+        ${lvGuide(p, lv)}
+        <button class="acc go" id="h-go">${esc(nextStep(p, lv).btn)} →</button>
         <div class="hero-foot"><button class="ghostw" id="h-daily">${doneToday ? '💪 ' + esc(tr(T('Fortsätt träna', 'Seguir entrenando', 'Keep training'))) : '⚡ ' + esc(tr(T('Dagens utmaning', 'Reto de hoy', "Today's challenge"))) + ' · +20 XP'}</button><span><span>⭐ ${p.xp} XP</span>${act.length > 1 ? `<span>🏆 #${pos}</span>` : ''}</span></div>
       </section>
       <button class="card ready" data-go="exam"><span class="eyebrow">${esc(tr(T('Din övning per område', 'Tu práctica por áreas', 'Your practice by area')))}</span>
@@ -488,7 +512,8 @@
       ${act.length > 1 ? `<button class="card podium" data-go="family"><span class="trail-h"><b>Sunday Cup</b><span>${esc(tr(T('Veckans poäng', 'Puntos de la semana', 'Points this week')))}</span></span>
         ${cup.slice(0, 3).map((c, k) => `<span class="prow">${['🥇', '🥈', '🥉'][k]} ${KF.avatar(c.i, 30)}<span class="pn">${esc(KF.pname(c.i))}</span><span class="bar"><i style="width:${Math.round(100 * c.pts / Math.max(1, cup[0].pts))}%;background:${S.profiles[c.i].color}"></i></span><b>${c.pts}</b></span>`).join('')}</button>` : ''}
       </div>`;
-    $('#h-go').onclick = () => levelSheet(lv);
+    $('#h-go').onclick = () => nextStep(p, lv).run();
+    if ($('#h-guide')) $('#h-guide').onclick = () => levelSheet(lv);
     if ($('#h-pick')) $('#h-pick').onclick = () => KF.pickReward(pend[0]);
     $('#h-daily').onclick = () => KF.daily();
   };
@@ -525,32 +550,39 @@
     const bossTxt = lv === 9 ? tr(T('Boss: klara ett helt provtest (52 av 65).', 'Boss: aprueba un simulacro completo (52 de 65).', 'Boss: pass a full mock test (52 of 65).')) : lv === 10 ? tr(T('Boss: 20 blandade frågor, minst 90 %.', 'Boss: 20 preguntas variadas, al menos 90 %.', 'Boss: 20 mixed questions, at least 90 %.')) : tr(T('Boss: minst 85 % rätt. Försök hur många gånger du vill.', 'Boss: al menos 85 %. Puedes intentarlo las veces que quieras.', 'Boss: at least 85 %. Try as often as you like.'));
     const rq = KF.req(p, lv), done = KF.passed(p, lv), bar = (v, n) => `<span class="bar"><i style="width:${Math.round(100 * Math.min(1, v / n))}%;background:${v >= n ? 'var(--ok)' : 'var(--pri)'}"></i></span>`;
     const reqHtml = done ? `<p class="small center">✅ ${esc(tr(T('Nivån är klar.', 'Nivel superado.', 'Level complete.')))}</p>` : `<div class="lvreq">
-        <div><b>${rq.okM ? '✅' : '①'} ${esc(tr(T('Behärskade frågor', 'Preguntas dominadas', 'Mastered questions')))}</b><span>${rq.m} / ${rq.need}</span>${bar(rq.m, rq.need)}
-          <small>${esc(tr(T(`En fråga är behärskad när du svarat rätt 3 gånger på olika dagar (repetition efter 1 och 3 dagar). ${lv <= 7 ? 'Nivåns' : 'Alla'} ${rq.pool} frågor räknas.`, `Una pregunta está dominada cuando la aciertas 3 veces en días distintos (repaso a 1 y 3 días). Cuentan ${lv <= 7 ? 'las' : 'todas las'} ${rq.pool} preguntas${lv <= 7 ? ' del nivel' : ''}.`, `A question is mastered when you get it right 3 times on different days (review after 1 and 3 days). ${lv <= 7 ? "The level's" : 'All'} ${rq.pool} questions count.`)))}</small></div>
+        <div><b>${rq.okM ? '✅' : '①'} ${esc(tr(T('Behärskade frågor', 'Preguntas dominadas', 'Mastered questions')))}</b><span>${rq.m} / ${rq.need}</span>
+          <span class="lvsteps" aria-hidden="true">${[3, 2, 1, 0].map(k => rq.steps[k] ? `<i class="s${k}" style="flex:${rq.steps[k]}"></i>` : '').join('')}</span>
+          <ul class="lvleg">${[[3, T('behärskade (3 av 3 rätt)', 'dominadas (3 de 3 aciertos)', 'mastered (3 of 3 right)')], [2, T('med 2 av 3 rätt', 'con 2 de 3 aciertos', 'with 2 of 3 right')], [1, T('med 1 av 3 rätt', 'con 1 de 3 aciertos', 'with 1 of 3 right')], [0, T('utan rätt svar som räknats', 'sin aciertos que cuenten', 'with no right answers counted')]].map(([k, x]) => `<li><i class="s${k}"></i><b>${rq.steps[k]}</b> ${esc(tr(x))}</li>`).join('')}</ul>
+          <small>${esc(tr(T(`Svara rätt på samma fråga 3 gånger: en dag, nästa dag och 3 dagar senare. Fler svar samma dag räknas inte. Du behöver ${rq.need} av ${lv <= 7 ? 'nivåns' : 'alla'} ${rq.pool} frågor.`, `Acierta la misma pregunta 3 veces: un día, al día siguiente y 3 días después. Repetirla el mismo día no suma. Necesitas ${rq.need} de las ${rq.pool} preguntas ${lv <= 7 ? 'del nivel' : 'de la app'}.`, `Get the same question right 3 times: one day, the next day and 3 days later. Repeating it the same day does not add up. You need ${rq.need} of the ${rq.pool} questions in the ${lv <= 7 ? 'level' : 'app'}.`)))}</small></div>
         <div><b>${rq.okD ? '✅' : '②'} ${esc(tr(T('Dagar med övning', 'Días de práctica', 'Practice days')))}</b><span>${rq.d} / ${rq.days}</span>${bar(rq.d, rq.days)}</div>
         <div><b>${(p.best[lv] || 0) >= (rq.boss || 101) ? '✅' : '③'} ${esc(tr(T('Bossprov', 'Prueba final (Boss)', 'Boss test')))}</b><small>${esc(bossTxt)}${rq.ready ? '' : ' ' + esc(tr(T('Öppnas när ① och ② är klara.', 'Se abre cuando tengas ① y ②.', 'Opens when ① and ② are done.')))}</small></div></div>`;
+    const ns = ok && !done ? nextStep(p, lv) : null;
+    const nowHtml = ns ? `<div class="lvnow"><b>${esc(lvGoal(lv))}</b><p>👉 ${esc(ns.txt)}</p>${p.pts ? '' : `<p>🧪 ${esc(tr(T('Du är i övningsläge. Dina vanliga svar sparas inte för nivån förrän du börjar räkna poäng.', 'Estás en modo práctica. Tus respuestas normales no cuentan para el nivel hasta que empieces a puntuar.', 'You are in practice mode. Your normal answers do not count for the level until you start scoring.')))}</p><div class="ptsrow">${KF.ptsPill()}</div>`}</div>` : '';
     KF.modal(`<p class="eyebrow">${esc(t('level'))} ${lv} / 10</p><h2>${esc(L1.n)}</h2><p>${esc(tr(L1.m))}</p>
       <div class="garage" style="max-width:220px;margin:0 auto 10px">${vehicle(L1.veh, p.car.paint, p.car.rims)}</div>
-      ${KF.levelIds(lv).length ? `<p class="small center">${esc(tr(T(`${KF.levelIds(lv).length} frågor i den här nivån`, `${KF.levelIds(lv).length} preguntas en este nivel`, `${KF.levelIds(lv).length} questions in this level`)))}</p>` : ''}
       <p class="small center">${esc(tr(T('Pris', 'Premio', 'Prize')))}: ${esc(tr(VNAME[L1.veh]))}${rw ? ' · ' + esc(rw) : ''}</p>
-      ${ok ? `<p style="font-weight:800">${esc(tr(T('Lär dig först, visuellt:', 'Aprende primero, viendo:', 'Learn first, visually:')))}</p><div class="row">${links}</div>
-        ${reqHtml}${best ? `<p class="small">${esc(tr(T('Bästa bossresultat', 'Mejor resultado en la prueba final', 'Best Boss score')))}: ${best} %</p>` : ''}
+      ${ok ? `${nowHtml}${reqHtml}${best ? `<p class="small">${esc(tr(T('Bästa bossresultat', 'Mejor resultado en la prueba final', 'Best Boss score')))}: ${best} %</p>` : ''}
+        <p style="font-weight:800">${esc(tr(T('Lär dig visuellt:', 'Aprende viendo:', 'Learn visually:')))}</p><div class="row" style="margin-bottom:14px">${links}</div>
         <div class="row">${done ? '' : `<button class="pri grow" id="lv-pr">${esc(tr(T('Öva nivån', 'Practicar este nivel', 'Practise this level')))}</button>`}<button class="${done ? 'pri grow' : 'ghost'}" id="lv-go" ${rq.ready || done ? '' : 'disabled'}>Boss Level</button><button class="ghost" id="lv-x">${esc(t('close'))}</button></div>`
         : `<p>${esc(t('locked'))}</p><button class="ghost" id="lv-x">${esc(t('close'))}</button>`}`, (m, close) => {
       m.querySelector('#lv-x').onclick = close;
+      if (m.querySelector('#pts-tg')) KF.ptsBind(() => { close(); KF.soft(); levelSheet(lv); });
       m.querySelectorAll('[data-go2]').forEach(b => b.onclick = () => { close(); KF.go(b.dataset.go2); });
       m.querySelectorAll('[data-vid]').forEach(b => b.onclick = () => { close(); KF.vidId = b.dataset.vid; KF.go('video'); });
       const g = m.querySelector('#lv-go'); if (g) g.onclick = () => { close(); boss(lv); };
       const pr = m.querySelector('#lv-pr'); if (pr) pr.onclick = () => { close(); practiseLevel(lv); };
     });
   }
-  // Practice for mastery: questions due for review first, then new ones, then the rest not yet mastered.
+  // Practice for mastery: only questions where a right answer moves the level forward now, reviews first, then new ones.
+  // Once enough are mastered (or nothing is due) it falls back to the smart set, which still counts the practice day.
   function practiseLevel(lv) {
-    const p = P(), now = Date.now(), pool = KF.levelPool(lv).filter(id => KF.openIds(p).includes(id) && !KF.mastered(p, id));
-    const due = pool.filter(id => p.ans[id] && p.ans[id][4] <= now), fresh = pool.filter(id => !p.ans[id]);
-    let ids = [...KF.shuffle(due), ...KF.shuffle(fresh)].slice(0, 10);
-    if (!ids.length) return KF.toast(tr(T('Inget att repetera just nu – kom tillbaka i morgon!', 'Nada que repasar ahora mismo: ¡vuelve mañana!', 'Nothing to review right now – come back tomorrow!')));
-    KF.startQuiz({ title: tr(T('Öva', 'Practicar', 'Practise')) + ' · ' + LEVELS[lv - 1].n, items: ids.map(KF.item), back: 'road' });
+    const pick = () => { const p = P(), r = KF.req(p, lv), pool = r.okM ? [] : KF.levelPool(lv).filter(id => KF.openIds(p).includes(id) && !KF.mastered(p, id) && KF.advances(p.ans[id]));
+      const ids = [...KF.shuffle(pool.filter(id => p.ans[id])), ...KF.shuffle(pool.filter(id => !p.ans[id]))].slice(0, 10);
+      return ids.length ? ids : KF.smartIds(p, 10); };
+    const run = (o) => KF.startQuiz(Object.assign({ title: tr(T('Öva', 'Practicar', 'Practise')) + ' · ' + LEVELS[lv - 1].n, items: pick().map(KF.item), remake: () => pick().map(KF.item), back: 'home' }, o));
+    // Scoring is on: start. In practice mode ask first, because a round without points would not move the level.
+    if (P().pts) return run({});
+    KF.graded(() => run({ graded: true }), () => run({ practice: true }), tr(T('För att gå upp i nivå måste rundan räknas. Då ger dina svar poäng och räknas för nivån och familjens statistik.', 'Para subir de nivel, la ronda tiene que puntuar. Tus respuestas suman puntos y cuentan para el nivel y las estadísticas de la familia.', 'To move up a level the round has to count. Your answers then earn points and count for the level and the family stats.')));
   }
   KF.practiseLevel = practiseLevel;
   function boss(lv) {

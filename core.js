@@ -303,10 +303,38 @@ window.KF = (() => {
     [0.8, 3, 85], [0.8, 8, 85], [0.8, 14, 85], [0.8, 20, 85], [0.8, 28, 85], [0.8, 36, 85], [0.8, 45, 85], [0.6, 54, 85], [0.7, 62, 0], [0.85, 70, 90]];
   const levelPool = (lv) => lv <= 7 ? levelIds(lv) : Object.keys(QBY);
   const mastered = (p, id) => ((p.ans[id] || [])[3] || 0) >= 3;
+  // Would a right answer now move this question one step up? Not if it was already right and its review is not due yet.
+  // Answers saved before spaced review existed have no date and always count.
+  const DUE_SLACK = 2 * 3600e3;
+  const advances = (a) => !a || !(a[3] > 0) || !a[4] || Date.now() >= a[4] - DUE_SLACK;
   function req(p, lv) {
-    const [share, days, boss] = REQ[lv - 1], pool = levelPool(lv), m = pool.filter(id => mastered(p, id)).length, need = Math.ceil(pool.length * share);
-    const d = p.days.length, okM = m >= need, okD = d >= days;
-    return { pool: pool.length, m, need, d, days, boss, okM, okD, ready: okM && okD, pc: Math.round(100 * (0.65 * Math.min(1, m / need) + 0.35 * Math.min(1, d / days))) };
+    const [share, days, boss] = REQ[lv - 1], pool = levelPool(lv), need = Math.ceil(pool.length * share);
+    // steps = how many questions have 0, 1, 2 or 3 of the 3 right answers; now = questions that can move up right now;
+    // next = when the next one becomes due if none can.
+    const steps = [0, 0, 0, 0]; let now = 0, next = 0;
+    pool.forEach(id => { const a = p.ans[id], b = Math.min(3, (a && a[3]) || 0); steps[b]++;
+      if (b < 3) { if (advances(a)) now++; else next = next ? Math.min(next, a[4]) : a[4]; } });
+    const m = steps[3], d = p.days.length, okM = m >= need, okD = d >= days;
+    // The bar moves with every step, not only when a question is fully mastered (best `need` questions, 3 steps each).
+    let left = need, sum = 0; for (let b = 3; b > 0 && left > 0; b--) { const n = Math.min(left, steps[b]); sum += n * b; left -= n; }
+    return { pool: pool.length, m, need, d, days, boss, okM, okD, steps, now, next, ready: okM && okD, pc: Math.round(100 * (0.65 * sum / (3 * need) + 0.35 * Math.min(1, d / days))) };
+  }
+  // "tomorrow", "today from 22:30" or "Friday 26 Dec" for a review date.
+  function whenTxt(ms) {
+    const day = (x) => { const d = new Date(x); d.setHours(12, 0, 0, 0); return Math.round(d.getTime() / 864e5); }, n = day(ms - DUE_SLACK) - day(Date.now());
+    const hm = new Date(ms - DUE_SLACK).toLocaleTimeString('sv', { hour: '2-digit', minute: '2-digit' });
+    return n <= 0 ? tr(T(`i dag från ${hm}`, `hoy desde las ${hm}`, `today from ${hm}`)) : n === 1 ? tr(T('i morgon', 'mañana', 'tomorrow'))
+      : (L() === 'es' ? 'el ' : L() === 'en' ? 'on ' : 'på ') + new Date(ms - DUE_SLACK).toLocaleDateString(L(), { weekday: 'long', day: 'numeric', month: 'short' });
+  }
+  // One line under an answer that counted: where this question stands for the player's current level.
+  function levelNote(id, ok, adv) {
+    const p = P(), lv = curLevel(p), a = p.ans[id]; if (!a || p.free || !levelPool(lv).includes(id)) return '';
+    const b = Math.min(3, a[3] || 0), w = b < 3 && a[4] ? whenTxt(a[4]) : '';
+    const s = !ok ? T('frågan börjar om på 0 av 3 rätt. Du kan svara rätt redan i dag.', 'la pregunta vuelve a 0 de 3 aciertos. Puedes acertarla hoy mismo.', 'the question goes back to 0 of 3 right answers. You can get it right today.')
+      : b >= 3 ? T('frågan är behärskad ✅', 'pregunta dominada ✅', 'question mastered ✅')
+      : adv ? T(`${b} av 3 rätt. Nästa räknas ${w}.`, `${b} de 3 aciertos. El siguiente cuenta ${w}.`, `${b} of 3 right answers. The next one counts ${w}.`)
+      : T(`fortfarande ${b} av 3 rätt, den räknades redan. Nästa räknas ${w}.`, `sigue en ${b} de 3 aciertos, ya había contado. El siguiente cuenta ${w}.`, `still ${b} of 3 right answers, it had already counted. The next one counts ${w}.`);
+    return `<p class="small ptsnote">📈 ${esc(t('level'))} ${lv}: ${esc(tr(s))}</p>`;
   }
   const oldPassed = (p, lv) => lv === 9 ? p.exams.some(e => e.full && e.pass && !e.free) || (p.best[9] || 0) >= 80 : (p.best[lv] || 0) >= (lv === 10 ? 90 : 80);
   function migrateLv(p) { if (p.lvMig) return; p.lvOk = p.lvOk || {}; for (let l = 1; l <= 10 && oldPassed(p, l); l++) p.lvOk[l] = p.lvOk[l] || 1; p.lvMig = 1; }
@@ -431,7 +459,7 @@ window.KF = (() => {
       // Spaced review: a[3] = box 0..4, a[4] = next review (ms), a[5] = time of this answer.
       // Right moves up one box (1, 3, 7, 21 days); wrong goes back to box 0 and is due again now.
       // A right answer before the question is due again keeps its box: mastery needs answers on different days.
-      const now = Date.now(), due = !(a[3] > 0) || !a[4] || now >= a[4] - 2 * 3600e3;
+      const now = Date.now(), due = advances(a);
       if (!ok) { a[3] = 0; a[4] = now; } else if (due) { a[3] = Math.min((a[3] || 0) + 1, 4); a[4] = now + SR_DAYS[a[3] - 1] * 864e5; }
       a[5] = now;
       p.ans[id] = a;
@@ -536,7 +564,7 @@ window.KF = (() => {
       <div class="qhead"><span>${esc(Q.title)}</span><span class="qmeta">${run >= 3 ? `<b class="combo" aria-label="${run}">🔥 ×${run}</b>` : ''}${it.id !== 'jx' && KF.toggleBm ? `<button class="bmk${KF.isBm(it.id) ? ' on' : ''}" id="qz-bm" aria-pressed="${KF.isBm(it.id)}" aria-label="${esc(tr(T('Spara frågan', 'Guardar la pregunta', 'Save the question')))}">${KF.isBm(it.id) ? '★' : '☆'}</button>` : ''}<span>${Q.i + 1} / ${Q.items.length}</span></span></div><div class="prog"><i style="width:${100 * Q.i / Q.items.length}%"></i></div>
       <div class="ptsrow">${ptsPill(Q)}</div>
       ${signImg(it.q)}<p class="qtext">${esc(v.q)}</p>${sv}<div class="opts">${optList(it, lang, reveal)}</div>
-      ${reveal ? `<div class="fb"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3>${ptsNote(Q)}<p>${esc(v.ex)}</p>${P().showSv && lang !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.ex)}</p>` : ''}<p class="small">${esc(t('source'))}: ${srcFull(it.q)}${Sync.configured() && !it.q.gen ? ` · <button class="linkbtn" id="qz-rep">⚑ ${esc(tr(T('Rapportera fel', 'Reportar un error', 'Report a mistake')))}</button>` : ''}</p>${KF.helpHtml ? KF.helpHtml(it, lang) : ''}</div>` : ''}
+      ${reveal ? `<div class="fb"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3>${ptsNote(Q)}${it.rec ? levelNote(it.id, ok, it.adv) : ''}<p>${esc(v.ex)}</p>${P().showSv && lang !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.ex)}</p>` : ''}<p class="small">${esc(t('source'))}: ${srcFull(it.q)}${Sync.configured() && !it.q.gen ? ` · <button class="linkbtn" id="qz-rep">⚑ ${esc(tr(T('Rapportera fel', 'Reportar un error', 'Report a mistake')))}</button>` : ''}</p>${KF.helpHtml ? KF.helpHtml(it, lang) : ''}</div>` : ''}
       <div class="row" style="margin-top:14px"><button class="ghost" id="qz-say">🔊 ${esc(t('listen'))}</button>${P().showSv && lang !== 'sv' ? `<button class="ghost" id="qz-sv">🇸🇪 ${esc(t('listenSv'))}</button>` : ''}<span class="grow"></span>${reveal ? `<button class="pri" id="qz-next">${esc(t('next'))}</button>` : ''}</div></div>`;
     // Listen = always the language chosen in the app; Swedish only as an extra button when "also show in Swedish" is on.
     const sayIn = (l) => { const w = it.v[l]; hush(); speak(w.q + (/[.?!]$/.test(w.q) ? ' ' : '. ') + it.order.map((oi, k) => 'ABCD'[k] + ': ' + w.opts[oi]).join('. ') + (reveal ? '. ' + w.ex : ''), l); };
@@ -550,7 +578,7 @@ window.KF = (() => {
       it.pick = +b.dataset.oi; const ok = it.pick === 0; if (ok) Q.right++;
       KF.sfx && KF.sfx(ok ? 'ok' : 'bad'); try { navigator.vibrate && navigator.vibrate(ok ? 12 : [30, 40, 30]); } catch (e) { }
       Q.run = ok ? Q.run + 1 : 0;
-      if (counting()) { if (!Q.noRecord) record(it.id, ok); addXp(ok ? 10 : 2); if (it.q.isSign && ok) P().signOk++; touch(); KF.badges(); }
+      if (counting()) { it.adv = advances(P().ans[it.id]); it.rec = !Q.noRecord; if (!Q.noRecord) record(it.id, ok); addXp(ok ? 10 : 2); if (it.q.isSign && ok) P().signOk++; touch(); KF.badges(); }
       quizView();
     });
     else $('#qz-next').onclick = () => { Q.i++; if (Q.i >= Q.items.length) Q.done = true; quizView(); top(); };
@@ -561,6 +589,7 @@ window.KF = (() => {
     else if (Q.extra) extra = Q.extra;
     Q.extra = extra;
     if (!Q.graded && !counting()) extra += `<p class="small">🧪 ${esc(tr(T('Övning: den här rundan räknades inte.', 'Práctica: esta ronda no ha contado.', 'Practice: this round did not count.')))}</p>`;
+    else if (!Q.onSave && KF.levelLine) extra += KF.levelLine();
     const st = starsOf(pct);
     if (!Q.sfx) { Q.sfx = 1; KF.sfx && KF.sfx(pct >= 80 ? 'win' : 'done'); }
     main.innerHTML = `<div class="wrap qcard"><div class="result"><h2>${esc(Q.title)}</h2><b>${pct} %</b><p>${Q.right} / ${Q.items.length}</p>
@@ -623,7 +652,7 @@ window.KF = (() => {
     render(); setTimeout(() => Sync.init(), 0);
   }
 
-  return { top, merge, resetProfile, EMO, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, hasPin, checkPin, savePin, fixPin, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf, req, mastered, winLevel, levelPool,
+  return { top, merge, resetProfile, EMO, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, hasPin, checkPin, savePin, fixPin, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf, req, advances, whenTxt, mastered, winLevel, levelPool,
     QBY, SIGNQ, dueIds, openUpTo, openIds, free, item, jxItem, record, markDay, addWeek, addXp, counting, setPts, ptsPill, ptsNote, ptsBind, ptsMount, graded, totals, accLv, toast, modal, speak, hush, avatar, srcLink, srcFull, lawRefs, signImg, photoImg, star, startQuiz, optList, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
     get quiz() { return quiz; }, set quiz(q) { quiz = q; }, get route() { return route; } };
 })();

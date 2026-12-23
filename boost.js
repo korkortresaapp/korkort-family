@@ -62,7 +62,7 @@
     const seen = Object.values(by).reduce((s, a) => s + a.seen, 0), all = Object.values(by).reduce((s, a) => s + a.n, 0);
     const col = (v) => v == null ? 'var(--line)' : v >= 80 ? 'var(--ok)' : v >= 60 ? '#f2a100' : 'var(--bad)';
     const pc = rd.ok ? rd.pc : null;
-    const msg = pc == null ? tr(T(`Svara på ${Math.max(0, 100 - rd.n)} olika frågor till${rd.miss.length ? ' (alla 5 områden)' : ''} så visas din nivå.`, `Responde ${Math.max(0, 100 - rd.n)} preguntas distintas más${rd.miss.length ? ' (de las 5 áreas)' : ''} y verás tu nivel.`, `Answer ${Math.max(0, 100 - rd.n)} more different questions${rd.miss.length ? ' (all 5 areas)' : ''} to see your level.`))
+    const msg = pc == null ? tr(T(`Svara på ${Math.max(0, 100 - rd.n)} olika frågor till${rd.miss.length ? ' (alla 5 områden)' : ''} så ser du hur redo du är.`, `Responde ${Math.max(0, 100 - rd.n)} preguntas distintas más${rd.miss.length ? ' (de las 5 áreas)' : ''} y verás cómo vas para el examen.`, `Answer ${Math.max(0, 100 - rd.n)} more different questions${rd.miss.length ? ' (all 5 areas)' : ''} to see how ready you are.`))
       : pc >= 80 ? tr(T('Du ligger över godkäntgränsen i övningen. Gör ett helt provtest!', 'Estás por encima del aprobado en la práctica. ¡Haz un simulacro completo!', "You're above the pass line in practice. Do a full mock test!"))
       : tr(T(`${80 - pc} procentenheter kvar till godkänt. Öva mest på: ${tr(AR[rd.weak])}.`, `Te faltan ${80 - pc} puntos para el aprobado. Practica sobre todo: ${tr(AR[rd.weak])}.`, `${80 - pc} points to the pass line. Practise most: ${tr(AR[rd.weak])}.`));
     return `<span class="eyebrow">🌡️ ${esc(tr(T('Är jag redo för provet?', '¿Estoy listo/a para el examen?', 'Am I ready for the test?')))}</span>
