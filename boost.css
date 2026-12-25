@@ -236,3 +236,27 @@ body:has(.qbar) .upd,body:has(#backto) .upd{bottom:calc(144px + env(safe-area-in
 #rp-w .licbtn[aria-pressed=true]{border-color:var(--pri);background:var(--t1)}
 .sheet .rpb{display:flex;gap:10px;align-items:center;margin:14px 0 8px}.sheet .rpb input,.sheet .fb-shot input{width:auto;flex:none}
 .sheet .fb-shot{display:flex;gap:12px;align-items:center;margin-top:12px}.fb-shot img{width:92px;border-radius:12px;border:2px solid var(--line);display:block}
+
+/* The level road (roadmap.js) */
+.rmwrap{padding:0!important;max-width:560px;background:#15173f}
+.rmhd{padding:14px 16px 10px;background:var(--bg)}.rmhd h1{margin:0 0 4px}.rmhd p{margin:0}
+.road.rm{max-width:none}
+.rm .stop:focus-visible{outline:none}.rm .stop:focus-visible circle{stroke:#fff}
+.rm-k{font:800 11.5px Nunito,sans-serif;letter-spacing:.02em}
+.rm-n{font:600 18px Fredoka,sans-serif;fill:#fff}
+.rmwrap .qbar{margin:0;background:rgba(20,19,46,.88);border-top:0}
+.rm-halo{transform-box:fill-box;transform-origin:center;animation:rmhalo 2s ease-in-out infinite}
+.rm-blink{animation:rmblink 2.4s ease-in-out infinite}
+.rm-snow{animation:rmsnow 9s linear infinite}
+.rm-aur{animation:rmaur 7s ease-in-out infinite}
+.rm-train{animation:rmtrain 9s ease-in-out infinite}
+@keyframes rmhalo{50%{transform:scale(1.14);opacity:.12}}
+@keyframes rmblink{50%{opacity:.15}}
+@keyframes rmsnow{from{transform:translateY(-30px);opacity:0}20%{opacity:.9}80%{opacity:.9}to{transform:translate(10px,90px);opacity:0}}
+@keyframes rmaur{50%{transform:translateY(8px);opacity:.6}}
+@keyframes rmtrain{50%{transform:translateX(14px)}}
+.rmcard{position:relative;display:flex;align-items:flex-end;width:100%;height:120px;margin-top:14px;padding:0;border-radius:24px;overflow:hidden;text-align:start;color:#fff}
+.rmcard svg{position:absolute;inset:0;width:100%;height:100%}
+.rmtx{position:absolute;left:16px;top:14px;text-shadow:0 1px 6px rgba(0,0,0,.6)}.rmtx b{display:block;font:600 20px Fredoka,sans-serif}.rmtx small{font-size:14px;font-weight:700}
+.rmcard .chev{position:absolute;right:14px;top:12px;color:#fff;font-size:26px}
+@media (prefers-reduced-motion:reduce){.rm *{animation:none!important}}

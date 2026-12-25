@@ -94,11 +94,12 @@
   };
 
   // ---------------- junctions: explained scenarios + endless generated trainer ----------------
-  let crossIdx = 0, genMode = false, genSc = null, genStreak = 0;
+  let crossIdx = 0, genMode = false, genSc = null, genStreak = 0, genDone = false;
   KF.openScene = (id) => { const i = KF_CROSS.findIndex(c => c.id === id); if (i >= 0) { crossIdx = i; genMode = false; } KF.go('cross'); };
   V.cross = () => {
     const lang = L(), p = P();
-    const sc = genMode ? (genSc || (genSc = KF_genJunction())) : KF_CROSS[crossIdx];
+    const sc = genMode ? (genDone || !genSc ? (genSc = KF_genJunction()) : genSc) : KF_CROSS[crossIdx]; genDone = false;
+    KF.mid = () => genMode && genStreak > 0 ? { label: T('Tillbaka till träningen', 'Volver al entrenamiento', 'Back to the trainer'), resume: () => { genMode = true; } } : null;
     const draw = KF_crossRenderer(sc);
     const label = (a) => a.kind === 'tram' ? tr(T('Spårvagn', 'Tranvía', 'Tram')) : a.kind === 'bus' ? tr(T('Buss', 'Autobús', 'Bus')) : a.kind === 'ped' ? t('pedestrian') : a.kind === 'bike' ? t('cyclist') : t('car');
     $('#main').innerHTML = `<div class="wrap xview">${sub(t('crossTitle'), t('crossIntro'))}
@@ -128,7 +129,7 @@
     };
     document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
       const ok = sc.order[0].includes(b.dataset.a);
-      if (genMode) { KF.record('jx', ok); genStreak = ok ? genStreak + 1 : 0; KF.addXp(ok ? 10 : 2); }
+      if (genMode) { genDone = true; KF.record('jx', ok); genStreak = ok ? genStreak + 1 : 0; KF.addXp(ok ? 10 : 2); }
       else { if (ok && !p.cross[sc.id] && KF.counting()) { p.cross[sc.id] = 1; KF.addXp(15); } KF.markDay(); if (ok) KF.addWeek(1); }
       KF.touch(); KF.badges();
       document.querySelectorAll('[data-a]').forEach(x => { x.disabled = !sc.order[0].includes(x.dataset.a); });
@@ -144,17 +145,18 @@
   };
 
   // ---------------- explainer videos ----------------
+  let vidKeep = null; // half-watched video to continue: { id, s, opt }
   V.video = () => {
     const lang = L(), p = P();
     let vi = KF_VIDEOS.findIndex(v => v.id === KF.vidId); if (vi < 0) vi = 0;
-    const v = KF_VIDEOS[vi], opt = { kmh: 50, ice: false };
-    let narr = false, t0 = 0, playing = false, lastCap = -1, elapsed = 0;
+    const v = KF_VIDEOS[vi], keep = vidKeep && vidKeep.id === v.id ? vidKeep : null, opt = keep ? keep.opt : { kmh: 50, ice: false }; vidKeep = null;
+    let narr = false, t0 = 0, playing = false, lastCap = -1, elapsed = keep ? keep.s : 0;
     $('#main').innerHTML = `<div class="wrap">${sub(t('videoTitle'), t('videoIntro'))}
       <div class="pills">${KF_VIDEOS.map((x, i) => `<button data-vi="${x.id}" aria-pressed="${i === vi}">${p.vids[x.id] ? '✓ ' : ''}${esc(x.title[lang])}</button>`).join('')}</div>
       <button class="card nextrow" data-go="cross" style="margin:0 auto 12px;max-width:720px"><span style="font-size:26px">🎬</span><span class="grow"><b>${esc(tr(T(`${KF_CROSS.length} interaktiva scener till`, `${KF_CROSS.length} escenas interactivas más`, `${KF_CROSS.length} more interactive scenes`)))}</b><br><small>${esc(tr(T('Gående, cirkulationsplatser, köra om… i Korsningar', 'Peatones, rotondas, adelantar… en Intersecciones', 'Pedestrians, roundabouts, overtaking… in Junctions')))}</small></span><span>→</span></button>
-      <svg class="vstage" id="vs" viewBox="0 0 400 220" role="img" aria-label="${esc(v.title[lang])}" style="margin-top:8px">${v.draw(0, opt)}</svg>
-      <p class="cap" id="vc" aria-live="polite">${esc(v.caps[0][1][lang])}</p>
-      ${v.controls === 'speed' ? `<div class="pickrow" id="vsp">${[30, 50, 70, 90].map(k => `<button class="${k === 50 ? 'pri' : 'ghost'}" style="min-width:64px" data-k="${k}">${k}</button>`).join('')}<button class="ghost" style="min-width:64px" id="vice">${esc(tr(T('Halka', 'Hielo', 'Ice')))}</button></div>` : ''}
+      <svg class="vstage" id="vs" viewBox="0 0 400 220" role="img" aria-label="${esc(v.title[lang])}" style="margin-top:8px">${v.draw(elapsed, opt)}</svg>
+      <p class="cap" id="vc" aria-live="polite">${esc(v.caps[keep ? v.caps.reduce((k, c, i) => keep.s >= c[0] ? i : k, 0) : 0][1][lang])}</p>
+      ${v.controls === 'speed' ? `<div class="pickrow" id="vsp">${[30, 50, 70, 90].map(k => `<button class="${k === opt.kmh ? 'pri' : 'ghost'}" style="min-width:64px" data-k="${k}">${k}</button>`).join('')}<button class="${opt.ice ? 'pri' : 'ghost'}" style="min-width:64px" id="vice">${esc(tr(T('Halka', 'Hielo', 'Ice')))}</button></div>` : ''}
       <div class="row center"><button class="acc" id="vp">${esc(t('play'))}</button><label class="row" style="font-weight:800"><input type="checkbox" id="vn" style="width:22px;height:22px"> ${esc(t('narration'))}</label></div>
       <div class="card" style="margin-top:22px"><h3>${esc(t('officialLinks'))}</h3><p class="small">${esc(tr(T('Gratis officiellt material. Öppnas på respektive webbplats.', 'Material oficial gratuito. Se abre en la web de cada organismo.', 'Free official material. Opens on each agency site.')))}</p><ul class="src">
         <li><a href="https://www.trafikverket.se/korkort/korkortsprov/personbil-och-latt-lastbil/kunskapsprov-b/" target="_blank" rel="noopener">Trafikverket – Kunskapsprov B</a></li>
@@ -181,6 +183,8 @@
     function start() { a = KF.setAnim({ raf: 0 }); playing = true; lastCap = -1; t0 = performance.now(); btn.textContent = t('pause'); a.raf = requestAnimationFrame(frame); }
     btn.onclick = () => { if (playing) { playing = false; elapsed += (performance.now() - t0) / 1000; btn.textContent = t('play'); KF.hush(); return; } start(); };
     $('#vn').onchange = (e) => { narr = e.target.checked; if (narr) KF.speak(cap.textContent); };
+    KF.mid = () => { const s = playing ? elapsed + (performance.now() - t0) / 1000 : elapsed; return s > 0 && s < v.dur ? { label: T('Fortsätt filmen', 'Volver al vídeo', 'Back to the video'), resume: () => { KF.vidId = v.id; vidKeep = { id: v.id, s, opt }; } } : null; };
+    if (keep) setTimeout(() => { const el = $('#vs'); if (el) el.scrollIntoView({ block: 'center' }); }, 60);
     const sp = $('#vsp');
     if (sp) sp.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { opt.kmh = +b.dataset.k; sp.querySelectorAll('[data-k]').forEach(x => x.className = x === b ? 'pri' : 'ghost'); elapsed = 0; start(); });
     const ice = $('#vice'); if (ice) ice.onclick = () => { opt.ice = !opt.ice; ice.className = opt.ice ? 'pri' : 'ghost'; elapsed = 0; start(); };
@@ -295,9 +299,10 @@
   };
 
   // ---------------- voice tutor / travel mode ----------------
+  let tutKeep = null; // voice round to continue: { i, items }
   V.tutor = () => {
-    const lang = L();
-    let on = false, i = 0, items = KF.shuffle(KF.openIds(P()).filter(id => !KF.QBY[id].isSign)).slice(0, 15).map(KF.item);
+    const lang = L(), keep = tutKeep; tutKeep = null;
+    let on = false, i = keep ? keep.i : 0, items = keep ? keep.items : KF.shuffle(KF.openIds(P()).filter(id => !KF.QBY[id].isSign)).slice(0, 15).map(KF.item);
     // Everything is read in the profile's language. Swedish is optional (a switch here), never the default.
     let svQ = !!P().tutSv && lang !== 'sv';
     $('#main').innerHTML = `<div class="wrap">${sub(tr(T('Röstcoach', 'Tutor por voz', 'Voice tutor')), tr(T('Frågan, svaret och förklaringen läses på ditt språk. Perfekt som passagerare.', 'La pregunta, la respuesta y la explicación se leen en tu idioma. Ideal como pasajero.', 'The question, answer and explanation are read in your language. Ideal as a passenger.')))}
@@ -318,6 +323,7 @@
     };
     if ($('#tu-sv')) $('#tu-sv').onchange = (e) => { svQ = e.target.checked; P().tutSv = svQ; KF.saveLocal(); show(); };
     const a = KF.setAnim({ stop: () => { on = false; } });
+    KF.mid = () => on || i > 0 ? { label: T('Tillbaka till röstcoachen', 'Volver al tutor por voz', 'Back to the voice tutor'), resume: () => { tutKeep = { i, items }; } } : null;
     show();
     $('#tu-go').onclick = () => { on = !on; $('#tu-go').textContent = on ? t('pause') : t('play'); KF.hush(); if (on) { KF.markDay(); KF.touch(); run(); } };
     $('#tu-skip').onclick = () => { KF.hush(); i = (i + 1) % items.length; if (on) run(); else show(); };
@@ -346,6 +352,12 @@
     $('#th-say').onclick = () => { KF.hush(); KF.speak(name(c.ar) + '. ' + c.intro[li] + ' ' + c.pts.map(pt => pt[li]).join(' '), lang); };
     const go = $('#th-go'); if (go) go.onclick = () => KF.startQuiz({ title: name(c.ar), items: KF.shuffle(open).slice(0, 10).map(KF.item), back: 'theory' });
     deepWire(c.ar, li, lang);
+    // An open chapter whose end has not been reached yet counts as half-read.
+    KF.mid = () => {
+      const m = $('#main'), edge = m.getBoundingClientRect(), y = m.scrollTop, ar = c.ar;
+      const d = [...document.querySelectorAll('details.thch[open]')].find(d => { const r = d.getBoundingClientRect(); return r.top < edge.bottom && r.bottom > edge.bottom + 8; });
+      return d ? { label: T('Tillbaka till kapitlet', 'Volver al capítulo', 'Back to the chapter'), resume: () => { KF.openChapter(ar, d.dataset.ch); setTimeout(() => { const n = $('#main'); if (n) n.scrollTop = y; }, 180); } } : null;
+    };
   };
 
   // All chapters of the area, always in view (Valeria did not find them behind the old steps).

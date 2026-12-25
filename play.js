@@ -95,10 +95,12 @@
         T('Vrid ratten helt åt vänster och backa in tills bilen är rak.', 'Gira el volante del todo a la izquierda y retrocede hasta quedar recto.', 'Turn the wheel fully left and reverse until the car is straight.'),
         T('Räta upp ratten och justera framåt så du står mitt i luckan.', 'Endereza y avanza un poco para quedar en el centro del hueco.', 'Straighten up and pull forward to the middle of the gap.')] }
   };
+  let parkKeep = null; // parking try to continue: { mode, car, bumps, flips, lastDir, steer }
   V.park = () => {
+    const keep = parkKeep; parkKeep = null; if (keep) parkMode = keep.mode;
     const p = P(), cfg = PARK[parkMode], spot = cfg.spot, parked = cfg.parked;
     const W = 400, H = 400, CL = 44, CW = 22, WB = 28, MAXS = 36;
-    const car = { ...cfg.start, v: 0 };
+    const car = { ...(keep ? keep.car : cfg.start), v: 0 };
     let beepT = 0, steer = 0, keys = { f: 0, b: 0 }, bumps = 0, won = false, last = 0, flips = 0, lastDir = 0;
     $('#main').innerHTML = `<div class="wrap">${KF.sub(tr(T('Parkering', 'Aparcamiento virtual', 'Virtual parking')), tr(T('Ratten med reglaget, håll in Fram eller Back. Strecken visar vart bilen åker.', 'Volante con la barra; mantén pulsado Adelante o Atrás. Las rayas muestran por dónde irá.', 'Wheel with the slider; hold Forward or Reverse. The dashes show where the car goes.')), 'play')}
       <div class="seg" style="max-width:520px;margin:0 auto 10px"><button id="pm-b" aria-pressed="${parkMode === 'bay'}">${esc(tr(T('Rutparkering', 'En batería', 'Bay')))}</button><button id="pm-p" aria-pressed="${parkMode === 'par'}">${esc(tr(T('Fickparkering', 'En línea', 'Parallel')))}</button></div>
@@ -173,6 +175,8 @@
       draw(); if (a === KF.anim()) a.raf = requestAnimationFrame(stepF);
     }
     const a = KF.setAnim({ raf: requestAnimationFrame(stepF) });
+    if (keep) { bumps = keep.bumps; flips = keep.flips; lastDir = keep.lastDir; setSteer(keep.steer); }
+    KF.mid = () => !won && (car.x !== cfg.start.x || car.y !== cfg.start.y) ? { label: T('Tillbaka till parkeringen', 'Volver al aparcamiento', 'Back to parking'), resume: () => { parkKeep = { mode: parkMode, car: { x: car.x, y: car.y, a: car.a }, bumps, flips, lastDir, steer }; } } : null;
     KF.parkDebug = { car, setSteer, keys, get won() { return won; } }; // used by tests only
     draw();
     document.querySelectorAll('[data-k]').forEach(b => {
