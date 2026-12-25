@@ -12,7 +12,7 @@
         ${tile('signs', 'signs', t('navSigns'), tr(T(`${KF_SIGNS.filter(s => !s.dup).length} märken, ljud, exempel`, `${KF_SIGNS.filter(s => !s.dup).length} señales, voz, ejemplos`, `${KF_SIGNS.filter(s => !s.dup).length} signs, voice, examples`)))}
         ${tile('cross', 'cross', t('navCross'), tr(T(`${KF_CROSS.length} scener: korsningar, gående, cirkulationsplatser…`, `${KF_CROSS.length} escenas: cruces, peatones, rotondas…`, `${KF_CROSS.length} scenes: junctions, pedestrians, roundabouts…`)))}
         ${tile('video', 'play', t('navVideo'), tr(T(`${KF_VIDEOS.length} animerade filmer`, `${KF_VIDEOS.length} vídeos animados`, `${KF_VIDEOS.length} animated videos`)))}
-        ${tile('theory', 'exam', tr(T('Teori', 'Teoría completa', 'Full theory')), tr(T(`${thTotal()} kapitel i 5 områden`, `${thTotal()} capítulos en 5 áreas`, `${thTotal()} chapters in 5 areas`)))}
+        ${tile('theory', 'exam', tr(T('Teori', 'Teoría', 'Theory')), tr(T(`På 2 minuter eller hela: ${thTotal()} kapitel`, `En 2 minutos o completa: ${thTotal()} capítulos`, `In 2 minutes or in full: ${thTotal()} chapters`)))}
         ${tile('licence', 'road', tr(T('Så tar du körkort', 'Cómo sacar el carné', 'How to get your licence')), tr(T('Bil, mc, moped, släp: steg för steg', 'Coche, moto, moped, remolque: paso a paso', 'Car, motorcycle, moped, trailer: step by step')))}
         ${tile('photos', 'photo', tr(T('Riktiga bilder', 'Fotos reales', 'Real photos')), tr(T('Riktiga trafiksituationer', 'Situaciones de tráfico reales', 'Real traffic situations')))}
         ${tile('sources', 'exam', tr(T('Varför lita på appen?', '¿Por qué confiar?', 'Why trust it?')), tr(T(`${Object.keys(window.KF_LAW || {}).length} frågor med exakt lagparagraf`, `${Object.keys(window.KF_LAW || {}).length} preguntas con el artículo exacto de la ley`, `${Object.keys(window.KF_LAW || {}).length} questions with the exact paragraph of law`)))}
@@ -331,30 +331,43 @@
   };
 
   // ---------------- theory: one short illustrated card per official test area ----------------
-  let thAr = 'tr';
+  // Two parts (Valeria, Dec 25): first "Theory in 2 minutes" (all five areas take about that long to read), then every
+  // chapter. Each part has its own area buttons: thQ = area of the quick part, thAr = area of the chapters.
+  let thAr = 'tr', thQ = 'tr';
   // Opens an area, and one of its chapters if given (used by the search).
-  KF.openChapter = (ar, id) => { thAr = ar; KF.hush(); KF.go('theory'); if (id) setTimeout(() => { const d = document.querySelector(`details.thch[data-ch="${id}"]`); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } }, 120); };
+  KF.openChapter = (ar, id) => { thAr = thQ = ar; KF.hush(); KF.go('theory'); if (id) setTimeout(() => { const d = document.querySelector(`details.thch[data-ch="${id}"]`); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } }, 120); };
   V.theory = () => {
-    const lang = L(), TH = window.KF_THEORY || [], c = TH.find(x => x.ar === thAr) || TH[0], li = { sv: 0, es: 1, en: 2 }[lang];
+    const lang = L(), TH = window.KF_THEORY || [], c = TH.find(x => x.ar === thQ) || TH[0], full = TH.find(x => x.ar === thAr) || TH[0], nx = TH[TH.indexOf(c) + 1], li = { sv: 0, es: 1, en: 2 }[lang];
     const name = (ar) => tr(KF.AREAS_N[ar]);
     const open = KF.openIds(P()).filter(id => KF.QBY[id].ar === c.ar);
     let unlock = 0; if (!open.length) for (let lv = 1; lv <= 10 && !unlock; lv++) if (KF.openUpTo(lv).some(id => KF.QBY[id].ar === c.ar)) unlock = lv;
-    $('#main').innerHTML = `<div class="wrap">${sub(tr(T('Teori', 'Teoría completa', 'Full theory')), tr(T('De fem områdena i kunskapsprovet. Först en sammanfattning, sedan alla kapitel.', 'Las cinco áreas del examen teórico. Primero un resumen y luego todos los capítulos.', 'The five areas of the theory test. First a summary, then every chapter.')))}
-      <div class="pills">${TH.map(x => `<button data-th="${x.ar}" aria-pressed="${x.ar === c.ar}">${esc(name(x.ar))} <small>${deepList(x.ar).filter(k => thrGet()[k.id]).length}/${deepList(x.ar).length}</small></button>`).join('')}</div>
+    $('#main').innerHTML = `<div class="wrap">${sub(tr(T('Teori', 'Teoría', 'Theory')), '')}
+      <div class="seg thjump"><button data-thj="th-quick">⚡ ${esc(tr(T('På 2 minuter', 'En 2 minutos', 'In 2 minutes')))}</button><button data-thj="th-full">📖 ${esc(tr(T(`Hela: ${thTotal()} kapitel`, `Completa: ${thTotal()} capítulos`, `Full: ${thTotal()} chapters`)))}</button></div>
+      <h2 class="thsec" id="th-quick">⚡ ${esc(tr(T('Teori på 2 minuter', 'Teoría en 2 minutos', 'Theory in 2 minutes')))}</h2><p>${esc(tr(T('Det viktigaste i provets fem områden.', 'Lo esencial de las cinco áreas del examen.', 'The essentials of the five test areas.')))}</p>
+      <div class="pills" id="thq-p">${TH.map(x => `<button data-thq="${x.ar}" aria-pressed="${x.ar === c.ar}">${esc(name(x.ar))}</button>`).join('')}</div>
       <section class="card thcard" style="--t1:${c.col[0]};--t2:${c.col[1]}">
         <div class="thhead"><svg viewBox="0 0 120 120" aria-hidden="true">${c.svg}</svg><div><span class="eyebrow">${esc(tr(T('Område', 'Área', 'Area')))} ${TH.indexOf(c) + 1} / ${TH.length}</span><h2>${esc(name(c.ar))}</h2><p>${esc(c.intro[li])}</p></div></div>
         <ol class="thpts">${c.pts.map(pt => `<li><span>${esc(pt[li])}</span><small>${KF.srcLink(pt[3])}</small></li>`).join('')}</ol>
         <div class="row"><button class="ghost" id="th-say">🔊 ${esc(t('listen'))}</button><span class="grow"></span>
           ${open.length ? `<button class="pri" id="th-go">${esc(tr(T('Öva', 'Practicar', 'Practise')))} · ${Math.min(10, open.length)}</button>` : `<span class="small">🔒 ${esc(tr(T(`Frågorna öppnas på nivå ${unlock}`, `Las preguntas se abren en el nivel ${unlock}`, `Questions open at level ${unlock}`)))}</span>`}</div>
-      </section>${deepHtml(c.ar, li)}</div>`;
-    const on = document.querySelector('[data-th][aria-pressed=true]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
-    document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { thAr = b.dataset.th; KF.hush(); V.theory(); });
+        ${nx ? `<button class="ghost thnx" id="thq-n">${esc(tr(T('Nästa område', 'Siguiente área', 'Next area')))}: ${esc(name(nx.ar))} →</button>` : ''}
+      </section>
+      <h2 class="thsec" id="th-full">📖 ${esc(tr(T('Hela teorin', 'Teoría completa', 'Full theory')))}</h2><p>${esc(tr(T('Alla kapitel, med exempel och vanliga fällor.', 'Todos los capítulos, con ejemplos y trampas típicas.', 'Every chapter, with examples and common traps.')))}</p>
+      <div class="pills">${TH.map(x => `<button data-th="${x.ar}" aria-pressed="${x.ar === full.ar}">${esc(name(x.ar))} <small>${deepList(x.ar).filter(k => thrGet()[k.id]).length}/${deepList(x.ar).length}</small></button>`).join('')}</div>
+      ${deepHtml(full.ar, li)}</div>`;
+    document.querySelectorAll('[data-th][aria-pressed=true],[data-thq][aria-pressed=true]').forEach(b => { b.parentNode.scrollLeft = b.offsetLeft - b.parentNode.offsetLeft - 40; });
+    const jump = (id) => { const h = document.getElementById(id); if (h) h.scrollIntoView({ block: 'start' }); };
+    document.querySelectorAll('[data-thj]').forEach(b => b.onclick = () => jump(b.dataset.thj));
+    const quick = (ar) => { thQ = ar; KF.hush(); V.theory(); jump('th-quick'); };
+    document.querySelectorAll('[data-thq]').forEach(b => b.onclick = () => quick(b.dataset.thq));
+    if ($('#thq-n')) $('#thq-n').onclick = () => quick(nx.ar);
+    document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { thAr = b.dataset.th; KF.hush(); V.theory(); jump('th-full'); });
     $('#th-say').onclick = () => { KF.hush(); KF.speak(name(c.ar) + '. ' + c.intro[li] + ' ' + c.pts.map(pt => pt[li]).join(' '), lang); };
     const go = $('#th-go'); if (go) go.onclick = () => KF.startQuiz({ title: name(c.ar), items: KF.shuffle(open).slice(0, 10).map(KF.item), back: 'theory' });
-    deepWire(c.ar, li, lang);
+    deepWire(full.ar, li, lang);
     // An open chapter whose end has not been reached yet counts as half-read.
     KF.mid = () => {
-      const m = $('#main'), edge = m.getBoundingClientRect(), y = m.scrollTop, ar = c.ar;
+      const m = $('#main'), edge = m.getBoundingClientRect(), y = m.scrollTop, ar = full.ar;
       const d = [...document.querySelectorAll('details.thch[open]')].find(d => { const r = d.getBoundingClientRect(); return r.top < edge.bottom && r.bottom > edge.bottom + 8; });
       return d ? { label: T('Tillbaka till kapitlet', 'Volver al capítulo', 'Back to the chapter'), resume: () => { KF.openChapter(ar, d.dataset.ch); setTimeout(() => { const n = $('#main'); if (n) n.scrollTop = y; }, 180); } } : null;
     };
@@ -397,7 +410,7 @@
     document.querySelectorAll('[data-chnext]').forEach(b => b.onclick = () => {
       KF.hush(); const l = [...document.querySelectorAll('details.thch')], i = l.findIndex(d => d.dataset.ch === b.dataset.chnext), d = l[i + 1];
       if (d) { l[i].open = false; d.open = true; d.scrollIntoView({ block: 'start' }); return; }
-      const TH = window.KF_THEORY || []; thAr = TH[(TH.findIndex(x => x.ar === ar) + 1) % TH.length].ar; V.theory(); KF.top();
+      const TH = window.KF_THEORY || []; thAr = TH[(TH.findIndex(x => x.ar === ar) + 1) % TH.length].ar; V.theory(); const h = $('#th-full'); if (h) h.scrollIntoView({ block: 'start' });
     });
     document.querySelectorAll('[data-chsay]').forEach(b => b.onclick = (e) => { e.preventDefault(); const c = deepList(ar).find(x => x.id === b.dataset.chsay); KF.hush(); KF.speak([c.t[li], ...c.p.map(x => x[li]), c.ex[li], c.trap ? c.trap[li] : ''].join(' '), lang); });
   }

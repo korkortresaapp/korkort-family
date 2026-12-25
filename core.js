@@ -625,7 +625,7 @@ window.KF = (() => {
     me: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5 Q5 14 12 14 Q19 14 19.5 20.5"/>'
   };
   const TABS = [['home', 'navHome'], ['learn', 'navLearn'], ['play', 'navPlay'], ['family', 'navFamily'], ['me', 'navMe']];
-  const TABOF = { signs: 'learn', cross: 'learn', video: 'learn', lab: 'learn', tutor: 'learn', theory: 'learn', licence: 'learn', road: 'home', err: 'play', haz: 'play', park: 'play', exam: 'play', battle: 'family', rewards: 'family', stats: 'family', sources: 'me', profiles: 'me' };
+  const TABOF = { signs: 'learn', cross: 'learn', video: 'learn', lab: 'learn', tutor: 'learn', theory: 'learn', study: 'learn', licence: 'learn', road: 'home', err: 'play', haz: 'play', park: 'play', exam: 'play', battle: 'family', rewards: 'family', stats: 'family', sources: 'me', profiles: 'me' };
   function stopAnim() { if (anim) { cancelAnimationFrame(anim.raf); clearInterval(anim.iv); anim.stop && anim.stop(); anim = null; } hush(); }
   function setAnim(a) { stopAnim(); anim = a; return a; }
   const top = () => { const m = document.getElementById('main'); if (m) m.scrollTop = 0; };

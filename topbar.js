@@ -56,7 +56,7 @@
     scene: ['🚦', T('Scener', 'Escenas', 'Scenes')], video: ['🎬', T('Filmer', 'Vídeos', 'Videos')], lab: ['🧪', T('Labbet', 'Laboratorio', 'Lab')], q: ['❓', T('Frågor', 'Preguntas', 'Questions')]
   };
   const PAGES = [
-    ['signs', T('Alla skyltar', 'Todas las señales', 'All signs')], ['theory', T('Teori: alla kapitel', 'Teoría completa: todos los capítulos', 'Full theory: every chapter')], ['cross', T('Korsningar och scener', 'Cruces y escenas', 'Junctions and scenes')],
+    ['signs', T('Alla skyltar', 'Todas las señales', 'All signs')], ['theory', T('Teori: på 2 minuter och alla kapitel', 'Teoría: en 2 minutos y todos los capítulos', 'Theory: in 2 minutes and every chapter')], ['cross', T('Korsningar och scener', 'Cruces y escenas', 'Junctions and scenes')],
     ['video', T('Filmer', 'Vídeos', 'Videos')], ['lab', T('Labbet', 'Laboratorio', 'Driving lab')], ['licence', T('Så tar du körkort: guider', 'Cómo sacar el carné: guías', 'How to get your licence: guides')], ['photos', T('Riktiga bilder', 'Fotos reales', 'Real photos')],
     ['tutor', T('Röstcoach', 'Tutor por voz', 'Voice tutor')], ['exam', T('Övningsprov', 'Examen de práctica', 'Mock exam')], ['road', T('Nivåer och vägen', 'Niveles y camino', 'Levels and road')], ['haz', T('Hitta faran', 'Encuentra el peligro', 'Find the danger')],
     ['family', T('Familjen: chatt, utmaningar, vänner', 'Familia: chat, retos, amigos', 'Family: chat, challenges, friends')], ['rewards', T('Belöningar', 'Premios', 'Rewards')], ['me', T('Jag: inställningar, garage, familjekod', 'Yo: ajustes, garaje, código familiar', 'Me: settings, garage, family code')], ['sources', T('Källor och lagar', 'Fuentes y leyes', 'Sources and laws')]
