@@ -166,3 +166,14 @@ button.ptspill{min-height:44px;cursor:pointer}
 #backto #bt-x{flex:none;min-width:48px}
 body[data-route=quiz] .toast,body[data-route=exam] .toast,body:has(#backto) .toast,body:has(.qbar) .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 body:has(.qbar) .upd,body:has(#backto) .upd{bottom:calc(144px + env(safe-area-inset-bottom))}
+
+/* Theory: chapter groups. Lab: result line and challenge */
+.thgrp{margin:12px 4px 6px;font-size:16px}
+.thch{scroll-margin-top:8px}
+.thfoot .pri{padding:8px 14px}
+.card.lab{scroll-margin-top:8px}
+.labres{font-weight:800;margin:10px 0 6px}
+.lbv{color:color-mix(in srgb,var(--lc) 70%,var(--ink))}
+.labgoal{margin:6px 0;padding:10px 12px;border-radius:14px;border:2px dashed color-mix(in srgb,var(--lc) 45%,var(--line));font-weight:700}
+.labgoal.ok{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.labgoal.ok::after{content:' ✅'}
