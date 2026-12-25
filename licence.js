@@ -1,7 +1,7 @@
 // Körkort Family – "How to get your licence": step-by-step guides per vehicle, plus the learner permit and the supervisor.
 // Ages and requirements: körkortslagen (1998:488) 2–4 kap. and körkortsförordningen (1998:980) 3–4 kap.;
 // procedure and fees: Transportstyrelsen and Trafikverket, read on LIC_CHECKED. Update the date when they are checked again.
-// Ticked steps are kept per profile on this device only (korkortFamily.lic), never synced, and score nothing.
+// Ticked steps are kept in the profile and score nothing.
 (() => {
   const { $, esc, T, tr, P, L, V } = KF;
   const LIC_CHECKED = '2026-12-25';
@@ -128,10 +128,13 @@
     ['18', T('Ta B, B96, BE, A2 och C1', 'Sacar B, B96, BE, A2 y C1', 'Get B, B96, BE, A2 and C1'), 'b']
   ];
 
-  const KEY = 'korkortFamily.lic', who = () => (P().name || 'p') + '|' + KF.S.cur;
-  const all = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
-  const done = (id) => (all()[who()] || {})[id] || [];
-  const toggle = (id, i) => { const a = all(), k = who(), m = a[k] = a[k] || {}, s = new Set(m[id] || []); s.has(i) ? s.delete(i) : s.add(i); m[id] = [...s]; try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { /* private mode: ticks last until reload */ } };
+  // Ticks live in the profile: p.lic = { 'b:0': time ticked } (negative = unticked again), so they follow the family sync.
+  const done = (id) => Object.entries(P().lic || {}).filter(([k, v]) => v > 0 && k.startsWith(id + ':')).map(([k]) => +k.split(':')[1]);
+  const toggle = (id, i) => { const p = P(), k = id + ':' + i; p.lic = p.lic || {}; p.lic[k] = p.lic[k] > 0 ? -Date.now() : Date.now(); KF.touch(); };
+  try {
+    const old = JSON.parse(localStorage.getItem('korkortFamily.lic') || 'null'); // version 179 kept them apart
+    if (old) { KF.S.profiles.forEach((p, n) => { const o = old[(p.name || 'p') + '|' + n]; if (o) { p.lic = p.lic || {}; for (const id in o) o[id].forEach(i => { p.lic[id + ':' + i] = Date.now(); }); KF.touch(n); } }); localStorage.removeItem('korkortFamily.lic'); }
+  } catch (e) { /* private mode: nothing to move */ }
   const date = () => new Date(LIC_CHECKED + 'T12:00:00').toLocaleDateString({ sv: 'sv-SE', es: 'es-ES', en: 'en-GB' }[L()], { day: 'numeric', month: 'long', year: 'numeric' });
   const note = () => `<p class="small">${esc(tr(T(`Kontrollerat ${date()} mot lagen, Transportstyrelsen och Trafikverket. Avgifter och regler kan ändras: titta på den officiella sidan innan du bokar.`, `Comprobado el ${date()} con la ley, Transportstyrelsen y Trafikverket. Las tasas y las normas pueden cambiar: mira la página oficial antes de reservar.`, `Checked ${date()} against the law, Transportstyrelsen and Trafikverket. Fees and rules can change: look at the official page before booking.`)))}</p>`;
   let cur = null;
@@ -150,7 +153,7 @@
     const d = done(g.id), next = g.steps.findIndex((_, i) => !d.includes(i));
     $('#main').innerHTML = `<div class="wrap"><div class="row" style="margin-bottom:6px"><button class="ghost" id="lic-back" aria-label="${esc(tr(T('Alla guider', 'Todas las guías', 'All guides')))}">←</button><h1 style="margin:0">${g.ic} ${esc(tr(g.n))}</h1></div>
       <dl class="licfacts">${g.facts.map(([k, v]) => `<div><dt>${esc(typeof k === 'string' ? k : tr(k))}</dt><dd>${esc(tr(v))}</dd></div>`).join('')}</dl>
-      <p class="small">${esc(tr(T('Tryck på en siffra när steget är klart. Det sparas bara i den här telefonen.', 'Toca el número cuando termines un paso. Solo se guarda en este teléfono.', 'Tap the number when a step is done. It is only saved on this phone.')))}</p>
+      <p class="small">${esc(tr(T('Tryck på en siffra när steget är klart. Det sparas i din profil.', 'Toca el número cuando termines un paso. Se guarda en tu perfil.', 'Tap the number when a step is done. It is saved in your profile.')))}</p>
       <ol class="licsteps">${g.steps.map((s, i) => `<li class="${d.includes(i) ? 'ok' : i === next ? 'now' : ''}"><button class="licnum" data-st="${i}" aria-pressed="${d.includes(i)}" aria-label="${esc(tr(T('Klar med steg', 'Paso terminado', 'Step done')))} ${i + 1}">${d.includes(i) ? '✓' : i + 1}</button><div><h3>${esc(tr(s.t))}</h3><p>${esc(tr(s.d))}</p>${s.go ? `<button class="ghost" data-go="${s.go}">${esc(tr(T('Öppna teorin', 'Abrir la teoría', 'Open the theory')))} →</button>` : s.u ? `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(tr(T('Officiell sida', 'Página oficial', 'Official page')))} ↗</a>` : ''}</div></li>`).join('')}</ol>
       ${g.tips.length ? `<div class="thbox thex"><b>💡 ${esc(tr(T('Bra att veta', 'Bueno saber', 'Good to know')))}</b>${g.tips.map(x => `<p>${esc(tr(x))}</p>`).join('')}</div>` : ''}
       <p class="small">${esc(tr(T('Lag', 'Ley', 'Law')))}: <a href="${U.law}" target="_blank" rel="noopener">${esc(g.src)}</a></p>${note()}</div>`;

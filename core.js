@@ -24,7 +24,7 @@ window.KF = (() => {
   // ---------------- state ----------------
   const KEY = 'korkortFamily.v1';
   const blank = (i) => ({ name: '', color: COLORS[i], pal: DEFPAL[i], lang: 'es', showSv: false, xp: 0, best: {}, failed: {}, ans: {}, exams: [], badges: {}, days: [], vids: {}, cross: {}, signOk: 0,
-    run: 0, bestRun: 0, fixed: 0, jx: 0, err: {}, haz: {}, parks: 0, daily: {}, week: {}, dq: {}, lvOk: {}, lvMig: 0, wins: 0, real: 0,
+    run: 0, bestRun: 0, fixed: 0, jx: 0, err: {}, haz: {}, parks: 0, daily: {}, week: {}, dq: {}, lvOk: {}, lvMig: 0, wins: 0, real: 0, thr: {}, lic: {},
     car: { v: 0, paint: '#ff5d8f', rims: 0, plate: 'KRK 123' }, emo: '', parent: false, mt: 0, t: 0, rz: 0 });
   const S = { cur: null, lang: 'es', profiles: [...Array(N).keys()].map(blank), fam: { rewards: null, pin: '', given: {}, t: 0 } };
   try {
@@ -80,7 +80,9 @@ window.KF = (() => {
     const r = JSON.parse(JSON.stringify((b.mt || 0) > (a.mt || 0) ? b : a));
     ['xp', 'signOk', 'bestRun', 'fixed', 'jx', 'parks', 'wins', 'real', 'lvMig'].forEach(k => r[k] = Math.max(a[k] || 0, b[k] || 0));
     const maxMap = (k) => { r[k] = {}; for (const x of new Set([...Object.keys(a[k] || {}), ...Object.keys(b[k] || {})])) r[k][x] = Math.max((a[k] || {})[x] || 0, (b[k] || {})[x] || 0); };
-    ['best', 'failed', 'daily', 'week', 'err', 'haz', 'vids', 'cross', 'dq', 'lvOk'].forEach(maxMap);
+    ['best', 'failed', 'daily', 'week', 'err', 'haz', 'vids', 'cross', 'dq', 'lvOk', 'thr'].forEach(maxMap);
+    // Licence guide ticks: { 'b:0': time }, negative when unticked. The latest tap wins.
+    r.lic = {}; for (const k of new Set([...Object.keys(a.lic || {}), ...Object.keys(b.lic || {})])) { const x = (a.lic || {})[k] || 0, y = (b.lic || {})[k] || 0; r.lic[k] = Math.abs(y) > Math.abs(x) ? y : x; }
     r.ans = {}; for (const k of new Set([...Object.keys(a.ans || {}), ...Object.keys(b.ans || {})])) { const x = (a.ans || {})[k], y = (b.ans || {})[k]; if (!x || !y) { r.ans[k] = x || y; continue; }
       // Counters come from the copy with more answers; the review schedule from the latest answer,
       // so a wrong answer on another phone brings the question back sooner.
@@ -273,6 +275,7 @@ window.KF = (() => {
     }
     return {
       init: () => { listen(); setTimeout(ping, 4000); setTimeout(() => KF.showReplies && KF.showReplies(), 7000); setTimeout(() => KF.adminNudge && KF.adminNudge(), 9000); }, create, join, leave, wipe, configured, feedback, replies, mine, isAdminPhone, adminNew, statsOn, setStats,
+      get saved() { return on && ready && !busy && !pending.size; }, // everything on this phone is in the family copy
       dirty(id) { pending.add(id); if (fb && ready) kick(); },
       lib, // inbox.js (challenges between family and friends) uses the same Firebase app and anonymous user
       get on() { return on; }, get linked() { return !!code; }, get code() { return code ? fmtCode(code) : ''; }

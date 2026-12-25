@@ -310,7 +310,7 @@
         <button class="pedit" data-edit="${i}" aria-label="${esc(t('edit'))}">✏️</button></div>`;
     };
     $('#main').innerHTML = `<div class="wrap">
-      <section class="hero phero"><img class="biglogo" src="icons/logo-full.png" alt="Körkort Family"><h1>${esc(t('pickProfile'))}</h1><p>${esc(t('tagline'))}</p>${scene(['mini', 'bike', 'sport'])}</section>
+      <section class="hero phero"><img class="biglogo" src="icons/full-512.png" alt="Körkort Family"><h1>${esc(t('pickProfile'))}</h1><p>${esc(t('tagline'))}</p>${scene(['mini', 'bike', 'sport'])}</section>
       <div class="pgrid">${list.map(card).join('')}
         ${free >= 0 ? `<button class="pcard padd${list.length ? '' : ' wide'}" id="p-add"><span class="plus">+</span><b>${esc(tr(T('Ny spelare', 'Añadir jugador', 'Add player')))}</b><span class="plv">${esc(tr(T(`Upp till ${KF.N} personer`, `Hasta ${KF.N} personas`, `Up to ${KF.N} people`)))}</span></button>` : ''}</div>
       <div style="margin-top:16px">${KF.famCard()}</div>
