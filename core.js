@@ -543,7 +543,7 @@ window.KF = (() => {
   // ---------------- practice quiz (instant feedback) ----------------
   let quiz = null;
   function startQuiz(cfg) {
-    quiz = Object.assign({ i: 0, right: 0, run: 0, done: false }, cfg); go('quiz');
+    quiz = Object.assign({ i: 0, right: 0, run: 0, done: false }, cfg, { who: S.cur, hide: false }); left = null; go('quiz');
     if (!quiz.graded && !quiz.practice && P().pts) setTimeout(() => toast(tr(T('Den här rundan räknas: poäng och nivå.', 'Esta ronda puntúa: suma puntos y cuenta para tu nivel.', 'This round counts: points and level.')), '🏆 '), 300);
   }
   function optList(it, lang, reveal) {
@@ -553,6 +553,15 @@ window.KF = (() => {
       if (reveal) { if (oi === 0) c += ' ok'; else if (it.pick === oi) c += ' no'; }
       return `<button class="${c}" data-oi="${oi}" ${reveal ? 'aria-disabled="true"' : ''}><span class="k">${'ABCD'[k]}</span><span>${esc(v.opts[oi])}</span></button>`;
     }).join('');
+  }
+  // "Next" stays centred just above the bottom bar, so it can be reached with one thumb without scrolling.
+  const nextBar = (id, before = '', label = t('next'), cls = 'pri') => `<div class="qbar">${before}<button class="${cls} qnext" id="${id}">${esc(label)}</button></div>`;
+  function putNext(el, id) { const w = el.parentNode; w.querySelectorAll('.qbar').forEach(x => x.remove()); w.insertAdjacentHTML('beforeend', nextBar(id)); return $('#' + id); }
+  // The bar must never hide the result: bring the start of the explanation into view above it.
+  function showFb() {
+    const m = $('#main'), h = m.querySelector('.fb h3'), bar = m.querySelector('.qbar'); if (!h || !bar) return;
+    const over = h.getBoundingClientRect().top + 130 - bar.getBoundingClientRect().top;
+    if (over > 0) m.scrollBy({ top: over, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
   function quizView() {
     const Q = quiz, lang = L(), main = $('#main');
@@ -565,7 +574,7 @@ window.KF = (() => {
       <div class="ptsrow">${ptsPill(Q)}</div>
       ${signImg(it.q)}<p class="qtext">${esc(v.q)}</p>${sv}<div class="opts">${optList(it, lang, reveal)}</div>
       ${reveal ? `<div class="fb"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3>${ptsNote(Q)}${it.rec ? levelNote(it.id, ok, it.adv) : ''}<p>${esc(v.ex)}</p>${P().showSv && lang !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.ex)}</p>` : ''}<p class="small">${esc(t('source'))}: ${srcFull(it.q)}${Sync.configured() && !it.q.gen ? ` · <button class="linkbtn" id="qz-rep">⚑ ${esc(tr(T('Rapportera fel', 'Reportar un error', 'Report a mistake')))}</button>` : ''}</p>${KF.helpHtml ? KF.helpHtml(it, lang) : ''}</div>` : ''}
-      <div class="row" style="margin-top:14px"><button class="ghost" id="qz-say">🔊 ${esc(t('listen'))}</button>${P().showSv && lang !== 'sv' ? `<button class="ghost" id="qz-sv">🇸🇪 ${esc(t('listenSv'))}</button>` : ''}<span class="grow"></span>${reveal ? `<button class="pri" id="qz-next">${esc(t('next'))}</button>` : ''}</div></div>`;
+      <div class="row" style="margin-top:14px"><button class="ghost" id="qz-say">🔊 ${esc(t('listen'))}</button>${P().showSv && lang !== 'sv' ? `<button class="ghost" id="qz-sv">🇸🇪 ${esc(t('listenSv'))}</button>` : ''}</div>${reveal ? nextBar('qz-next') : ''}</div>`;
     // Listen = always the language chosen in the app; Swedish only as an extra button when "also show in Swedish" is on.
     const sayIn = (l) => { const w = it.v[l]; hush(); speak(w.q + (/[.?!]$/.test(w.q) ? ' ' : '. ') + it.order.map((oi, k) => 'ABCD'[k] + ': ' + w.opts[oi]).join('. ') + (reveal ? '. ' + w.ex : ''), l); };
     $('#qz-say').onclick = () => sayIn(lang);
@@ -579,7 +588,7 @@ window.KF = (() => {
       KF.sfx && KF.sfx(ok ? 'ok' : 'bad'); try { navigator.vibrate && navigator.vibrate(ok ? 12 : [30, 40, 30]); } catch (e) { }
       Q.run = ok ? Q.run + 1 : 0;
       if (counting()) { it.adv = advances(P().ans[it.id]); it.rec = !Q.noRecord; if (!Q.noRecord) record(it.id, ok); addXp(ok ? 10 : 2); if (it.q.isSign && ok) P().signOk++; touch(); KF.badges(); }
-      quizView();
+      quizView(); showFb();
     });
     else $('#qz-next').onclick = () => { Q.i++; if (Q.i >= Q.items.length) Q.done = true; quizView(); top(); };
   }
@@ -601,7 +610,7 @@ window.KF = (() => {
 
   // ---------------- navigation ----------------
   const V = {};
-  let route = 'home', anim = null;
+  let route = 'home', anim = null, left = null; // left = activity just left through the bottom bar: { r, y, who }
   // Bottom bar: line icons (stroke), current tab gets a soft pill.
   const ICON = {
     home: '<path d="M4 11 L12 4 L20 11 V20 H14.5 V14.5 H9.5 V20 H4 Z"/>',
@@ -617,6 +626,19 @@ window.KF = (() => {
   const top = () => { const m = document.getElementById('main'); if (m) m.scrollTop = 0; };
   function go(r) { if (location.hash.slice(1) !== r) location.hash = r; else render(); }
   function applyPal() { document.documentElement.dataset.pal = S.cur == null ? 'lavender' : P().pal; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); }
+  // Left a round or an activity by mistake? A strip above the bottom bar takes you back to the same place.
+  function backStrip() {
+    let el = $('#backto'); const root = route === 'profiles' || TABS.some(([r]) => r === route);
+    if (left && (left.who !== S.cur || !root)) left = null;
+    const q = quiz && !quiz.done && !quiz.hide && quiz.who === S.cur ? quiz : null;
+    if (S.cur == null || !root || !(left || q)) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'backto'; $('#tabs').before(el); }
+    const n = q && `${q.i + 1} / ${q.items.length}`;
+    el.innerHTML = `<button class="acc" id="bt-go">↩ ${esc(left ? tr(T('Tillbaka dit du var', 'Volver a donde estabas', 'Back to where you were')) : tr(T(`Tillbaka till fråga ${n}`, `Volver a la pregunta ${n}`, `Back to question ${n}`)))}</button><button class="ghost" id="bt-x" aria-label="${esc(t('close'))}">✕</button>`;
+    $('#bt-go').onclick = () => { if (left) { const b = left; left = null; back = b; go(b.r); } else go('quiz'); };
+    $('#bt-x').onclick = () => { if (left) left = null; else q.hide = true; backStrip(); };
+  }
+  let back = null; // scroll position to restore after going back
   function chrome() {
     applyPal(); document.documentElement.lang = L();
     LANGS.forEach(l => $('#l-' + l).setAttribute('aria-pressed', String(L() === l)));
@@ -624,18 +646,20 @@ window.KF = (() => {
     const tab = TABOF[route] || route;
     $('#tabs').innerHTML = TABS.map(([r, k]) => `<button data-go="${r}" ${tab === r ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[r]}</svg>${esc(t(k))}</button>`).join('');
     $('#tabs').style.display = S.cur == null ? 'none' : '';
+    document.body.dataset.route = route; backStrip();
   }
   function render() {
     stopAnim();
     let r = location.hash.slice(1) || 'home';
     if (S.cur == null) r = 'profiles';
-    if (r === 'quiz' && !quiz) r = 'home';
+    if (r === 'quiz' && (!quiz || quiz.who !== S.cur)) r = 'home'; // a round belongs to the profile that started it
     if (KF.examLock && KF.examLock() && r !== 'exam') r = 'exam';
     route = r; chrome();
     // A view that throws must never leave the previous screen behind (a level-1 tip once broke Home).
     try { (r === 'quiz' ? quizView : (V[r] || V.home))(); }
     catch (e) { console.error(e); $('#main').innerHTML = `<div class="wrap"><h1>${esc(tr(T('Något gick fel', 'Algo ha fallado', 'Something went wrong')))}</h1><p>${esc(tr(T('Dina framsteg är sparade. Prova en annan flik eller ladda om appen.', 'Tu progreso está guardado. Prueba otra pestaña o vuelve a abrir la app.', 'Your progress is saved. Try another tab or reopen the app.')))}</p><p class="small">${esc(String(e && e.message || e))}</p></div>`; }
     top(); status();
+    if (back) { if (back.r === route) $('#main').scrollTop = back.y; back = null; }
   }
   function soft() { if (['home', 'family', 'me', 'profiles', 'road'].includes(route) && !document.querySelector('.modal')) { chrome(); V[route](); status(); } }
   function start() {
@@ -646,6 +670,7 @@ window.KF = (() => {
     document.addEventListener('click', (e) => {
       const b = e.target.closest('button,[data-go]'); if (!b) return;
       if (b.dataset.lang) { if (S.cur == null) S.lang = b.dataset.lang; else { P().lang = b.dataset.lang; P().mt = Date.now(); touch(); } saveLocal(); if (route === 'quiz') { chrome(); quizView(); } else if (route === 'exam') { chrome(); V.exam(); } else render(); return; }
+      if ((b.id === 'who' || b.closest('#tabs')) && route !== 'quiz' && route !== 'exam' && route !== 'profiles' && !TABS.some(([r]) => r === route)) left = { r: route, y: $('#main').scrollTop, who: S.cur };
       if (b.dataset.go) { go(b.dataset.go); return; }
       if (b.id === 'who') go('profiles');
     });
@@ -653,6 +678,6 @@ window.KF = (() => {
   }
 
   return { top, merge, resetProfile, EMO, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, hasPin, checkPin, savePin, fixPin, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf, req, advances, whenTxt, mastered, winLevel, levelPool,
-    QBY, SIGNQ, dueIds, openUpTo, openIds, free, item, jxItem, record, markDay, addWeek, addXp, counting, setPts, ptsPill, ptsNote, ptsBind, ptsMount, graded, totals, accLv, toast, modal, speak, hush, avatar, srcLink, srcFull, lawRefs, signImg, photoImg, star, startQuiz, optList, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
+    QBY, SIGNQ, dueIds, openUpTo, openIds, free, item, jxItem, record, markDay, addWeek, addXp, counting, setPts, ptsPill, ptsNote, ptsBind, ptsMount, graded, totals, accLv, toast, modal, speak, hush, avatar, srcLink, srcFull, lawRefs, signImg, photoImg, star, startQuiz, optList, nextBar, putNext, showFb, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
     get quiz() { return quiz; }, set quiz(q) { quiz = q; }, get route() { return route; } };
 })();
