@@ -198,7 +198,7 @@
     g.globalAlpha = .18; g.fillStyle = acc; g.beginPath(); g.arc(W - 80, 260, 360, 0, 7); g.fill(); g.beginPath(); g.arc(80, H - 300, 300, 0, 7); g.fill(); g.globalAlpha = 1;
     // road
     g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, H - 520, W, 200); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 10; g.setLineDash([70, 50]); g.beginPath(); g.moveTo(0, H - 420); g.lineTo(W, H - 420); g.stroke(); g.setLineDash([]);
-    const logo = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = 'icons/logo-mark.png'; });
+    const logo = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = 'icons/mark-128.png'; });
     if (logo) { g.save(); g.beginPath(); g.roundRect ? g.roundRect(90, 120, 130, 130, 34) : g.rect(90, 120, 130, 130); g.clip(); g.drawImage(logo, 90, 120, 130, 130); g.restore(); }
     g.fillStyle = '#fff'; g.font = '600 64px Fredoka, sans-serif'; g.textBaseline = 'middle'; g.fillText('Körkort Family', 250, 185);
     const wrap = (text, x, y, max, lh) => { const w = String(text).split(' '); let line = '', yy = y; for (const x1 of w) { const t1 = line ? line + ' ' + x1 : x1; if (g.measureText(t1).width > max && line) { g.fillText(line, x, yy); line = x1; yy += lh; } else line = t1; } g.fillText(line, x, yy); return yy; };

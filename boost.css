@@ -198,6 +198,7 @@ body:has(.qbar) .upd,body:has(#backto) .upd{bottom:calc(144px + env(safe-area-in
 .licsteps li>div{min-width:0;flex:1}
 .licsteps h3{margin:10px 0 4px;font-size:17px}.licsteps p{margin:0 0 6px;line-height:1.5}
 .licsteps a{display:inline-block;padding:6px 0;font-weight:700}
-.licnum{flex:none;width:44px;height:44px;padding:0;border-radius:50%;background:var(--card);border:3px solid var(--line);font-weight:800}
+.licnum{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;background:var(--card);border:3px solid var(--line);font-weight:800}
 .licsteps .now .licnum{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
 .licsteps .ok .licnum{background:var(--ok);border-color:var(--ok);color:#fff}
+.licsteps .famcode{font-size:18px;margin-bottom:8px}

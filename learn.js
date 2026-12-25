@@ -344,12 +344,14 @@
   };
 
   // All chapters of the area, always in view (Valeria did not find them behind the old steps).
-  // Read chapters are kept per profile on this device only (korkortFamily.thr), never synced.
-  const THR = 'korkortFamily.thr';
-  const thrKey = () => (P().name || 'p') + '|' + (KF.S && KF.S.cur != null ? KF.S.cur : '');
-  const thrAll = () => { try { return JSON.parse(localStorage.getItem(THR)) || {}; } catch (e) { return {}; } };
-  const thrGet = () => thrAll()[thrKey()] || {};
-  const thrSet = (id) => { try { const a = thrAll(), k = thrKey(); (a[k] = a[k] || {})[id] = 1; localStorage.setItem(THR, JSON.stringify(a)); } catch (e) { /* private mode: ignore */ } };
+  // Read chapters live in the profile (p.thr), so they follow the family sync. Until Dec 25 they were kept
+  // apart in localStorage (korkortFamily.thr, key "name|index"): move those in once.
+  const thrGet = () => P().thr || {};
+  const thrSet = (id) => { const p = P(); p.thr = p.thr || {}; if (!p.thr[id]) { p.thr[id] = 1; KF.touch(); } };
+  try {
+    const old = JSON.parse(localStorage.getItem('korkortFamily.thr') || 'null');
+    if (old) { KF.S.profiles.forEach((p, i) => { const o = old[(p.name || 'p') + '|' + i]; if (o) { p.thr = Object.assign({}, p.thr, o); KF.touch(i); } }); localStorage.removeItem('korkortFamily.thr'); }
+  } catch (e) { /* private mode: nothing to move */ }
   const deepList = (ar) => ((window.KF_THEORY_DEEP || {})[ar] || []).slice().sort((a, b) => a.d - b.d); // easier chapters first
   const thTotal = () => Object.values(window.KF_THEORY_DEEP || {}).reduce((n, l) => n + l.length, 0);
   const chapter = (c, li, read) => `<details class="thch" data-ch="${c.id}"><summary><span class="thdot${read[c.id] ? ' ok' : ''}" aria-hidden="true">${read[c.id] ? '✓' : ''}</span><span class="grow">${esc(c.t[li])}</span></summary>
