@@ -615,7 +615,7 @@ window.KF = (() => {
 
   // ---------------- navigation ----------------
   const V = {};
-  let route = 'home', anim = null, left = null; // left = activity just left through the bottom bar: { r, y, who }
+  let route = 'home', anim = null, left = null; // left = activity left half-done: { r, who, label, resume }
   // Bottom bar: line icons (stroke), current tab gets a soft pill.
   const ICON = {
     home: '<path d="M4 11 L12 4 L20 11 V20 H14.5 V14.5 H9.5 V20 H4 Z"/>',
@@ -631,20 +631,21 @@ window.KF = (() => {
   const top = () => { const m = document.getElementById('main'); if (m) m.scrollTop = 0; };
   function go(r) { if (location.hash.slice(1) !== r) location.hash = r; else render(); }
   function applyPal() { document.documentElement.dataset.pal = S.cur == null ? 'lavender' : P().pal; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); }
-  // Left a round or an activity by mistake? A strip above the bottom bar takes you back to the same place.
+  // Left something half-done by mistake? A strip above the bottom bar takes you back to the same point.
+  // Only for things really in the middle (Valeria, Dec 25): an unfinished round, or a view that says so through
+  // KF.mid = () => null | { label, resume }: half a video, half a chapter, a chat being written, a parking try…
   function backStrip() {
-    let el = $('#backto'); const root = route === 'profiles' || TABS.some(([r]) => r === route);
-    if (left && (left.who !== S.cur || !root)) left = null;
+    let el = $('#backto'); if (left && left.who !== S.cur) left = null;
     const q = quiz && !quiz.done && !quiz.hide && quiz.who === S.cur ? quiz : null;
     // An unfinished round can also be left through the search, which opens pages that are not in the bottom bar.
     if (S.cur == null || route === 'quiz' || route === 'exam' || !(left || q)) { if (el) el.remove(); return; }
     if (!el) { el = document.createElement('div'); el.id = 'backto'; $('#tabs').before(el); }
     const n = q && `${q.i + 1} / ${q.items.length}`;
-    el.innerHTML = `<button class="acc" id="bt-go">↩ ${esc(left ? tr(T('Tillbaka dit du var', 'Volver a donde estabas', 'Back to where you were')) : tr(T(`Tillbaka till fråga ${n}`, `Volver a la pregunta ${n}`, `Back to question ${n}`)))}</button><button class="ghost" id="bt-x" aria-label="${esc(t('close'))}">✕</button>`;
-    $('#bt-go').onclick = () => { if (left) { const b = left; left = null; back = b; go(b.r); } else go('quiz'); };
+    el.innerHTML = `<button class="acc" id="bt-go">↩ ${esc(left ? tr(left.label) : tr(T(`Tillbaka till fråga ${n}`, `Volver a la pregunta ${n}`, `Back to question ${n}`)))}</button><button class="ghost" id="bt-x" aria-label="${esc(t('close'))}">✕</button>`;
+    $('#bt-go').onclick = () => { if (left) { const b = left; left = null; b.resume && b.resume(); go(b.r); } else go('quiz'); };
     $('#bt-x').onclick = () => { if (left) left = null; else q.hide = true; backStrip(); };
   }
-  let back = null; // scroll position to restore after going back
+  let mid = null, own = false; // own = the page's own button was used, so leaving was no mistake
   function chrome() {
     applyPal(); document.documentElement.lang = L();
     LANGS.forEach(l => $('#l-' + l).setAttribute('aria-pressed', String(L() === l)));
@@ -655,17 +656,18 @@ window.KF = (() => {
     document.body.dataset.route = route; backStrip(); if (window.KF && KF.onChrome) KF.onChrome();
   }
   function render() {
-    stopAnim();
     let r = location.hash.slice(1) || 'home';
+    const m = mid && !own && r !== route ? mid() : null; if (m) left = Object.assign(m, { r: route, who: S.cur }); // asked before the animation stops
+    mid = null; own = false; stopAnim();
     if (S.cur == null) r = 'profiles';
     if (r === 'quiz' && (!quiz || quiz.who !== S.cur)) r = 'home'; // a round belongs to the profile that started it
     if (KF.examLock && KF.examLock() && r !== 'exam') r = 'exam';
+    if (left && left.r === r) left = null;
     route = r; chrome();
     // A view that throws must never leave the previous screen behind (a level-1 tip once broke Home).
     try { (r === 'quiz' ? quizView : (V[r] || V.home))(); }
     catch (e) { console.error(e); $('#main').innerHTML = `<div class="wrap"><h1>${esc(tr(T('Något gick fel', 'Algo ha fallado', 'Something went wrong')))}</h1><p>${esc(tr(T('Dina framsteg är sparade. Prova en annan flik eller ladda om appen.', 'Tu progreso está guardado. Prueba otra pestaña o vuelve a abrir la app.', 'Your progress is saved. Try another tab or reopen the app.')))}</p><p class="small">${esc(String(e && e.message || e))}</p></div>`; }
     top(); status();
-    if (back) { if (back.r === route) $('#main').scrollTop = back.y; back = null; }
   }
   function soft() { if (['home', 'family', 'me', 'profiles', 'road'].includes(route) && !document.querySelector('.modal')) { chrome(); V[route](); status(); } }
   function start() {
@@ -676,8 +678,7 @@ window.KF = (() => {
     document.addEventListener('click', (e) => {
       const b = e.target.closest('button,[data-go]'); if (!b) return;
       if (b.dataset.lang) { if (S.cur == null) S.lang = b.dataset.lang; else { P().lang = b.dataset.lang; P().mt = Date.now(); touch(); } saveLocal(); if (route === 'quiz') { chrome(); quizView(); } else if (route === 'exam') { chrome(); V.exam(); } else render(); return; }
-      if ((b.id === 'who' || b.closest('#tabs')) && route !== 'quiz' && route !== 'exam' && route !== 'profiles' && !TABS.some(([r]) => r === route)) left = { r: route, y: $('#main').scrollTop, who: S.cur };
-      if (b.dataset.go) { go(b.dataset.go); return; }
+      if (b.dataset.go) { own = !!b.closest('#main'); go(b.dataset.go); return; }
       if (b.id === 'who') go('profiles');
     });
     render(); setTimeout(() => Sync.init(), 0);
@@ -685,5 +686,5 @@ window.KF = (() => {
 
   return { top, merge, resetProfile, EMO, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, hasPin, checkPin, savePin, fixPin, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf, req, advances, whenTxt, mastered, winLevel, levelPool,
     QBY, SIGNQ, dueIds, openUpTo, openIds, free, item, jxItem, record, markDay, addWeek, addXp, counting, setPts, ptsPill, ptsNote, ptsBind, ptsMount, graded, totals, accLv, toast, modal, speak, hush, avatar, srcLink, srcFull, lawRefs, signImg, photoImg, star, startQuiz, optList, nextBar, putNext, showFb, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
-    get quiz() { return quiz; }, set quiz(q) { quiz = q; }, get route() { return route; } };
+    get quiz() { return quiz; }, set quiz(q) { quiz = q; }, get route() { return route; }, set mid(f) { mid = f; } };
 })();

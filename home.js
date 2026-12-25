@@ -492,30 +492,9 @@
 
 
   // ---------------- Road to Körkort ----------------
-  V.road = () => {
-    const p = P(), cur = KF.curLevel(p);
-    const xs = [90, 270, 90, 270, 90, 270, 90, 270, 90, 270], pts = xs.map((x, i) => [x, 70 + i * 120]);
-    let d = `M${pts[0][0]} ${pts[0][1]}`;
-    for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; d += ` C${a[0]} ${a[1] + 60} ${b[0]} ${b[1] - 60} ${b[0]} ${b[1]}`; }
-    const stops = pts.map(([x, y], i) => {
-      const lv = i + 1, ok = KF.unlocked(p, lv), done = KF.passed(p, lv), L1 = LEVELS[i], st = KF.starsOf(p.best[lv] || 0), right = x < 180;
-      const tx = right ? x + 62 : x - 62, anchor = right ? 'start' : 'end';
-      const rw = KF.rewardFor && KF.rewardFor(lv);
-      return `<g class="stop" tabindex="0" role="button" data-lv="${lv}" aria-label="${esc(t('level'))} ${lv} ${esc(L1.n)}">
-        ${lv === cur ? `<circle class="cur" cx="${x}" cy="${y}" r="56" fill="none" stroke="var(--acc)" stroke-width="6"/>` : ''}
-        <circle cx="${x}" cy="${y}" r="48" fill="${ok ? 'var(--pri)' : 'var(--line)'}" stroke="var(--card)" stroke-width="6"/>
-        ${ok ? `<svg x="${x - 40}" y="${y - 24}" width="80" height="44" viewBox="0 0 200 110">${vehicle(L1.veh, done ? p.car.paint : '#ffffff', p.car.rims).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`
-          : `<path transform="translate(${x - 14} ${y - 18}) scale(1.6)" d="M3 9 V6 a5 5 0 0 1 10 0 V9 h2 v11 H1 V9 Z M6 9 h4 V6 a2 2 0 0 0 -4 0 Z" fill="var(--soft)"/>`}
-        <text x="${tx}" y="${y - 8}" text-anchor="${anchor}" font-size="15" font-weight="800" fill="var(--soft)" font-family="Nunito,sans-serif">${esc(t('level').toUpperCase())} ${lv}</text>
-        <text x="${tx}" y="${y + 16}" text-anchor="${anchor}" font-size="21" font-weight="600" fill="var(--ink)" font-family="Fredoka,sans-serif">${esc(L1.n)}</text>
-        <g transform="translate(${right ? tx + 8 : tx - 52} ${y + 36})">${[0, 1, 2].map(k => KF.star(k * 22, 0, .8, k < st)).join('')}</g>
-        ${rw ? `<g transform="translate(${right ? x - 70 : x + 50} ${y - 52})"><rect width="22" height="18" y="6" rx="3" fill="#ff5d8f"/><rect x="9" y="6" width="4" height="18" fill="#fff"/><path d="M11 6 Q4 -2 3 5 Q4 8 11 6 Q18 -2 19 5 Q18 8 11 6" fill="#ff5d8f"/></g>` : ''}</g>`;
-    }).join('');
-    $('#main').innerHTML = `<div class="wrap"><h1>Road to Körkort</h1><p>${esc(tr(T('Din resa börjar här! Varje nivå avslutas med en Boss-utmaning. Inget du vunnit försvinner.', '¡Tu viaje empieza aquí! Cada nivel termina con un Boss Level. Nada de lo ganado se pierde.', 'Your journey starts here! Each level ends with a Boss challenge. Nothing you earn is ever lost.')))}</p>
-      <svg class="road" viewBox="0 0 360 1260" role="img" aria-label="Road to Körkort"><path d="${d}" fill="none" stroke="var(--t1)" stroke-width="46" stroke-linecap="round"/><path d="${d}" fill="none" stroke="var(--card)" stroke-width="4" stroke-dasharray="14 14"/>${stops}</svg></div>`;
-    document.querySelectorAll('.stop').forEach(g => { const f = () => levelSheet(+g.dataset.lv); g.onclick = f; g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }; });
-  };
+  // V.road (the level road) lives in roadmap.js.
   const LEARN = { signs: ['signs', T('Vägmärken', 'Señales', 'Signs')], signquiz: ['signs', T('Skyltquiz', 'Quiz de señales', 'Sign quiz')], cross: ['cross', T('Animerade korsningar', 'Cruces animados', 'Animated junctions')], gen: ['cross', T('Korsningsträning', 'Entrenador de cruces', 'Junction trainer')], err: ['err', T('Hitta felet', 'Detecta el error', 'Spot the error')], park: ['park', T('Parkering', 'Aparcamiento', 'Parking')], lab: ['lab', T('Bromslabbet', 'Laboratorio de frenado', 'Braking lab')], haz: ['haz', T('Hitta faran', 'Encuentra el peligro', 'Find the danger')], exam: ['exam', T('Provsimulering', 'Simulacro', 'Mock test')] };
+  KF.lvUi = { progress: (p, lv) => levelProgress(p, lv), next: (p, lv) => nextStep(p, lv), sheet: (lv) => levelSheet(lv) }; // for roadmap.js
   function levelSheet(lv) {
     const p = P(), L1 = LEVELS[lv - 1], ok = KF.unlocked(p, lv), best = p.best[lv] || 0, rw = KF.rewardFor && KF.rewardFor(lv);
     const links = L1.learn.map(k => { if (k.startsWith('video:')) { const v = KF_VIDEOS.find(x => x.id === k.slice(6)); return `<button class="ghost" data-vid="${v.id}">${esc(tr(T('Film', 'Vídeo', 'Video')))}: ${esc(tr(v.title))}</button>`; } return `<button class="ghost" data-go2="${LEARN[k][0]}">${esc(tr(LEARN[k][1]))}</button>`; }).join('');

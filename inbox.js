@@ -163,7 +163,7 @@
   // conversation with one or several people (Valeria, Dec 14). Private messages are items in the people's own boxes:
   // 'dm' in each recipient's box and a copy 'dmo' (one per recipient) in the sender's. Only phones registered to
   // those boxes can read them; parents cannot.
-  let chatWith = 'all';
+  let chatWith = 'all', draft = '', wrote = 0, draftOf = null; // draft = text typed but not sent; wrote = when the last message was sent from this page
   const sel = () => Array.isArray(chatWith) ? chatWith : [];
   const addrOf = (k) => (S.profiles[k] || {}).addr;
   const curKeys = () => chatWith === 'all' ? ['all'] : sel().map(addrOf).filter(Boolean);
@@ -212,13 +212,15 @@
     });
     const l = document.getElementById('fcl'); l.scrollTop = l.scrollHeight;
     const f = document.getElementById('fcf'); if (!f) return;
-    f.onsubmit = async (e) => { e.preventDefault(); const i = document.getElementById('fci'), x = i.value.trim().slice(0, 300); if (!x || !KF.mayI(x)) return; i.value = '';
+    if (draftOf !== S.cur) { draftOf = S.cur; draft = ''; wrote = 0; } // another player on the same phone never sees it
+    const inp = document.getElementById('fci'); inp.value = draft; inp.oninput = () => { draft = inp.value; };
+    f.onsubmit = async (e) => { e.preventDefault(); const i = document.getElementById('fci'), x = i.value.trim().slice(0, 300); if (!x || !KF.mayI(x)) return; i.value = draft = ''; wrote = Date.now();
       try { await lib();
         if (sel().length) { const p = P(), now = Date.now(), b = fb.F.writeBatch(fb.db), base = Object.assign({ fa: p.addr, tx: x, t: now }, me());
           sel().forEach(k => { const a = addrOf(k); if (!a) return; b.set(D('box', a, 'in', rnd(20)), Object.assign({ k: 'dm' }, base)); b.set(D('box', p.addr, 'in', rnd(20)), Object.assign({ k: 'dmo', to: a }, base)); });
           await b.commit(); }
         else await fb.F.setDoc(D('families', famCode(), 'msgs', rnd(20)), Object.assign({ i: S.cur, x, t: Date.now() }, me())); }
-      catch (err) { i.value = x; KF.toast(sel().length ? tr(T('Det gick inte. Den andra måste kanske öppna den nya versionen först.', 'No se pudo. Puede que la otra persona tenga que abrir la versión nueva primero.', 'Could not send. The other person may need to open the new version first.')) : tr(T('Det gick inte att skicka.', 'No se pudo enviar.', 'Could not send.')), '⚠️ '); } };
+      catch (err) { i.value = draft = x; KF.toast(sel().length ? tr(T('Det gick inte. Den andra måste kanske öppna den nya versionen först.', 'No se pudo. Puede que la otra persona tenga que abrir la versión nueva primero.', 'Could not send. The other person may need to open the new version first.')) : tr(T('Det gick inte att skicka.', 'No se pudo enviar.', 'Could not send.')), '⚠️ '); } };
   }
 
   // ---------------- unread counters (Valeria, Dec 14) ----------------
@@ -421,6 +423,11 @@
     // Opening the tab marks the Challenges and the open conversation as seen; other conversations keep their number.
     watchSeen();
     if (!ready || broken) refresh(); else if (fb) listenFam();
+    // In the middle of a chat: something typed and not sent, or a message sent in the last 5 minutes.
+    KF.mid = () => {
+      const typed = draft.trim(), w = chatWith; if (!document.getElementById('fchat') || !(typed || Date.now() - wrote < 3e5)) return null;
+      return { label: typed ? T('Tillbaka till meddelandet', 'Volver a tu mensaje', 'Back to your message') : T('Tillbaka till chatten', 'Volver al chat', 'Back to the chat'), resume: () => { chatWith = w; setTimeout(() => { const el = document.getElementById('fcf'); if (el) el.scrollIntoView({ block: 'center' }); }, 120); } };
+    };
   };
   // Start: after the app has drawn, and again when the player changes.
   let lastCur = null; catchFriend();
