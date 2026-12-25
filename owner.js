@@ -58,7 +58,7 @@
     home();
     if (!pinAsked && S.own != null && P().parent && !KF.hasPin() && !document.querySelector('.modal')) { pinAsked = true; KF.setPin(() => KF.toast(tr(T('PIN sparad', 'PIN guardado', 'PIN saved')), '🔒 ')); return; }
     if (asked || S.own != null || S.cur == null || !used(S.cur) || document.querySelector('.modal')) return; asked = true;
-    KF.modal(`<div class="center">${KF.avatar(S.cur, 72)}<h2>${esc(tr(T('Är det här din telefon,', '¿Este teléfono es tuyo,', 'Is this your phone,')))} ${esc(KF.pname(S.cur))}?</h2></div><p>${esc(tr(T('Från och med nu öppnar varje telefon bara sin ägares profil.', 'Desde ahora cada teléfono abre solo el perfil de su dueño.', "From now on each phone only opens its owner's profile.")))}</p>
+    KF.modal(`<div class="center"><div style="display:flex;justify-content:center">${KF.avatar(S.cur, 72)}</div><h2>${esc(tr(T('Är det här din telefon,', '¿Este teléfono es tuyo,', 'Is this your phone,')))} ${esc(KF.pname(S.cur))}?</h2></div><p>${esc(tr(T('Från och med nu öppnar varje telefon bara sin ägares profil.', 'Desde ahora cada teléfono abre solo el perfil de su dueño.', "From now on each phone only opens its owner's profile.")))}</p>
       <button class="pri" id="ow-me" style="width:100%">${esc(tr(T('Ja, jag är', 'Sí, soy', 'Yes, I am')))} ${esc(KF.pname(S.cur))}</button><button class="ghost" id="ow-other" style="width:100%;margin-top:10px">${esc(tr(T('Nej, jag är någon annan', 'No, soy otra persona', 'No, I am someone else')))}</button>`, (m, close) => {
       m.querySelector('#ow-me').onclick = () => { close(); S.own = S.cur; KF.saveLocal(); };
       m.querySelector('#ow-other').onclick = () => { close(); S.cur = null; KF.saveLocal(); KF.go('profiles'); };
