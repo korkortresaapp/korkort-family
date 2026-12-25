@@ -171,7 +171,7 @@
 
   function editRewards() {
     const p = P();
-    if (!p.parent) return KF.toast(tr(T('Bara en förälderprofil kan ändra priser (Jag › Ändra).', 'Solo un perfil de madre/padre puede editar premios (Yo › Editar).', 'Only a parent profile can edit prizes (Me › Edit).')));
+    if (!p.parent) return KF.toast(tr(T('Bara en förälderprofil kan ändra priser (bilden uppe till höger › Ändra).', 'Solo un perfil de madre/padre puede editar premios (icono de arriba a la derecha › Editar).', 'Only a parent profile can edit prizes (picture at the top right › Edit).')));
     const ask = (after) => KF.hasPin() ? KF.askPin(after) : KF.setPin(after); // a PIN is required from now on
     ask(() => {
       const list = (S.fam.rewards || SAMPLE).map(r => ({ ...r }));

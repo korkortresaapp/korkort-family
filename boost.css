@@ -273,3 +273,4 @@ body:has(.qbar) .upd,body:has(#backto) .upd{bottom:calc(144px + env(safe-area-in
 
 /* Me: the profile comes first */
 .mehd{display:flex;align-items:center;gap:14px;margin-bottom:12px}.mehd .av{flex:none}.mehd h1{margin:0;overflow-wrap:anywhere}.mehd p{margin:2px 0 0}.mecard .row button{padding-inline:12px}#famsync{scroll-margin-top:10px}
+#who.on{outline:3px solid var(--pri);outline-offset:-3px}

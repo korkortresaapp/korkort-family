@@ -35,14 +35,14 @@
   KF.needParent = (title, ok) => {
     if (KF.hasPin()) return KF.askPin(ok);
     if (S.cur != null && P().parent) return KF.setPin(ok);
-    KF.modal(`<h2>🔒 ${esc(tr(title))}</h2><p>${esc(tr(T('Det kräver föräldrarnas PIN, och familjen har ingen ännu. En förälder skapar den på sin telefon: Jag, Ändra, och kryssar i Förälder.', 'Hace falta el PIN de padres, y tu familia todavía no tiene. Una madre o un padre lo crea en su teléfono: Yo, Editar, y marca Madre/padre.', 'It needs the parent PIN, and your family has none yet. A parent creates it on their phone: Me, Edit, and ticks Parent.')))}</p>
+    KF.modal(`<h2>🔒 ${esc(tr(title))}</h2><p>${esc(tr(T('Det kräver föräldrarnas PIN, och familjen har ingen ännu. En förälder skapar den på sin telefon: tryck på bilden uppe till höger, Ändra, och kryssa i Förälder.', 'Hace falta el PIN de padres, y tu familia todavía no tiene. Una madre o un padre lo crea en su teléfono: toca su icono arriba a la derecha, Editar, y marca Madre/padre.', 'It needs the parent PIN, and your family has none yet. A parent creates it on their phone: tap the picture at the top right, Edit, and tick Parent.')))}</p>
       <button class="pri" id="ow-x" style="width:100%">${esc(t('close'))}</button>`, (m, close) => { m.querySelector('#ow-x').onclick = close; });
   };
   KF.switchPerson = () => KF.needParent(T('Byt person', 'Cambiar de persona', 'Change person'), () => { openTill = Date.now() + 2 * 60000; KF.go('profiles'); });
 
   const list = V.profiles;
   V.profiles = () => {
-    if (!KF.listOpen()) return KF.go('me');
+    if (!KF.listOpen()) return KF.go('settings');
     list(); const h = document.querySelector('#main .phero p'); if (!h || !S.profiles.some(KF.used)) return;
     const txt = S.cur != null ? T('Välj vem telefonen ska tillhöra.', 'Elige de quién será este teléfono.', 'Choose whose phone this will be.')
       : KF.hasPin() ? T('Finns din profil redan? En förälder skriver sin PIN en gång. Är du ny, tryck på Ny spelare.', '¿Tu perfil ya existe? Una madre o un padre escribe su PIN una sola vez. Si eres nuevo, pulsa Añadir jugador.', 'Does your profile already exist? A parent types their PIN once. If you are new, tap Add player.')

@@ -1,7 +1,7 @@
 // Körkort Family – privacy, terms and the right to erasure (Dec 14).
 // 1. "Before you start": shown once per phone (and again when TERMS_V goes up). The person confirms
 //    they are 13 or older, or that a parent/guardian is helping (Swedish rule: under 13 a parent decides).
-// 2. Me › "Your data": links to privacy/terms and credits, "Delete my profile completely" (progress,
+// 2. Profile and settings › "Your data": links to privacy/terms and credits, "Delete my profile completely" (progress,
 //    name, mailbox, friends, private messages and own group-chat messages, also in the cloud) and
 //    "Delete everything on this phone".
 // Texts of the policy live in privacy.html; licences of photos, signs and fonts in credits.html.
@@ -96,8 +96,8 @@
     location.replace('./');
   }
 
-  const meView = V.me;
-  V.me = () => {
+  const meView = V.settings;
+  V.settings = () => {
     meView();
     const w = document.querySelector('#main .wrap'); if (!w || document.getElementById('kf-data')) return;
     w.insertAdjacentHTML('beforeend', card());

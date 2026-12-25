@@ -131,7 +131,7 @@
     join: T('Jag har en familjekod', 'Tengo un código familiar', 'I have a family code'),
     show: T('Visa familjekoden', 'Ver el código familiar', 'Show the family code'),
     leave: T('Koppla bort den här telefonen', 'Desconectar este teléfono', 'Unlink this phone'),
-    codeInfo: T('Skriv koden i de andra telefonerna: Jag > Familjens telefoner > Jag har en familjekod. Dela den bara med familjen.', 'Escribe este código en los otros teléfonos: Yo > Teléfonos de la familia > Tengo un código familiar. Compártelo solo con la familia.', 'Type this code on the other phones: Me > Family phones > I have a family code. Share it with family only.'),
+    codeInfo: T('Skriv koden i de andra telefonerna: bilden uppe till höger > Familjens telefoner > Jag har en familjekod. Dela den bara med familjen.', 'Escribe este código en los otros teléfonos: icono de arriba a la derecha > Teléfonos de la familia > Tengo un código familiar. Compártelo solo con la familia.', 'Type this code on the other phones: picture at the top right > Family phones > I have a family code. Share it with family only.'),
     createQ: T('Gör detta bara på EN telefon (oftast förälderns). Har någon i familjen redan skapat familjen? Tryck Avbryt och välj ”Jag har en familjekod”, annars hamnar du i en egen, separat familj.', 'Haz esto solo en UN teléfono (normalmente el de la madre o el padre). ¿Alguien de tu familia ya la creó? Pulsa Cancelar y elige «Tengo un código familiar»; si no, quedarás en una familia aparte.', 'Do this on ONE phone only (usually a parent\'s). Has someone in your family already created it? Tap Cancel and choose “I have a family code”, or you will end up in a separate family.'),
     codeLbl: T('Familjekod (16 tecken)', 'Código familiar (16 caracteres)', 'Family code (16 characters)'),
     joined: T('Klart! Telefonen är kopplad till familjen.', '¡Listo! El teléfono está conectado a la familia.', 'Done! The phone is linked to the family.'),
@@ -589,9 +589,8 @@
     const howTo = (lv) => lv === 9 ? T('klara ett helt provtest (52 av 65).', 'aprueba un simulacro completo (52 de 65).', 'pass a full mock test (52 of 65).')
       : T(`klara bossprovet med minst ${lv === 10 ? 90 : 80} %.`, `aprueba su prueba final (Boss) con al menos un ${lv === 10 ? 90 : 80} %.`, `pass its Boss test with at least ${lv === 10 ? 90 : 80} %.`);
     $('#main').innerHTML = `<div class="wrap">
-      <section class="card mecard"><div class="mehd">${KF.avatar(S.cur, 72)}<div><h1>${esc(KF.pname(S.cur))}</h1><p>${esc(t('level'))} ${KF.curLevel(p)} · ${esc(LEVELS[KF.curLevel(p) - 1].n)}<br>⭐ ${p.xp} XP${p.parent ? ` · ${esc(tr(T('Förälder', 'Madre/padre', 'Parent')))}` : ''}</p></div></div>
-        <div class="row"><button class="pri grow" id="me-edit">✏️ ${esc(t('edit'))}</button><button class="ghost grow" id="me-set">⚙️ ${esc(tr(T('Familj och inställningar', 'Familia y ajustes', 'Family and settings')))}</button></div></section>
-      <h2 style="margin-top:22px">${esc(tr(T('Mitt garage', 'Mi garaje', 'My garage')))}</h2>
+      <h1>${esc(t('navMe'))}</h1><p>${esc(tr(T('Allt du har vunnit på vägen till körkortet.', 'Todo lo que has ganado en tu camino al carné.', 'Everything you have won on the way to your licence.')))}</p>
+      <h2>${esc(tr(T('Mitt garage', 'Mi garaje', 'My garage')))}</h2>
       <p>${esc(tr(T('Varje nivå du klarar ger dig ett nytt pris här. Tryck på ett pris du vunnit för att visa det.', 'Cada nivel que superas te regala un premio nuevo aquí. Toca un premio ganado para mostrarlo.', 'Every level you pass gives you a new prize here. Tap a prize you have won to show it.')))}</p>
       <div class="garage" style="background:${KF.passed(p, 9) ? 'linear-gradient(var(--t1),var(--t2))' : 'var(--t1)'}">${vehicle(active.kind, p.car.paint, p.car.rims, ['mini', 'paint', 'sport', 'suv', 'ev', 'premium'].includes(active.kind) ? p.car.plate : '')}</div>
       <div class="cars" style="margin-top:12px">${VEH.map((v, i) => { const ok = unlockedV.includes(v); return `<button data-v="${i}" aria-pressed="${p.car.v === i}" ${ok ? '' : 'disabled'}>${vehicle(v.kind, ok ? p.car.paint : '#c9c9d6', p.car.rims)}<span>${ok ? '' : '🔒 '}${esc(tr(VNAME[v.kind]))}</span><span class="small">${p.car.v === i ? esc(tr(T('Visas nu', 'Mostrando', 'Showing'))) : ok ? esc(tr(T('Vunnen', 'Ganado', 'Won'))) : `${esc(t('level'))} ${v.lv}`}</span></button>`; }).join('')}</div>
@@ -608,18 +607,32 @@
       <div class="badges">${BADGES.map(b => { const on = !!p.badges[b.id], pr = !on && b.pr ? b.pr(p) : null, cur = pr ? Math.min(pr[0], pr[1]) : 0;
         return `<div class="badge ${on ? 'on' : ''}">${badgeSvg(b, on)}<b>${esc(tr(b.n))}</b><span>${esc(tr(b.d))}</span>${pr && pr[1] > 1 ? `<div class="bar mini" aria-label="${cur}/${pr[1]}"><i style="width:${Math.round(100 * cur / pr[1])}%"></i></div><span class="small">${cur} / ${pr[1]}</span>` : ''}</div>`; }).join('')}</div>
       ${p.real ? '' : `<button class="ghost" id="me-real" style="margin-top:10px">${esc(tr(T('Jag klarade det riktiga teoriprovet!', '¡Aprobé el examen teórico real!', 'I passed the real theory test!')))}</button>`}
+      <div class="card" style="margin-top:18px"><h3>${esc(t('progress'))}</h3>${KF_I18N[L()].lvlNames.map((n, k) => { const a = KF.accLv(p, k + 1); return `<div class="brow"><span>${esc(n)}</span><div class="bar"><i style="width:${a.pc || 0}%"></i></div><b>${a.pc == null ? '–' : a.pc + ' %'}</b></div>`; }).join('')}</div></div>`;
+    const pl = $('#plate'); pl.value = p.car.plate; pl.onchange = () => { p.car.plate = pl.value.toUpperCase().replace(/[^A-ZÅÄÖ0-9 ]/g, '').slice(0, 7); p.mt = Date.now(); KF.touch(); V.me(); };
+    document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { p.car.v = +b.dataset.v; p.mt = Date.now(); KF.touch(); V.me(); });
+    document.querySelectorAll('[data-paint]').forEach(b => b.onclick = () => { p.car.paint = b.dataset.paint; p.mt = Date.now(); KF.touch(); V.me(); });
+    document.querySelectorAll('[data-rim]').forEach(b => b.onclick = () => { p.car.rims = +b.dataset.rim; p.mt = Date.now(); KF.touch(); V.me(); });
+    const real = $('#me-real'); if (real) real.onclick = () => KF.modal(`<h2>Körkort Hero</h2><p>${esc(tr(T('Grattis! Bekräfta att du klarat det riktiga kunskapsprovet hos Trafikverket.', '¡Enhorabuena! Confirma que has aprobado el examen teórico real en Trafikverket.', 'Congratulations! Confirm that you passed the real knowledge test at Trafikverket.')))}</p><div class="row"><button class="pri grow" id="r-y">${esc(t('yes'))}</button><button class="ghost" id="r-n">${esc(t('cancel'))}</button></div>`, (m, close) => { m.querySelector('#r-n').onclick = close; m.querySelector('#r-y').onclick = () => { p.real = 1; KF.touch(); KF.badges(); close(); V.me(); }; });
+  };
+
+  // ---------------- profile and settings (the picture at the top right; Valeria, Dec 26: not the same page as the bottom tab) ----------------
+  V.settings = () => {
+    const p = P();
+    $('#main').innerHTML = `<div class="wrap">
+      <p class="eyebrow" style="margin:0 0 8px">${esc(tr(T('Profil och inställningar', 'Perfil y ajustes', 'Profile and settings')))}</p>
+      <section class="card mecard"><div class="mehd">${KF.avatar(S.cur, 72)}<div><h1>${esc(KF.pname(S.cur))}</h1><p>${esc(t('level'))} ${KF.curLevel(p)} · ${esc(LEVELS[KF.curLevel(p) - 1].n)}<br>⭐ ${p.xp} XP${p.parent ? ` · ${esc(tr(T('Förälder', 'Madre/padre', 'Parent')))}` : ''}</p></div></div>
+        <div class="row"><button class="pri grow" id="me-edit">✏️ ${esc(t('edit'))}</button><button class="ghost grow" id="me-sw">🔒 ${esc(tr(T('Byt person', 'Cambiar de persona', 'Change person')))}</button></div></section>
+      ${KF.famCard()}
       <h2 style="margin-top:22px">${esc(tr(T('Färgtema', 'Paleta de colores', 'Colour theme')))}</h2>
       <div class="pals">${Object.entries(KF.PALS).map(([k, v]) => `<button class="pal" data-pal="${k}" aria-pressed="${p.pal === k}"><span>${v.c.map(c => `<i style="background:${c};border:1px solid rgba(0,0,0,.08)"></i>`).join('')}</span>${esc(v.n)}</button>`).join('')}</div>
-      <div class="card" style="margin-top:18px"><h3>${esc(t('progress'))}</h3>${KF_I18N[L()].lvlNames.map((n, k) => { const a = KF.accLv(p, k + 1); return `<div class="brow"><span>${esc(n)}</span><div class="bar"><i style="width:${a.pc || 0}%"></i></div><b>${a.pc == null ? '–' : a.pc + ' %'}</b></div>`; }).join('')}</div>
       <div class="card"><label class="row" style="font-weight:800;flex-wrap:nowrap"><input type="checkbox" id="me-free" style="width:auto;flex:none" ${KF.free(p) ? 'checked' : ''}> 🗝️ ${esc(tr(T('Fritt läge: öva på alla frågor och provet nu', 'Modo libre: practica todas las preguntas y el examen ya', 'Free mode: practise all questions and the exam now')))}</label>
         <p class="small" style="margin:6px 0 0">${esc(tr(T('För dig som har provet snart. Det räknas inte för nivåer eller priser – dem tjänar du fortfarande på vanligt sätt.', 'Para quien tiene el examen pronto. No cuenta para subir de nivel ni para premios: esos se siguen ganando de la forma normal.', 'For when your test is soon. It does not count towards levels or prizes – you still earn those the normal way.')))}</p></div>
       <div class="card"><label class="row" style="font-weight:800;flex-wrap:nowrap"><input type="checkbox" id="me-sfx" style="width:auto;flex:none" ${KF.sfxOn() ? 'checked' : ''}> 🔊 ${esc(tr(T('Ljudeffekter (följer iPhonens ljudlösa läge)', 'Efectos de sonido (respetan el modo silencio del iPhone)', 'Sound effects (follow the iPhone silent switch)')))}</label></div>
-      ${KF.famCard()}
       ${KF.betaCard()}
       <div class="card"><h3>${esc(t('backup'))}</h3><p>${esc(t('backupIntro'))}</p><div class="row"><button id="b-copy">${esc(t('copy'))}</button><button class="ghost" id="b-rest">${esc(t('restore'))}</button></div></div>
-      <div class="row" style="margin-top:14px"><button class="ghost" id="me-sw">🔒 ${esc(tr(T('Byt person', 'Cambiar de persona', 'Change person')))}</button><button class="ghost" data-go="sources">${esc(t('sources'))}</button></div>
+      <div class="row" style="margin-top:14px"><button class="ghost" data-go="sources">${esc(t('sources'))}</button></div>
       <div class="card" style="margin-top:18px"><h3>${esc(tr(T('Börja om från noll', 'Empezar de cero', 'Start from zero')))}</h3><p class="small">${esc(tr(T('Raderar bara den här profilens framsteg. De andra profilerna påverkas inte.', 'Borra solo el progreso de este perfil. Los demás perfiles no se tocan.', 'Clears only this profile\'s progress. The other profiles are not touched.')))}</p><button class="ghost" id="me-reset" style="color:var(--bad)">${esc(tr(T('Börja om från noll', 'Empezar de cero', 'Start from zero')))}</button></div></div>`;
-    KF.bindFam(() => V.me()); KF.bindBeta(); $('#me-free').onchange = (e) => { const q = P(); q.free = e.target.checked; q.mt = Date.now(); KF.touch(); KF.toast(tr(e.target.checked ? T('Fritt läge på', 'Modo libre activado', 'Free mode on') : T('Fritt läge av', 'Modo libre desactivado', 'Free mode off'))); }; $('#me-sfx').onchange = (e) => { KF.setSfx(e.target.checked); if (e.target.checked) KF.sfx('ok'); };
+    KF.bindFam(() => V.settings()); KF.bindBeta(); $('#me-free').onchange = (e) => { const q = P(); q.free = e.target.checked; q.mt = Date.now(); KF.touch(); KF.toast(tr(e.target.checked ? T('Fritt läge på', 'Modo libre activado', 'Free mode on') : T('Fritt läge av', 'Modo libre desactivado', 'Free mode off'))); }; $('#me-sfx').onchange = (e) => { KF.setSfx(e.target.checked); if (e.target.checked) KF.sfx('ok'); };
     $('#me-reset').onclick = () => KF.modal(`<h2>${esc(tr(T('Börja om från noll?', '¿Empezar de cero?', 'Start from zero?')))}</h2>
       <p>${esc(tr(T('XP, nivåer, garage, prestationer och statistik för', 'Se borrarán XP, niveles, garaje, logros y estadísticas de', 'XP, levels, garage, achievements and stats will be cleared for')))} <b>${esc(KF.pname(S.cur))}</b>. ${esc(tr(T('Det går inte att ångra.', 'No se puede deshacer.', 'This cannot be undone.')))}</p>
       <label class="row" style="font-weight:700"><input type="checkbox" id="rz-name" style="width:auto"> ${esc(tr(T('Radera även namnet (platsen blir ledig)', 'Borrar también el nombre (el hueco queda libre)', 'Also clear the name (frees the place)')))}</label>
@@ -627,13 +640,8 @@
       m.querySelector('#rz-n').onclick = close;
       m.querySelector('#rz-y').onclick = () => { const wipe = m.querySelector('#rz-name').checked; KF.resetProfile(S.cur, !wipe); close(); KF.toast(tr(T('Klart, ny start!', '¡Listo, empiezas de cero!', 'Done, fresh start!'))); wipe ? KF.go('profiles') : KF.render(); };
     });
-    const pl = $('#plate'); pl.value = p.car.plate; pl.onchange = () => { p.car.plate = pl.value.toUpperCase().replace(/[^A-ZÅÄÖ0-9 ]/g, '').slice(0, 7); p.mt = Date.now(); KF.touch(); V.me(); };
-    document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { p.car.v = +b.dataset.v; p.mt = Date.now(); KF.touch(); V.me(); });
-    document.querySelectorAll('[data-paint]').forEach(b => b.onclick = () => { p.car.paint = b.dataset.paint; p.mt = Date.now(); KF.touch(); V.me(); });
-    document.querySelectorAll('[data-rim]').forEach(b => b.onclick = () => { p.car.rims = +b.dataset.rim; p.mt = Date.now(); KF.touch(); V.me(); });
-    document.querySelectorAll('button[data-pal]').forEach(b => b.onclick = () => { p.pal = b.dataset.pal; p.mt = Date.now(); KF.touch(); KF.chrome(); V.me(); });
-    $('#me-sw').onclick = KF.switchPerson; $('#me-set').onclick = () => { const c = document.getElementById('famsync'); if (c) c.scrollIntoView({ block: 'start' }); }; $('#me-edit').onclick = () => editProfile(S.cur);
-    const real = $('#me-real'); if (real) real.onclick = () => KF.modal(`<h2>Körkort Hero</h2><p>${esc(tr(T('Grattis! Bekräfta att du klarat det riktiga kunskapsprovet hos Trafikverket.', '¡Enhorabuena! Confirma que has aprobado el examen teórico real en Trafikverket.', 'Congratulations! Confirm that you passed the real knowledge test at Trafikverket.')))}</p><div class="row"><button class="pri grow" id="r-y">${esc(t('yes'))}</button><button class="ghost" id="r-n">${esc(t('cancel'))}</button></div>`, (m, close) => { m.querySelector('#r-n').onclick = close; m.querySelector('#r-y').onclick = () => { p.real = 1; KF.touch(); KF.badges(); close(); V.me(); }; });
+    document.querySelectorAll('button[data-pal]').forEach(b => b.onclick = () => { p.pal = b.dataset.pal; p.mt = Date.now(); KF.touch(); KF.chrome(); V.settings(); });
+    $('#me-sw').onclick = KF.switchPerson; $('#me-edit').onclick = () => editProfile(S.cur);
     $('#b-copy').onclick = () => {
       const code = btoa(unescape(encodeURIComponent(JSON.stringify({ cur: S.cur, lang: S.lang, profiles: S.profiles })))); // no family data (PIN) in backup codes
       KF.modal(`<h2>${esc(t('backup'))}</h2><textarea id="bk" rows="6" readonly></textarea><div class="row" style="margin-top:12px"><button class="pri" id="bk-c">${esc(t('copy'))}</button><button class="ghost" id="bk-x">${esc(t('close'))}</button></div>`, (m, close) => {
@@ -651,6 +659,6 @@
   V.sources = () => {
     $('#main').innerHTML = `<div class="wrap"><h1>${esc(t('sources'))}</h1><p><b>${esc(tr(BT.unoff))}</b></p><p>${esc(t('sourcesIntro'))}</p>
       <ul class="src">${Object.values(KF_SOURCES).map(s => `<li><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.n)}</a></li>`).join('')}</ul>
-      <p>${KF.privLink()}</p><button class="ghost" data-go="me">${esc(t('close'))}</button></div>`;
+      <p>${KF.privLink()}</p><button class="ghost" data-go="settings">${esc(t('close'))}</button></div>`;
   };
 })();

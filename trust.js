@@ -44,7 +44,7 @@
     const lawDocs = Object.values(DOC).filter(d => d.upto).map(d => `<li><a href="https://data.riksdagen.se/dokument/sfs-${esc(d.sfs)}.html" target="_blank" rel="noopener">${esc(d.n)}</a> <span class="small">· ${esc(tr(D.upto))} ${esc(d.upto)}</span></li>`).join('');
     const day = window.KF_LAW_CHECKED ? new Date(window.KF_LAW_CHECKED + 'T12:00:00').toLocaleDateString(KF.L() === 'sv' ? 'sv-SE' : KF.L() === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
     const pc = Math.round(100 * withLaw / Q.length);
-    $('#main').innerHTML = `<div class="wrap"><div class="row" style="margin-bottom:6px"><button class="ghost" data-go="me" aria-label="${esc(t('close'))}">←</button><h1 style="margin:0">${esc(tr(D.h))}</h1></div>
+    $('#main').innerHTML = `<div class="wrap"><div class="row" style="margin-bottom:6px"><button class="ghost" data-go="${KF.prev === 'learn' ? 'learn' : 'settings'}" aria-label="${esc(t('close'))}">←</button><h1 style="margin:0">${esc(tr(D.h))}</h1></div>
       <p><b>${esc(tr(D.unoff))}</b></p>
       <div class="card"><h3>📜 ${esc(tr(D.lawH))}</h3>
         <div class="row" style="align-items:center;gap:14px"><div class="big" style="font-size:2rem;font-weight:900;color:var(--pri)">${pc}%</div><p class="grow" style="margin:0">${esc(tr(D.law(withLaw, Q.length)))}</p></div>
@@ -56,6 +56,6 @@
       <details class="card" style="margin-top:12px"><summary style="font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center">📚 ${esc(tr(D.srcH))} (${Object.keys(by).length})</summary>
         <ul class="src">${Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, n]) => { const s = KF_SOURCES[k]; return s ? `<li><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.n)}</a> <span class="small">· ${n} ${esc(tr(D.q))}</span></li>` : ''; }).join('')}</ul></details>
       <p style="margin-top:14px">${KF.privLink ? KF.privLink() : ''} · <a href="credits.html#${KF.L()}">📷 ${esc(tr(T('Bilder och licenser', 'Fotos y licencias', 'Photos and licences')))}</a></p>
-      <button class="ghost" data-go="me">${esc(t('close'))}</button></div>`;
+      <button class="ghost" data-go="${KF.prev === 'learn' ? 'learn' : 'settings'}">${esc(t('close'))}</button></div>`;
   };
 })();
