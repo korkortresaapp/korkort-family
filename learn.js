@@ -67,6 +67,17 @@
     crossing: T('Vid själva övergångsstället.', 'Justo en el paso de peatones.', 'At the crossing itself.')
   };
   let signCat = 'warn';
+  // One sign in a window: from the library or from the search.
+  KF.openSign = (id) => {
+    const s = KF_SIGN[id], lang = L();
+    KF.modal(`<div class="qsign" style="width:170px;height:170px">${s.svg}</div><h2 class="center">${esc(s.n[lang])}</h2>${lang !== 'sv' ? `<p class="qsv center" lang="sv">${esc(s.n.sv)}</p>` : ''}<p>${esc(s.m[lang])}</p>
+      <p><b>${esc(tr(T('Exempel', 'Ejemplo', 'Example')))}:</b> ${esc(tr(EX[s.id] || s.ex))}</p>
+      <div class="row"><button class="ghost" id="say-l">🔊 ${esc(t('listen'))}</button>${P().showSv && lang !== 'sv' ? `<button class="ghost" id="say-sv">🇸🇪 ${esc(t('listenSv'))}</button>` : ''}<span class="grow"></span><button class="pri" id="sg-x">${esc(t('close'))}</button></div>`, (m, close) => {
+      m.querySelector('#sg-x').onclick = () => { KF.hush(); close(); };
+      const ss = m.querySelector('#say-sv'); if (ss) ss.onclick = () => { KF.hush(); KF.speak(s.n.sv + '. ' + s.m.sv, 'sv'); };
+      m.querySelector('#say-l').onclick = () => { KF.hush(); KF.speak(s.n[lang] + '. ' + s.m[lang] + ' ' + tr(EX[s.id] || s.ex), lang); };
+    });
+  };
   V.signs = () => {
     const lang = L(), cats = ['warn', 'yield', 'prohib', 'mand', 'info'];
     const list = KF_SIGNS.filter(s => s.cat === signCat && !s.dup);
@@ -76,16 +87,7 @@
       <div class="row" style="margin-top:16px"><button class="pri" id="sq">${esc(tr(T('Testa den här gruppen', 'Pon a prueba este grupo', 'Test this group')))}</button><button class="ghost" id="sqa">${esc(t('signQuiz'))}: ${esc(tr(T('alla', 'todas', 'all')))}</button></div>
       <p class="small" style="margin-top:16px">${esc(t('source'))}: ${KF.srcLink('TSV')} · ${KF.srcLink('VMF')}</p></div>`;
     document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { signCat = b.dataset.cat; V.signs(); });
-    document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
-      const s = KF_SIGN[b.dataset.s];
-      KF.modal(`<div class="qsign" style="width:170px;height:170px">${s.svg}</div><h2 class="center">${esc(s.n[lang])}</h2>${lang !== 'sv' ? `<p class="qsv center" lang="sv">${esc(s.n.sv)}</p>` : ''}<p>${esc(s.m[lang])}</p>
-        <p><b>${esc(tr(T('Exempel', 'Ejemplo', 'Example')))}:</b> ${esc(tr(EX[s.id] || s.ex))}</p>
-        <div class="row"><button class="ghost" id="say-l">🔊 ${esc(t('listen'))}</button>${P().showSv && lang !== 'sv' ? `<button class="ghost" id="say-sv">🇸🇪 ${esc(t('listenSv'))}</button>` : ''}<span class="grow"></span><button class="pri" id="sg-x">${esc(t('close'))}</button></div>`, (m, close) => {
-        m.querySelector('#sg-x').onclick = () => { KF.hush(); close(); };
-        const ss = m.querySelector('#say-sv'); if (ss) ss.onclick = () => { KF.hush(); KF.speak(s.n.sv + '. ' + s.m.sv, 'sv'); };
-        m.querySelector('#say-l').onclick = () => { KF.hush(); KF.speak(s.n[lang] + '. ' + s.m[lang] + ' ' + tr(EX[s.id] || s.ex), lang); };
-      });
-    });
+    document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => KF.openSign(b.dataset.s));
     const quiz = (ids) => KF.startQuiz({ title: t('signQuiz'), items: KF.shuffle(ids).slice(0, 10).map(KF.item), back: 'signs' });
     $('#sq').onclick = () => quiz(list.map(s => 's_' + s.id));
     $('#sqa').onclick = () => quiz(KF.SIGNQ.map(q => q.id));
@@ -93,6 +95,7 @@
 
   // ---------------- junctions: explained scenarios + endless generated trainer ----------------
   let crossIdx = 0, genMode = false, genSc = null, genStreak = 0;
+  KF.openScene = (id) => { const i = KF_CROSS.findIndex(c => c.id === id); if (i >= 0) { crossIdx = i; genMode = false; } KF.go('cross'); };
   V.cross = () => {
     const lang = L(), p = P();
     const sc = genMode ? (genSc || (genSc = KF_genJunction())) : KF_CROSS[crossIdx];
@@ -323,6 +326,8 @@
 
   // ---------------- theory: one short illustrated card per official test area ----------------
   let thAr = 'tr';
+  // Opens an area, and one of its chapters if given (used by the search).
+  KF.openChapter = (ar, id) => { thAr = ar; KF.hush(); KF.go('theory'); if (id) setTimeout(() => { const d = document.querySelector(`details.thch[data-ch="${id}"]`); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } }, 120); };
   V.theory = () => {
     const lang = L(), TH = window.KF_THEORY || [], c = TH.find(x => x.ar === thAr) || TH[0], li = { sv: 0, es: 1, en: 2 }[lang];
     const name = (ar) => tr(KF.AREAS_N[ar]);
