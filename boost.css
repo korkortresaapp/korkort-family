@@ -260,3 +260,13 @@ body:has(.qbar) .upd,body:has(#backto) .upd{bottom:calc(144px + env(safe-area-in
 .rmtx{position:absolute;left:16px;top:14px;text-shadow:0 1px 6px rgba(0,0,0,.6)}.rmtx b{display:block;font:600 20px Fredoka,sans-serif}.rmtx small{font-size:14px;font-weight:700}
 .rmcard .chev{position:absolute;right:14px;top:12px;color:#fff;font-size:26px}
 @media (prefers-reduced-motion:reduce){.rm *{animation:none!important}}
+
+/* Theory in two parts */
+.thjump{margin:0 0 14px}
+.thsec{margin:18px 4px 2px;scroll-margin-top:10px}.thsec+p{margin:0 4px 10px}
+.thnx{display:block;width:100%;margin-top:10px}
+/* Theory guide (study.js) */
+.sguide h2{margin:0 0 10px;font-size:20px}
+.stimes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stimes button{min-height:58px;padding:6px 2px;line-height:1.15}.stimes b{display:block;font-size:22px}
+.sstages{display:grid;gap:8px;margin-top:10px;text-align:start}.sstages>div{display:grid;grid-template-columns:118px 1fr 48px;align-items:center;gap:8px;font-weight:700;font-size:14px}.sstages small{text-align:end;color:var(--soft)}.sstages .bar{margin:0}.sstages .ok .bar i{background:var(--ok)}
+.sread p{font-size:17px;line-height:1.6}.sread p.small{font-size:14px}.sread h1{margin:4px 0 10px}.sread .thpts li span{font-size:17px}
