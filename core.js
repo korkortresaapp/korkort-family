@@ -177,7 +177,7 @@ window.KF = (() => {
       try { localStorage.setItem(KEY + '.beforeJoin', JSON.stringify(S)); } catch (e) { }
       if (rem.fam && (rem.fam.t || 0) >= (S.fam.t || 0)) { S.fam = Object.assign(S.fam, rem.fam); fixPin(); }
       // A PIN made on this phone never comes along: only the family's own PIN counts.
-      S.fam.ph = (rem.fam && rem.fam.ph) || ''; S.fam.pin = (rem.fam && rem.fam.pin) || ''; fixPin();
+      S.fam.ph = (rem.fam && rem.fam.ph) || ''; S.fam.pin = (rem.fam && rem.fam.pin) || ''; ['rc', 'pr', 'pc'].forEach(k => { S.fam[k] = (rem.fam && rem.fam[k]) || null; }); fixPin();
       const R = S.profiles.map((_, i) => rem['p' + i] ? normProfile(i, rem['p' + i]) : blank(i));
       const nm = (p) => (p.name || '').trim().toLowerCase();
       const target = new Set(), map = {}, left = [], same = new Set(); // same = joined to a profile that already existed
