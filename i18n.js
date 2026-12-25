@@ -135,6 +135,6 @@ window.KF_I18N = {
   }
 };
 // Navigation labels added in version 2.
-Object.assign(KF_I18N.sv, { navLearn: 'Lära', navPlay: 'Spela', navFamily: 'Familjen', navMe: 'Jag' });
-Object.assign(KF_I18N.es, { navLearn: 'Aprender', navPlay: 'Jugar', navFamily: 'Familia', navMe: 'Yo' });
-Object.assign(KF_I18N.en, { navLearn: 'Learn', navPlay: 'Play', navFamily: 'Family', navMe: 'Me' });
+Object.assign(KF_I18N.sv, { navLearn: 'Lära', navPlay: 'Spela', navFamily: 'Familjen', navMe: 'Min resa' });
+Object.assign(KF_I18N.es, { navLearn: 'Aprender', navPlay: 'Jugar', navFamily: 'Familia', navMe: 'Mi viaje' });
+Object.assign(KF_I18N.en, { navLearn: 'Learn', navPlay: 'Play', navFamily: 'Family', navMe: 'My journey' });

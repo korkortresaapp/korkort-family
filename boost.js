@@ -1,5 +1,5 @@
 // Körkort Family – "boost" (Dec 14): study style (game route or focus/exam mode), exam date + daily goal,
-// friend challenge by link, bookmarks. Loaded after family.js; wraps V.home and V.me, adds V.duelin.
+// friend challenge by link, bookmarks. Loaded after family.js; wraps V.home and V.settings, adds V.duelin.
 (() => {
   const { $, esc, T, tr, t, P, S, V } = KF;
   const DAY = 864e5;
@@ -107,7 +107,7 @@
   const styleChooser = () => `<section class="card bx-style" id="bx-style"><p class="eyebrow">${esc(tr(T('Hur vill du plugga?', '¿Cómo quieres estudiar?', 'How do you want to study?')))}</p>
     <div class="bx-two"><button class="bx-opt" data-style="game"><span class="bx-ic">🎮</span><b>${esc(tr(T('Spelläge', 'Modo juego', 'Game mode')))}</b><span>${esc(tr(T('Nivåer, priser, garage och utmaningar. Frågorna öppnas steg för steg.', 'Niveles, premios, garaje y retos. Las preguntas se abren paso a paso.', 'Levels, prizes, garage and challenges. Questions open step by step.')))}</span></button>
       <button class="bx-opt" data-style="focus"><span class="bx-ic">🎯</span><b>${esc(tr(T('Provläge', 'Modo examen', 'Exam mode')))}</b><span>${esc(tr(T('Allt öppet direkt, ingen lek. Plan till provdagen, provtest och svaga områden.', 'Todo abierto desde ya, sin juego. Plan hasta el examen, simulacros y áreas débiles.', 'Everything open now, no game. Plan to test day, mocks and weak areas.')))}</span></button></div>
-    <p class="small" style="margin:8px 0 0">${esc(tr(T('Du kan byta när som helst under Jag.', 'Puedes cambiarlo cuando quieras en Yo.', 'You can switch any time under Me.')))}</p></section>`;
+    <p class="small" style="margin:8px 0 0">${esc(tr(T('Du kan byta när som helst i din profil, bilden uppe till höger.', 'Puedes cambiarlo cuando quieras en tu perfil, el icono de arriba a la derecha.', 'You can switch any time in your profile, the picture at the top right.')))}</p></section>`;
   const bindStyle = () => document.querySelectorAll('[data-style]').forEach(b => b.onclick = () => setStyle(b.dataset.style));
 
   // ---------------- focus home (exam mode, no game) ----------------
@@ -166,8 +166,8 @@
   V.play = () => { playView(); const tl = document.querySelector('#main .tiles'); if (!tl) return;
     tl.insertAdjacentHTML('afterbegin', `<button class="tile" id="pl-duel"><span style="font-size:30px;line-height:1">⚔️</span><span>${esc(tr(T('Utmana en kompis', 'Reta a un amigo', 'Challenge a friend')))}<br><small>${esc(tr(T('Samma 10 frågor, skicka länken', 'Las mismas 10 preguntas, envía el enlace', 'Same 10 questions, send the link')))}</small></span></button>`);
     $('#pl-duel').onclick = duelNew; };
-  const meView = V.me;
-  V.me = () => {
+  const meView = V.settings;
+  V.settings = () => {
     meView();
     const w = document.querySelector('#main .wrap'); if (!w) return;
     const p = P(), card = document.createElement('div'); card.className = 'card'; card.style.marginBottom = '14px';

@@ -1,7 +1,7 @@
 // Körkort Family – "Install the app" (Dec 15, 2026). The app is a PWA: no App Store needed.
 // Android/Chrome/Edge: catches beforeinstallprompt and shows a one-tap Install button.
 // iPhone/iPad Safari: shows the two steps (Share › Add to Home Screen), because iOS has no install prompt.
-// Shown at the top of Me, and once as a small card on Home after the first visit; hidden when already installed.
+// Shown in the profile page, and once as a small card on Home after the first visit; hidden when already installed.
 (() => {
   const { $, esc, T, tr, V } = KF;
   const KEY = 'korkortFamily.installSeen';
@@ -25,8 +25,8 @@
     root.querySelectorAll('[data-inst="go"]').forEach(b => b.onclick = async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) { } deferred = null; root.querySelectorAll('.kf-inst').forEach(x => x.remove()); });
     root.querySelectorAll('[data-inst="no"]').forEach(b => b.onclick = () => { try { localStorage.setItem(KEY, '1'); } catch (e) { } b.closest('.kf-inst').remove(); });
   };
-  const meView = V.me;
-  V.me = () => { meView(); if (installed()) return; const w = document.querySelector('#main .wrap'); if (!w || w.querySelector('.kf-inst')) return; w.insertAdjacentHTML('beforeend', card(false)); bind(w); };
+  const meView = V.settings;
+  V.settings = () => { meView(); if (installed()) return; const w = document.querySelector('#main .wrap'); if (!w || w.querySelector('.kf-inst')) return; w.insertAdjacentHTML('beforeend', card(false)); bind(w); };
   const homeView = V.home;
   V.home = () => {
     homeView();
@@ -49,7 +49,7 @@
     go: T('Visa hur', 'Ver cómo', 'Show me how'),
     warn: T('Ta inte bort den gamla knappen förrän steg 4 är klart.', 'No borres el botón viejo hasta terminar el paso 4.', 'Do not delete the old button until step 4 is done.'),
     s1: T('Spara i familjen', 'Guarda todo en la familia', 'Save it in the family'),
-    s1no: T('Den här telefonen är inte kopplad till en familj. Har någon hemma redan skapat en? Stäng och välj ”Jag har en familjekod” under Jag. Annars skapar du en här.', 'Este teléfono no está conectado a una familia. ¿Alguien en casa ya la creó? Cierra esto y elige «Tengo un código familiar» en Yo. Si no, créala aquí.', 'This phone is not linked to a family. Has someone at home already created one? Close this and choose "I have a family code" under Me. Otherwise create one here.'),
+    s1no: T('Den här telefonen är inte kopplad till en familj. Har någon hemma redan skapat en? Stäng och välj ”Jag har en familjekod” i din profil (bilden uppe till höger). Annars skapar du en här.', 'Este teléfono no está conectado a una familia. ¿Alguien en casa ya la creó? Cierra esto y elige «Tengo un código familiar» en tu perfil (icono de arriba a la derecha). Si no, créala aquí.', 'This phone is not linked to a family. Has someone at home already created one? Close this and choose "I have a family code" in your profile (picture at the top right). Otherwise create one here.'),
     mk: T('Skapa familj', 'Crear familia', 'Create family'),
     ok: T('✓ Allt är sparat i familjen', '✓ Todo está guardado en la familia', '✓ Everything is saved in the family'),
     wait: T('Sparar … vänta tills det står klart. Du behöver internet.', 'Guardando… espera a que termine. Necesitas internet.', 'Saving… wait until it is done. You need internet.'),
@@ -88,7 +88,7 @@
     const no = w.querySelector('[data-ic="no"]'); if (no) no.onclick = () => { icon = 'later'; try { localStorage.setItem(IKEY, icon); } catch (e) { } w.querySelector('.kf-icon').remove(); };
   };
   // Home shows the card until "Not now"; Me keeps it.
-  const home2 = V.home, me2 = V.me;
+  const home2 = V.home, me2 = V.settings;
   V.home = () => { home2(); if (!needsIcon() || icon === 'later' || KF.S.cur == null) return; const w = document.querySelector('#main .wrap'); if (w && !w.querySelector('.kf-icon')) { w.insertAdjacentHTML('afterbegin', iconCard(true)); iconBind(w); } };
-  V.me = () => { me2(); if (!needsIcon()) return; const w = document.querySelector('#main .wrap'); if (w && !w.querySelector('.kf-icon')) { w.insertAdjacentHTML('beforeend', iconCard(false)); iconBind(w); } };
+  V.settings = () => { me2(); if (!needsIcon()) return; const w = document.querySelector('#main .wrap'); if (w && !w.querySelector('.kf-icon')) { w.insertAdjacentHTML('beforeend', iconCard(false)); iconBind(w); } };
 })();

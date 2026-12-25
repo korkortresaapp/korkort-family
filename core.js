@@ -619,17 +619,17 @@ window.KF = (() => {
 
   // ---------------- navigation ----------------
   const V = {};
-  let route = 'home', anim = null, left = null; // left = activity left half-done: { r, who, label, resume }
+  let prev = 'home', route = 'home', anim = null, left = null; // left = activity left half-done: { r, who, label, resume }
   // Bottom bar: line icons (stroke), current tab gets a soft pill.
   const ICON = {
     home: '<path d="M4 11 L12 4 L20 11 V20 H14.5 V14.5 H9.5 V20 H4 Z"/>',
     learn: '<path d="M3 5.5 Q7.5 3.5 12 6.5 Q16.5 3.5 21 5.5 V19 Q16.5 17 12 20 Q7.5 17 3 19 Z M12 6.5 V20"/>',
     play: '<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5 V14.5 M5.5 12.5 H9.5 M15.5 11.5 h.01 M18 13.5 h.01"/>',
     family: '<circle cx="8.5" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3 20 Q3.5 13.5 8.5 13.5 Q13.5 13.5 14 20 M14.5 14.5 Q15.5 14 16.5 14 Q20.5 14 21 20"/>',
-    me: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5 Q5 14 12 14 Q19 14 19.5 20.5"/>'
+    me: '<circle cx="5.5" cy="18.5" r="2"/><path d="M7.500 18.5 H15.5 A3 3 0 0 0 15.5 12.5 H9.5 A3 3 0 0 1 9.500 6.500 H12"/><path d="M17.5 11 C15 8.300 14.300 7 14.300 5.700 A3.200 3.200 0 0 1 20.700 5.700 C20.700 7 20 8.300 17.500 11 Z"/>'
   };
   const TABS = [['home', 'navHome'], ['learn', 'navLearn'], ['play', 'navPlay'], ['family', 'navFamily'], ['me', 'navMe']];
-  const TABOF = { signs: 'learn', cross: 'learn', video: 'learn', lab: 'learn', tutor: 'learn', theory: 'learn', study: 'learn', licence: 'learn', road: 'home', err: 'play', haz: 'play', park: 'play', exam: 'play', battle: 'family', rewards: 'family', stats: 'family', sources: 'me', profiles: 'me' };
+  const TABOF = { signs: 'learn', cross: 'learn', video: 'learn', lab: 'learn', tutor: 'learn', theory: 'learn', study: 'learn', licence: 'learn', road: 'home', err: 'play', haz: 'play', park: 'play', exam: 'play', battle: 'family', rewards: 'family', stats: 'family', sources: 'settings', profiles: 'settings' };
   function stopAnim() { if (anim) { cancelAnimationFrame(anim.raf); clearInterval(anim.iv); anim.stop && anim.stop(); anim = null; } hush(); }
   function setAnim(a) { stopAnim(); anim = a; return a; }
   const top = () => { const m = document.getElementById('main'); if (m) m.scrollTop = 0; };
@@ -654,7 +654,7 @@ window.KF = (() => {
     applyPal(); document.documentElement.lang = L();
     LANGS.forEach(l => $('#l-' + l).setAttribute('aria-pressed', String(L() === l)));
     $('#who').innerHTML = S.cur == null ? `<span class="av" style="background:var(--pri)">?</span>` : `${avatar(S.cur)}<span>${esc(pname(S.cur))}</span>`;
-    const tab = TABOF[route] || route;
+    const tab = TABOF[route] || route; $('#who').classList.toggle('on', tab === 'settings');
     $('#tabs').innerHTML = TABS.map(([r, k]) => `<button data-go="${r}" ${tab === r ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[r]}</svg>${esc(t(k))}</button>`).join('');
     $('#tabs').style.display = S.cur == null ? 'none' : '';
     document.body.dataset.route = route; backStrip(); if (window.KF && KF.onChrome) KF.onChrome();
@@ -668,13 +668,14 @@ window.KF = (() => {
     if (r === 'quiz' && (!quiz || quiz.who !== S.cur)) r = 'home'; // a round belongs to the profile that started it
     if (KF.examLock && KF.examLock() && r !== 'exam') r = 'exam';
     if (left && left.r === r) left = null;
+    if (r !== route) prev = route;
     route = r; chrome();
     // A view that throws must never leave the previous screen behind (a level-1 tip once broke Home).
     try { (r === 'quiz' ? quizView : (V[r] || V.home))(); }
     catch (e) { console.error(e); $('#main').innerHTML = `<div class="wrap"><h1>${esc(tr(T('Något gick fel', 'Algo ha fallado', 'Something went wrong')))}</h1><p>${esc(tr(T('Dina framsteg är sparade. Prova en annan flik eller ladda om appen.', 'Tu progreso está guardado. Prueba otra pestaña o vuelve a abrir la app.', 'Your progress is saved. Try another tab or reopen the app.')))}</p><p class="small">${esc(String(e && e.message || e))}</p></div>`; }
     top(); status();
   }
-  function soft() { if (['home', 'family', 'me', 'profiles', 'road'].includes(route) && !document.querySelector('.modal')) { chrome(); V[route](); status(); } }
+  function soft() { if (['home', 'family', 'me', 'settings', 'profiles', 'road'].includes(route) && !document.querySelector('.modal')) { chrome(); V[route](); status(); } }
   function start() {
     S.profiles.forEach(migrateLv); fixPin();
     window.addEventListener('hashchange', render);
@@ -684,12 +685,12 @@ window.KF = (() => {
       const b = e.target.closest('button,[data-go]'); if (!b) return;
       if (b.dataset.lang) { if (S.cur == null) S.lang = b.dataset.lang; else { P().lang = b.dataset.lang; P().mt = Date.now(); touch(); } saveLocal(); if (route === 'quiz') { chrome(); quizView(); } else if (route === 'exam') { chrome(); V.exam(); } else render(); return; }
       if (b.dataset.go) { own = !!b.closest('#main'); go(b.dataset.go); return; }
-      if (b.id === 'who') go(S.cur == null ? 'profiles' : 'me');
+      if (b.id === 'who') go(S.cur == null ? 'profiles' : 'settings');
     });
     render(); setTimeout(() => Sync.init(), 0);
   }
 
   return { guest, top, merge, resetProfile, EMO, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, hasPin, checkPin, savePin, fixPin, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf, req, advances, whenTxt, mastered, winLevel, levelPool,
     QBY, SIGNQ, dueIds, openUpTo, openIds, free, item, jxItem, record, markDay, addWeek, addXp, counting, setPts, ptsPill, ptsNote, ptsBind, ptsMount, graded, totals, accLv, toast, modal, speak, hush, avatar, srcLink, srcFull, lawRefs, signImg, photoImg, star, startQuiz, optList, nextBar, putNext, showFb, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
-    get quiz() { return quiz; }, set quiz(q) { quiz = q; }, get route() { return route; }, set mid(f) { mid = f; } };
+    get quiz() { return quiz; }, set quiz(q) { quiz = q; }, get route() { return route; }, get prev() { return prev; }, set mid(f) { mid = f; } };
 })();
