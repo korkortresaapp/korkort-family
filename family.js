@@ -180,10 +180,6 @@
         <div class="seg" id="rw-lang" style="margin:8px 0">${['sv', 'es', 'en'].map(l => `<button data-rwl="${l}">${l.toUpperCase()}</button>`).join('')}</div>
         <p class="small">🎁 ${esc(tr(T('Du kan ge flera alternativ per nivå (＋) eller välja bland idéerna (💡). Då väljer den som klarar nivån ett av dem.', 'Puedes poner varias opciones por nivel (＋) o elegir entre las ideas (💡). Así, quien supere el nivel elige una.', 'You can give several options per level (＋) or pick from the ideas (💡). Whoever passes the level then picks one.')))}</p>
         <div id="rw-rows"></div>
-        <details style="margin-top:12px"><summary style="font-weight:800;cursor:pointer">🔒 ${esc(tr(T('Byt föräldra-PIN', 'Cambiar el PIN de padres', 'Change the parent PIN')))}</summary>
-        <p class="small">${esc(tr(T('PIN:en visas aldrig. Lämna tomt för att behålla den.', 'El PIN nunca se muestra. Déjalo vacío para mantener el actual.', 'The PIN is never shown. Leave empty to keep the current one.')))}</p>
-        <label for="oldpin">${esc(tr(T('Nuvarande PIN', 'PIN actual', 'Current PIN')))}</label><input id="oldpin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" class="field">
-        <label for="newpin">${esc(tr(T('Ny PIN (4 siffror)', 'PIN nuevo (4 cifras)', 'New PIN (4 digits)')))}</label><input id="newpin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" class="field"></details>
         <div class="row" style="margin-top:14px"><button class="pri grow" id="rw-save">${esc(t('save'))}</button><button class="ghost" id="rw-x">${esc(t('cancel'))}</button></div>`, (m, close) => {
         // One item per prize option: w[lang] is what the sheet shows, o the same before editing (to see what changed).
         const LG = ['sv', 'es', 'en']; let el = LG.includes(KF.L()) ? KF.L() : 'es';
@@ -213,14 +209,6 @@
         fill();
         m.querySelector('#rw-x').onclick = close;
         m.querySelector('#rw-save').onclick = async () => {
-          // The PIN can be changed (with the current PIN), never removed, and is never shown.
-          const oldEl = m.querySelector('#oldpin'), newEl = m.querySelector('#newpin');
-          const pin = newEl.value.replace(/\D/g, '');
-          if (newEl.value) {
-            if (pin.length !== 4) return KF.toast(tr(T('PIN:en ska ha 4 siffror.', 'El PIN debe tener 4 cifras.', 'The PIN must have 4 digits.')));
-            if (!(await KF.checkPin(oldEl.value))) { oldEl.value = ''; return KF.pinNo(); }
-          }
-          oldEl.value = ''; newEl.value = '';
           keep(); const jobs = [];
           S.fam.rewards = [];
           for (const { lv, old, w, o } of [...items].sort((a, b) => a.lv - b.lv)) {
@@ -235,7 +223,6 @@
             else if (src) LG.filter(l => !ch.includes(l)).forEach(l => { r.tx[l] = w[src]; jobs.push([r, src, l]); }); // until the translation arrives
             S.fam.rewards.push(r);
           }
-          if (pin.length === 4) { await KF.savePin(pin); KF.toast(tr(T('Ny PIN sparad', 'PIN nuevo guardado', 'New PIN saved'))); }
           KF.touchFam(); close(); V.family();
           if (jobs.length) {
             KF.toast('🌍 ' + tr(T('Översätter…', 'Traduciendo…', 'Translating…')));
