@@ -46,8 +46,8 @@
       const ok = b.dataset.oi === '0';
       document.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.oi === '0') x.classList.add('ok'); else if (x === b) x.classList.add('no'); });
       if (ok && !p.err[e.id] && KF.counting()) { p.err[e.id] = 1; KF.addXp(15); KF.addWeek(2); } KF.markDay(); KF.touch(); KF.badges();
-      $('#e-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:14px auto 0"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(tr(e.ex))}</p><p class="small">${esc(t('source'))}: ${KF.srcFull(e)}</p><div class="row"><span class="grow"></span><button class="pri" id="e-next">${esc(t('next'))}</button></div></div>`;
-      $('#e-next').onclick = () => { errIdx = (errIdx + 1) % KF_ERR.length; V.err(); KF.top(); };
+      $('#e-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:14px auto 0"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(tr(e.ex))}</p><p class="small">${esc(t('source'))}: ${KF.srcFull(e)}</p></div>`;
+      KF.putNext($('#e-fb'), 'e-next').onclick = () => { errIdx = (errIdx + 1) % KF_ERR.length; V.err(); KF.top(); }; KF.showFb();
     });
   };
 
@@ -72,9 +72,9 @@
         done = true;
         $('#hmark').innerHTML += `<circle cx="${hx}" cy="${hy}" r="${hr}" fill="rgba(200,242,108,.25)" stroke="#c8f26c" stroke-width="4"/>`;
         if (hit && !p.haz[h.id] && KF.counting()) { p.haz[h.id] = 1; KF.addXp(15); KF.addWeek(2); } KF.markDay(); KF.touch(); KF.badges();
-        $('#h-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:14px auto 0"><h3 style="color:${hit ? 'var(--ok)' : 'var(--bad)'}">${esc(hit ? t('correct') : tr(T('Här var faran', 'Aquí estaba el peligro', 'Here was the danger')))}</h3><p>${esc(tr(h.ex))}</p><div class="row"><button class="ghost" id="h-say">${esc(t('listen'))}</button><span class="grow"></span><button class="pri" id="h-next">${esc(t('next'))}</button></div></div>`;
+        $('#h-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:14px auto 0"><h3 style="color:${hit ? 'var(--ok)' : 'var(--bad)'}">${esc(hit ? t('correct') : tr(T('Här var faran', 'Aquí estaba el peligro', 'Here was the danger')))}</h3><p>${esc(tr(h.ex))}</p><div class="row"><button class="ghost" id="h-say">${esc(t('listen'))}</button></div></div>`;
         $('#h-say').onclick = () => { KF.hush(); KF.speak(tr(h.ex)); };
-        $('#h-next').onclick = () => { hazIdx = (hazIdx + 1) % KF_HAZ.length; V.haz(); KF.top(); };
+        KF.putNext($('#h-fb'), 'h-next').onclick = () => { hazIdx = (hazIdx + 1) % KF_HAZ.length; V.haz(); KF.top(); }; KF.showFb();
       } else KF.toast(tr(T('Titta en gång till…', 'Mira otra vez…', 'Look again…')));
     });
   };
@@ -240,13 +240,12 @@
       <div class="qhead"><span>${esc(t('question'))} ${E.i + 1} ${esc(t('of'))} ${E.items.length}</span><span class="timer" id="tm">--:--</span></div>
       <div class="prog"><i style="width:${100 * E.items.filter(x => x.pick != null).length / E.items.length}%"></i></div>
       ${KF.signImg(it.q)}<p class="qtext">${esc(v.q)}</p>${sv}<div class="opts">${KF.optList(it, xl, false)}</div>
-      <button class="ghost" id="ex-say" style="margin-top:10px">🔊 ${esc(tr(T('Lyssna på svenska', 'Escuchar en sueco', 'Listen in Swedish')))}</button>
-      <div class="row" style="margin-top:14px"><button class="ghost" id="ex-prev" ${E.i ? '' : 'disabled'}>${esc(t('prev'))}</button>
-        <button class="ghost" id="ex-flag" style="${E.flags.has(E.i) ? 'border-color:var(--bad)' : ''}">${esc(E.flags.has(E.i) ? t('flagged') : t('flag'))}</button><span class="grow"></span>
-        ${E.i < E.items.length - 1 ? `<button class="pri" id="ex-next">${esc(t('next'))}</button>` : `<button class="acc" id="ex-end2">${esc(t('finish'))}</button>`}</div>
+      <div class="row" style="margin-top:10px"><button class="ghost" id="ex-say">🔊 ${esc(tr(T('Lyssna på svenska', 'Escuchar en sueco', 'Listen in Swedish')))}</button>
+        <button class="ghost" id="ex-flag" style="${E.flags.has(E.i) ? 'border-color:var(--bad)' : ''}">${esc(E.flags.has(E.i) ? t('flagged') : t('flag'))}</button></div>
       <details style="margin-top:18px"><summary style="font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center">${esc(t('overview'))}</summary>
         <div class="ovgrid" style="margin-top:8px">${E.items.map((x, k) => `<button data-j="${k}" class="${x.pick != null ? 'a' : ''} ${E.flags.has(k) ? 'f' : ''} ${k === E.i ? 'cur' : ''}">${k + 1}</button>`).join('')}</div>
-        <button class="acc" id="ex-end" style="margin-top:12px">${esc(t('finish'))}</button></details></div>`;
+        <button class="acc" id="ex-end" style="margin-top:12px">${esc(t('finish'))}</button></details>
+      ${(pv => E.i < E.items.length - 1 ? KF.nextBar('ex-next', pv) : KF.nextBar('ex-end2', pv, t('finish'), 'acc'))(`<button class="ghost" id="ex-prev" aria-label="${esc(t('prev'))}" ${E.i ? '' : 'disabled'}>←</button>`)}</div>`;
     document.querySelectorAll('.opt').forEach(b => b.onclick = () => { it.pick = +b.dataset.oi; document.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === b)); });
     const nav = (k) => { E.i = k; V.exam(); KF.top(); };
     $('#ex-prev').onclick = () => E.i && nav(E.i - 1);

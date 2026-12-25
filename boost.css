@@ -155,3 +155,14 @@ button.ptspill{min-height:44px;cursor:pointer}
 .lvguide .lvsteps,.lvline .lvsteps{height:8px}
 .lvguide .lvsteps i,.lvline .lvsteps i{background:rgba(255,255,255,.22)}
 .lvguide .lvsteps .s1,.lvline .lvsteps .s1{background:color-mix(in srgb,var(--acc) 45%,transparent)}.lvguide .lvsteps .s2,.lvline .lvsteps .s2{background:color-mix(in srgb,var(--acc) 72%,transparent)}.lvguide .lvsteps .s3,.lvline .lvsteps .s3{background:var(--acc)}
+
+/* One-hand use: "Next" sticks centred above the bottom bar; the strip takes you back to a round left by mistake */
+.qbar{position:sticky;bottom:0;z-index:5;display:flex;justify-content:center;gap:10px;margin:14px -16px 0;padding:10px 16px;background:var(--bg);border-top:1px solid var(--line)}
+.qnext{flex:0 1 340px;min-height:54px;font-size:18px}
+.qbar .ghost{flex:none;min-width:54px}
+#main:has(.qbar){padding-bottom:0}#main:has(.qbar) .wrap{padding-bottom:0}
+#backto{flex:none;display:flex;justify-content:center;gap:8px;padding:8px 16px;background:var(--card);border-top:2px solid var(--line)}
+#backto #bt-go{flex:0 1 340px;min-height:48px}
+#backto #bt-x{flex:none;min-width:48px}
+body[data-route=quiz] .toast,body[data-route=exam] .toast,body:has(#backto) .toast,body:has(.qbar) .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+body:has(.qbar) .upd,body:has(#backto) .upd{bottom:calc(144px + env(safe-area-inset-bottom))}
