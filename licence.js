@@ -140,6 +140,7 @@
   let cur = null;
   const open = (id) => { cur = id; KF.hush(); V.licence(); KF.top(); };
 
+  KF.openGuide = (id) => { cur = id; KF.hush(); KF.go('licence'); };
   V.licence = () => {
     const g = G.find(x => x.id === cur);
     if (g) return detail(g);

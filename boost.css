@@ -71,9 +71,9 @@ nav.tabs button{position:relative}
 .rxb{min-width:44px;min-height:44px;padding:0;font-size:20px;background:var(--t1)}
 .ibpick{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;background:var(--bg);font-weight:700}.ibpick input{width:22px;height:22px}.ibpick small{margin-inline-start:auto;color:var(--soft)}
 .fcl{max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px}
-.fcm{display:flex;gap:8px;align-items:flex-end}.fcm>span:last-child{background:var(--t1);border-radius:16px 16px 16px 4px;padding:6px 12px;max-width:80%;overflow-wrap:anywhere}
+.fcm{display:flex;gap:8px;align-items:flex-end}.fcm>span:last-of-type{background:var(--t1);border-radius:16px 16px 16px 4px;padding:6px 12px;max-width:80%;overflow-wrap:anywhere}
 .fcm small{display:block;font-size:11px;color:var(--soft)}
-.fcm.me{justify-content:flex-end}.fcm.me>span:last-child{background:var(--pri);color:var(--on-pri);border-radius:16px 16px 4px 16px}.fcm.me small{color:inherit;opacity:.8}
+.fcm.me{justify-content:flex-end}.fcm.me>span:last-of-type{background:var(--pri);color:var(--on-pri);border-radius:16px 16px 4px 16px}.fcm.me small{color:inherit;opacity:.8}
 .helprow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.helprow button{min-height:40px;padding:6px 12px;font-size:14px}
 .simple{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
 .btnlink{display:inline-block;margin-top:8px;padding:10px 16px;border-radius:16px;font-weight:800;text-decoration:none;color:var(--on-pri)}
@@ -202,3 +202,37 @@ body:has(.qbar) .upd,body:has(#backto) .upd{bottom:calc(144px + env(safe-area-in
 .licsteps .now .licnum{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
 .licsteps .ok .licnum{background:var(--ok);border-color:var(--ok);color:#fff}
 .licsteps .famcode{font-size:18px;margin-bottom:8px}
+
+/* Top bar (topbar.js): search, mailbox, language */
+.hbtn{position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:14px;background:var(--t1);color:var(--ink);font-size:15px;font-weight:800}
+.hbtn[hidden]{display:none}
+.hbtn svg{width:24px;height:24px}
+.hbtn .ibn{position:absolute;top:-5px;right:-5px;margin:0;box-shadow:0 0 0 2px var(--bg)}
+@media(max-width:699px){body:not(.noprof) .langs{display:none}}
+@media(min-width:700px){#tb-l{display:none}}
+.modal.tall{place-items:start center;padding-top:calc(12px + env(safe-area-inset-top))}
+.modal.tall .sheet{height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:760px;padding-top:0}
+.tbhd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;background:var(--card);padding:12px 0 8px}
+.sheet:has(>.tbhd){padding-top:0}
+.licbtn .ibn{display:inline-grid;flex:none}
+.sheet .pills{flex-wrap:wrap;overflow:visible}
+.tbhd h2{flex:1;margin:0}
+.tbhd input{min-width:0;min-height:48px;font-size:17px}
+.tbx{flex:none;width:48px;min-height:48px;padding:0}
+.serow{min-height:54px;padding:8px 12px;font-weight:700;line-height:1.3}
+.serow .licic svg{width:36px;height:36px;display:block}
+.semore{display:block;min-height:44px;margin:2px auto 0}
+.sepr{display:block;width:100%;margin-top:6px}
+.mbact{margin:4px 0 6px;flex-wrap:nowrap}
+.mtx{min-width:0}.mtx small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbnews{display:grid;gap:8px;width:100%;padding:0;background:none;text-align:start;font-weight:600}
+.ibtxt p{margin:6px 0 0}
+
+/* Safe messages (safety.js) */
+.flag{flex:none;width:36px;min-width:36px;min-height:36px;padding:0;background:none;font-size:14px;opacity:.65}
+.fcm .flag{align-self:center}
+.rpq{margin:0 0 10px;padding:10px 14px;border-radius:14px;background:var(--bg);overflow-wrap:anywhere}
+#rp-w .licbtn{min-height:48px;font-weight:700}
+#rp-w .licbtn[aria-pressed=true]{border-color:var(--pri);background:var(--t1)}
+.sheet .rpb{display:flex;gap:10px;align-items:center;margin:14px 0 8px}.sheet .rpb input,.sheet .fb-shot input{width:auto;flex:none}
+.sheet .fb-shot{display:flex;gap:12px;align-items:center;margin-top:12px}.fb-shot img{width:92px;border-radius:12px;border:2px solid var(--line);display:block}

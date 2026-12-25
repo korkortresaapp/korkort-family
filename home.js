@@ -163,61 +163,28 @@
   KF.BT = BT;
   KF.unoffText = () => BT.unoff;
   KF.privLink = () => `<a href="privacy.html#${L()}">${esc(tr(BT.priv))}</a>`;
-  // Screenshots: shrunk in the phone to a JPEG of about 100 KB (longest side up to 1280 px), so they
-  // fit inside the feedback document on the free Firebase plan. Videos are not accepted.
-  const IMGMAX = 2, IMGLIM = 140000;
-  async function shrink(file) {
-    if (!/^image\//.test(file.type || '')) throw new Error('type');
-    let src;
-    try { src = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
-    catch (e) { src = await new Promise((ok, no) => { const im = new Image(), u = URL.createObjectURL(file); im.onload = () => { URL.revokeObjectURL(u); ok(im); }; im.onerror = no; im.src = u; }); }
-    const W = src.width, H = src.height;
-    for (const side of [1280, 1024, 800, 640]) {
-      const k = Math.min(1, side / Math.max(W, H)), c = document.createElement('canvas');
-      c.width = Math.max(1, Math.round(W * k)); c.height = Math.max(1, Math.round(H * k));
-      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0, c.width, c.height);
-      for (const qy of [0.72, 0.6, 0.5, 0.4]) { const u = c.toDataURL('image/jpeg', qy); if (u.startsWith('data:image/jpeg') && u.length <= IMGLIM) return u; }
-    }
-    throw new Error('big');
-  }
   const FBT = {
-    add: T('📷 Lägg till skärmbild', '📷 Añadir captura', '📷 Add screenshot'),
-    imgInfo: T('Högst 2 skärmbilder. De förminskas i telefonen. Inga videor: skicka dem hellre via WhatsApp.', 'Máximo 2 capturas. Se reducen en el teléfono. Vídeos no: mejor envíalos por WhatsApp.', 'Up to 2 screenshots. They are shrunk on the phone. No videos: send those by WhatsApp instead.'),
-    imgPriv: T('Kontrollera att skärmbilden inte visar personuppgifter eller familjekoden.', 'Comprueba que la captura no muestre datos personales ni el código familiar.', 'Check the screenshot shows no personal details or the family code.'),
-    imgBad: T('Bara bilder (inga videor).', 'Solo imágenes (vídeos no).', 'Images only (no videos).'),
-    rm: T('Ta bort', 'Quitar', 'Remove'),
+    snap: T('Skicka med bilden av appens sida', 'Adjuntar esta captura de la app', 'Attach this picture of the app page'),
+    imgInfo: T('Appen tar bilden själv. Egna foton går inte att skicka. Chattar och koder döljs.', 'La captura la hace la propia app. No se pueden enviar fotos. Los chats y códigos se tapan.', 'The app takes the picture itself. Photos cannot be sent. Chats and codes are hidden.'),
     reply: T('Du får ett besked här i appen när vi har tittat på det.', 'Te avisaremos aquí en la app cuando lo hayamos revisado.', 'We will let you know here in the app once we have looked at it.')
   };
   KF.feedbackForm = (kind = 'idea', q = '') => {
     if (!KF.Sync.configured()) return KF.toast(tr(BT.fail));
-    const imgs = [];
-    KF.modal(`<h2>${esc(tr(BT.fb))}</h2>${q ? `<p class="small">${esc(tr(T('Fråga', 'Pregunta', 'Question')))}: <b>${esc(q)}</b></p>` : ''}
+    const shot = KF.snap ? KF.snap() : Promise.resolve(null); let img = null;
+    KF.modal(`<h2>${esc(kind === 'error' ? tr(T('Rapportera ett fel', 'Reportar un error', 'Report a problem')) : tr(BT.fb))}</h2>${q ? `<p class="small">${esc(tr(q[0] === '@' ? T('Sida i appen', 'Pantalla de la app', 'Page in the app') : T('Fråga', 'Pregunta', 'Question')))}: <b>${esc(q.replace('@', ''))}</b></p>` : ''}
       <label for="fb-k">${esc(tr(T('Typ', 'Tipo', 'Type')))}</label><select id="fb-k">${Object.entries(BT.kinds).map(([k, v]) => `<option value="${k}" ${k === kind ? 'selected' : ''}>${esc(tr(v))}</option>`).join('')}</select>
       <label for="fb-t">${esc(tr(T('Ditt meddelande', 'Tu mensaje', 'Your message')))}</label><textarea id="fb-t" rows="5" maxlength="1000"></textarea>
-      <div class="fb-imgs" id="fb-imgs"></div>
-      <label class="btn ghost" id="fb-add" style="display:inline-flex;cursor:pointer">${esc(tr(FBT.add))}<input type="file" id="fb-f" accept="image/*" multiple style="display:none"></label>
+      <div id="fb-shot" hidden><label class="fb-shot"><img alt=""><span><input type="checkbox" id="fb-c" checked> ${esc(tr(FBT.snap))}</span></label></div>
       <p class="small">${esc(tr(FBT.imgInfo))}</p>
-      <p class="small">${esc(tr(BT.noPers))} ${esc(tr(FBT.imgPriv))} ${KF.privLink()}</p>
+      <p class="small">${esc(tr(BT.noPers))} ${KF.privLink()}</p>
       <p class="small">${esc(tr(FBT.reply))}</p>
       <div class="row" style="margin-top:10px"><button class="pri grow" id="fb-s">${esc(tr(T('Skicka', 'Enviar', 'Send')))}</button><button class="ghost" id="fb-x">${esc(t('cancel'))}</button></div>`, (m, close) => {
-      const box = m.querySelector('#fb-imgs'), add = m.querySelector('#fb-add'), inp = m.querySelector('#fb-f');
-      const draw = () => {
-        box.innerHTML = imgs.map((u, i) => `<div class="fb-img"><img alt="" src="${u}"><button class="ghost small" data-rm="${i}" aria-label="${esc(tr(FBT.rm))}">✕</button></div>`).join('');
-        box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { imgs.splice(+b.dataset.rm, 1); draw(); });
-        add.style.display = imgs.length >= IMGMAX ? 'none' : 'inline-flex';
-      };
-      inp.onchange = async () => {
-        for (const f of [...inp.files]) {
-          if (imgs.length >= IMGMAX) break;
-          try { imgs.push(await shrink(f)); } catch (e) { KF.toast(tr(FBT.imgBad)); }
-        }
-        inp.value = ''; draw();
-      };
+      shot.then(u => { if (!u || !m.isConnected) return; img = u; const b = m.querySelector('#fb-shot'); b.querySelector('img').src = u; b.hidden = false; });
       m.querySelector('#fb-x').onclick = close;
       m.querySelector('#fb-s').onclick = async (e) => {
         const txt = m.querySelector('#fb-t').value.trim(); if (!txt) return m.querySelector('#fb-t').focus();
         e.target.disabled = true;
-        try { await Promise.race([KF.Sync.feedback(m.querySelector('#fb-k').value, txt, q, imgs), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 20000))]); close(); KF.toast(tr(BT.thanks)); }
+        try { await Promise.race([KF.Sync.feedback(m.querySelector('#fb-k').value, txt, q, img && m.querySelector('#fb-c').checked ? [img] : []), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 20000))]); close(); KF.toast(tr(BT.thanks)); }
         catch (err) { e.target.disabled = false; KF.toast(tr(BT.fail)); }
       };
     });
@@ -234,8 +201,11 @@
     const day = (ms) => new Date(ms).toLocaleDateString({ sv: 'sv-SE', es: 'es-ES', en: 'en-GB' }[L()], { day: 'numeric', month: 'long' });
     KF.modal(`${l.map(x => `<div class="card fb-reply"><h3>${esc(tr(RT[x.st] || RT.answer))}</h3>
       <p class="small">${esc(tr(BT.kinds[x.k] || BT.kinds.other))} · ${esc(tr(RT.sent))} ${esc(day(x.ft))}</p>${x.r ? `<p>${esc(x.r)}</p>` : ''}</div>`).join('')}
-      <div class="row" style="margin-top:10px"><button class="pri grow" id="fr-x">OK</button></div>`, (m, close) => { m.querySelector('#fr-x').onclick = close; });
+      <div class="row" style="margin-top:10px"><button class="pri grow" id="fr-x">OK</button></div>`, (m, close) => { m.querySelector('#fr-x').onclick = () => { KF.Sync.mineRead(); KF.onMail && KF.onMail(); close(); }; });
+    KF.onMail && KF.onMail();
   };
+  // For the mailbox (topbar.js): kind and state of a report in words.
+  KF.fbWords = (x) => ({ kind: x.q === '@report' ? tr(T('Anmälan', 'Denuncia', 'Report about a person')) : tr(BT.kinds[x.k] || BT.kinds.other), state: x.st ? tr(RT[x.st] || RT.answer) : tr(T('Skickad. Inte läst än.', 'Enviado. Aún sin revisar.', 'Sent. Not reviewed yet.')) });
   KF.betaCard = () => `<div class="card" id="beta"><h3 id="bt-h">Beta 🧪</h3><p class="small">${esc(tr(BT.unoff))}</p>
     <div class="row">${KF.Sync.configured() ? `<button class="pri" id="bt-fb">💬 ${esc(tr(BT.fb))}</button>` : ''}${KF.Sync.configured() && KF.Sync.isAdminPhone() ? `<a class="btn pri" id="bt-adm" href="admin.html">📬 ${esc(tr(AT.btn))} <span class="adm-n" id="bt-adm-n" hidden></span></a>` : ''}<a class="btn ghost" href="privacy.html#${L()}">🔒 ${esc(tr(BT.priv))}</a>${KF.Sync.configured() && KF.Sync.mine().length ? `<button class="ghost" id="bt-rp">📬 ${esc(tr(T('Svar på mina åsikter', 'Respuestas a mis opiniones', 'Replies to my feedback')))}</button>` : ''}</div>
     ${KF.Sync.configured() ? `<label class="row" style="font-weight:700;margin-top:10px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="bt-st" style="width:auto;margin-top:5px;flex:none" ${KF.Sync.statsOn() ? 'checked' : ''}> ${esc(tr(BT.stats))}</label>` : ''}</div>`;

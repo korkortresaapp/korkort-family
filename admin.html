@@ -96,7 +96,7 @@
     const c = el('div', { className: 'card' + ((f.t || 0) > seenBefore ? ' new' : '') });
     const when = new Date(f.t).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     const tag = el('span', { className: 'tag ' + (s ? s.st : ''), textContent: s ? ST[s.st] : 'Nueva' });
-    c.append(el('div', { className: 'meta', textContent: `${when} · ${KIND[f.kind] || f.kind} · ${f.lang} · v${f.v}${f.q ? ' · pregunta ' + f.q : ''} · ` }, [tag]));
+    c.append(el('div', { className: 'meta', textContent: `${when} · ${KIND[f.kind] || f.kind} · ${f.lang} · v${f.v}${f.q ? (f.q === '@report' ? ' · 🚩 DENUNCIA' : f.q[0] === '@' ? ' · pantalla ' + f.q.slice(1) : ' · pregunta ' + f.q) : ''} · ` }, [tag]));
     c.append(el('div', { className: 'text', textContent: f.text }));
     const imgs = el('div', { className: 'imgs' });
     (Array.isArray(f.img) ? f.img : []).filter(u => typeof u === 'string' && u.startsWith('data:image/jpeg;base64,')).forEach(u => {

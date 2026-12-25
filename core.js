@@ -232,12 +232,13 @@ window.KF = (() => {
     const MINEKEY = 'korkortFamily.fbMine', DAY = 864e5;
     const mine = () => { try { return JSON.parse(localStorage.getItem(MINEKEY) || '[]').filter(x => x && x.id && Date.now() - x.t < 100 * DAY); } catch (e) { return []; } };
     const saveMine = (l) => { try { localStorage.setItem(MINEKEY, JSON.stringify(l)); } catch (e) { } };
+    const mineRead = () => { const l = mine(); if (l.some(x => x.un)) { l.forEach(x => { delete x.un; }); saveMine(l); } };
     async function feedback(kind, text, q, img) {
       await lib(); const F = fb.F;
       const data = { kind, text: String(text).slice(0, 1000), lang: L(), v: VER, q: q || '', t: Date.now(), at: F.serverTimestamp() };
       if (img && img.length) data.img = img.slice(0, 2);
       const ref = await F.addDoc(F.collection(fb.db, 'feedback'), data);
-      saveMine([...mine(), { id: ref.id, t: Date.now(), k: kind, s: '' }]);
+      saveMine([...mine(), { id: ref.id, t: Date.now(), k: kind, q: q || '', s: '' }]);
       return ref.id;
     }
     // Valeria's phone only: after she signs in once in admin.html with the app's Google account,
@@ -267,14 +268,15 @@ window.KF = (() => {
           const d = await fb.F.getDoc(fb.F.doc(fb.db, 'fbstatus', x.id));
           if (!d.exists()) continue;
           const r = d.data(), key = r.st + ':' + r.t;
-          if (x.s !== key) { x.s = key; out.push({ id: x.id, k: x.k, ft: x.t, st: r.st, r: r.r || '' }); }
+          if (x.s !== key || x.st == null) { Object.assign(x, { st: r.st, r: r.r || '' }); } // kept, so the mailbox can show it again
+          if (x.s !== key) { x.s = key; x.un = 1; out.push({ id: x.id, k: x.k, ft: x.t, st: r.st, r: r.r || '' }); }
         }
         saveMine(l); localStorage.setItem(MINEKEY + '.chk', String(Date.now()));
       } catch (e) { }
       return out;
     }
     return {
-      init: () => { listen(); setTimeout(ping, 4000); setTimeout(() => KF.showReplies && KF.showReplies(), 7000); setTimeout(() => KF.adminNudge && KF.adminNudge(), 9000); }, create, join, leave, wipe, configured, feedback, replies, mine, isAdminPhone, adminNew, statsOn, setStats,
+      init: () => { listen(); setTimeout(ping, 4000); setTimeout(() => KF.showReplies && KF.showReplies(), 7000); setTimeout(() => KF.adminNudge && KF.adminNudge(), 9000); }, create, join, leave, wipe, configured, feedback, replies, mine, mineRead, isAdminPhone, adminNew, statsOn, setStats,
       get saved() { return on && ready && !busy && !pending.size; }, // everything on this phone is in the family copy
       dirty(id) { pending.add(id); if (fb && ready) kick(); },
       lib, // inbox.js (challenges between family and friends) uses the same Firebase app and anonymous user
@@ -634,7 +636,8 @@ window.KF = (() => {
     let el = $('#backto'); const root = route === 'profiles' || TABS.some(([r]) => r === route);
     if (left && (left.who !== S.cur || !root)) left = null;
     const q = quiz && !quiz.done && !quiz.hide && quiz.who === S.cur ? quiz : null;
-    if (S.cur == null || !root || !(left || q)) { if (el) el.remove(); return; }
+    // An unfinished round can also be left through the search, which opens pages that are not in the bottom bar.
+    if (S.cur == null || route === 'quiz' || route === 'exam' || !(left || q)) { if (el) el.remove(); return; }
     if (!el) { el = document.createElement('div'); el.id = 'backto'; $('#tabs').before(el); }
     const n = q && `${q.i + 1} / ${q.items.length}`;
     el.innerHTML = `<button class="acc" id="bt-go">↩ ${esc(left ? tr(T('Tillbaka dit du var', 'Volver a donde estabas', 'Back to where you were')) : tr(T(`Tillbaka till fråga ${n}`, `Volver a la pregunta ${n}`, `Back to question ${n}`)))}</button><button class="ghost" id="bt-x" aria-label="${esc(t('close'))}">✕</button>`;
@@ -649,7 +652,7 @@ window.KF = (() => {
     const tab = TABOF[route] || route;
     $('#tabs').innerHTML = TABS.map(([r, k]) => `<button data-go="${r}" ${tab === r ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[r]}</svg>${esc(t(k))}</button>`).join('');
     $('#tabs').style.display = S.cur == null ? 'none' : '';
-    document.body.dataset.route = route; backStrip();
+    document.body.dataset.route = route; backStrip(); if (window.KF && KF.onChrome) KF.onChrome();
   }
   function render() {
     stopAnim();
