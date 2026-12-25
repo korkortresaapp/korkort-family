@@ -4,7 +4,7 @@ window.KF_I18N = {
   sv: {
     langName: 'Svenska', hi: 'Hej',
     tagline: 'Hela familjen mot teoriprovet för B-körkort',
-    pickProfile: 'Vem kör idag?', edit: 'Ändra', save: 'Spara', cancel: 'Avbryt', close: 'Stäng',
+    pickProfile: 'Vem är du?', edit: 'Ändra', save: 'Spara', cancel: 'Avbryt', close: 'Stäng',
     name: 'Namn', color: 'Färg', language: 'Språk', player: 'Spelare',
     navHome: 'Hem', navSigns: 'Skyltar', navCross: 'Korsningar', navVideo: 'Filmer', navExam: 'Prov',
     level: 'Nivå', levels: 'Din resa – 10 nivåer', locked: 'Låst – klara föregående nivå med minst 80 %',
@@ -48,7 +48,7 @@ window.KF_I18N = {
   es: {
     langName: 'Español', hi: '¡Hola',
     tagline: 'Toda la familia rumbo al examen teórico del carné B sueco',
-    pickProfile: '¿Quién conduce hoy?', edit: 'Editar', save: 'Guardar', cancel: 'Cancelar', close: 'Cerrar',
+    pickProfile: '¿Quién eres?', edit: 'Editar', save: 'Guardar', cancel: 'Cancelar', close: 'Cerrar',
     name: 'Nombre', color: 'Color', language: 'Idioma', player: 'Jugador',
     navHome: 'Inicio', navSigns: 'Señales', navCross: 'Cruces', navVideo: 'Vídeos', navExam: 'Examen',
     level: 'Nivel', levels: 'Tu viaje – 10 niveles', locked: 'Bloqueado – supera el nivel anterior con al menos 80 %',
@@ -92,7 +92,7 @@ window.KF_I18N = {
   en: {
     langName: 'English', hi: 'Hi',
     tagline: 'The whole family heading for the Swedish category B theory test',
-    pickProfile: 'Who is driving today?', edit: 'Edit', save: 'Save', cancel: 'Cancel', close: 'Close',
+    pickProfile: 'Who are you?', edit: 'Edit', save: 'Save', cancel: 'Cancel', close: 'Close',
     name: 'Name', color: 'Colour', language: 'Language', player: 'Player',
     navHome: 'Home', navSigns: 'Signs', navCross: 'Junctions', navVideo: 'Videos', navExam: 'Test',
     level: 'Level', levels: 'Your journey – 10 levels', locked: 'Locked – pass the previous level with at least 80 %',

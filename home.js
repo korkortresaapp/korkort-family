@@ -241,16 +241,21 @@
   KF.bindFam = (after) => {
     const b = (id) => document.getElementById(id);
     if (b('fs-show')) b('fs-show').onclick = () => showCode(KF.Sync.code);
-    if (b('fs-leave')) b('fs-leave').onclick = () => KF.modal(`<h2>${esc(tr(FT.leave))}</h2><p>${esc(tr(FT.leaveQ))}</p><div class="row"><button class="pri grow" id="l-y">OK</button><button class="ghost" id="l-n">${esc(t('cancel'))}</button></div>`, (m, close) => {
+    if (b('fs-leave')) b('fs-leave').onclick = () => KF.askPin(() => KF.modal(`<h2>${esc(tr(FT.leave))}</h2><p>${esc(tr(FT.leaveQ))}</p><div class="row"><button class="pri grow" id="l-y">OK</button><button class="ghost" id="l-n">${esc(t('cancel'))}</button></div>`, (m, close) => {
       m.querySelector('#l-n').onclick = close; m.querySelector('#l-y').onclick = () => { KF.Sync.leave(); close(); after(); };
-    });
-    if (b('fs-wipe')) b('fs-wipe').onclick = () => KF.askPin(() => KF.modal(`<h2>${esc(tr(FT.wipe))}</h2><p>${esc(tr(FT.wipeQ))}</p><div class="row"><button class="pri grow" id="w-y" style="background:var(--bad)">OK</button><button class="ghost" id="w-n">${esc(t('cancel'))}</button></div>`, (m, close) => {
+    }));
+    if (b('fs-wipe')) b('fs-wipe').onclick = () => KF.needParent(FT.wipe, () => KF.modal(`<h2>${esc(tr(FT.wipe))}</h2><p>${esc(tr(FT.wipeQ))}</p><div class="row"><button class="pri grow" id="w-y" style="background:var(--bad)">OK</button><button class="ghost" id="w-n">${esc(t('cancel'))}</button></div>`, (m, close) => {
       m.querySelector('#w-n').onclick = close;
       m.querySelector('#w-y').onclick = async (e) => { e.target.disabled = true; try { await KF.Sync.wipe(); close(); KF.toast(tr(FT.wiped)); after(); } catch (err) { e.target.disabled = false; KF.toast(errMsg(err)); } };
     }));
-    if (b('fs-new')) b('fs-new').onclick = () => KF.modal(`<h2>${esc(tr(FT.create))}</h2><p>${esc(tr(FT.createQ))}</p><div class="row"><button class="pri grow" id="c-y">OK</button><button class="ghost" id="c-n">${esc(t('cancel'))}</button></div>`, (m, close) => {
+    if (b('fs-new')) b('fs-new').onclick = () => KF.modal(`<h2>${esc(tr(FT.create))}</h2><p>${esc(tr(FT.createQ))}</p>${KF.hasPin() ? '' : `<p><b>${esc(tr(T('Den som skapar familjen blir förälder och väljer föräldrarnas PIN.', 'Quien crea la familia queda como madre o padre y elige el PIN de padres.', 'Whoever creates the family becomes a parent and chooses the parent PIN.')))}</b></p>`}<div class="row"><button class="pri grow" id="c-y">OK</button><button class="ghost" id="c-n">${esc(t('cancel'))}</button></div>`, (m, close) => {
       m.querySelector('#c-n').onclick = close;
-      m.querySelector('#c-y').onclick = async (e) => { e.target.disabled = true; try { const code = await KF.Sync.create(); close(); after(); showCode(code); } catch (err) { e.target.disabled = false; KF.toast(errMsg(err)); } };
+      // Whoever creates the family is its first parent and makes the PIN now (Valeria, Dec 25), so nobody who joins can claim the role.
+      m.querySelector('#c-y').onclick = () => {
+        const run = async () => { try { const code = await KF.Sync.create(); after(); showCode(code); } catch (err) { KF.toast(errMsg(err)); } };
+        close(); if (KF.hasPin()) return run();
+        KF.setPin(() => { if (S.cur != null) { P().parent = true; P().mt = Date.now(); KF.touch(); } run(); });
+      };
     });
     if (b('fs-join')) b('fs-join').onclick = () => KF.modal(`<h2>${esc(tr(FT.join))}</h2><label for="fs-in">${esc(tr(FT.codeLbl))}</label><input id="fs-in" class="field" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX">
       <div class="row" style="margin-top:12px"><button class="pri grow" id="j-y">OK</button><button class="ghost" id="j-n">${esc(t('cancel'))}</button></div>`, (m, close) => {
@@ -277,7 +282,7 @@
           <span class="plv">${esc(t('level'))} ${lv} · ${esc(LEVELS[lv - 1].n)}</span>
           <span class="pveh">${vehicle(best.kind, p.car.paint, p.car.rims)}</span>
           <span class="pxp">⭐ ${p.xp} XP</span></button>
-        <button class="pedit" data-edit="${i}" aria-label="${esc(t('edit'))}">✏️</button></div>`;
+        ${S.cur != null ? `<button class="pedit" data-edit="${i}" aria-label="${esc(t('edit'))}">✏️</button>` : ''}</div>`;
     };
     $('#main').innerHTML = `<div class="wrap">
       <section class="hero phero"><img class="biglogo" src="icons/full-512.png" alt="Körkort Family"><h1>${esc(t('pickProfile'))}</h1><p>${esc(t('tagline'))}</p>${scene(['mini', 'bike', 'sport'])}</section>
@@ -286,7 +291,7 @@
       <div style="margin-top:16px">${KF.famCard()}</div>
       <p class="small center" style="margin-top:14px;opacity:.8">${esc(tr(BT.unoff))} · ${KF.privLink()}</p></div>`;
     KF.bindFam(() => V.profiles());
-    document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { S.cur = +b.dataset.pick; KF.saveLocal(); KF.go('home'); });
+    document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => KF.pickPerson(+b.dataset.pick));
     document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editProfile(+b.dataset.edit));
     const add = $('#p-add'); if (add) add.onclick = () => editProfile(free, true);
   };
@@ -307,6 +312,9 @@
     pin: T('Föräldra-PIN', 'PIN de padres', 'Parent PIN'),
     ask: T('Skriv föräldrarnas PIN (4 siffror).', 'Escribe el PIN de padres (4 cifras).', 'Type the parent PIN (4 digits).'),
     make: T('Välj en PIN med 4 siffror. Den behövs för att göra någon till förälder och för att ändra familjepriserna. Berätta den inte för barnen.', 'Elige un PIN de 4 cifras. Hará falta para dar el rol de madre/padre y para cambiar los premios. No se lo digas a tus hijos.', 'Choose a 4-digit PIN. It is needed to make someone a parent and to change the prizes. Do not tell the kids.'),
+    only: T('Bara för föräldrar', 'Solo para madres y padres', 'Parents only'),
+    onlyT: T('Familjen har ingen förälder än. Du skapar föräldrarnas PIN och bestämmer sedan vilka fler som är föräldrar.', 'Tu familia todavía no tiene madre ni padre. Crearás el PIN de padres y después decidirás quién más lo es.', 'Your family has no parent yet. You create the parent PIN and then decide who else is a parent.'),
+    onlyY: T('Jag är förälder', 'Soy madre o padre', 'I am a parent'),
     four: T('PIN:en ska ha 4 siffror.', 'El PIN debe tener 4 cifras.', 'The PIN must have 4 digits.'),
     lock: T('🔒 Kräver föräldrarnas PIN', '🔒 Requiere el PIN de padres', '🔒 Needs the parent PIN'),
     noPin: T('Bara en förälder kan göra det. Förälder: tryck först på Skapa PIN under Familj.', 'Solo una madre/padre puede hacerlo. Madre/padre: pulsa primero «Crear PIN» en Familia.', 'Only a parent can do this. Parent: first tap Create PIN in Family.')
@@ -316,7 +324,7 @@
   KF.askPin = (after) => KF.hasPin() ? KF.modal(pinBox(tr(PT.pin), tr(PT.ask)), (m, close) => {
     const inp = m.querySelector('#pin'); setTimeout(() => inp.focus(), 50);
     m.querySelector('#pin-x').onclick = close;
-    m.querySelector('#pin-ok').onclick = async () => { const ok = await KF.checkPin(inp.value); inp.value = ''; if (ok) { close(); after(); } else KF.toast('PIN ✗'); };
+    m.querySelector('#pin-ok').onclick = async () => { const ok = await KF.checkPin(inp.value); inp.value = ''; if (ok) { close(); after(); } else KF.pinNo(); };
   }) : after();
   KF.setPin = (after) => KF.modal(pinBox(tr(PT.pin), tr(PT.make)), (m, close) => {
     const inp = m.querySelector('#pin'); setTimeout(() => inp.focus(), 50);
@@ -331,7 +339,9 @@
     const other = S.profiles.some((q, k) => k !== i && KF.used(q) && q.parent);
     if (KF.hasPin()) return KF.askPin(ok);
     if (other) return KF.toast(tr(PT.noPin));
-    if (want) return KF.setPin(ok);
+    if (want) return KF.modal(`<h2>${esc(tr(PT.only))}</h2><p>${esc(tr(PT.onlyT))}</p><div class="row"><button class="pri grow" id="pa-y">${esc(tr(PT.onlyY))}</button><button class="ghost" id="pa-n">${esc(t('cancel'))}</button></div>`, (m, close) => {
+      m.querySelector('#pa-n').onclick = close; m.querySelector('#pa-y').onclick = () => { close(); KF.setPin(ok); };
+    });
     ok();
   };
   function editProfile(i, isNew = false) {
@@ -355,9 +365,10 @@
       m.querySelector('#pf-save').onclick = () => {
         const name = nameIn.value.trim().slice(0, 20);
         if (isNew && !name) { nameIn.focus(); KF.toast(tr(T('Skriv ett namn', 'Escribe un nombre', 'Type a name'))); return; }
+        if (name.toLowerCase() !== p.name.trim().toLowerCase() && S.profiles.some((q, k) => k !== i && (q.name || '').trim().toLowerCase() === name.toLowerCase())) return KF.toast(tr(T('Någon i familjen heter redan så.', 'Ya hay alguien con ese nombre en la familia.', 'Someone in the family already has that name.')));
         Object.assign(p, { name, emo, color: col, pal, lang: m.querySelector('#pf-lang').value, showSv: m.querySelector('#pf-sv').checked, parent: m.querySelector('#pf-par').checked, mt: Date.now() });
         KF.touch(i); close();
-        if (isNew) { S.cur = i; KF.saveLocal(); KF.go('home'); } else KF.render();
+        if (isNew) KF.bindPhone(i); else KF.render();
       };
     });
   }
@@ -604,7 +615,7 @@
       ${KF.famCard()}
       ${KF.betaCard()}
       <div class="card"><h3>${esc(t('backup'))}</h3><p>${esc(t('backupIntro'))}</p><div class="row"><button id="b-copy">${esc(t('copy'))}</button><button class="ghost" id="b-rest">${esc(t('restore'))}</button></div></div>
-      <div class="row" style="margin-top:14px"><button class="ghost" data-go="profiles">${esc(tr(T('Byt profil', 'Cambiar de perfil', 'Switch profile')))}</button><button class="ghost" id="me-edit">${esc(t('edit'))}</button><button class="ghost" data-go="sources">${esc(t('sources'))}</button></div>
+      <div class="row" style="margin-top:14px"><button class="ghost" id="me-sw">🔒 ${esc(tr(T('Byt person', 'Cambiar de persona', 'Change person')))}</button><button class="ghost" id="me-edit">${esc(t('edit'))}</button><button class="ghost" data-go="sources">${esc(t('sources'))}</button></div>
       <div class="card" style="margin-top:18px"><h3>${esc(tr(T('Börja om från noll', 'Empezar de cero', 'Start from zero')))}</h3><p class="small">${esc(tr(T('Raderar bara den här profilens framsteg. De andra profilerna påverkas inte.', 'Borra solo el progreso de este perfil. Los demás perfiles no se tocan.', 'Clears only this profile\'s progress. The other profiles are not touched.')))}</p><button class="ghost" id="me-reset" style="color:var(--bad)">${esc(tr(T('Börja om från noll', 'Empezar de cero', 'Start from zero')))}</button></div></div>`;
     KF.bindFam(() => V.me()); KF.bindBeta(); $('#me-free').onchange = (e) => { const q = P(); q.free = e.target.checked; q.mt = Date.now(); KF.touch(); KF.toast(tr(e.target.checked ? T('Fritt läge på', 'Modo libre activado', 'Free mode on') : T('Fritt läge av', 'Modo libre desactivado', 'Free mode off'))); }; $('#me-sfx').onchange = (e) => { KF.setSfx(e.target.checked); if (e.target.checked) KF.sfx('ok'); };
     $('#me-reset').onclick = () => KF.modal(`<h2>${esc(tr(T('Börja om från noll?', '¿Empezar de cero?', 'Start from zero?')))}</h2>
@@ -619,7 +630,7 @@
     document.querySelectorAll('[data-paint]').forEach(b => b.onclick = () => { p.car.paint = b.dataset.paint; p.mt = Date.now(); KF.touch(); V.me(); });
     document.querySelectorAll('[data-rim]').forEach(b => b.onclick = () => { p.car.rims = +b.dataset.rim; p.mt = Date.now(); KF.touch(); V.me(); });
     document.querySelectorAll('button[data-pal]').forEach(b => b.onclick = () => { p.pal = b.dataset.pal; p.mt = Date.now(); KF.touch(); KF.chrome(); V.me(); });
-    $('#me-edit').onclick = () => editProfile(S.cur);
+    $('#me-sw').onclick = KF.switchPerson; $('#me-edit').onclick = () => editProfile(S.cur);
     const real = $('#me-real'); if (real) real.onclick = () => KF.modal(`<h2>Körkort Hero</h2><p>${esc(tr(T('Grattis! Bekräfta att du klarat det riktiga kunskapsprovet hos Trafikverket.', '¡Enhorabuena! Confirma que has aprobado el examen teórico real en Trafikverket.', 'Congratulations! Confirm that you passed the real knowledge test at Trafikverket.')))}</p><div class="row"><button class="pri grow" id="r-y">${esc(t('yes'))}</button><button class="ghost" id="r-n">${esc(t('cancel'))}</button></div>`, (m, close) => { m.querySelector('#r-n').onclick = close; m.querySelector('#r-y').onclick = () => { p.real = 1; KF.touch(); KF.badges(); close(); V.me(); }; });
     $('#b-copy').onclick = () => {
       const code = btoa(unescape(encodeURIComponent(JSON.stringify({ cur: S.cur, lang: S.lang, profiles: S.profiles })))); // no family data (PIN) in backup codes
@@ -631,7 +642,7 @@
     };
     $('#b-rest').onclick = () => KF.modal(`<h2>${esc(t('restore'))}</h2><textarea id="rs" rows="6"></textarea><div class="row" style="margin-top:12px"><button class="pri" id="rs-ok">${esc(t('restore'))}</button><button class="ghost" id="rs-x">${esc(t('cancel'))}</button></div>`, (m, close) => {
       m.querySelector('#rs-x').onclick = close;
-      m.querySelector('#rs-ok').onclick = () => { try { const d = JSON.parse(decodeURIComponent(escape(atob(m.querySelector('#rs').value.trim())))); if (!Array.isArray(d.profiles)) throw 0; d.profiles.slice(0, KF.N).forEach((q, i) => { S.profiles[i] = KF.merge ? KF.merge(S.profiles[i], q) : S.profiles[i]; KF.touch(i); }); close(); KF.toast(t('restoreOk')); KF.render(); } catch (e) { KF.toast(t('restoreBad')); } };
+      m.querySelector('#rs-ok').onclick = () => { try { const d = JSON.parse(decodeURIComponent(escape(atob(m.querySelector('#rs').value.trim())))); if (!Array.isArray(d.profiles)) throw 0; d.profiles.slice(0, KF.N).forEach((q, i) => { const par = !!S.profiles[i].parent; S.profiles[i] = KF.merge ? KF.merge(S.profiles[i], q) : S.profiles[i]; S.profiles[i].parent = par; KF.touch(i); }); close(); KF.toast(t('restoreOk')); KF.render(); } catch (e) { KF.toast(t('restoreBad')); } };
     });
   };
 
