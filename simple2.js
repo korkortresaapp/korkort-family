@@ -2099,9 +2099,9 @@ window.KF_SIMPLE = Object.assign(window.KF_SIMPLE || {}, {
     en: 'Tyres, batteries and oil contain substances that harm nature. Take them to the right collection point, often the recycling centre or the garage. Example: you have replaced the car battery. Take the old one to the recycling centre.' },
   // ---------- Körkortet, övningskörning, provet (lv 1) ----------
   q1: {
-    sv: 'Övningsköra får du från 16, men körkortet får du först när du fyllt 18. Exempel: du fyller 18 i mars. Du kan ha övat i två år och göra proven så att körkortet blir klart runt födelsedagen.',
-    es: 'Puedes practicar desde los 16, pero el carné no te lo dan hasta los 18. Ejemplo: cumples 18 en marzo. Puedes haber practicado dos años y hacer los exámenes para tenerlo cerca de tu cumpleaños.',
-    en: 'You may practise from 16, but you only get the licence once you are 18. Example: you turn 18 in March. You can have practised for two years and take the tests so the licence is ready around your birthday.' },
+    sv: 'Övningsköra får du från 16, men körkortet får du först när du fyllt 18. Exempel: du fyller 18 i mars. Du kan ha övat i två år, men kunskapsprovet och körprovet gör du först när du har fyllt 18.',
+    es: 'Puedes practicar desde los 16, pero el carné no te lo dan hasta los 18. Ejemplo: cumples 18 en marzo. Puedes haber practicado dos años, pero el teórico y el práctico solo puedes hacerlos con 18 cumplidos.',
+    en: 'You may practise from 16, but you only get the licence once you are 18. Example: you turn 18 in March. You can have practised for two years, but you can only take the theory and driving tests once you are 18.' },
   q2: {
     sv: 'En privat handledare ska vara minst 24 år och ha haft körkort i minst fem av de senaste tio åren. Exempel: din mamma är 45 och har kört i 20 år, så hon kan bli handledare. Din bror på 22 kan inte.',
     es: 'Un supervisor privado debe tener al menos 24 años y haber tenido carné al menos cinco de los últimos diez años. Ejemplo: tu madre tiene 45 y conduce desde hace 20 años: puede ser supervisora. Tu hermano de 22 no.',
