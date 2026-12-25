@@ -26,11 +26,11 @@ window.KF = (() => {
   const blank = (i) => ({ name: '', color: COLORS[i], pal: DEFPAL[i], lang: 'es', showSv: false, xp: 0, best: {}, failed: {}, ans: {}, exams: [], badges: {}, days: [], vids: {}, cross: {}, signOk: 0,
     run: 0, bestRun: 0, fixed: 0, jx: 0, err: {}, haz: {}, parks: 0, daily: {}, week: {}, dq: {}, lvOk: {}, lvMig: 0, wins: 0, real: 0, thr: {}, lic: {},
     car: { v: 0, paint: '#ff5d8f', rims: 0, plate: 'KRK 123' }, emo: '', parent: false, mt: 0, t: 0, rz: 0 });
-  const S = { cur: null, lang: 'es', profiles: [...Array(N).keys()].map(blank), fam: { rewards: null, pin: '', given: {}, t: 0 } };
+  const S = { cur: null, own: null, lang: 'es', profiles: [...Array(N).keys()].map(blank), fam: { rewards: null, pin: '', given: {}, t: 0 } };
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (d && Array.isArray(d.profiles)) {
-      S.cur = d.cur ?? null; S.lang = d.lang || 'es';
+      S.own = d.own ?? null; S.cur = S.own ?? d.cur ?? null; S.lang = d.lang || 'es';
       d.profiles.forEach((p, i) => { if (i < N) S.profiles[i] = Object.assign(blank(i), p, { car: Object.assign(blank(i).car, p.car || {}) }); });
       if (d.fam) S.fam = Object.assign(S.fam, d.fam);
     }
@@ -57,7 +57,7 @@ window.KF = (() => {
     const o = S.profiles[i], n = blank(i);
     if (keepName) ['name', 'emo', 'color', 'pal', 'lang', 'showSv', 'parent'].forEach(k => n[k] = o[k]);
     n.rz = Date.now(); n.mt = n.rz; S.profiles[i] = n;
-    if (!keepName && S.cur === i) S.cur = null;
+    if (!keepName && S.cur === i) S.cur = null; if (!keepName && S.own === i) S.own = null;
     touch(i);
   }
   function touchFam() { S.fam.t = Date.now(); saveLocal(); Sync.dirty('fam'); }
@@ -176,18 +176,20 @@ window.KF = (() => {
       const rem = {}; snap.forEach(d => { try { rem[d.id] = JSON.parse(d.data().p); } catch (e) { } });
       try { localStorage.setItem(KEY + '.beforeJoin', JSON.stringify(S)); } catch (e) { }
       if (rem.fam && (rem.fam.t || 0) >= (S.fam.t || 0)) { S.fam = Object.assign(S.fam, rem.fam); fixPin(); }
+      // A PIN made on this phone never comes along: only the family's own PIN counts.
+      S.fam.ph = (rem.fam && rem.fam.ph) || ''; S.fam.pin = (rem.fam && rem.fam.pin) || ''; fixPin();
       const R = S.profiles.map((_, i) => rem['p' + i] ? normProfile(i, rem['p' + i]) : blank(i));
       const nm = (p) => (p.name || '').trim().toLowerCase();
-      const target = new Set(), map = {}, left = [];
+      const target = new Set(), map = {}, left = [], same = new Set(); // same = joined to a profile that already existed
       S.profiles.forEach((p, i) => {
         if (!used(p)) return;
         let j = nm(p) ? R.findIndex((r, k) => !target.has(k) && used(r) && nm(r) === nm(p)) : -1;
         if (j < 0) j = R.findIndex((r, k) => !target.has(k) && !used(r));
         if (j < 0) { left.push(p); return; }
-        target.add(j); map[i] = j; R[j] = merge(R[j], p); R[j].t = Date.now();
+        target.add(j); map[i] = j; if (used(R[j])) same.add(i); R[j] = merge(R[j], p); R[j].parent = !!(rem['p' + j] || {}).parent; R[j].t = R[j].mt = Date.now(); // joining never makes anyone a parent
       });
       if (left.length) try { localStorage.setItem(KEY + '.left', JSON.stringify(left)); } catch (e) { }
-      R.forEach(migrateLv); S.profiles = R; S.cur = S.cur != null && map[S.cur] != null ? map[S.cur] : null;
+      R.forEach(migrateLv); S.profiles = R; S.cur = S.cur != null && map[S.cur] != null && !(same.has(S.cur) && hasPin()) ? map[S.cur] : null; S.own = S.cur; // an existing profile needs the parent PIN (owner.js)
       Object.values(map).forEach(j => pending.add('p' + j)); pending.add('fam');
       code = c; localStorage.setItem(CODEKEY, c); saveLocal(); listen();
       return { joined: Object.keys(map).length, left: left.length };
@@ -548,7 +550,7 @@ window.KF = (() => {
   // ---------------- practice quiz (instant feedback) ----------------
   let quiz = null;
   function startQuiz(cfg) {
-    quiz = Object.assign({ i: 0, right: 0, run: 0, done: false }, cfg, { who: S.cur, hide: false }); left = null; go('quiz');
+    quiz = Object.assign({ i: 0, right: 0, run: 0, done: false }, cfg, { who: S.cur, guest: guest(), hide: false }); left = null; go('quiz');
     if (!quiz.graded && !quiz.practice && P().pts) setTimeout(() => toast(tr(T('Den här rundan räknas: poäng och nivå.', 'Esta ronda puntúa: suma puntos y cuenta para tu nivel.', 'This round counts: points and level.')), '🏆 '), 300);
   }
   function optList(it, lang, reveal) {
@@ -613,6 +615,8 @@ window.KF = (() => {
     $('#qz-again').onclick = () => Q.graded ? graded(again, () => startQuiz({ title: Q.title, items: Q.remake ? Q.remake() : Q.items.map(i => item(i.id)), back: Q.back, practice: true })) : again();
   }
 
+  const guest = () => S.own != null && S.cur !== S.own;
+
   // ---------------- navigation ----------------
   const V = {};
   let route = 'home', anim = null, left = null; // left = activity left half-done: { r, who, label, resume }
@@ -636,13 +640,13 @@ window.KF = (() => {
   // KF.mid = () => null | { label, resume }: half a video, half a chapter, a chat being written, a parking try…
   function backStrip() {
     let el = $('#backto'); if (left && left.who !== S.cur) left = null;
-    const q = quiz && !quiz.done && !quiz.hide && quiz.who === S.cur ? quiz : null;
+    const q = quiz && !quiz.done && !quiz.hide && (quiz.who === S.cur || quiz.guest) ? quiz : null;
     // An unfinished round can also be left through the search, which opens pages that are not in the bottom bar.
     if (S.cur == null || route === 'quiz' || route === 'exam' || !(left || q)) { if (el) el.remove(); return; }
     if (!el) { el = document.createElement('div'); el.id = 'backto'; $('#tabs').before(el); }
     const n = q && `${q.i + 1} / ${q.items.length}`;
     el.innerHTML = `<button class="acc" id="bt-go">↩ ${esc(left ? tr(left.label) : tr(T(`Tillbaka till fråga ${n}`, `Volver a la pregunta ${n}`, `Back to question ${n}`)))}</button><button class="ghost" id="bt-x" aria-label="${esc(t('close'))}">✕</button>`;
-    $('#bt-go').onclick = () => { if (left) { const b = left; left = null; b.resume && b.resume(); go(b.r); } else go('quiz'); };
+    $('#bt-go').onclick = () => { if (left) { const b = left; left = null; b.resume && b.resume(); go(b.r); } else { S.cur = q.who; go('quiz'); } };
     $('#bt-x').onclick = () => { if (left) left = null; else q.hide = true; backStrip(); };
   }
   let mid = null, own = false; // own = the page's own button was used, so leaving was no mistake
@@ -659,6 +663,7 @@ window.KF = (() => {
     let r = location.hash.slice(1) || 'home';
     const m = mid && !own && r !== route ? mid() : null; if (m) left = Object.assign(m, { r: route, who: S.cur }); // asked before the animation stops
     mid = null; own = false; stopAnim();
+    if (r !== 'quiz' && guest()) { S.cur = S.own; saveLocal(); } // another player's pass-the-phone round never opens their pages
     if (S.cur == null) r = 'profiles';
     if (r === 'quiz' && (!quiz || quiz.who !== S.cur)) r = 'home'; // a round belongs to the profile that started it
     if (KF.examLock && KF.examLock() && r !== 'exam') r = 'exam';
@@ -679,12 +684,12 @@ window.KF = (() => {
       const b = e.target.closest('button,[data-go]'); if (!b) return;
       if (b.dataset.lang) { if (S.cur == null) S.lang = b.dataset.lang; else { P().lang = b.dataset.lang; P().mt = Date.now(); touch(); } saveLocal(); if (route === 'quiz') { chrome(); quizView(); } else if (route === 'exam') { chrome(); V.exam(); } else render(); return; }
       if (b.dataset.go) { own = !!b.closest('#main'); go(b.dataset.go); return; }
-      if (b.id === 'who') go('profiles');
+      if (b.id === 'who') go(S.cur == null ? 'profiles' : 'me');
     });
     render(); setTimeout(() => Sync.init(), 0);
   }
 
-  return { top, merge, resetProfile, EMO, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, hasPin, checkPin, savePin, fixPin, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf, req, advances, whenTxt, mastered, winLevel, levelPool,
+  return { guest, top, merge, resetProfile, EMO, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, hasPin, checkPin, savePin, fixPin, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf, req, advances, whenTxt, mastered, winLevel, levelPool,
     QBY, SIGNQ, dueIds, openUpTo, openIds, free, item, jxItem, record, markDay, addWeek, addXp, counting, setPts, ptsPill, ptsNote, ptsBind, ptsMount, graded, totals, accLv, toast, modal, speak, hush, avatar, srcLink, srcFull, lawRefs, signImg, photoImg, star, startQuiz, optList, nextBar, putNext, showFb, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
     get quiz() { return quiz; }, set quiz(q) { quiz = q; }, get route() { return route; }, set mid(f) { mid = f; } };
 })();

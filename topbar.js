@@ -28,6 +28,7 @@
   // During the mock exam and rounds that count, looking things up would spoil the result.
   const busy = (search) => {
     if (KF.examLock && KF.examLock()) { KF.toast(tr(T('Öppnas igen när provet är klart.', 'Se abre de nuevo al terminar el examen.', 'Opens again when the test is finished.')), '🔒 '); return true; }
+    if (KF.guest()) { KF.toast(tr(T('Öppnas igen när rundan är klar.', 'Se abre de nuevo al terminar la ronda.', 'Opens again when the round is finished.')), '🔒 '); return true; }
     const q = KF.quiz;
     if (search && KF.route === 'quiz' && q && q.graded && !q.done) { KF.toast(tr(T('Rundan räknas. Sök när den är klar.', 'Esta ronda puntúa. Busca cuando termines.', 'This round counts. Search when it is finished.')), '🔒 '); return true; }
     return false;

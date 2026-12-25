@@ -218,7 +218,7 @@
           const pin = newEl.value.replace(/\D/g, '');
           if (newEl.value) {
             if (pin.length !== 4) return KF.toast(tr(T('PIN:en ska ha 4 siffror.', 'El PIN debe tener 4 cifras.', 'The PIN must have 4 digits.')));
-            if (!(await KF.checkPin(oldEl.value))) { oldEl.value = ''; return KF.toast(tr(T('Nuvarande PIN stämmer inte.', 'El PIN actual no es correcto.', 'The current PIN is not right.'))); }
+            if (!(await KF.checkPin(oldEl.value))) { oldEl.value = ''; return KF.pinNo(); }
           }
           oldEl.value = ''; newEl.value = '';
           keep(); const jobs = [];
