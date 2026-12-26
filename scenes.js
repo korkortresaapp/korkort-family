@@ -129,6 +129,13 @@
     return `<rect width="400" height="400" fill="${C.grass}"/><rect x="40" y="40" width="80" height="110" rx="6" fill="#d9cbb5"/><rect x="290" y="250" width="80" height="110" rx="6" fill="#cfd8e3"/><circle cx="330" cy="70" r="24" fill="#4f9d55"/><circle cx="70" cy="320" r="22" fill="#4f9d55"/>
       <rect x="146" y="0" width="14" height="400" fill="#b9b2a7"/><rect x="240" y="0" width="14" height="400" fill="#b9b2a7"/><rect x="160" y="0" width="80" height="400" fill="${C.road}"/>${dash}${z}${extra}`;
   }
+  // Parking strip beside the right-hand lane (x 240-270), y0 to y1, so that a parked car never blocks the lane.
+  // bays: y of the lines that mark the spaces. kerb: draw the pavement outside it.
+  function parkLane(y0, y1, bays = [], kerb = true) {
+    const a = y0 > 0 ? 14 : 0, b = y1 < 400 ? 14 : 0, shape = (w) => `M239 ${y0} L${240 + w} ${y0 + a} V${y1 - b} L239 ${y1} Z`;
+    return (kerb ? `<path d="${shape(44)}" fill="#b9b2a7"/>` : '') + `<path d="${shape(30)}" fill="#59616e"/>` + bays.map(y => `<rect x="240" y="${y - 1}" width="30" height="2.500" fill="#fff"/>`).join('') +
+      (bays.length ? `<path d="M241 ${bays[0]} V${bays[bays.length - 1]}" stroke="#fff" stroke-width="2.500" stroke-dasharray="7 5"/>` : '');
+  }
   // Points on a circle round the centre (200,200); angles in degrees, y down (90 = bottom, 0 = right).
   const arc = (R, a0, a1, n = 24) => [...Array(n + 1).keys()].map(i => { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; return [200 + R * Math.cos(a), 200 + R * Math.sin(a)]; });
   // Roundabout seen from above: ring 50-110 px round the centre, four arms.
@@ -620,7 +627,7 @@
       } }
   ];
 
-  window.KF_G = { route, poly, at, car, walker, bike, moto, junction, street, ring, arc, bus, signAt, zebra, zebraArm, lamp, pedLamp, sideCar, sky, lane, stopLine, rearCar, frontCar, rearBike, rearHorse, fir };
+  window.KF_G = { parkLane, parked, route, poly, at, car, walker, bike, moto, junction, street, ring, arc, bus, signAt, zebra, zebraArm, lamp, pedLamp, sideCar, sky, lane, stopLine, rearCar, frontCar, rearBike, rearHorse, fir };
   window.KF_CROSS = CROSS;
   window.KF_CROSS_GROUPS = GROUPS;
   window.KF_crossRenderer = crossRenderer;
