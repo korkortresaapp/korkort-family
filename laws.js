@@ -11,10 +11,16 @@
     KL: { n: 'Körkortslagen (1998:488)', sfs: '1998-488', upto: '2026:469' },
     SMI: { n: 'Lagen (1951:649) om straff för vissa trafikbrott', sfs: '1951-649', upto: '2024:715' },
     VTD: { n: 'Förordningen (2001:651) om vägtrafikdefinitioner', sfs: '2001-651', upto: '2020:1095' },
-    JF: { n: 'Jaktförordningen (1987:905)', sfs: '1987-905', upto: '2026:1693' }
+    JF: { n: 'Jaktförordningen (1987:905)', sfs: '1987-905', upto: '2026:1693' },
+    LVD: { n: 'Lagen (2001:559) om vägtrafikdefinitioner', sfs: '2001-559', upto: '2017:360' }
   };
   window.KF_LAW_CHECKED = '2026-12-15';
   window.KF_LAW = {
+  ph_07: 'VMF 2:10',
+  ph_13: 'TF 2:7,VMF 6:6',
+  sc_118: 'JF 0:40',
+  sc_304: 'LVD 0:2',
+  sc_305: 'LVD 0:2',
   sc_303: 'TF 1:4,TF 3:61',
   sc_306: 'TF 1:4',
   sc_307: 'TF 3:6',
@@ -613,7 +619,7 @@
   b34_01: 'VMF 2:8',
   b34_02: 'VMF 2:8',
   b34_03: 'VMF 2:10',
-  ph_01: 'VMF 2:6',
+  ph_01: 'VMF 2:6,VMF 2:10,TF 3:22',
   ph_02: 'TF 3:61',
   ph_03: 'VMF 2:5',
   ph_04: 'TF 3:15',
@@ -628,7 +634,7 @@
   ph_15: 'VMF 2:5',
   ph_16: 'VMF 2:8',
   ph_17: 'VMF 2:8',
-  ph_18: 'VMF 2:12',
+  ph_18: 'VMF 2:12,TF 4:22b',
   ph_19: 'VMF 2:8,VMF 2:30',
   ph_20: 'VMF 2:30',
   ph_21: 'VMF 2:5,VMF 2:6,TF 3:61',
