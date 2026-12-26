@@ -89,7 +89,7 @@
           s += car(p.x, p.y, p.a, '#e63946', 'A', { blink: u < 2.4 ? 'R' : null, flash: flash(t) }) + ok(p.x + 22, p.y - 18, 1);
           const cx2 = -40 + u * 60; s += car(cx2, 138, 0, '#9aa3ad', 'C') + ok(cx2 + 30, 128, 0);
         } else {
-          const u = t - 8.2, ux = -40 + u * 120; s += car(ux, 138, 0, '#f4f4f4', 'U', { siren: true, flash: flash(t) }) + ok(ux + 30, 128, 1);
+          const u = t - 8.2, ux = -40 + u * 120; s += car(ux, 138, 0, '#ffd60a', 'U', { siren: 'amb', flash: flash(t) }) + ok(ux + 30, 128, 1);
         }
         return s;
       } },

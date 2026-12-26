@@ -535,7 +535,7 @@ window.KF = (() => {
   const avatar = (i, size) => { const p = S.profiles[i], e = p.emo || (used(p) ? '' : EMO[i % EMO.length]); return `<span class="av${e ? ' emo' : ''}" style="background:${p.color}${size ? `;width:${size}px;height:${size}px;font-size:${Math.round(size / (e ? 1.7 : 2.2))}px` : ''}">${e ? e : esc(pname(i).trim().charAt(0).toUpperCase() || '?')}</span>`; };
   const srcLink = (k) => { const s = KF_SOURCES[k] || KF_SOURCES.FYS; return `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.n)}</a>`; };
   // Exact paragraph(s) of the law (laws.js): "Trafikförordningen (1998:1276) 3 kap. 24 §", linked to that paragraph on riksdagen.se.
-  const lawRefs = (id) => String((window.KF_LAW || {})[id] || '').split(',').filter(Boolean).map(r => { const [c, ks] = r.trim().split(' '), d = (window.KF_LAWDOC || {})[c]; if (!d) return null;
+  const lawRefs = (id) => String((window.KF_LAW || {})[id] || (window.KF_LAW_SC || {})[id] || '').split(',').filter(Boolean).map(r => { const [c, ks] = r.trim().split(' '), d = (window.KF_LAWDOC || {})[c]; if (!d) return null;
     const [k, p] = ks.split(':'); return { c, d, txt: (k === '0' ? '' : k + ' kap. ') + p + ' §', u: `https://data.riksdagen.se/dokument/sfs-${d.sfs}.html#${k === '0' ? '' : 'K' + k}P${p}` }; }).filter(Boolean);
   const srcFull = (q) => { const refs = lawRefs(q.id); if (!refs.length) return srcLink(q.src);
     const by = {}; refs.forEach(r => (by[r.c] = by[r.c] || []).push(r));
@@ -558,7 +558,7 @@ window.KF = (() => {
     return it.order.map((oi, k) => {
       let c = 'opt'; if (it.pick === oi) c += ' sel';
       if (reveal) { if (oi === 0) c += ' ok'; else if (it.pick === oi) c += ' no'; }
-      return `<button class="${c}" data-oi="${oi}" ${reveal ? 'aria-disabled="true"' : ''}><span class="k">${'ABCD'[k]}</span><span>${esc(v.opts[oi])}</span></button>`;
+      return `<button class="${c}" data-oi="${oi}" ${reveal ? 'aria-disabled="true"' : ''}><span class="k">${k + 1}</span><span>${esc(v.opts[oi])}</span></button>`;
     }).join('');
   }
   // "Next" stays centred just above the bottom bar, so it can be reached with one thumb without scrolling.
@@ -583,7 +583,7 @@ window.KF = (() => {
       ${reveal ? `<div class="fb"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3>${ptsNote(Q)}${it.rec ? levelNote(it.id, ok, it.adv) : ''}<p>${esc(v.ex)}</p>${P().showSv && lang !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.ex)}</p>` : ''}<p class="small">${esc(t('source'))}: ${srcFull(it.q)}${Sync.configured() && !it.q.gen ? ` · <button class="linkbtn" id="qz-rep">⚑ ${esc(tr(T('Rapportera fel', 'Reportar un error', 'Report a mistake')))}</button>` : ''}</p>${KF.helpHtml ? KF.helpHtml(it, lang) : ''}</div>` : ''}
       <div class="row" style="margin-top:14px"><button class="ghost" id="qz-say">🔊 ${esc(t('listen'))}</button>${P().showSv && lang !== 'sv' ? `<button class="ghost" id="qz-sv">🇸🇪 ${esc(t('listenSv'))}</button>` : ''}</div>${reveal ? nextBar('qz-next') : ''}</div>`;
     // Listen = always the language chosen in the app; Swedish only as an extra button when "also show in Swedish" is on.
-    const sayIn = (l) => { const w = it.v[l]; hush(); speak(w.q + (/[.?!]$/.test(w.q) ? ' ' : '. ') + it.order.map((oi, k) => 'ABCD'[k] + ': ' + w.opts[oi]).join('. ') + (reveal ? '. ' + w.ex : ''), l); };
+    const sayIn = (l) => { const w = it.v[l]; hush(); speak(w.q + (/[.?!]$/.test(w.q) ? ' ' : '. ') + it.order.map((oi, k) => (k + 1) + ': ' + w.opts[oi]).join('. ') + (reveal ? '. ' + w.ex : ''), l); };
     $('#qz-say').onclick = () => sayIn(lang);
     const qsv = $('#qz-sv'); if (qsv) qsv.onclick = () => sayIn('sv');
     const rep = $('#qz-rep'); if (rep) rep.onclick = () => KF.feedbackForm('error', it.id);
