@@ -15,7 +15,7 @@
       <div id="hp-out"></div>`;
   };
   function prompt(it, lang) {
-    const v = it.v[lang], src = (typeof KF_SOURCES !== 'undefined' ? KF_SOURCES : {})[it.q.src] || {}, opts = it.order.map((oi, k) => 'ABCD'[k] + ') ' + v.opts[oi]).join('\n');
+    const v = it.v[lang], src = (typeof KF_SOURCES !== 'undefined' ? KF_SOURCES : {})[it.q.src] || {}, opts = it.order.map((oi, k) => (k + 1) + ') ' + v.opts[oi]).join('\n');
     const right = v.opts[0];
     const P = {
       sv: `Jag pluggar till kunskapsprovet för B-körkort i Sverige.\n\nFråga: ${v.q}\n${opts}\n\nAppen säger att rätt svar är: ${right}\nFörklaring: ${v.ex}\nOfficiell källa: ${src.n || ''} ${src.u || ''}\n\nKan du förklara det enklare, med ett vardagligt exempel? Följ svenska trafikregler.`,

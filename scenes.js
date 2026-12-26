@@ -44,14 +44,16 @@
 
   // ---- sprites ----
   function car(x, y, ang, col, label, opt = {}) {
-    const blue = opt.siren ? `<rect x="-3" y="-9" width="6" height="18" rx="2" fill="${opt.flash ? '#3aa0ff' : '#1a3d8f'}"/>` : '';
+    // Emergency vehicles: checked sides (police blue and yellow, ambulance green on yellow) and a blue light bar, lit on both ends in turn.
+    const amb = opt.siren === 'amb', body = amb ? '#ffd60a' : col, chk = amb ? ['#1c8a4a', '#ffd60a'] : ['#0b4fb3', '#ffd60a'];
+    const blue = opt.siren ? [-11, 7].map((yy, r) => [0, 1, 2, 3, 4].map(i => `<rect x="${-16 + i * 6}" y="${yy}" width="6" height="4" fill="${chk[(i + r) % 2]}"/>`).join('')).join('') + `<rect x="-5" y="-10" width="6" height="20" rx="2" fill="#0a2a66"/><rect x="-5" y="${opt.flash ? -10 : 1}" width="6" height="9" rx="2" fill="#4db8ff"/>` + (amb ? `<path d="M-14 0 h8 M-10 -4 v8 M-13 -3 l6 6 M-13 3 l6 -6" stroke="#0b4fb3" stroke-width="1.6"/>` : '') : '';
     const bc = opt.flash ? '#ffb000' : '#7a5a00', blink = opt.blink === 'B' ? [-9, 9].map(y => `<circle cx="16" cy="${y}" r="3.4" fill="${bc}"/><circle cx="-19" cy="${y}" r="3" fill="${bc}"/>`).join('') : opt.blink ? `<circle cx="16" cy="${opt.blink === 'L' ? -9 : 9}" r="3.4" fill="${bc}"/>` : '';
     return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})">
       <ellipse cx="2" cy="3" rx="22" ry="13" fill="rgba(0,0,0,.25)"/>
-      <rect x="-20" y="-11" width="40" height="22" rx="7" fill="${col}"/>
+      <rect x="-20" y="-11" width="40" height="22" rx="7" fill="${body}"/>
       <rect x="2" y="-9" width="10" height="18" rx="3" fill="rgba(255,255,255,.55)"/>
       <rect x="-15" y="-9" width="7" height="18" rx="2" fill="rgba(255,255,255,.35)"/><path d="M13 -10 Q20 -10 20 -4 V4 Q20 10 13 10 Z" fill="rgba(0,0,0,.14)"/><rect x="16.5" y="-10" width="4" height="6" rx="1.5" fill="#fff6b0" stroke="rgba(0,0,0,.3)" stroke-width=".6"/><rect x="16.5" y="4" width="4" height="6" rx="1.5" fill="#fff6b0" stroke="rgba(0,0,0,.3)" stroke-width=".6"/><rect x="-21" y="-10" width="3" height="6" rx="1" fill="#d0021b"/><rect x="-21" y="4" width="3" height="6" rx="1" fill="#d0021b"/>${opt.rev ? '<path d="M-21 -4 L-46 -14 L-46 14 L-21 4 Z" fill="rgba(255,255,255,.35)"/><rect x="-22" y="-3.5" width="3" height="7" rx="1" fill="#fff"/><g transform="translate(-34 0)"><path d="M6 0 H-6 M-1 -5 L-7 0 L-1 5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>' : ''}${blue}${blink}
-      <g transform="rotate(${(-ang).toFixed(1)})"><circle r="10" cx="0" cy="-22" fill="#fff" stroke="${col}" stroke-width="2.5"/><text x="0" y="-18" text-anchor="middle" font-size="12" font-weight="800" fill="#111" font-family="Arial,sans-serif">${label}</text></g></g>`;
+      <g transform="rotate(${(-ang).toFixed(1)})"><circle r="10" cx="0" cy="-22" fill="#fff" stroke="${opt.siren ? '#0b4fb3' : col}" stroke-width="2.5"/><text x="0" y="-18" text-anchor="middle" font-size="12" font-weight="800" fill="#111" font-family="Arial,sans-serif">${label}</text></g></g>`;
   }
   function parked(x, y, ang, col) { return car(x, y, ang, col, '').replace(/<g transform="rotate[^]*?<\/g>/, ''); }
   function walker(x, y, label, phase, led) {
@@ -67,18 +69,31 @@
       <circle cx="0" cy="-12.5" r="5.5" fill="#ffd8b0" stroke="#5a3b22" stroke-width="1"/><path d="M-5.6 -13 A5.6 5.6 0 0 1 5.6 -13 L4 -15.5 L-4 -15.5 Z" fill="#5a3b22"/>
       <circle r="10" cx="0" cy="-30" fill="#fff" stroke="#e2007a" stroke-width="2.5"/><text x="0" y="-26" text-anchor="middle" font-size="12" font-weight="800" fill="#111" font-family="Arial,sans-serif">${label}</text></g>`;
   }
-  function bike(x, y, ang, label) {
-    // upright side view like the walker, so it reads as a person on a bike; mirrored when riding leftwards
-    // turned to the direction of travel (wheels in line with the road); flipped so the rider is never upside down
-    const f = Math.cos(ang * Math.PI / 180) < -0.05 ? -1 : 1;
-    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g transform="rotate(${ang.toFixed(1)}) scale(1 ${f})"><ellipse cx="0" cy="8" rx="16" ry="3" fill="rgba(0,0,0,.25)"/>
+  const tag = (y, col, label) => label ? `<circle r="10" cx="0" cy="${y}" fill="#fff" stroke="${col}" stroke-width="2.5"/><text x="0" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="#111" font-family="Arial,sans-serif">${label}</text>` : '';
+  // Straight left or right the bike is drawn from the side, upright, like the walkers. In every other direction it is drawn
+  // from above like the cars, so the rider never looks as if lying on the road. top: true keeps the view from above (curved routes).
+  function bike(x, y, ang, label, top) {
+    const c = Math.cos(ang * Math.PI / 180);
+    if (top || Math.abs(c) < 0.999) return twoWheel(x, y, ang, label, 'bike');
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g transform="scale(${c < 0 ? -1 : 1} 1)"><ellipse cx="0" cy="8" rx="16" ry="3" fill="rgba(0,0,0,.25)"/>
       <circle cx="-10" cy="1" r="6.5" fill="rgba(255,255,255,.25)" stroke="#111" stroke-width="2.4"/><circle cx="10" cy="1" r="6.5" fill="rgba(255,255,255,.25)" stroke="#111" stroke-width="2.4"/>
       <path d="M-10 1 L-3 -7 L7 -7 L10 1 M-3 -7 L0 1 L-10 1 M7 -7 L6 -11 L9 -12" stroke="#1d6fdc" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M-3 -9 L1 -1 L0 2 M-3 -9 L-1 -3 L3 1" stroke="#2b3a67" stroke-width="2.8" fill="none" stroke-linecap="round"/>
       <path d="M-3 -9 L1 -19" stroke="#ff7a00" stroke-width="5" stroke-linecap="round"/><path d="M0 -17 L7 -12" stroke="#ff7a00" stroke-width="2.6" stroke-linecap="round"/>
       <circle cx="3" cy="-23" r="4.2" fill="#ffd8b0" stroke="#5a3b22" stroke-width="1"/><path d="M-1.4 -23.5 A4.6 4.6 0 0 1 7.4 -24.5 L3 -26.5 Z" fill="#1d6fdc"/></g>
-      <circle r="10" cx="0" cy="-38" fill="#fff" stroke="#ff7a00" stroke-width="2.5"/><text x="0" y="-34" text-anchor="middle" font-size="12" font-weight="800" fill="#111" font-family="Arial,sans-serif">${label}</text></g>`;
+      ${tag(-38, '#ff7a00', label)}</g>`;
   }
+  // Two-wheelers and rider seen from above, front towards ang. kind: 'bike' | 'moped' | 'mc'; rider false = parked without a rider.
+  function twoWheel(x, y, ang, label, kind, col, rider = true) {
+    const bikeK = kind === 'bike', mc = kind === 'mc', c = col || (bikeK ? '#ff7a00' : mc ? '#1d6fdc' : '#e2007a'), w = bikeK ? 3 : mc ? 7 : 5.5, L = mc ? 23 : 20;
+    let v = `<rect x="${-L}" y="${-w / 2 + 2}" width="${2 * L}" height="${w + 2}" rx="3" fill="rgba(0,0,0,.25)"/><rect x="${-L}" y="${-w / 2}" width="15" height="${w}" rx="${w / 2}" fill="#111"/><rect x="${L - 15}" y="${-w / 2}" width="15" height="${w}" rx="${w / 2}" fill="#111"/>`;
+    v += bikeK ? `<path d="M-13 0 H13" stroke="#1d6fdc" stroke-width="2.6"/><path d="M-3 -5 H2 M-1 5 H4" stroke="#222" stroke-width="2.6" stroke-linecap="round"/>`
+      : `<path d="M-15 0 Q-14 -6 -6 -5 L6 -6 Q15 -5 16 0 Q15 5 6 6 L-6 5 Q-14 6 -15 0 Z" fill="${c}" stroke="rgba(0,0,0,.45)" stroke-width="1"/><rect x="-12" y="-3" width="13" height="6" rx="3" fill="#222"/><rect x="15" y="-3" width="4" height="6" rx="1.5" fill="#fff6b0" stroke="rgba(0,0,0,.4)" stroke-width=".6"/><rect x="-17" y="-2.5" width="3" height="5" rx="1" fill="#d0021b"/>`;
+    v += `<path d="M10 -9 V9" stroke="#222" stroke-width="2.6" stroke-linecap="round"/>`;
+    if (rider) v += `<path d="M-2 -7 L9 -8.500 M-2 7 L9 8.500" stroke="${c}" stroke-width="4" stroke-linecap="round"/><ellipse cx="-3.500" rx="5" ry="9" fill="${c}" stroke="rgba(0,0,0,.45)" stroke-width="1"/><circle cx="0" cy="0" r="5.200" fill="${bikeK ? '#fff' : '#222'}" stroke="#222" stroke-width="1.300"/>${bikeK ? '<path d="M-4 0 H4" stroke="#1d6fdc" stroke-width="2"/>' : '<path d="M3 -3 Q5 0 3 3" stroke="#9fd6ff" stroke-width="2" fill="none"/>'}`;
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g transform="rotate(${ang.toFixed(1)}) scale(1.150)">${v}</g>${tag(-37, c, label)}</g>`;
+  }
+  const moto = (x, y, ang, label, o = {}) => twoWheel(x, y, ang, label, o.kind || 'mc', o.col, o.rider !== false);
   const bikeMark = (x, y, a = 0, k = 1) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)}) scale(${k})" stroke="#fff" stroke-width="1.6" fill="none"><circle cx="-5" cy="2" r="3.5"/><circle cx="5" cy="2" r="3.5"/><path d="M-5 2 L-1 -3 L4 -3 L5 2 M-1 -3 L1 2 L-5 2 M3 -5 L5 -5"/></g>`;
   function junction(extra = '') {
     let dash = '';
@@ -89,7 +104,7 @@
       <circle cx="40" cy="40" r="26" fill="#4f9d55"/><circle cx="360" cy="40" r="22" fill="#4f9d55"/><circle cx="40" cy="360" r="22" fill="#4f9d55"/><rect x="300" y="300" width="70" height="60" rx="6" fill="#e0c9a6"/><polygon points="295,302 335,270 375,302" fill="#b5523b"/>
       <rect x="160" y="0" width="80" height="400" fill="${C.road}"/><rect x="0" y="160" width="400" height="80" fill="${C.road}"/>${dash}${extra}`;
   }
-  const signAt = (id, x, y, s = 34) => `<g transform="translate(${x} ${y})"><rect x="-1.5" y="${s / 2}" width="3" height="18" fill="#777"/><svg x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" viewBox="0 0 100 100">${KF_SIGN[id].svg.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g>`;
+  const signAt = (id, x, y, s = 34) => `<g transform="translate(${x} ${y})"><rect class="post" x="-1.5" y="0" width="3" height="${s / 2 + 18}" fill="#777"/><svg x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" viewBox="0 0 100 100">${KF_SIGN[id].svg.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g>`;
   const zebra = (side) => {
     let z = '';
     if (side === 'S') for (let x = 164; x < 238; x += 12) z += `<rect x="${x}" y="250" width="7" height="22" fill="${C.walk}"/>`;
@@ -130,6 +145,14 @@
       <rect x="-36" y="-13" width="72" height="26" rx="5" fill="${col}"/><rect x="24" y="-11" width="9" height="22" rx="2" fill="#cfe8ff"/><rect x="-30" y="-9" width="50" height="18" rx="3" fill="rgba(255,255,255,.35)"/>
       <g transform="rotate(${(-ang).toFixed(1)})"><circle r="10" cx="0" cy="-26" fill="#fff" stroke="${col}" stroke-width="2.5"/><text x="0" y="-22" text-anchor="middle" font-size="12" font-weight="800" fill="#111" font-family="Arial,sans-serif">${label}</text></g></g>`;
   }
+  // Stop line in the right-hand lane of an arm of the junction drawing.
+  const stopLine = (arm) => ({ S: '<rect x="202" y="242" width="38" height="6" fill="#fff"/>', N: '<rect x="160" y="152" width="38" height="6" fill="#fff"/>', W: '<rect x="152" y="202" width="6" height="38" fill="#fff"/>', E: '<rect x="242" y="160" width="6" height="38" fill="#fff"/>' })[arm];
+  // ---- what the driver sees through the windscreen: (x, y) is the point on the road, k the size ----
+  const rearCar = (x, y, k, col, o = {}) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cy="1" rx="36" ry="5" fill="rgba(0,0,0,.3)"/><rect x="-28" y="-10" width="11" height="12" rx="3" fill="#111"/><rect x="17" y="-10" width="11" height="12" rx="3" fill="#111"/><path d="M-20 -46 H20 L27 -28 H-27 Z" fill="${col}"/><path d="M-17 -43 H17 L22 -29 H-22 Z" fill="#26364d"/><rect x="-32" y="-29" width="64" height="24" rx="6" fill="${col}"/><rect x="-30" y="-24" width="${o.brake ? 14 : 11}" height="8" rx="2" fill="${o.brake ? '#ff2a2a' : '#a30d1c'}"/><rect x="${o.brake ? 16 : 19}" y="-24" width="${o.brake ? 14 : 11}" height="8" rx="2" fill="${o.brake ? '#ff2a2a' : '#a30d1c'}"/>${o.brake ? '<rect x="-7" y="-41" width="14" height="3" rx="1" fill="#ff2a2a"/>' : ''}<rect x="-9" y="-16" width="18" height="6" rx="1" fill="#fff"/></g>`;
+  const frontCar = (x, y, k, col) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cy="1" rx="36" ry="5" fill="rgba(0,0,0,.3)"/><rect x="-28" y="-10" width="11" height="12" rx="3" fill="#111"/><rect x="17" y="-10" width="11" height="12" rx="3" fill="#111"/><path d="M-20 -46 H20 L27 -28 H-27 Z" fill="${col}"/><path d="M-18 -44 H18 L24 -29 H-24 Z" fill="#cfe8ff"/><rect x="-32" y="-29" width="64" height="24" rx="7" fill="${col}"/><circle cx="-23" cy="-19" r="6" fill="#fff6b0" stroke="rgba(0,0,0,.4)"/><circle cx="23" cy="-19" r="6" fill="#fff6b0" stroke="rgba(0,0,0,.4)"/><rect x="-12" y="-21" width="24" height="7" rx="2" fill="#222"/></g>`;
+  const rearBike = (x, y, k, col = '#ff7a00') => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse rx="10" ry="3" fill="rgba(0,0,0,.3)"/><rect x="-2" y="-22" width="4" height="22" rx="2" fill="#111"/><path d="M-14 -32 H14" stroke="#222" stroke-width="3" stroke-linecap="round"/><path d="M-4 -26 L-6 -9 M4 -26 L6 -14" stroke="#2b3a67" stroke-width="5" stroke-linecap="round"/><path d="M-7 -46 L-13 -33 M7 -46 L13 -33" stroke="${col}" stroke-width="4.500" stroke-linecap="round"/><rect x="-8" y="-50" width="16" height="26" rx="6" fill="${col}"/><circle cy="-57" r="6.500" fill="#ffd8b0"/><path d="M-7.500 -57 A7.500 7.500 0 0 1 7.500 -57 Z" fill="#1d6fdc"/><circle cy="-21" r="2.500" fill="#ff2a2a"/></g>`;
+  const rearHorse = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse rx="16" ry="4" fill="rgba(0,0,0,.3)"/><path d="M-8 -22 V0 M8 -22 V0" stroke="#5a3418" stroke-width="6" stroke-linecap="round"/><path d="M5 -58 q7 -14 3 -20 l-9 3 l-4 16 z" fill="#6b4020"/><ellipse cy="-34" rx="15" ry="19" fill="#7a4a24"/><path d="M0 -46 q-6 16 0 34 q6 -18 0 -34" fill="#2b1a0d"/><path d="M-9 -56 L-17 -30 M9 -56 L17 -30" stroke="#e9e2d0" stroke-width="6" stroke-linecap="round"/><path d="M-17 -30 v9 M17 -30 v9" stroke="#111" stroke-width="6" stroke-linecap="round"/><rect x="-9" y="-80" width="18" height="28" rx="6" fill="#d8ff3e" stroke="#7a8f00"/><circle cy="-87" r="6.500" fill="#ffd8b0"/><path d="M-8 -87 A8 8 0 0 1 8 -87 Z" fill="#111"/></g>`;
+  const fir = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-3" y="-10" width="6" height="10" fill="#5a3b22"/><path d="M0 -70 L18 -36 H10 L24 -10 H-24 L-10 -36 H-18 Z" fill="#2d5233"/></g>`;
   // Dashed red "forbidden" path with a cross.
   const banned = (d, x, y) => `<path d="${d}" stroke="#ff3b30" stroke-width="4" stroke-dasharray="8 6" fill="none"/><g transform="translate(${x} ${y})"><circle r="13" fill="#fff" stroke="#ff3b30" stroke-width="3"/><path d="M-6 -6 L6 6 M6 -6 L-6 6" stroke="#ff3b30" stroke-width="3.5" stroke-linecap="round"/></g>`;
   const bikeLane = `<rect x="240" y="245" width="14" height="155" fill="#b8473f"/><rect x="254" y="245" width="2" height="155" fill="#fff"/>`;
@@ -151,7 +174,7 @@
       order: [['B'], ['A']],
       ex: T('A svänger vänster och korsar B:s väg. Den som svänger vänster väjer för mötande trafik.', 'A gira a la izquierda y cruza la trayectoria de B. Quien gira a la izquierda cede al que viene de frente.', 'A turns left across B\'s path. When turning left you give way to oncoming traffic.'), src: 'TF' },
     { id: 'ped', title: T('Övergångsställe', 'Paso de peatones', 'Pedestrian crossing'),
-      bg: junction(zebra('S') + signAt('crossing', 140, 262, 30)), actors: [{ id: 'A', from: 'S', to: 'N', col: '#e63946', wait: 120, go: 2.4 }, { id: 'P', kind: 'ped', path: [[140, 262], [262, 262]], go: 0 }],
+      bg: junction(zebra('S') + signAt('crossing', 128, 250, 30) + signAt('crossing', 274, 250, 30)), actors: [{ id: 'A', from: 'S', to: 'N', col: '#e63946', wait: 120, go: 2.4 }, { id: 'P', kind: 'ped', path: [[140, 262], [262, 262]], go: 0 }],
       order: [['P'], ['A']],
       ex: T('Vid obevakat övergångsställe ska föraren väja för gående som är på väg ut eller går över.', 'En un paso sin semáforo el conductor cede a los peatones que cruzan o van a cruzar.', 'At an uncontrolled crossing the driver gives way to pedestrians crossing or about to.'), src: 'TF' },
     { id: 'pedR', title: T('Högersväng mot övergångsställe', 'Giro a la derecha hacia un paso de peatones', 'Right turn into a crossing'),
@@ -171,7 +194,7 @@
       order: [['P'], ['A']],
       ex: T('Det finns ett obevakat övergångsställe (utan ljus) på vägen A svänger in på. A har väjningsplikt mot gående som är ute på eller just ska gå ut på det. Titta åt det håll du svänger innan du kör (TF 3 kap. 61 §).', 'En la calle a la que gira A hay un paso de peatones sin semáforo. A debe ceder el paso a quien está cruzando o va a cruzar. Mira hacia donde giras antes de avanzar (TF cap. 3 § 61).', 'There is an uncontrolled crossing (no lights) on the road A turns into. A must give way to pedestrians on it or about to step onto it. Look where you are turning before you go (TF ch. 3 § 61).'), src: 'TF' },
     { id: 'pedBike', title: T('Leder cykeln', 'Lleva la bici a mano', 'Walking the bike'),
-      bg: junction(zebra('S') + signAt('crossing', 140, 236, 30)), actors: [{ id: 'A', from: 'S', to: 'N', col: '#e63946', wait: 120, go: 2.0 }, { id: 'P', kind: 'ped', led: 1, path: [[262, 258], [140, 258]], go: 0 }],
+      bg: junction(zebra('S') + signAt('crossing', 128, 250, 30) + signAt('crossing', 288, 250, 30)), actors: [{ id: 'A', from: 'S', to: 'N', col: '#e63946', wait: 120, go: 2.0 }, { id: 'P', kind: 'ped', led: 1, path: [[262, 258], [140, 258]], go: 0 }],
       order: [['P'], ['A']],
       ex: T('P leder sin cykel och räknas då som gående (TF 1 kap. 4 §). Vid ett obevakat övergångsställe har A väjningsplikt mot P (TF 3 kap. 61 §). Den regeln gäller gående, inte den som cyklar över.', 'P lleva la bici a mano y por eso cuenta como peatón (TF cap. 1 § 4). En un paso sin semáforo, A debe cederle el paso (TF cap. 3 § 61). Esa regla es para peatones, no para quien cruza montado en la bici.', 'P is walking the bike, so P counts as a pedestrian (TF ch. 1 § 4). At an uncontrolled crossing, A must give way to P (TF ch. 3 § 61). That rule covers pedestrians, not someone riding across.'), src: 'TF' },
     { id: 'pedPass', title: T('Bil stannar före övergångsstället', 'Un coche para antes del paso', 'Car stopped before the crossing'),
@@ -311,7 +334,7 @@
       order: [['A'], ['B'], ['C']],
       ex: T('A har ingen till höger och kör först. B har A till höger och kör sedan. C har B till höger och kör sist.', 'A no tiene a nadie a su derecha y pasa primero. B tenía a A a su derecha y pasa después. C tenía a B a su derecha y pasa el último.', 'A has nobody on the right and goes first. B had A on its right and goes next. C had B on its right and goes last.'), src: 'TF' },
     { id: 'stop', title: T('Stopplikt', 'Stop', 'Stop sign'),
-      bg: junction(signAt('stop', 262, 268)), actors: [{ id: 'A', from: 'S', to: 'E', col: '#e63946', blink: 'R' }, { id: 'B', from: 'W', to: 'E', col: '#1d6fdc' }],
+      bg: junction(stopLine('S') + signAt('stop', 262, 268)), actors: [{ id: 'A', from: 'S', to: 'E', col: '#e63946', blink: 'R' }, { id: 'B', from: 'W', to: 'E', col: '#1d6fdc' }],
       order: [['B'], ['A']],
       ex: T('A har stopplikt: stanna helt vid linjen och väj sedan för B, som kör in i samma körfält.', 'A tiene un stop: debe detenerse por completo y ceder a B, que va al mismo carril.', 'A has a stop sign: stop fully at the line, then give way to B, who heads into the same lane.'), src: 'VMF' },
     { id: 'bikeZebra', title: T('Cyklist på övergångsstället', 'Ciclista montado por el paso de peatones', 'Cyclist riding over a zebra crossing'),
@@ -379,7 +402,7 @@
         } else if (a.kind === 'bus' || a.kind === 'tram') {
           const p = at(r, d); s += bus(p.x, p.y, p.a, a.col, a.id);
         } else if (a.kind === 'bike') {
-          const p = at(r, d); s += bike(p.x, p.y, p.a, a.id);
+          const p = at(r, d); s += bike(p.x, p.y, p.a, a.id, r.pts.length > 2);
         } else {
           const p = at(r, d), rv = a.rev || (a.revTo && d < a.revTo); s += car(p.x, p.y, rv ? p.a + 180 : p.a, a.col, a.id, { siren: a.siren, blink: rv ? null : a.blink, flash, rev: rv });
         }
@@ -537,7 +560,7 @@
         let s = `<rect width="400" height="220" fill="#6fbf73"/><rect y="70" width="400" height="90" fill="#4a515c"/>`;
         for (let i = -40; i < 440; i += 40) s += `<rect x="${(i - (t * 30) % 40).toFixed(1)}" y="113" width="22" height="4" fill="#fff"/>`;
         // camera follows the tractor (slow); tractor fixed at x 210
-        const tr = 210;
+        const cam = Math.max(0, t - 6) * 45, tr = 210 - cam; // from 6 s the camera follows A, so its return to the right stays in the picture
         s += `<g transform="translate(${tr} 138)"><rect x="-22" y="-12" width="44" height="24" rx="4" fill="#2a9d4b"/><rect x="-4" y="-10" width="16" height="20" rx="3" fill="#cfe8ff"/><rect x="-24" y="-15" width="14" height="6" fill="#222"/><rect x="-24" y="9" width="14" height="6" fill="#222"/>
           <g><circle r="10" cx="0" cy="-24" fill="#fff" stroke="#2a9d4b" stroke-width="2.5"/><text x="0" y="-20" text-anchor="middle" font-size="12" font-weight="800" fill="#111" font-family="Arial,sans-serif">T</text></g></g>`;
         // oncoming C passes 0.5–4 s
@@ -546,6 +569,7 @@
         let ax = 140, ay = 138, ang = 0;
         if (t > 4.6) { const u = t - 4.6; ax = 140 + u * 62; ay = 138 - Math.min(1, u / 1) * 46; ang = u < 1 ? -24 : 0; }
         if (t > 8) { const u = t - 8; ay = 92 + Math.min(1, u / 1) * 46; ang = u < 1 ? 24 : 0; }
+        ax -= cam;
         s += car(ax, ay, ang, '#e63946', 'A', { blink: t > 3.8 && t < 5.4 ? 'L' : t > 7.6 && t < 9 ? 'R' : null, flash: Math.floor(t * 3) % 2 === 0 });
         return s;
       } },
@@ -596,7 +620,7 @@
       } }
   ];
 
-  window.KF_G = { route, poly, at, car, walker, bike, junction, street, ring, arc, bus, signAt, zebra, zebraArm, lamp, pedLamp, sideCar, sky, lane };
+  window.KF_G = { route, poly, at, car, walker, bike, moto, junction, street, ring, arc, bus, signAt, zebra, zebraArm, lamp, pedLamp, sideCar, sky, lane, stopLine, rearCar, frontCar, rearBike, rearHorse, fir };
   window.KF_CROSS = CROSS;
   window.KF_CROSS_GROUPS = GROUPS;
   window.KF_crossRenderer = crossRenderer;

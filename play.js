@@ -29,38 +29,47 @@
   };
 
   // ---------------- spot the error ----------------
-  let errIdx = 0;
+  let errIdx = -1;
+  // First scene not solved yet, when the game is opened; the numbered pills open any other.
+  const firstOpen = (list, done) => { const k = list.findIndex(x => !done[x.id]); return k < 0 ? 0 : k; };
+  const solved = (list, done) => { const n = list.filter(x => done[x.id]).length; return `<p class="center small">${esc(tr(T('Klara', 'Resueltas', 'Solved')))}: <b>${n}/${list.length}</b></p>`; };
+  const showPill = () => { const on = document.querySelector('.pills [aria-pressed=true]'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); };
+  const rule = (id, src) => `<p class="small">${esc(tr(T('Regel', 'Regla', 'Rule')))}: ${KF.srcFull({ id, src })}</p>`;
   V.err = () => {
-    const lang = L(), p = P(), e = KF_ERR[errIdx];
-    const order = KF.shuffle([0, 1, 2]);
+    const p = P(); if (errIdx < 0) errIdx = firstOpen(KF_ERR, p.err);
+    const e = KF_ERR[errIdx], order = KF.shuffle([0, 1, 2]);
     $('#main').innerHTML = `<div class="wrap">${KF.sub(tr(T('Hitta felet', 'Detecta el error', 'Spot the error')), tr(T('Titta på animationen. Vad är fel?', 'Mira la animación. ¿Qué está mal?', 'Watch the animation. What is wrong?')), 'play')}
-      <div class="pills">${KF_ERR.map((x, i) => `<button data-ei="${i}" aria-pressed="${i === errIdx}">${p.err[x.id] ? '✓ ' : ''}${i + 1}</button>`).join('')}</div>
+      ${solved(KF_ERR, p.err)}<div class="pills">${KF_ERR.map((x, i) => `<button data-ei="${i}" aria-pressed="${i === errIdx}">${p.err[x.id] ? '✓ ' : ''}${i + 1}</button>`).join('')}</div>
       <svg class="${e.video ? 'vstage' : 'stage'}" id="es" viewBox="${e.video ? '0 0 400 220' : '0 0 400 400'}" style="margin-top:8px">${e.draw(0)}</svg>
       <div class="row center" style="margin:10px 0"><button class="ghost" id="e-play">${esc(t('replay'))}</button></div>
-      <p class="cap">${esc(tr(e.q))}</p><div class="opts" style="max-width:720px;margin:0 auto">${order.map((oi, k) => `<button class="opt" data-oi="${oi}"><span class="k">${'ABC'[k]}</span><span>${esc(tr(e.opts[oi]))}</span></button>`).join('')}</div><div id="e-fb"></div></div>`;
-    const svg = $('#es');
-    const play = () => { const t0 = performance.now(), a = KF.setAnim({ raf: 0 }); const st = (now) => { const s = (now - t0) / 1000; svg.innerHTML = e.draw(Math.min(s, e.dur)); if (s < e.dur && a === KF.anim()) a.raf = requestAnimationFrame(st); }; a.raf = requestAnimationFrame(st); };
-    KF.ptsMount(); play(); $('#e-play').onclick = play;
+      <p class="cap">${esc(tr(e.q))}</p><div class="opts" style="max-width:720px;margin:0 auto">${order.map((oi, k) => `<button class="opt" data-oi="${oi}"><span class="k">${k + 1}</span><span>${esc(tr(e.opts[oi]))}</span></button>`).join('')}</div><div id="e-fb"></div></div>`;
+    KF.ptsMount(); showPill();
+    // When the film ends the picture goes back to the moment of the mistake (e.at), so the car asked about is still in view.
+    let told = false; const svg = $('#es'), still = () => { svg.innerHTML = e.draw(e.at == null ? e.dur : e.at) + (told ? e.after || '' : ''); };
+    const play = () => { const t0 = performance.now(), a = KF.setAnim({ raf: 0 }); const st = (now) => { const s = (now - t0) / 1000; if (a !== KF.anim()) return; if (s < e.dur) { svg.innerHTML = e.draw(s); a.raf = requestAnimationFrame(st); } else still(); }; a.raf = requestAnimationFrame(st); };
     document.querySelectorAll('[data-ei]').forEach(b => b.onclick = () => { errIdx = +b.dataset.ei; V.err(); });
-    document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
-      const ok = b.dataset.oi === '0';
-      document.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.oi === '0') x.classList.add('ok'); else if (x === b) x.classList.add('no'); });
+    $('#e-play').onclick = play; play();
+    document.querySelectorAll('.opts [data-oi]').forEach(b => b.onclick = () => {
+      const ok = b.dataset.oi === '0'; told = true; KF.setAnim({ raf: 0 }); still();
+      document.querySelectorAll('.opts [data-oi]').forEach(x => { x.onclick = null; x.setAttribute('aria-disabled', 'true'); if (x.dataset.oi === '0') x.classList.add('ok'); else if (x === b) x.classList.add('no'); });
       if (ok && !p.err[e.id] && KF.counting()) { p.err[e.id] = 1; KF.addXp(15); KF.addWeek(2); } KF.markDay(); KF.touch(); KF.badges();
-      $('#e-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:14px auto 0"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(tr(e.ex))}</p><p class="small">${esc(t('source'))}: ${KF.srcFull(e)}</p><div class="row">${KF.simpleBtn('err_' + e.id)}</div></div>`;
+      $('#e-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:14px auto 0"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(tr(e.ex))}</p>${rule('err_' + e.id, e.src)}<div class="row"><button class="ghost" id="e-say">${esc(t('listen'))}</button>${KF.simpleBtn('err_' + e.id)}</div></div>`;
+      $('#e-say').onclick = () => { KF.hush(); KF.speak(tr(e.ex)); };
       KF.putNext($('#e-fb'), 'e-next').onclick = () => { errIdx = (errIdx + 1) % KF_ERR.length; V.err(); KF.top(); }; KF.showFb();
     });
   };
 
   // ---------------- find the danger ----------------
-  let hazIdx = 0;
+  let hazIdx = -1;
   V.haz = () => {
-    const p = P(), h = KF_HAZ[hazIdx]; let tries = 0, done = false;
-    $('#main').innerHTML = `<div class="wrap">${KF.sub(tr(T('Hitta faran', 'Encuentra el peligro', 'Find the danger')), tr(T('Du kör från vänster till höger. Tryck där en fara kan dyka upp.', 'Conduces de izquierda a derecha. Toca donde puede aparecer un peligro.', 'You drive from left to right. Tap where a danger may appear.')), 'play')}
-      <div class="pills">${KF_HAZ.map((x, i) => `<button data-hi="${i}" aria-pressed="${i === hazIdx}">${p.haz[x.id] ? '✓ ' : ''}${i + 1}</button>`).join('')}</div>
+    const p = P(); if (hazIdx < 0) hazIdx = firstOpen(KF_HAZ, p.haz);
+    const h = KF_HAZ[hazIdx], drv = h.view === 'drv'; let tries = 0, done = false;
+    $('#main').innerHTML = `<div class="wrap">${KF.sub(tr(T('Hitta faran', 'Encuentra el peligro', 'Find the danger')), tr(drv ? T('Du sitter bakom ratten. Tryck där faran är störst.', 'Vas al volante. Toca donde está el mayor peligro.', 'You are at the wheel. Tap where the danger is greatest.') : T('Den lila bilen är din. Du kör från vänster till höger. Tryck där en fara kan dyka upp.', 'El coche morado es el tuyo. Conduces de izquierda a derecha. Toca donde puede aparecer un peligro.', 'The purple car is yours. You drive from left to right. Tap where a danger may appear.')), 'play')}
+      ${solved(KF_HAZ, p.haz)}<div class="pills">${KF_HAZ.map((x, i) => `<button data-hi="${i}" aria-pressed="${i === hazIdx}">${p.haz[x.id] ? '✓ ' : ''}${i + 1}</button>`).join('')}</div>
       <p class="cap">${esc(tr(h.q))}</p>
-      <svg class="hstage" id="hs" viewBox="0 0 400 260" role="img" aria-label="${esc(tr(h.q))}">${h.bg}${KF_G.car(40, 150, 0, 'var(--pri)', '', {}).replace(/<g transform="rotate[^]*?<\/g><\/g>$/, '</g>')}<g id="hmark"></g></svg>
+      <svg class="hstage" id="hs" viewBox="0 0 400 260" role="img" aria-label="${esc(tr(h.q))}">${h.bg}${drv ? '' : KF_G.car(...(h.me || [40, 150]), 0, '#7650e8', '', { blink: h.blink, flash: true }).replace(/<g transform="rotate[^]*?<\/g><\/g>$/, '</g>')}<g id="hmark"></g></svg>
       <div id="h-fb"></div></div>`;
-    KF.ptsMount();
+    KF.ptsMount(); showPill();
     document.querySelectorAll('[data-hi]').forEach(b => b.onclick = () => { hazIdx = +b.dataset.hi; V.haz(); });
     const svg = $('#hs');
     svg.addEventListener('click', (ev) => {
@@ -74,7 +83,7 @@
         // The driver's line of sight, stopped by what hides the danger.
         if (h.see) { const [a, b, c, d] = h.see; $('#hmark').innerHTML += `<path d="M${a} ${b} L${c} ${d}" stroke="#fff" stroke-width="3" stroke-dasharray="7 5"/><circle cx="${c}" cy="${d}" r="8" fill="#d62839" stroke="#fff" stroke-width="2"/><path d="M${c - 3} ${d - 3} l6 6 M${c + 3} ${d - 3} l-6 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`; }
         if (hit && !p.haz[h.id] && KF.counting()) { p.haz[h.id] = 1; KF.addXp(15); KF.addWeek(2); } KF.markDay(); KF.touch(); KF.badges();
-        $('#h-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:14px auto 0"><h3 style="color:${hit ? 'var(--ok)' : 'var(--bad)'}">${esc(hit ? t('correct') : tr(T('Här var faran', 'Aquí estaba el peligro', 'Here was the danger')))}</h3><p>${esc(tr(h.ex))}</p><div class="row"><button class="ghost" id="h-say">${esc(t('listen'))}</button>${KF.simpleBtn('haz_' + h.id)}</div></div>`;
+        $('#h-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:14px auto 0"><h3 style="color:${hit ? 'var(--ok)' : 'var(--bad)'}">${esc(hit ? t('correct') : tr(T('Här var faran', 'Aquí estaba el peligro', 'Here was the danger')))}</h3><p>${esc(tr(h.ex))}</p>${rule('haz_' + h.id, h.src || 'TF')}<div class="row"><button class="ghost" id="h-say">${esc(t('listen'))}</button>${KF.simpleBtn('haz_' + h.id)}</div></div>`;
         $('#h-say').onclick = () => { KF.hush(); KF.speak(tr(h.ex)); };
         KF.putNext($('#h-fb'), 'h-next').onclick = () => { hazIdx = (hazIdx + 1) % KF_HAZ.length; V.haz(); KF.top(); }; KF.showFb();
       } else KF.toast(tr(T('Titta en gång till…', 'Mira otra vez…', 'Look again…')));
@@ -255,7 +264,7 @@
     document.querySelectorAll('.opt').forEach(b => b.onclick = () => { it.pick = +b.dataset.oi; document.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === b)); });
     const nav = (k) => { E.i = k; V.exam(); KF.top(); };
     $('#ex-prev').onclick = () => E.i && nav(E.i - 1);
-    $('#ex-say').onclick = () => { const w = it.v.sv; KF.hush(); KF.speak(w.q + (/[.?!]$/.test(w.q) ? ' ' : '. ') + it.order.map((oi, k) => 'ABCD'[k] + ': ' + w.opts[oi]).join('. '), 'sv'); };
+    $('#ex-say').onclick = () => { const w = it.v.sv; KF.hush(); KF.speak(w.q + (/[.?!]$/.test(w.q) ? ' ' : '. ') + it.order.map((oi, k) => (k + 1) + ': ' + w.opts[oi]).join('. '), 'sv'); };
     const nx = $('#ex-next'); if (nx) nx.onclick = () => nav(E.i + 1);
     $('#ex-flag').onclick = () => { E.flags.has(E.i) ? E.flags.delete(E.i) : E.flags.add(E.i); V.exam(); };
     document.querySelectorAll('[data-j]').forEach(b => b.onclick = () => nav(+b.dataset.j));

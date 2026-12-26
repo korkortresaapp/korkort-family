@@ -133,7 +133,7 @@
       else { if (ok && !p.cross[sc.id] && KF.counting()) { p.cross[sc.id] = 1; KF.addXp(15); } KF.markDay(); if (ok) KF.addWeek(1); }
       KF.touch(); KF.badges();
       document.querySelectorAll('[data-a]').forEach(x => { x.disabled = !sc.order[0].includes(x.dataset.a); });
-      $('#cx-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:0 auto"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3>${KF.ptsNote()}<p>${esc(sc.ex[lang])}</p><p class="small">${esc(t('source'))}: ${KF.srcLink(sc.src)}</p>
+      $('#cx-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:0 auto"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3>${KF.ptsNote()}<p>${esc(sc.ex[lang])}</p><p class="small">${esc(t('source'))}: ${KF.srcFull({ id: genMode && sc.rule ? 'gen_' + sc.rule : 'cross_' + sc.id, src: sc.src })}</p>
         <div class="row"><button class="ghost" id="cx-re">${esc(t('replay'))}</button><button class="ghost" id="cx-say">${esc(t('listen'))}</button>${KF.simpleBtn(genMode && sc.rule ? 'gen_' + sc.rule : 'cross_' + sc.id)}</div></div>`;
       // Result above the bar at once; the explanation is further down so the scene stays in view.
       $('.xview .cap').innerHTML = `<b style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</b> <button class="linkbtn" id="cx-why">${esc(tr(T('Varför? ↓', '¿Por qué? ↓', 'Why? ↓')))}</button>`;
@@ -158,6 +158,7 @@
       <p class="cap" id="vc" aria-live="polite">${esc(v.caps[keep ? v.caps.reduce((k, c, i) => keep.s >= c[0] ? i : k, 0) : 0][1][lang])}</p>
       ${v.controls === 'speed' ? `<div class="pickrow" id="vsp">${[30, 50, 70, 90].map(k => `<button class="${k === opt.kmh ? 'pri' : 'ghost'}" style="min-width:64px" data-k="${k}">${k}</button>`).join('')}<button class="${opt.ice ? 'pri' : 'ghost'}" style="min-width:64px" id="vice">${esc(tr(T('Halka', 'Hielo', 'Ice')))}</button></div>` : ''}
       <div class="row center"><button class="acc" id="vp">${esc(t('play'))}</button><label class="row" style="font-weight:800"><input type="checkbox" id="vn" style="width:22px;height:22px"> ${esc(t('narration'))}</label></div>
+      <p class="small center" id="vlaw">${esc(tr(T('Regel i filmen', 'Regla del vídeo', 'Rule in the video')))}: ${KF.srcFull({ id: 'vid_' + v.id, src: v.src || 'FYS' })}</p>
       <div class="card" style="margin-top:22px"><h3>${esc(t('officialLinks'))}</h3><p class="small">${esc(tr(T('Gratis officiellt material. Öppnas på respektive webbplats.', 'Material oficial gratuito. Se abre en la web de cada organismo.', 'Free official material. Opens on each agency site.')))}</p><ul class="src">
         <li><a href="https://www.trafikverket.se/korkort/korkortsprov/personbil-och-latt-lastbil/kunskapsprov-b/" target="_blank" rel="noopener">Trafikverket – Kunskapsprov B</a></li>
         <li>🎬 <a href="https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/trafikregler/generella-trafikregler/cirkulationsplats/" target="_blank" rel="noopener">Transportstyrelsen – Cirkulationsplats (${esc(tr(T('med film', 'con vídeo', 'with video')))})</a></li>
@@ -281,7 +282,7 @@
     // --- crash energy as an equivalent fall height
     const eDraw = () => {
       const kmh = lab.ekmh || 50, v = kmh / 3.6, h = v * v / (2 * 9.81), fl = Math.max(1, Math.round(h / 3)), ratio = (kmh / 50) ** 2;
-      const H = 160, scale = H / 66, top = 175 - h * scale;
+      const H = 150, scale = Math.min(6.5, H / h), top = 175 - h * scale;
       let g = `<rect width="400" height="190" fill="#cfe8ff"/><rect y="175" width="400" height="15" fill="#6fbf73"/>`;
       const bh = Math.min(H + 5, h * scale);
       g += `<rect x="150" y="${(175 - bh).toFixed(1)}" width="90" height="${bh.toFixed(1)}" fill="#d9cbb5" stroke="#b5a68f"/>`;
