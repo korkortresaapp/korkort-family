@@ -410,10 +410,11 @@
     return `<span class="lvchips">${c(r.okM, `${r.okM ? '✓ ' : ''}${Math.min(r.m, r.need)}/${r.need}`, tr(T('behärskade', 'dominadas', 'mastered')))}${c(r.okD, `${r.okD ? '✓ ' : ''}${Math.min(r.d, r.days)}/${r.days}`, tr(T('dagar', 'días', 'days')))}${c(false, r.ready ? '🏁' : '🔒', tr(T('bossprov', 'prueba final', 'Boss test')))}</span>${way}`;
   }
   const lvGoal = (lv) => lv < 10 ? tr(T(`För att nå nivå ${lv + 1}`, `Para pasar al nivel ${lv + 1}`, `To reach level ${lv + 1}`)) : tr(T('För att klara nivå 10', 'Para superar el nivel 10', 'To complete level 10'));
+  const practiceNote = () => '🧪 ' + tr(T('Övningsläge: svar utan poäng räknas inte för nivån.', 'Modo práctica: sin puntuar, no cuenta para el nivel.', 'Practice mode: answers without points do not count.'));
   function lvGuide(p, lv) {
     if (KF.passed(p, lv)) return '';
     return `<button class="lvguide" id="h-guide"><span class="lvg-h"><b>${esc(lvGoal(lv))}</b><span>${esc(tr(T('Detaljer', 'Detalles', 'Details')))} ›</span></span>${lvChips(p, lv)}
-      <span class="lvg-n">👉 ${esc(nextStep(p, lv).txt)}</span>${p.pts ? '' : `<span class="lvg-n">🧪 ${esc(tr(T('Övningsläge: svar utan poäng räknas inte för nivån.', 'Modo práctica: sin puntuar, no cuenta para el nivel.', 'Practice mode: answers without points do not count.')))}</span>`}</button>`;
+      <span class="lvg-n">👉 ${esc(nextStep(p, lv).txt)}</span>${p.pts ? '' : `<span class="lvg-n">${esc(practiceNote())}</span>`}</button>`;
   }
   KF.levelLine = () => { const p = P(), lv = KF.curLevel(p); return p.free || KF.passed(p, lv) ? '' : `<div class="lvline"><b>${esc(lvGoal(lv))}</b>${lvChips(p, lv)}<p class="small">👉 ${esc(nextStep(p, lv).txt)}</p></div>`; };
   // Adaptive tip: the weakest topic gets a visual activity.
@@ -449,39 +450,29 @@
   const QIC = { book: '<path d="M3 5 Q7.5 3 12 6 Q16.5 3 21 5 V19 Q16.5 17 12 20 Q7.5 17 3 19 Z M12 6 V20"/>', car: '<path d="M4 16 V12 L6 7 Q6.6 6 8 6 H16 Q17.4 6 18 7 L20 12 V16 Z M4 12 H20"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/>',
     clip: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4 V3 H15 V4 M8.5 13 l2.5 2.5 4.5 -5"/>', cup: '<path d="M7 4 H17 V9 Q17 14 12 14 Q7 14 7 9 Z M7 6 H4 Q4 10 7 10 M17 6 H20 Q20 10 17 10 M12 14 V18 M8 21 H16 M9 18 H15"/>' };
   const qtile = (go, ic, name, sub, cls) => `<button class="qtile ${cls}" data-go="${go}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${QIC[ic]}</svg><b>${esc(name)}</b><span>${esc(sub)}</span></button>`;
+  // Level track 1–10 (done = check, current = white, rest = dim).
+  const track = (p, lv) => LEVELS.map((l, k) => { const n = k + 1, done = KF.passed(p, n), cur = n === lv;
+    return `<span class="st ${done ? 'done' : cur ? 'cur' : ''}" aria-label="${esc(t('level'))} ${n}">${done ? '<svg viewBox="0 0 16 16"><path d="M3.5 8.5 l3 3 6 -7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' : n}</span>`; }).join('<i></i>');
+  // Home = today. The road, the points and the thermometer live in V.me "Mi viaje" (Valeria, Dec 26).
   V.home = () => {
     const p = P(), lv = KF.curLevel(p), L1 = LEVELS[lv - 1], pc = levelProgress(p, lv);
     let weak = null;
     for (let q = 1; q <= 10; q++) { const a = KF.accLv(p, q); if (a.n >= 4 && a.pc < 75 && (!weak || a.pc < weak.pc)) weak = { q, pc: a.pc }; }
     const doneToday = p.daily[KF.today()] != null, st = streak(p), wk = p.week[KF.weekKey()] || 0;
-    const unlockedV = VEH.filter(v => KF.passed(p, v.lv) || v.lv === 1), car = (VEH[p.car.v] && unlockedV.includes(VEH[p.car.v])) ? VEH[p.car.v] : unlockedV[unlockedV.length - 1];
-    const act = KF.active(), cup = act.map(i => ({ i, pts: S.profiles[i].week[KF.weekKey()] || 0 })).sort((a, b) => b.pts - a.pts), pos = cup.findIndex(c => c.i === S.cur) + 1;
-    const rw = KF.rewardFor && KF.rewardFor(lv);
-    const nextV = VEH.find(v => v.lv > 1 && !KF.passed(p, v.lv));
-    // Level track 1–10 (done = check, current = white, rest = dim).
-    const track = LEVELS.map((l, k) => { const n = k + 1, done = KF.passed(p, n), cur = n === lv;
-      return `<span class="st ${done ? 'done' : cur ? 'cur' : ''}" aria-label="${esc(t('level'))} ${n}">${done ? '<svg viewBox="0 0 16 16"><path d="M3.5 8.5 l3 3 6 -7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' : n}</span>`; }).join('<i></i>');
-    const rd = readiness(p), AR = KF_AREAS_N;
+    const act = KF.active(), cup = act.map(i => ({ i, pts: S.profiles[i].week[KF.weekKey()] || 0 })).sort((a, b) => b.pts - a.pts);
+    const nx = nextStep(p, lv);
     const pend = KF.rewardPending ? KF.rewardPending(p) : [];
     $('#main').innerHTML = `<div class="wrap home2">
       <div class="greet"><div><h1>${esc(t('hi'))}, ${esc(KF.pname(S.cur))}!</h1><p>${esc(tr(T('Redo för nästa steg?', '¿Listo para el siguiente paso?', 'Ready for the next step?')))}</p></div>
         <span class="streak">🔥 ${st} ${esc(st === 1 ? tr(T('dag', 'día', 'day')) : tr(T('dagar', 'días', 'days')))}</span></div>
       ${pend.length ? `<button class="card nextrow" id="h-pick" style="border:2px solid var(--acc)"><span class="nv" style="font-size:26px">🎁</span><span><b>${esc(tr(T('Välj ditt pris', 'Elige tu premio', 'Choose your prize')))}</b><span class="small">${esc(t('level'))} ${pend[0]} · ${esc(tr(T('Föräldrarna har gett dig flera alternativ', 'Tus padres te dan varias opciones', 'Your parents gave you several options')))}</span></span><span class="chev">›</span></button>` : ''}
       <section class="hero lvhero">
-        <div class="hero-head"><div><div class="eyebrow">${esc(t('level'))} ${lv} · ${esc(L1.n)}</div><h2>${esc(tr(T('Din körkortsresa', 'Tu ruta al carné', 'Your road to the licence')))}</h2>
-          <p>${esc(tr(T('Nästa mål', 'Siguiente objetivo', 'Next goal')))}: <b>${esc(tr(L1.m))}</b></p></div>${ring(pc)}</div>
-        <div class="track">${track}</div>
-        ${lvGuide(p, lv)}
-        <button class="acc go" id="h-go">${esc(nextStep(p, lv).btn)} →</button>
-        <div class="hero-foot"><button class="ghostw" id="h-daily">${doneToday ? '💪 ' + esc(tr(T('Fortsätt träna', 'Seguir entrenando', 'Keep training'))) : '⚡ ' + esc(tr(T('Dagens utmaning', 'Reto de hoy', "Today's challenge"))) + ' · +20 XP'}</button><span><span>⭐ ${p.xp} XP</span>${act.length > 1 ? `<span>🏆 #${pos}</span>` : ''}</span></div>
+        <button class="hero-head lvsum" data-go="me" aria-label="${esc(t('level'))} ${lv}, ${pc} %. ${esc(t('navMe'))}"><span><span class="eyebrow">${esc(t('level'))} ${lv} · ${esc(L1.n)}</span>
+          <span class="lvs-t">${esc(nx.txt)}</span><span class="lvs-l">${esc(t('navMe'))} ›</span></span>${ring(pc)}</button>
+        ${p.pts || KF.passed(p, lv) ? '' : `<p class="lvs-p">${esc(practiceNote())}</p>`}
+        <button class="acc go" id="h-go">${esc(nx.btn)} →</button>
+        <div class="hero-foot"><button class="ghostw" id="h-daily">${doneToday ? '💪 ' + esc(tr(T('Fortsätt träna', 'Seguir entrenando', 'Keep training'))) : '⚡ ' + esc(tr(T('Dagens utmaning', 'Reto de hoy', "Today's challenge"))) + ' · +20 XP'}</button></div>
       </section>
-      <button class="card ready" data-go="exam"><span class="eyebrow">${esc(tr(T('Din övning per område', 'Tu práctica por áreas', 'Your practice by area')))}</span>
-        ${rd.ok ? `<span class="rrow"><b class="big">${rd.pc} %</b><span>${esc(tr(T('Provet: 52 av 65 (80 %)', 'Examen: 52 de 65 (80 %)', 'Test: 52 of 65 (80 %)')))}</span></span>
-          <span class="bar"><i style="width:${rd.pc}%;background:${rd.pc >= 80 ? 'var(--ok)' : 'var(--pri)'}"></i></span>
-          <span class="small">${esc(rd.pc >= 80 ? tr(T('Bra! Testa ett helt provtest.', '¡Bien! Prueba un simulacro completo.', 'Great! Try a full mock test.')) : tr(T('Öva mer på', 'Practica más', 'Practise more')) + ': ' + tr(AR[rd.weak]))}${' · ' + esc(tr(T('Ett övningsmått, ingen prognos för provet.', 'Es una medida de práctica, no predice el resultado del examen.', 'A practice measure, not a prediction of the test result.')))}${rd.last ? ' · ' + esc(tr(T('Senaste provtest', 'Último simulacro', 'Last mock'))) + `: ${rd.last}` : ''}</span>`
-        : `<span class="rrow"><b>${esc(tr(T('Inte nog med data än', 'Aún no hay datos suficientes', 'Not enough data yet')))}</b></span>
-          <span class="bar"><i style="width:${Math.round(100 * Math.min(rd.n, 100) / 100)}%"></i></span>
-          <span class="small">${esc(tr(T(`Svara på minst 100 olika frågor från alla 5 områden (${rd.n}/100`, `Responde al menos 100 preguntas distintas de las 5 áreas (${rd.n}/100`, `Answer at least 100 different questions from all 5 areas (${rd.n}/100`)) + (rd.miss.length ? `; ${tr(T('saknas', 'faltan', 'missing'))}: ${rd.miss.map(a => tr(AR[a])).join(', ')}` : '') + ').')}</span>`}</button>
       ${weak && TIPACT[weak.q] ? `<button class="tip" data-go="${TIPACT[weak.q][0]}" style="width:100%;text-align:start"><svg viewBox="0 0 60 60">${ICONS.bulb}</svg><span><b>${esc(tr(T('Tips för dig', 'Para ti', 'For you')))}:</b> ${esc(tr(T('öva', 'practica', 'practise')))} “${esc(KF_I18N[L()].lvlNames[weak.q - 1])}” ${esc(tr(T('med', 'con', 'with')))} ${esc(tr(TIPACT[weak.q][1]))} (${weak.pc} %)</span></button>` : ''}
       <div class="qtiles">
         ${qtile('learn', 'book', tr(T('Lär dig', 'Aprender', 'Learn')), tr(T('Teori och skyltar', 'Teoría y señales', 'Theory and signs')), 'q1')}
@@ -489,14 +480,10 @@
         ${qtile('exam', 'clip', tr(T('Teoriprov', 'Simulacro', 'Mock test')), tr(T('Testa dig själv', 'Ponte a prueba', 'Test yourself')), 'q3')}
         ${qtile('family', 'cup', 'Family Battle', tr(T('Spela tillsammans', 'Jugad juntos', 'Play together')), 'q4')}
       </div>
-      <button class="card nextrow" data-go="me"><span class="nv">${vehicle((nextV || { kind: 'trophy' }).kind, p.car.paint, p.car.rims)}</span>
-        <span><b>${esc(tr(T('Nästa belöning', 'Próxima recompensa', 'Next reward')))}${nextV ? ': ' + esc(tr(VNAME[nextV.kind])) : ''}</b><span class="small">${nextV ? esc(tr(T(`Klara nivå ${nextV.lv}`, `Supera el nivel ${nextV.lv}`, `Pass level ${nextV.lv}`))) : esc(tr(T('Du har vunnit alla fordon!', '¡Has ganado todos los vehículos!', 'You have won every vehicle!')))}${rw ? ` · 🎁 ${esc(rw)}` : ''}</span></span><span class="chev">›</span></button>
-      <button class="card nextrow" data-go="road"><span class="nv rd"><svg viewBox="0 0 24 24"><path d="M9 3 L6 21 M15 3 L18 21 M12 5 V8 M12 11 V14 M12 17 V20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>Road to Körkort</b><span class="small">${esc(tr(T('Alla nivåer och bossprov', 'Todos los niveles y pruebas finales', 'All levels and Boss tests')))}</span></span><span class="chev">›</span></button>
       ${act.length > 1 ? `<button class="card podium" data-go="family"><span class="trail-h"><b>Sunday Cup</b><span>${esc(tr(T('Veckans poäng', 'Puntos de la semana', 'Points this week')))}</span></span>
         ${cup.slice(0, 3).map((c, k) => `<span class="prow">${['🥇', '🥈', '🥉'][k]} ${KF.avatar(c.i, 30)}<span class="pn">${esc(KF.pname(c.i))}</span><span class="bar"><i style="width:${Math.round(100 * c.pts / Math.max(1, cup[0].pts))}%;background:${S.profiles[c.i].color}"></i></span><b>${c.pts}</b></span>`).join('')}</button>` : ''}
       </div>`;
-    $('#h-go').onclick = () => nextStep(p, lv).run();
-    if ($('#h-guide')) $('#h-guide').onclick = () => levelSheet(lv);
+    $('#h-go').onclick = () => nx.run();
     if ($('#h-pick')) $('#h-pick').onclick = () => KF.pickReward(pend[0]);
     $('#h-daily').onclick = () => KF.daily();
   };
@@ -586,16 +573,24 @@
     const rimsOk = [true, p.xp >= 300, p.xp >= 800];
     const paintOk = KF.passed(p, 4);
     const nextV = VEH.find(v => !unlockedV.includes(v));
+    const lv = KF.curLevel(p), st = streak(p), nAns = Object.keys(p.ans).length, rw = KF.rewardFor && KF.rewardFor(lv);
+    const stat = (ic, v, n) => `<div><b>${ic} ${v}</b><span>${esc(n)}</span></div>`;
     const howTo = (lv) => lv === 9 ? T('klara ett helt provtest (52 av 65).', 'aprueba un simulacro completo (52 de 65).', 'pass a full mock test (52 of 65).')
       : T(`klara bossprovet med minst ${lv === 10 ? 90 : 80} %.`, `aprueba su prueba final (Boss) con al menos un ${lv === 10 ? 90 : 80} %.`, `pass its Boss test with at least ${lv === 10 ? 90 : 80} %.`);
     $('#main').innerHTML = `<div class="wrap">
-      <h1>${esc(t('navMe'))}</h1><p>${esc(tr(T('Allt du har vunnit på vägen till körkortet.', 'Todo lo que has ganado en tu camino al carné.', 'Everything you have won on the way to your licence.')))}</p>
+      <h1>${esc(t('navMe'))}</h1>
+      ${KF.roadCard(p)}
+      <div class="mystats">${stat('⭐', p.xp, tr(T('poäng (XP)', 'puntos (XP)', 'points (XP)')))}${stat('🔥', st, st === 1 ? tr(T('dag i rad', 'día seguido', 'day in a row')) : tr(T('dagar i rad', 'días seguidos', 'days in a row')))}${stat('✏️', nAns, tr(T('besvarade frågor', 'preguntas hechas', 'questions done')))}</div>
+      <section class="hero lvhero"><div class="hero-head"><div><div class="eyebrow">${esc(t('level'))} ${lv} · ${esc(LEVELS[lv - 1].n)}</div>
+          <p>${esc(tr(T('Nästa mål', 'Siguiente objetivo', 'Next goal')))}: <b>${esc(tr(LEVELS[lv - 1].m))}</b></p></div>${ring(levelProgress(p, lv))}</div>
+        <div class="track">${track(p, lv)}</div>${lvGuide(p, lv)}</section>
+      <button class="card ready" id="me-th">${KF.thermo(p)}</button>
       <h2>${esc(tr(T('Mitt garage', 'Mi garaje', 'My garage')))}</h2>
       <p>${esc(tr(T('Varje nivå du klarar ger dig ett nytt pris här. Tryck på ett pris du vunnit för att visa det.', 'Cada nivel que superas te regala un premio nuevo aquí. Toca un premio ganado para mostrarlo.', 'Every level you pass gives you a new prize here. Tap a prize you have won to show it.')))}</p>
       <div class="garage" style="background:${KF.passed(p, 9) ? 'linear-gradient(var(--t1),var(--t2))' : 'var(--t1)'}">${vehicle(active.kind, p.car.paint, p.car.rims, ['mini', 'paint', 'sport', 'suv', 'ev', 'premium'].includes(active.kind) ? p.car.plate : '')}</div>
       <div class="cars" style="margin-top:12px">${VEH.map((v, i) => { const ok = unlockedV.includes(v); return `<button data-v="${i}" aria-pressed="${p.car.v === i}" ${ok ? '' : 'disabled'}>${vehicle(v.kind, ok ? p.car.paint : '#c9c9d6', p.car.rims)}<span>${ok ? '' : '🔒 '}${esc(tr(VNAME[v.kind]))}</span><span class="small">${p.car.v === i ? esc(tr(T('Visas nu', 'Mostrando', 'Showing'))) : ok ? esc(tr(T('Vunnen', 'Ganado', 'Won'))) : `${esc(t('level'))} ${v.lv}`}</span></button>`; }).join('')}</div>
       ${nextV ? `<div class="card nextprize"><div>${vehicle(nextV.kind, '#c9c9d6', 0)}</div><div><b>${esc(tr(T('Nästa pris', 'Próximo premio', 'Next prize')))}: ${esc(tr(VNAME[nextV.kind]))}</b>
-        <p class="small" style="margin:4px 0 8px">${esc(tr(T(`Klara nivå ${nextV.lv} (${LEVELS[nextV.lv - 1].n}): `, `Supera el nivel ${nextV.lv} (${LEVELS[nextV.lv - 1].n}): `, `Pass level ${nextV.lv} (${LEVELS[nextV.lv - 1].n}): `)) + tr(howTo(nextV.lv)))}</p>
+        <p class="small" style="margin:4px 0 8px">${esc(tr(T(`Klara nivå ${nextV.lv} (${LEVELS[nextV.lv - 1].n}): `, `Supera el nivel ${nextV.lv} (${LEVELS[nextV.lv - 1].n}): `, `Pass level ${nextV.lv} (${LEVELS[nextV.lv - 1].n}): `)) + tr(howTo(nextV.lv)))}${rw ? `<br>🎁 ${esc(rw)}` : ''}</p>
         <button class="pri" data-go="road">${esc(tr(T('Gå till nivåerna', 'Ir a los niveles', 'Go to the levels')))}</button></div></div>`
       : `<div class="card"><b>🏆 ${esc(tr(T('Du har vunnit alla priser!', '¡Has ganado todos los premios!', 'You have won every prize!')))}</b></div>`}
       <div class="card"><h3>${esc(tr(T('Lack', 'Pintura', 'Paint')))}</h3><p class="small">${esc(paintOk ? tr(T('Välj färg på dina fordon.', 'Elige el color de tus vehículos.', 'Choose the colour of your vehicles.')) : tr(T('3 färger är gratis. Resten låses upp när du vinner Lackverkstaden på nivå 4.', '3 colores son gratis. El resto se desbloquea al ganar el Taller de pintura en el nivel 4.', '3 colours are free. The rest unlock when you win the Paint shop at level 4.')))}</p>
@@ -608,6 +603,8 @@
         return `<div class="badge ${on ? 'on' : ''}">${badgeSvg(b, on)}<b>${esc(tr(b.n))}</b><span>${esc(tr(b.d))}</span>${pr && pr[1] > 1 ? `<div class="bar mini" aria-label="${cur}/${pr[1]}"><i style="width:${Math.round(100 * cur / pr[1])}%"></i></div><span class="small">${cur} / ${pr[1]}</span>` : ''}</div>`; }).join('')}</div>
       ${p.real ? '' : `<button class="ghost" id="me-real" style="margin-top:10px">${esc(tr(T('Jag klarade det riktiga teoriprovet!', '¡Aprobé el examen teórico real!', 'I passed the real theory test!')))}</button>`}
       <div class="card" style="margin-top:18px"><h3>${esc(t('progress'))}</h3>${KF_I18N[L()].lvlNames.map((n, k) => { const a = KF.accLv(p, k + 1); return `<div class="brow"><span>${esc(n)}</span><div class="bar"><i style="width:${a.pc || 0}%"></i></div><b>${a.pc == null ? '–' : a.pc + ' %'}</b></div>`; }).join('')}</div></div>`;
+    $('#me-th').onclick = KF.areaSheet;
+    if ($('#h-guide')) $('#h-guide').onclick = () => levelSheet(lv);
     const pl = $('#plate'); pl.value = p.car.plate; pl.onchange = () => { p.car.plate = pl.value.toUpperCase().replace(/[^A-ZÅÄÖ0-9 ]/g, '').slice(0, 7); p.mt = Date.now(); KF.touch(); V.me(); };
     document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { p.car.v = +b.dataset.v; p.mt = Date.now(); KF.touch(); V.me(); });
     document.querySelectorAll('[data-paint]').forEach(b => b.onclick = () => { p.car.paint = b.dataset.paint; p.mt = Date.now(); KF.touch(); V.me(); });

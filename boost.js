@@ -89,6 +89,7 @@
   const wrongIds = (p) => Object.entries(p.ans).filter(([id, a]) => KF.QBY[id] && a[2] === 0).map(([id]) => id);
   const bmIds = (p) => Object.keys(p.bm || {}).filter(id => p.bm[id] && KF.QBY[id]);
   KF.wrongIds = wrongIds;
+  KF.areaSheet = areaSheet;
   function areaSheet() {
     const p = P(), AR = KF.AREAS_N, open = KF.openIds(p);
     const row = (a) => { let n = 0, ok = 0, seen = 0; open.forEach(id => { const q = KF.QBY[id]; if ((q.ar || (q.isSign ? 'tr' : 'tr')) !== a) return; n++; const x = p.ans[id]; if (x) { seen++; if (x[2] === 1) ok++; } });
@@ -152,9 +153,6 @@
     const fresh = !p.style && Object.keys(p.ans).length < 30;
     hero.insertAdjacentHTML('afterend', `${fresh ? styleChooser() : ''}${planCard(p)}`);
     if (fresh) hero.parentNode.insertBefore(document.getElementById('bx-style'), hero);
-    const rc = document.querySelector('.home2 .card.ready'); if (rc) { rc.innerHTML = thermo(p); rc.removeAttribute('data-go'); rc.onclick = areaSheet;
-      // Valeria (Dec 14): the thermometer goes lower so greeting, level card and tiles lead the Home.
-      const road = document.querySelector('.home2 [data-go="road"]'); if (road) road.after(rc); }
     const sk = document.querySelector('.home2 .streak'); if (sk && KF.streak(p) >= 2) { sk.setAttribute('role', 'button'); sk.tabIndex = 0; sk.title = tr(T('Dela', 'Compartir', 'Share')); sk.onclick = () => shareCard({ emoji: '🔥', eyebrow: tr(T('Studiestreak', 'Racha de estudio', 'Study streak')), big: String(KF.streak(p)), title: tr(T('dagar i rad', 'días seguidos', 'days in a row')), sub: KF.pname(S.cur) }); }
     bindStyle();
     $('#bx-plan').onclick = planSheet; $('#bx-today').onclick = todayRun;
