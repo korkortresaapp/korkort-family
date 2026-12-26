@@ -283,3 +283,20 @@ body:has(.qbar) .upd,body:has(#backto) .upd{bottom:calc(144px + env(safe-area-in
 .lvsum{width:100%;padding:0;margin:0 0 12px;background:none;border:0;box-shadow:none;color:inherit;font:inherit;text-align:start}
 .lvsum>span{display:grid;gap:3px}.lvs-t{font:600 18px/1.25 Fredoka,sans-serif}.lvs-l{font-size:14px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .lvhero .lvs-p{margin:0 0 10px;font-size:13.5px;font-weight:700}
+
+/* parking signs with several plates (psign.js) */
+.pstile{width:100%;min-height:0;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;margin:4px 0 12px}
+.pslv{max-width:520px;margin:0 auto 6px}
+.pswrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:center;max-width:520px;margin:8px auto 0}
+.pspost{background:linear-gradient(#cfe8ff,#eaf4ff);border-radius:20px;padding:10px 8px 0}
+.psign{display:block;width:100%;max-width:190px;margin:0 auto}
+.pssit{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.pssit li{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:9px 11px;font-weight:700;line-height:1.25}
+.psread{margin:10px 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.psread li{background:var(--card);color:var(--ink);border-radius:12px;padding:8px 11px;border-left:5px solid var(--line)}
+.psread li.on{border-left-color:var(--ok)}
+.psread li>span{display:block;font-weight:700;font-size:14px;color:var(--soft)}
+.psread li.on>span{color:var(--ok)}
+.pskey{border-collapse:collapse;width:100%}.pskey td{padding:6px 0;vertical-align:middle}.pskey td:first-child{width:112px}
+.pskey i{font-style:normal;font-weight:800;display:inline-block;background:#155196;color:#fff;border-radius:7px;padding:4px 8px;white-space:nowrap}
+.pskey i.r{background:#fff;color:#d6101f;box-shadow:inset 0 0 0 2px #155196}.pskey i.y{background:#fdd20a;color:#1a1a1a;box-shadow:inset 0 0 0 2px #ef2a3c}

@@ -82,6 +82,7 @@
     const lang = L(), cats = ['warn', 'yield', 'prohib', 'mand', 'info'];
     const list = KF_SIGNS.filter(s => s.cat === signCat && !s.dup);
     $('#main').innerHTML = `<div class="wrap">${sub(t('signsTitle'), t('signsIntro'))}
+      <button class="tile pstile" data-go="psign"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="6" y="1" width="22" height="18" rx="3" fill="#155196"/><path d="M14 16 V5 h5 a3.500 3.500 0 0 1 0 7 h-5" stroke="#fff" stroke-width="3" fill="none"/><rect x="6" y="21" width="22" height="5" rx="1.500" fill="#155196"/><rect x="6" y="28" width="22" height="5" rx="1.500" fill="#fdd20a"/></svg><span>${esc(tr(T('Parkeringsskyltar med flera tavlor', 'Señales de aparcar con varias placas', 'Parking signs with several plates')))}<br><small>${esc(tr(T('Tider, avgift, boende, tillstånd och lastplats', 'Horas, tasa, residentes, permisos y carga', 'Times, fee, residents, permits and loading')))}</small></span></button>
       <div class="pills">${cats.map(c => `<button data-cat="${c}" aria-pressed="${c === signCat}">${esc(t('cat_' + c))}</button>`).join('')}</div>
       <div class="signgrid" style="margin-top:10px">${list.map(s => `<button class="signbtn" data-s="${s.id}">${s.svg}<span>${esc(s.n[lang])}</span></button>`).join('')}</div>
       <div class="row" style="margin-top:16px"><button class="pri" id="sq">${esc(tr(T('Testa den här gruppen', 'Pon a prueba este grupo', 'Test this group')))}</button><button class="ghost" id="sqa">${esc(t('signQuiz'))}: ${esc(tr(T('alla', 'todas', 'all')))}</button></div>

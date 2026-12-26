@@ -949,5 +949,9 @@
   err_park: 'TF 3:53',
   err_round: 'TF 3:65',
   err_overtake: 'TF 3:40',
+  park_left: 'TF 3:52',
+  park_pick: 'TF 3:54',
+  park_zebra: 'TF 3:53',
+  park_drive: 'TF 3:55',
   });
 })();
