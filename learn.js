@@ -134,7 +134,7 @@
       KF.touch(); KF.badges();
       document.querySelectorAll('[data-a]').forEach(x => { x.disabled = !sc.order[0].includes(x.dataset.a); });
       $('#cx-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:0 auto"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3>${KF.ptsNote()}<p>${esc(sc.ex[lang])}</p><p class="small">${esc(t('source'))}: ${KF.srcLink(sc.src)}</p>
-        <div class="row"><button class="ghost" id="cx-re">${esc(t('replay'))}</button><button class="ghost" id="cx-say">${esc(t('listen'))}</button></div></div>`;
+        <div class="row"><button class="ghost" id="cx-re">${esc(t('replay'))}</button><button class="ghost" id="cx-say">${esc(t('listen'))}</button>${KF.simpleBtn(genMode && sc.rule ? 'gen_' + sc.rule : 'cross_' + sc.id)}</div></div>`;
       // Result above the bar at once; the explanation is further down so the scene stays in view.
       $('.xview .cap').innerHTML = `<b style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</b> <button class="linkbtn" id="cx-why">${esc(tr(T('Varför? ↓', '¿Por qué? ↓', 'Why? ↓')))}</button>`;
       $('#cx-why').onclick = () => $('#cx-fb').scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -269,7 +269,7 @@
       if (ok && both) KF.addXp(3);
       KF.touch();
       $('#lc-fb').innerHTML = `<div class="fb"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(tr(msg))}</h3><p>${esc(tr(where))}</p><p class="small">${esc(tr(T('Före ett körfältsbyte: spegel, blinkers, blick över axeln. Du får bara byta om det kan ske utan fara eller onödigt hinder för andra (TF 3 kap. 43 §).', 'Antes de cambiar de carril: retrovisor, intermitente y mirar por encima del hombro. Solo puedes cambiar si no creas peligro ni molestias innecesarias a otros (TF cap. 3 § 43).', 'Before changing lanes: mirror, signal, look over your shoulder. You may only change if it causes no danger or unnecessary obstruction to others (TF ch. 3 § 43).')))}</p>
-        <div class="row"><span class="grow"></span><button class="pri" id="lc-n">${esc(t('next'))}</button></div></div>`;
+        <div class="row">${KF.simpleBtn('lane')}<span class="grow"></span><button class="pri" id="lc-n">${esc(t('next'))}</button></div></div>`;
       $('#lc-n').onclick = lcNew;
     };
     $('#lc-m').onclick = () => { if (!lc.done) { lc.m = true; lcDraw(); } };

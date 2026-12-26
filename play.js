@@ -46,7 +46,7 @@
       const ok = b.dataset.oi === '0';
       document.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.oi === '0') x.classList.add('ok'); else if (x === b) x.classList.add('no'); });
       if (ok && !p.err[e.id] && KF.counting()) { p.err[e.id] = 1; KF.addXp(15); KF.addWeek(2); } KF.markDay(); KF.touch(); KF.badges();
-      $('#e-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:14px auto 0"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(tr(e.ex))}</p><p class="small">${esc(t('source'))}: ${KF.srcFull(e)}</p></div>`;
+      $('#e-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:14px auto 0"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(tr(e.ex))}</p><p class="small">${esc(t('source'))}: ${KF.srcFull(e)}</p><div class="row">${KF.simpleBtn('err_' + e.id)}</div></div>`;
       KF.putNext($('#e-fb'), 'e-next').onclick = () => { errIdx = (errIdx + 1) % KF_ERR.length; V.err(); KF.top(); }; KF.showFb();
     });
   };
@@ -70,9 +70,11 @@
       $('#hmark').innerHTML += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="9" fill="none" stroke="${hit ? '#1a8a4a' : '#d62839'}" stroke-width="4"/>`;
       if (hit || tries >= 2) {
         done = true;
-        $('#hmark').innerHTML += `<circle cx="${hx}" cy="${hy}" r="${hr}" fill="rgba(200,242,108,.25)" stroke="#c8f26c" stroke-width="4"/>`;
+        $('#hmark').innerHTML += `<circle cx="${hx}" cy="${hy}" r="${hr}" fill="rgba(200,242,108,.06)" stroke="#c8f26c" stroke-width="4"/>`;
+        // The driver's line of sight, stopped by what hides the danger.
+        if (h.see) { const [a, b, c, d] = h.see; $('#hmark').innerHTML += `<path d="M${a} ${b} L${c} ${d}" stroke="#fff" stroke-width="3" stroke-dasharray="7 5"/><circle cx="${c}" cy="${d}" r="8" fill="#d62839" stroke="#fff" stroke-width="2"/><path d="M${c - 3} ${d - 3} l6 6 M${c + 3} ${d - 3} l-6 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`; }
         if (hit && !p.haz[h.id] && KF.counting()) { p.haz[h.id] = 1; KF.addXp(15); KF.addWeek(2); } KF.markDay(); KF.touch(); KF.badges();
-        $('#h-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:14px auto 0"><h3 style="color:${hit ? 'var(--ok)' : 'var(--bad)'}">${esc(hit ? t('correct') : tr(T('Här var faran', 'Aquí estaba el peligro', 'Here was the danger')))}</h3><p>${esc(tr(h.ex))}</p><div class="row"><button class="ghost" id="h-say">${esc(t('listen'))}</button></div></div>`;
+        $('#h-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:14px auto 0"><h3 style="color:${hit ? 'var(--ok)' : 'var(--bad)'}">${esc(hit ? t('correct') : tr(T('Här var faran', 'Aquí estaba el peligro', 'Here was the danger')))}</h3><p>${esc(tr(h.ex))}</p><div class="row"><button class="ghost" id="h-say">${esc(t('listen'))}</button>${KF.simpleBtn('haz_' + h.id)}</div></div>`;
         $('#h-say').onclick = () => { KF.hush(); KF.speak(tr(h.ex)); };
         KF.putNext($('#h-fb'), 'h-next').onclick = () => { hazIdx = (hazIdx + 1) % KF_HAZ.length; V.haz(); KF.top(); }; KF.showFb();
       } else KF.toast(tr(T('Titta en gång till…', 'Mira otra vez…', 'Look again…')));
