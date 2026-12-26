@@ -274,3 +274,12 @@ body:has(.qbar) .upd,body:has(#backto) .upd{bottom:calc(144px + env(safe-area-in
 /* Me: the profile comes first */
 .mehd{display:flex;align-items:center;gap:14px;margin-bottom:12px}.mehd .av{flex:none}.mehd h1{margin:0;overflow-wrap:anywhere}.mehd p{margin:2px 0 0}.mecard .row button{padding-inline:12px}#famsync{scroll-margin-top:10px}
 #who.on{outline:3px solid var(--pri);outline-offset:-3px}
+
+/* Mi viaje: road, points, level, thermometer. Home keeps a small level summary. */
+.mystats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.mystats div{background:var(--card,#fff);border:2px solid var(--line);border-radius:18px;padding:10px 6px;text-align:center}
+.mystats b{display:block;font:600 19px Fredoka,sans-serif;white-space:nowrap}.mystats span{display:block;font-size:12.5px;line-height:1.2;color:var(--soft)}
+#me-th{margin:12px 0 22px}
+.lvsum{width:100%;padding:0;margin:0 0 12px;background:none;border:0;box-shadow:none;color:inherit;font:inherit;text-align:start}
+.lvsum>span{display:grid;gap:3px}.lvs-t{font:600 18px/1.25 Fredoka,sans-serif}.lvs-l{font-size:14px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.lvhero .lvs-p{margin:0 0 10px;font-size:13.5px;font-weight:700}

@@ -629,7 +629,7 @@ window.KF = (() => {
     me: '<circle cx="5.5" cy="18.5" r="2"/><path d="M7.500 18.5 H15.5 A3 3 0 0 0 15.5 12.5 H9.5 A3 3 0 0 1 9.500 6.500 H12"/><path d="M17.5 11 C15 8.300 14.300 7 14.300 5.700 A3.200 3.200 0 0 1 20.700 5.700 C20.700 7 20 8.300 17.500 11 Z"/>'
   };
   const TABS = [['home', 'navHome'], ['learn', 'navLearn'], ['play', 'navPlay'], ['family', 'navFamily'], ['me', 'navMe']];
-  const TABOF = { signs: 'learn', cross: 'learn', video: 'learn', lab: 'learn', tutor: 'learn', theory: 'learn', study: 'learn', licence: 'learn', road: 'home', err: 'play', haz: 'play', park: 'play', exam: 'play', battle: 'family', rewards: 'family', stats: 'family', sources: 'settings', profiles: 'settings' };
+  const TABOF = { signs: 'learn', cross: 'learn', video: 'learn', lab: 'learn', tutor: 'learn', theory: 'learn', study: 'learn', licence: 'learn', road: 'me', err: 'play', haz: 'play', park: 'play', exam: 'play', battle: 'family', rewards: 'family', stats: 'family', sources: 'settings', profiles: 'settings' };
   function stopAnim() { if (anim) { cancelAnimationFrame(anim.raf); clearInterval(anim.iv); anim.stop && anim.stop(); anim = null; } hush(); }
   function setAnim(a) { stopAnim(); anim = a; return a; }
   const top = () => { const m = document.getElementById('main'); if (m) m.scrollTop = 0; };

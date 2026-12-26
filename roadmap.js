@@ -92,13 +92,10 @@
     const b = $('#rm-go-b'); if (b) b.onclick = () => nx.run();
   };
 
-  // The way in from Home: a strip of the same landscape instead of a plain row.
-  const home = V.home;
-  V.home = () => {
-    home(); const b = document.querySelector('#main [data-go="road"]'); if (!b) return;
-    const p = P(), lv = KF.curLevel(p), i = lv - 1, c = ZONE[i][0];
-    b.className = 'rmcard';
-    b.innerHTML = `<svg viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="rc-s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#15173f"/><stop offset=".7" stop-color="#5a3a90"/><stop offset="1" stop-color="#f2738c"/></linearGradient></defs><rect width="360" height="120" fill="url(#rc-s)"/>${stars(16, 4, 60)}<path d="M0 84 Q90 60 190 82 T360 74 V120 H0 Z" fill="${HILL[i]}"/><g transform="translate(272 84)">${SCENE[i]()}</g><path d="M-10 112 C90 84 210 128 370 98" fill="none" stroke="#0c0c20" stroke-width="22"/><path d="M-10 112 C90 84 210 128 370 98" fill="none" stroke="${c}" stroke-width="2.500" stroke-dasharray="12 12"/></svg>
-      <span class="rmtx"><b>Road to Körkort</b><small>${esc(t('level'))} ${lv} · ${esc(tr(ZONE[i][1]))}</small></span><span class="chev">›</span>`;
+  // The way in from "Mi viaje": a strip of the same landscape instead of a plain row.
+  KF.roadCard = (p) => {
+    const lv = KF.curLevel(p), i = lv - 1, c = ZONE[i][0];
+    return `<button class="rmcard" data-go="road"><svg viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="rc-s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#15173f"/><stop offset=".7" stop-color="#5a3a90"/><stop offset="1" stop-color="#f2738c"/></linearGradient></defs><rect width="360" height="120" fill="url(#rc-s)"/>${stars(16, 4, 60)}<path d="M0 84 Q90 60 190 82 T360 74 V120 H0 Z" fill="${HILL[i]}"/><g transform="translate(272 84)">${SCENE[i]()}</g><path d="M-10 112 C90 84 210 128 370 98" fill="none" stroke="#0c0c20" stroke-width="22"/><path d="M-10 112 C90 84 210 128 370 98" fill="none" stroke="${c}" stroke-width="2.500" stroke-dasharray="12 12"/></svg>
+      <span class="rmtx"><b>Road to Körkort</b><small>${esc(t('level'))} ${lv} · ${esc(tr(ZONE[i][1]))}</small></span><span class="chev">›</span></button>`;
   };
 })();
