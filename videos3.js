@@ -35,21 +35,21 @@
         s += `<g font-family="Nunito,Arial" font-weight="800"><rect x="10" y="10" width="200" height="46" rx="10" fill="rgba(255,255,255,.9)"/><text x="20" y="31" font-size="15" fill="#0a4ea2">${kmh} km/h · 2 s</text><text x="20" y="49" font-size="14" fill="#e63946">${Math.round(blind)} m</text></g>`;
         return s;
       } },
-    { id: 'alcoV', title: T('Alkohol och körning', 'Alcohol y conducción', 'Alcohol and driving'), dur: 10,
+    { id: 'alcoV', title: T('Alkohol och körning', 'Alcohol y conducción', 'Alcohol and driving'), dur: 13,
       caps: [[0, T('Gränsen för rattfylleri är 0,2 promille i blodet eller 0,10 mg per liter utandningsluft (lag 1951:649, 4 §).', 'El límite de conducción bajo los efectos del alcohol es 0,2 por mil en sangre o 0,10 mg por litro de aire espirado (ley 1951:649, § 4).', 'The drink-driving limit is 0.2 per mille in the blood or 0.10 mg per litre of exhaled air (Act 1951:649, § 4).')],
-             [3.5, T('Från 1,0 promille, eller om du kör klart dåligt, räknas det som grovt rattfylleri (4 a §).', 'Desde 1,0 por mil, o si conduces claramente mal, es conducción bajo los efectos del alcohol grave (§ 4 a).', 'From 1.0 per mille, or if your driving is clearly impaired, it counts as gross drink-driving (§ 4 a).')],
-             [7, T('Alkohol sänker reaktionsförmågan och ökar risktagandet. Säkrast: kör aldrig efter att ha druckit.', 'El alcohol empeora los reflejos y aumenta la imprudencia. Lo más seguro: no conducir nunca después de beber.', 'Alcohol slows your reactions and increases risk-taking. Safest: never drive after drinking.')]],
+             [3.5, T('När domstolen bedömer om brottet är grovt väger tre saker särskilt: minst 1,0 promille, att föraren var avsevärt påverkad eller att körningen var en påtaglig fara (4 a §).', 'Para decidir si el delito es grave, el juez mira sobre todo tres cosas: 1,0 por mil o más, un conductor muy afectado o una conducción claramente peligrosa (§ 4 a).', 'To decide whether the offence is gross, the court looks especially at three things: 1.0 per mille or more, a driver who was considerably affected, or driving that was a clear danger (§ 4 a).')],
+             [8, T('Även under 0,2 kan det vara rattfylleri, om du är så påverkad att du inte kan köra på ett betryggande sätt (4 §). Säkrast: kör aldrig efter att ha druckit.', 'También por debajo de 0,2 puede ser delito, si estás tan afectado que no puedes conducir de forma segura (§ 4). Lo más seguro: no conducir nunca después de beber.', 'Even below 0.2 it can be drink-driving, if you are so affected that you cannot drive safely (§ 4). Safest: never drive after drinking.')]],
       draw(t) {
         let s = `<rect width="400" height="220" fill="#f4f1ff"/>`;
         // gauge 0–1.2 per mille with the two limits
         const gx = 40, gw = 320, gy = 120, sx = (p) => gx + gw * p / 1.2;
-        s += `<rect x="${gx}" y="${gy}" width="${gw}" height="26" rx="13" fill="#e6e1f5"/><rect x="${sx(0.2)}" y="${gy}" width="${sx(1.0) - sx(0.2)}" height="26" fill="#ffb3a7"/><rect x="${sx(1.0)}" y="${gy}" width="${sx(1.2) - sx(1.0)}" height="26" rx="0" fill="#e63946"/>`;
+        s += `<rect x="${gx}" y="${gy}" width="${gw}" height="26" rx="13" fill="#ffe2a8"/><rect x="${sx(0.2)}" y="${gy}" width="${sx(1.0) - sx(0.2)}" height="26" fill="#ffb3a7"/><rect x="${sx(1.0)}" y="${gy}" width="${sx(1.2) - sx(1.0)}" height="26" rx="0" fill="#e63946"/>`;
         s += `<g font-family="Nunito,Arial" font-weight="800" font-size="13"><text x="${sx(0)}" y="${gy + 46}" fill="#333">0</text><text x="${sx(0.2) - 10}" y="${gy + 46}" fill="#b3261e">0,2 ‰</text><text x="${sx(1.0) - 12}" y="${gy + 46}" fill="#8c0f17">1,0 ‰</text></g>`;
-        const p = Math.min(1.15, Math.max(0, (t - 0.5) * 0.16));
+        const p = t < 8 ? Math.min(1.1, Math.max(0, (t - 1) * 0.22)) : Math.max(0.1, 1.1 - (t - 8) * 0.7); // last caption: back below 0.2, still not safe
         s += `<polygon points="${sx(p)},${gy - 4} ${sx(p) - 8},${gy - 18} ${sx(p) + 8},${gy - 18}" fill="#1b1f3b"/>`;
-        const lbl = p < 0.2 ? T('Under gränsen – men inte "säkert"', 'Bajo el límite, pero no «seguro»', 'Below the limit, but not "safe"') : p < 1.0 ? T('Rattfylleri', 'Delito de alcoholemia', 'Drink-driving') : T('Grovt rattfylleri', 'Alcoholemia grave', 'Gross drink-driving');
+        const lbl = p === 0 ? T('Noll är säkrast', 'Cero es lo más seguro', 'Zero is safest') : p < 0.2 ? T('Kan ändå vara rattfylleri', 'Aún puede ser delito', 'Can still be an offence') : p < 1.0 ? T('Rattfylleri', 'Delito de alcoholemia', 'Drink-driving') : T('Kan bedömas som grovt', 'Puede juzgarse como grave', 'May be judged as gross');
         const L = (window.KF && KF.L && KF.L()) || 'es';
-        s += `<text x="200" y="70" text-anchor="middle" font-family="Fredoka,Nunito,Arial" font-weight="700" font-size="22" fill="${p < 0.2 ? '#1b1f3b' : '#b3261e'}">${(lbl[L] || lbl.es)}</text>`;
+        s += `<text x="200" y="70" text-anchor="middle" font-family="Fredoka,Nunito,Arial" font-weight="700" font-size="22" fill="${p < 0.2 ? '#8a5a00' : '#b3261e'}">${(lbl[L] || lbl.es)}</text>`;
         return s;
       } },
     { id: 'kidsV', title: T('Barn nära skolan', 'Niños cerca del colegio', 'Children near a school'), dur: 10,
@@ -95,17 +95,17 @@
         s += sideCar(Math.min(t, 2) * 15 + stopAt(260, 4), 205, '#e63946', .7) + `<text x="250" y="198" font-family="Nunito,Arial" font-weight="800" font-size="11" fill="#e63946">${KF.L ? ({ sv: 'sommardäck', es: 'verano', en: 'summer' })[KF.L()] || 'summer' : ''}</text>`;
         return s;
       } },
-    { id: 'beamV', title: T('Helljus och halvljus', 'Luces largas y cortas', 'Main and dipped beam'), dur: 10,
-      caps: [[0, T('Halvljus ska alltid vara tänt när du kör (TF 3 kap. 69 §).', 'Las luces de cruce deben ir siempre encendidas al conducir (TF cap. 3 § 69).', 'Dipped beam must always be on when you drive (TF ch. 3 § 69).')],
+    { id: 'beamV', title: T('Helljus och halvljus', 'Luces largas y cortas', 'Main and dipped beam'), dur: 12,
+      caps: [[0, T('Halvljus är grundregeln när du kör (TF 3 kap. 69 §). I bra dagsljus får bilar använda varselljus i stället (71 §).', 'La regla básica es conducir con luces de cruce (TF cap. 3 § 69). Con buena luz de día, los coches pueden usar las luces diurnas (§ 71).', 'Dipped beam is the basic rule when you drive (TF ch. 3 § 69). In good daylight cars may use daytime running lights instead (§ 71).')],
              [3, T('I mörker på oupplyst väg: helljus när det behövs för att se tillräckligt långt (3 kap. 70 §).', 'De noche en vía sin iluminar: luces largas cuando las necesites para ver lo suficiente (cap. 3 § 70).', 'In the dark on an unlit road: main beam when you need it to see far enough (ch. 3 § 70).')],
-             [5.5, T('Byt till halvljus i god tid vid möte, så att du inte bländar, och nära bakom en annan bil (3 kap. 70 §).', 'Cambia a cortas con tiempo al cruzarte con alguien, para no deslumbrar, y cuando vas cerca detrás de otro coche (cap. 3 § 70).', 'Switch to dipped beam in good time when meeting someone, so you do not dazzle them, and when close behind another car (ch. 3 § 70).')]],
+             [5.5, T('Möte: byt till halvljus i god tid, så att du inte bländar, och vänta med helljuset tills bilen har passerat. Halvljus gäller också nära bakom en annan bil (3 kap. 70 §).', 'Viene alguien: cambia a cortas con tiempo para no deslumbrar y no vuelvas a las largas hasta que haya pasado. También cortas cuando vas cerca detrás de otro coche (cap. 3 § 70).', 'Someone is coming: switch to dipped beam in good time so you do not dazzle them, and wait with the main beam until the car has passed. Also dip when close behind another car (ch. 3 § 70).')]],
       draw(t) {
         let s = `<rect width="400" height="220" fill="#0b1430"/><circle cx="360" cy="30" r="12" fill="#f2f2d0"/><rect y="150" width="400" height="70" fill="#1d2230"/>`;
         for (let i = 0; i < 400; i += 40) s += `<rect x="${(i - (t * 50) % 40).toFixed(1)}" y="183" width="22" height="3" fill="#888"/>`;
-        const meet = t > 5.5 && t < 9, high = t > 3 && !meet;
-        s += `<path d="M86 172 L${high ? 400 : 230} ${high ? 120 : 150} L${high ? 400 : 230} ${high ? 220 : 200} Z" fill="rgba(255,240,170,${high ? .28 : .2})"/>`;
-        s += sideCar(55, 178, '#e63946', .85);
-        if (t > 5) { const mx = 470 - (t - 5) * 70; if (mx > -60) s += `<g transform="translate(${mx.toFixed(1)} 0) scale(-1 1)">` + sideCar(0, 178, '#1d6fdc', .85) + `</g><path d="M${(mx - 30).toFixed(1)} 172 L${(mx - 150).toFixed(1)} 152 L${(mx - 150).toFixed(1)} 196 Z" fill="rgba(255,240,170,.18)"/>`; }
+        const mx = 480 - (t - 5.8) * 105, meet = t > 5.5 && mx > 20, high = t > 3 && !meet; // dipped before the other car appears, main beam only once it is behind A
+        s += `<path d="M86 199 L${high ? 400 : 230} ${high ? 140 : 184} L${high ? 400 : 230} 220 Z" fill="rgba(255,240,170,${high ? .28 : .2})"/>`;
+        s += sideCar(55, 206, '#e63946', .85);
+        if (t > 5.5 && mx > -60) s += `<g transform="translate(${mx.toFixed(1)} 0) scale(-1 1)">` + sideCar(0, 166, '#1d6fdc', .78) + `</g><path d="M${(mx - 28).toFixed(1)} 160 L${(mx - 140).toFixed(1)} 144 L${(mx - 140).toFixed(1)} 178 Z" fill="rgba(255,240,170,.18)"/>`;
         s += `<g font-family="Nunito,Arial" font-weight="800"><rect x="12" y="12" width="96" height="30" rx="10" fill="rgba(255,255,255,.9)"/><text x="60" y="32" text-anchor="middle" font-size="14" fill="${high ? '#0a4ea2' : '#333'}">${(high ? { sv: 'Helljus', es: 'Largas', en: 'Main beam' } : { sv: 'Halvljus', es: 'Cortas', en: 'Dipped' })[(KF.L && KF.L()) || 'es']}</text></g>`;
         return s;
       } },
@@ -130,22 +130,23 @@
         return s;
       } },
     { id: 'breakdownV', title: T('Stopp på vägen och olycka', 'Avería o accidente en la vía', 'Breakdown or crash on the road'), dur: 11,
-      caps: [[0, T('Står bilen still på körbanan eller vägrenen där gränsen är över 50 km/h? Sätt ut varningstriangeln (TF 3 kap. 57 §).', '¿El coche se queda parado en la calzada o el arcén donde el límite es más de 50 km/h? Coloca el triángulo (TF cap. 3 § 57).', 'Is the car stuck on the carriageway or verge where the limit is over 50 km/h? Put out the warning triangle (TF ch. 3 § 57).')],
-             [4, T('Varna också andra på annat sätt som behövs. Sätt på varningsväst och ställ dig i säkerhet bakom räcket.', 'Avisa también a los demás de otras formas si hace falta. Ponte el chaleco y colócate a salvo detrás del guardarraíl.', 'Also warn others in any other way needed. Put on a hi-vis vest and stand safely behind the barrier.')],
+      caps: [[0, T('Motorstopp på körbanan eller vägrenen, över 50 km/h, där man inte får stanna: sätt ut varningstriangeln (TF 3 kap. 57 §). Ställ den så långt bakom bilen att andra hinner reagera.', 'Avería en la calzada o el arcén, con límite de más de 50 km/h y donde no se puede parar: coloca el triángulo (TF cap. 3 § 57). Ponlo tan lejos por detrás que los demás tengan tiempo de reaccionar.', 'Breakdown on the carriageway or verge, limit over 50 km/h, where stopping is not allowed: put out the warning triangle (TF ch. 3 § 57). Place it far enough behind the car for others to react in time.')],
+             [4, T('Varna också andra på annat sätt som behövs (57 §). Gott råd: ta på varningsväst och ställ dig i säkerhet bakom räcket.', 'Avisa también a los demás de otras formas si hace falta (§ 57). Consejo: ponte el chaleco y colócate a salvo detrás del guardarraíl.', 'Also warn others in any other way needed (§ 57). Good advice: put on a hi-vis vest and stand safely behind the barrier.')],
              [7.5, T('Har du varit inblandad i en olycka får du inte bara åka därifrån. Hjälp till, ring 112 vid behov och uppge namn (lag 1951:649, 5 §).', 'Si has participado en un accidente no puedes irte sin más. Ayuda, llama al 112 si hace falta y da tu nombre (ley 1951:649, § 5).', 'If you were involved in a crash you may not just leave. Help, call 112 if needed and give your name (Act 1951:649, § 5).')]],
       draw(t) {
         let s = `<rect width="400" height="220" fill="#6fbf73"/><rect y="70" width="400" height="90" fill="#4a515c"/><rect y="160" width="400" height="16" fill="#8a9099"/><rect y="186" width="400" height="5" fill="#b9c0c8"/>`;
         for (let x = 0; x < 400; x += 36) s += `<rect x="${x}" y="113" width="20" height="3" fill="#fff"/>`;
         s += `<line x1="0" y1="160" x2="400" y2="160" stroke="#fff" stroke-width="3"/>`;
-        s += car(300, 166, 0, '#e63946', 'A', { blink: 'B', flash: flash(t) });
+        s += G.limitSign(70, 24, 34, 34) + car(360, 158, 0, '#e63946', 'A', { blink: 'B', flash: flash(t) });
         // driver walks back with the triangle, then goes behind the barrier
-        const wx = t < 1 ? 265 : t < 4 ? 265 - (t - 1) * 37 : t < 5 ? 155 : 155 + Math.min(1, t - 5) * 40, wy = t < 5 ? 178 : 178 + Math.min(1, t - 5) * 24;
+        const wx = t < 0.6 ? 326 : t < 4.4 ? 326 - (t - 0.6) * 65 : t < 5 ? 79 : 79 + Math.min(1, (t - 5) / 2) * 150, wy = t < 5 ? 172 : 172 + Math.min(1, t - 5) * 22;
         s += walker(wx, wy, 'F', t * 6);
-        const tx = t < 4 ? wx - 8 : 147;
-        if (t > 0.8) s += `<path d="M${tx} 158 l7 12 h-14 Z" fill="#fff" stroke="#e63946" stroke-width="3"/>`;
+        const tx = t < 4.4 ? wx - 14 : 64;
+        s += `<path d="M${tx} 148 l12 21 h-24 Z" fill="#fff" stroke="#e63946" stroke-width="5" stroke-linejoin="round"/>`;
+        if (t > 4.6) s += `<path d="M66 140 H334 M75 134 l-9 6 l9 6 M325 134 l9 6 l-9 6" stroke="#ffcd00" stroke-width="3" fill="none"/>`;
         // passing traffic keeps to the left lane
         const bx = -60 + ((t * 70) % 520); s += car(bx, 94, 0, '#1d6fdc', 'B');
-        if (t > 7.5) s += `<g transform="translate(70 40)"><rect x="-38" y="-20" width="76" height="40" rx="10" fill="#fff"/><text y="9" text-anchor="middle" font-family="Nunito,Arial" font-weight="900" font-size="22" fill="#e63946">112</text></g>`;
+        if (t > 7.5) s += `<g transform="translate(200 36)"><rect x="-38" y="-20" width="76" height="40" rx="10" fill="#fff"/><text y="9" text-anchor="middle" font-family="Nunito,Arial" font-weight="900" font-size="22" fill="#e63946">112</text></g>`;
         return s;
       } }
   ];

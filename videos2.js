@@ -60,13 +60,13 @@
              [2.2, T('Bussföraren blinkar vänster för att köra ut. Då ska du sakta in och ge bussen möjlighet att lämna hållplatsen, och stanna om det behövs (TF 3 kap. 45 §).', 'El conductor del autobús pone el intermitente izquierdo para salir. Debes frenar y dejarle salir de la parada, y parar si hace falta (TF cap. 3 § 45).', 'The bus driver signals left to pull out. You must slow down, let the bus leave the stop and stop if needed (TF ch. 3 § 45).')],
              [6.5, T('Bussföraren ska själv vara särskilt försiktig. Räkna också med gående som korsar vid hållplatsen (TF 3 kap. 15 §).', 'El conductor del autobús también debe tener especial cuidado. Cuenta además con peatones que cruzan junto a la parada (TF cap. 3 § 15).', 'The bus driver must also take special care. Also expect pedestrians crossing near the stop (TF ch. 3 § 15).')]],
       draw(t) {
-        let s = road2(`<rect x="210" y="160" width="110" height="10" fill="#b9b2a7"/><rect x="250" y="168" width="30" height="16" rx="3" fill="#2a6fb0"/><text x="265" y="181" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Arial,sans-serif">H</text>`);
-        // bus: waits at the stop (centre x 270, y 140), pulls out at 3.6 s
-        const bx = t < 3.6 ? 270 : 270 + (t - 3.6) * 46 + (t - 3.6) * (t - 3.6) * 4;
-        s += bus(bx, 140, 0, '#f2b705', 'B');
-        if (t > 1.8 && t < 4.6 && flash(t)) s += `<circle cx="${(bx + 34).toFixed(1)}" cy="128" r="4" fill="#ffb000"/><circle cx="${(bx - 34).toFixed(1)}" cy="128" r="4" fill="#ffb000"/>`;
+        let s = road2(`<path d="M150 159 L176 186 H300 L336 159 Z" fill="#59616e"/><path d="M150 160 H336" stroke="#fff" stroke-width="2.500" stroke-dasharray="8 6"/><path d="M176 186 H300" stroke="#e8e4de" stroke-width="3"/>`) + G.signAt('busStop', 320, 200, 24).replace(/<rect class="post"[^>]*>/, '') + G.limitSign(50, 60, 26, 34);
+        // bus: waits in the bay (centre x 238, y 172), signals left, then moves sideways into the lane from 3.8 s
+        const u = Math.max(0, t - 3.8), k = Math.min(1, u / 1.8), e = k * k * (3 - 2 * k), bx = 238 + u * 34 + u * u * 5, by = 172 - 32 * e;
+        s += bus(bx, by, -15 * Math.sin(Math.PI * k), '#f2b705', 'B');
+        if (t > 1.8 && t < 6 && flash(t)) s += `<circle cx="${(bx + 34).toFixed(1)}" cy="${(by - 13 - (k < 1 ? 7 * Math.sin(Math.PI * k) : 0)).toFixed(1)}" r="4.500" fill="#ffb000"/><circle cx="${(bx - 34).toFixed(1)}" cy="${(by - 13 + (k < 1 ? 7 * Math.sin(Math.PI * k) : 0)).toFixed(1)}" r="4.500" fill="#ffb000"/>`;
         // car A: comes up behind, slows and stops 34 px behind the bus (front at x 202), follows from 5 s
-        const ax = t < 3.4 ? -30 + 210 * ease(t / 3.4) : t < 5 ? 180 : 180 + (t - 5) * (t - 5) * 10 + (t - 5) * 20;
+        const ax = t < 3.4 ? -30 + 160 * ease(t / 3.4) : t < 5.6 ? 130 : 130 + (t - 5.6) * (t - 5.6) * 8 + (t - 5.6) * 16;
         s += car(Math.min(ax, bx - 84), 140, 0, '#e63946', 'A');
         return s;
       } },

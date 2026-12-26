@@ -10,6 +10,7 @@
         ${tile('err', 'play', tr(T('Hitta felet', 'Detecta el error', 'Spot the error')), tr(T('Vad gör föraren fel?', '¿Qué hace mal el conductor?', 'What does the driver do wrong?')))}
         ${tile('haz', 'ear', tr(T('Hitta faran', 'Encuentra el peligro', 'Find the danger')), tr(T('Tryck där risken finns', 'Toca donde está el riesgo', 'Tap where the risk is')))}
         ${tile('park', 'road', tr(T('Parkering', 'Aparcamiento virtual', 'Virtual parking')), tr(T('Styr bilen in i rutan', 'Lleva el coche a la plaza', 'Steer the car into the bay')))}
+        ${tile('psign', 'signs', tr(T('Parkeringsskyltar', 'Señales de aparcar', 'Parking signs')), tr(T('Får du stå här? 1–5 tavlor', '¿Puedes quedarte? 1–5 placas', 'May you stay? 1–5 plates')))}
         ${tile('cross', 'cross', tr(T('Kör du först?', '¿Pasas tú?', 'Do you go first?')), tr(T('Oändliga korsningar', 'Cruces infinitos', 'Endless junctions')))}
         ${tile('exam', 'exam', tr(T('Visuellt prov', 'Examen visual', 'Visual test')), tr(T('Som riktiga provet, med bilder', 'Como el real, con imágenes', 'Like the real one, with pictures')))}
       </div></div>`;
@@ -93,36 +94,81 @@
   // ---------------- virtual parking (top view) ----------------
   // The steering wheel stays where you leave it (slider), and you hold Forward or Reverse to roll, like a
   // real car at walking pace. Dashed lines show where the car will go with the wheel as it is.
-  let parkMode = 'bay';
+  // Each scene: spot = where the car must end up (face: the way it must point, if that matters), cars = parked cars [x, y, angle],
+  // walls = [x, y, length, width], bad = other free spaces that are not allowed, with the reason, lim = top and bottom edge.
+  // clean = changes of direction that still give three stars (from a search of the shortest way in, tests only).
+  const KERB = (y, h) => `<rect x="0" y="${y}" width="400" height="${h}" fill="#c9c3b8"/>`;
+  const dash = (y) => Array.from({ length: 12 }, (_, i) => `<rect x="${i * 34}" y="${y}" width="18" height="3" fill="rgba(255,255,255,.6)"/>`).join('');
+  const bays = (xs) => KERB(0, 14) + '<rect x="0" y="14" width="400" height="100" fill="#5f6775"/>' + dash(221) + xs.map(x => `<rect x="${x - 1}" y="28" width="3" height="76" fill="#fff"/>`).join('');
+  const lane = KERB(382, 18) + '<rect x="0" y="330" width="400" height="52" fill="#5f6775"/><rect x="0" y="333" width="400" height="2" fill="rgba(255,255,255,.55)"/>' + dash(221);
+  const BAYX = [112, 172, 232, 292, 352], sgn = (id, x, y, w) => ((KF_SIGNS.find(q => q.id === id) || {}).svg || '').replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${w}" `);
+  const LEFT_IN = T('Vrid ratten åt vänster och kör sakta in.', 'Gira el volante a la izquierda y entra despacio.', 'Turn the wheel left and drive in slowly.'), STRAIGHT = T('Räta upp ratten när bilen är rak och stanna i rutan.', 'Endereza el volante cuando el coche esté recto y para dentro.', 'Straighten the wheel when the car is straight and stop inside.');
+  const PARSTEPS = [T('Stanna bredvid bilen framför rutan, med ungefär en halv meters avstånd.', 'Para junto al coche de delante del hueco, a medio metro.', 'Stop beside the car in front of the gap, about half a metre away.'),
+    T('Vrid ratten helt åt höger och backa tills bilen står snett (cirka 45°).', 'Gira el volante del todo a la derecha y retrocede hasta quedar en diagonal (unos 45°).', 'Turn the wheel fully right and reverse until the car is at an angle (about 45°).'),
+    T('Räta upp ratten och backa rakt tills fronten passerat bilen framför.', 'Endereza el volante y retrocede recto hasta que el morro pase el coche de delante.', 'Straighten the wheel and reverse until your front clears the car ahead.'),
+    T('Vrid ratten helt åt vänster och backa in tills bilen är rak.', 'Gira el volante del todo a la izquierda y retrocede hasta quedar recto.', 'Turn the wheel fully left and reverse until the car is straight.'),
+    T('Räta upp ratten och justera framåt så du står mitt i luckan.', 'Endereza y avanza un poco para quedar en el centro del hueco.', 'Straighten up and pull forward to the middle of the gap.')];
   const PARK = {
-    bay: { spot: { x: 262, y: 64, len: 62, wid: 40, a: 90 }, parked: [[202, 64, 90], [322, 64, 90], [142, 64, 90]], start: { x: 60, y: 236, a: 0 }, view: [0, 270],
-      steps: [T('Kör fram tills rutan är lite bakom dig.', 'Avanza hasta dejar la plaza un poco atrás.', 'Drive on until the bay is slightly behind you.'),
-        T('Vrid ratten åt vänster och kör sakta in.', 'Gira el volante a la izquierda y entra despacio.', 'Turn the wheel left and drive in slowly.'),
-        T('Räta upp ratten när bilen är rak och stanna i rutan.', 'Endereza el volante cuando el coche esté recto y para dentro.', 'Straighten the wheel when the car is straight and stop inside.')] },
-    par: { spot: { x: 224, y: 354, len: 84, wid: 32, a: 0 }, parked: [[150, 352, 0], [298, 352, 0]], start: { x: 300, y: 312, a: 0 }, view: [200, 400],
-      steps: [T('Stanna bredvid bilen framför rutan, med ungefär en halv meters avstånd.', 'Para junto al coche de delante del hueco, a medio metro.', 'Stop beside the car in front of the gap, about half a metre away.'),
-        T('Vrid ratten helt åt höger och backa tills bilen står snett (cirka 45°).', 'Gira el volante del todo a la derecha y retrocede hasta quedar en diagonal (unos 45°).', 'Turn the wheel fully right and reverse until the car is at an angle (about 45°).'),
-        T('Räta upp ratten och backa rakt tills fronten passerat bilen framför.', 'Endereza el volante y retrocede recto hasta que el morro pase el coche de delante.', 'Straighten the wheel and reverse until your front clears the car ahead.'),
-        T('Vrid ratten helt åt vänster och backa in tills bilen är rak.', 'Gira el volante del todo a la izquierda y retrocede hasta quedar recto.', 'Turn the wheel fully left and reverse until the car is straight.'),
-        T('Räta upp ratten och justera framåt så du står mitt i luckan.', 'Endereza y avanza un poco para quedar en el centro del hueco.', 'Straighten up and pull forward to the middle of the gap.')] }
+    bay: { n: T('Rutparkering', 'En batería', 'Bay'), spot: { x: 262, y: 64, len: 62, wid: 40, a: 90 }, cars: [[202, 64, 90], [322, 64, 90], [142, 64, 90]], start: { x: 60, y: 236, a: 0 }, view: [0, 270], bg: bays(BAYX), clean: 1,
+      steps: [T('Kör fram tills rutan är lite bakom dig.', 'Avanza hasta dejar la plaza un poco atrás.', 'Drive on until the bay is slightly behind you.'), LEFT_IN, STRAIGHT] },
+    par: { n: T('Fickparkering', 'En línea', 'Parallel'), spot: { x: 224, y: 354, len: 84, wid: 32, a: 0 }, cars: [[150, 352, 0], [298, 352, 0]], start: { x: 300, y: 312, a: 0 }, view: [200, 400], bg: lane, clean: 3, steps: PARSTEPS },
+    back: { n: T('Backa in i rutan', 'En batería marcha atrás', 'Reverse into a bay'), spot: { x: 202, y: 64, len: 62, wid: 40, a: 90 }, face: 90, cars: [[142, 64, 90], [262, 64, 90], [322, 64, -90]], start: { x: 60, y: 170, a: 0 }, view: [0, 270], bg: bays(BAYX), clean: 2,
+      goal: T('Bilen ska stå med fronten ut mot vägen. Då ser du bättre när du kör ut.', 'El coche tiene que quedar con el morro hacia la calle. Así ves mejor al salir.', 'The car must stand with its front towards the road. Then you see better when you leave.'),
+      steps: [T('Kör förbi rutan och sväng lite åt höger, bort från den.', 'Pasa la plaza y gira un poco a la derecha, alejándote de ella.', 'Drive past the bay and turn slightly right, away from it.'), T('Titta bakåt åt alla håll. Backa sakta med ratten åt vänster.', 'Mira hacia atrás por todos lados. Retrocede despacio con el volante a la izquierda.', 'Look behind you in every direction. Reverse slowly with the wheel to the left.'), T('Räta upp när bilen är rak och backa in helt.', 'Endereza cuando el coche esté recto y entra del todo.', 'Straighten up when the car is straight and reverse all the way in.')] },
+    diag: { n: T('Sned ruta', 'En diagonal', 'Angled bay'), spot: { x: 232, y: 66, len: 62, wid: 38, a: -60 }, cars: [[176, 66, -60], [288, 66, -60], [120, 66, -60]], start: { x: 50, y: 200, a: 0 }, view: [0, 270], clean: 1,
+      bg: KERB(0, 14) + '<rect x="0" y="14" width="400" height="100" fill="#5f6775"/>' + dash(221) + [92, 148, 204, 260, 316].map(x => `<path d="M${x - 22} 104 L${x + 22} 28" stroke="#fff" stroke-width="3"/>`).join(''),
+      steps: [T('Håll lite avstånd till bilarna på vänster sida.', 'Deja algo de distancia con los coches de la izquierda.', 'Keep a little distance to the cars on your left.'), T('Vrid åt vänster när du är nästan framme vid rutan.', 'Gira a la izquierda cuando casi llegues a la plaza.', 'Turn left when you have almost reached the bay.'), STRAIGHT] },
+    tight: { n: T('Trång lucka', 'Hueco pequeño', 'Tight gap'), spot: { x: 224, y: 354, len: 70, wid: 32, a: 0 }, cars: [[166, 352, 0], [284, 352, 0], [90, 352, 0]], start: { x: 290, y: 312, a: 0 }, view: [200, 400], bg: lane, clean: 5, steps: PARSTEPS },
+    left: { n: T('Vänster sida, enkelriktat', 'Lado izquierdo, sentido único', 'Left side, one-way'), law: 'TF 3:52', spot: { x: 224, y: 32, len: 84, wid: 32, a: 0 }, cars: [[150, 34, 0], [298, 34, 0]], start: { x: 300, y: 76, a: 0 }, view: [0, 200], clean: 3,
+      bg: KERB(0, 14) + '<rect x="0" y="14" width="400" height="40" fill="#5f6775"/><rect x="0" y="52" width="400" height="2" fill="rgba(255,255,255,.55)"/>' + KERB(186, 14) + [70, 200, 330].map(x => `<path d="M${x - 24} 130 H${x + 20} m-12 -9 l13 9 l-13 9" stroke="#fff" stroke-width="5" fill="none" opacity=".8"/>`).join(''),
+      goal: T('På en enkelriktad väg får du även parkera på vänster sida.', 'En una vía de sentido único también puedes aparcar a la izquierda.', 'On a one-way road you may also park on the left.'),
+      steps: [PARSTEPS[0], T('Vrid ratten helt åt vänster och backa tills bilen står snett.', 'Gira el volante del todo a la izquierda y retrocede hasta quedar en diagonal.', 'Turn the wheel fully left and reverse until the car is at an angle.'), PARSTEPS[2], T('Vrid ratten helt åt höger och backa in tills bilen är rak.', 'Gira el volante del todo a la derecha y retrocede hasta quedar recto.', 'Turn the wheel fully right and reverse until the car is straight.')] },
+    pick: { n: T('Välj rätt ruta', 'Elige la plaza correcta', 'Choose the right bay'), law: 'TF 3:54', hide: 1, spot: { x: 262, y: 64, len: 62, wid: 40, a: 90 }, cars: [[322, 64, 90]], start: { x: 40, y: 236, a: 0 }, view: [0, 270], clean: 1,
+      bg: bays([52].concat(BAYX)) + '<!--picks-->',
+      bad: [{ x: 82, y: 64, len: 62, wid: 40, a: 90, w: T('Den rutan är för den som har parkeringstillstånd för rörelsehindrade.', 'Esa plaza es para quien tiene la tarjeta de movilidad reducida.', 'That bay is for people with a disabled parking permit.') }, { x: 142, y: 64, len: 62, wid: 40, a: 90, w: T('Den rutan är en laddplats. Din bil går på bensin.', 'Esa plaza es de carga eléctrica. Tu coche es de gasolina.', 'That bay is for charging. Your car runs on petrol.') }, { x: 202, y: 64, len: 62, wid: 40, a: 90, w: T('Den rutan är bara för motorcyklar.', 'Esa plaza es solo para motos.', 'That bay is only for motorcycles.') }],
+      goal: T('Du har en vanlig bensinbil och inget tillstånd. Vilken ruta får du använda?', 'Tienes un coche de gasolina normal y ningún permiso. ¿Qué plaza puedes usar?', 'You have an ordinary petrol car and no permit. Which bay may you use?'),
+      steps: [T('Läs skylten vid varje ruta innan du kör in.', 'Lee la señal de cada plaza antes de entrar.', 'Read the sign at each bay before you drive in.'), LEFT_IN, STRAIGHT] },
+    zebra: { n: T('Nära övergångsstället', 'Junto al paso de peatones', 'Near the crossing'), law: 'TF 3:53', hide: 1, spot: { x: 126, y: 354, len: 84, wid: 32, a: 0 }, cars: [[54, 352, 0], [202, 352, 0]], start: { x: 208, y: 312, a: 0 }, view: [200, 400], clean: 3,
+      bg: lane + Array.from({ length: 11 }, (_, i) => `<rect x="340" y="${207 + i * 16}" width="34" height="8" fill="#fff"/>`).join(''),
+      bad: [{ x: 281, y: 354, len: 110, wid: 32, a: 0, w: T('För nära! Det ska vara minst 10 meter fritt före övergångsstället.', '¡Demasiado cerca! Tiene que haber al menos 10 metros libres antes del paso.', 'Too close! There must be at least 10 metres free before the crossing.') }],
+      goal: T('Det finns två luckor. Bara en är tillåten.', 'Hay dos huecos. Solo uno está permitido.', 'There are two gaps. Only one is allowed.'), steps: PARSTEPS },
+    drive: { n: T('Framför en infart', 'Delante de un garaje', 'By a driveway'), law: 'TF 3:55', hide: 1, spot: { x: 270, y: 354, len: 84, wid: 32, a: 0 }, cars: [[198, 352, 0], [346, 352, 0], [46, 352, 0]], start: { x: 346, y: 312, a: 0 }, view: [200, 400], clean: 3,
+      bg: lane + '<rect x="84" y="382" width="78" height="18" fill="#8a919c"/><path d="M88 384 H158 M88 390 H158 M88 396 H158" stroke="#5f6775" stroke-width="2"/><rect x="88" y="379" width="70" height="4" fill="#ffcd00"/>',
+      bad: [{ x: 122, y: 354, len: 100, wid: 32, a: 0, w: T('Här är en infart. Du får inte parkera framför den.', 'Aquí hay una entrada de garaje. No puedes aparcar delante.', 'There is a driveway here. You may not park in front of it.') }],
+      goal: T('Det finns två luckor. En ligger framför en garageinfart.', 'Hay dos huecos. Uno está delante de un garaje.', 'There are two gaps. One is in front of a garage.'), steps: PARSTEPS },
+    garage: { n: T('Garage med pelare', 'Garaje con columnas', 'Garage with pillars'), spot: { x: 232, y: 60, len: 64, wid: 40, a: 90 }, cars: [[172, 60, 90], [292, 60, -90]], walls: [[202, 100, 12, 12], [262, 100, 12, 12], [142, 100, 12, 12], [322, 100, 12, 12]], start: { x: 60, y: 176, a: 0 }, view: [0, 230], clean: 2,
+      bg: '<rect width="400" height="230" fill="#474d58"/><rect width="400" height="14" fill="#8a8f98"/><rect y="216" width="400" height="14" fill="#8a8f98"/>' + [142, 202, 262, 322].map(x => `<rect x="${x - 1}" y="16" width="3" height="78" fill="#f2c230"/>`).join(''),
+      steps: [T('Håll dig långt från rutorna så att du får plats att svänga.', 'Mantente lejos de las plazas para tener sitio al girar.', 'Keep well away from the bays so that you have room to turn.'), T('Se upp för pelarna på båda sidor.', 'Cuidado con las columnas a los dos lados.', 'Watch the pillars on both sides.'), T('Går det inte på en gång? Backa ut lite och räta upp.', '¿No sale a la primera? Retrocede un poco y endereza.', 'Does it not work in one go? Reverse a little and straighten up.')] },
+    out: { n: T('Kör ut ur luckan', 'Salir del hueco', 'Leave the gap'), out: 1, spot: { x: 330, y: 300, len: 96, wid: 44, a: 0 }, face: 0, cars: [[158, 352, 0], [290, 352, 0]], start: { x: 224, y: 354, a: 0 }, view: [200, 400], bg: lane, clean: 3,
+      goal: T('Titta i speglarna och över vänster axel. Kör sedan ut till den gröna rutan.', 'Mira por los retrovisores y por encima del hombro izquierdo. Después sal hasta la zona verde.', 'Check the mirrors and over your left shoulder. Then drive out to the green area.'),
+      steps: [T('Backa rakt tills du nästan når bilen bakom.', 'Retrocede recto hasta casi llegar al coche de atrás.', 'Reverse straight until you almost reach the car behind.'), T('Vrid ratten helt åt vänster och kör sakta ut.', 'Gira el volante del todo a la izquierda y sal despacio.', 'Turn the wheel fully left and drive out slowly.'), T('Räta upp ratten när fronten är förbi bilen framför.', 'Endereza cuando el morro haya pasado el coche de delante.', 'Straighten up when your front has passed the car ahead.')] },
+    turn: { n: T('Vänd på en smal gata', 'Dar la vuelta en calle estrecha', 'Turn round in a narrow street'), out: 1, spot: { x: 110, y: 78, len: 130, wid: 44, a: 0 }, face: 180, cars: [], start: { x: 90, y: 122, a: 0 }, view: [0, 200], lim: [54, 146], clean: 3,
+      bg: '<rect width="400" height="54" fill="#6fbf73"/><rect y="146" width="400" height="54" fill="#6fbf73"/>' + KERB(44, 10) + KERB(146, 10) + dash(99) + '<!--trees-->',
+      goal: T('Bilen ska vända och stå i den gröna rutan, åt vänster.', 'El coche tiene que dar la vuelta y quedar en la zona verde, mirando a la izquierda.', 'The car must turn round and stand in the green area, facing left.'),
+      steps: [T('Se till att gatan är fri åt båda hållen.', 'Comprueba que la calle está libre por los dos lados.', 'Make sure the street is clear both ways.'), T('Vrid helt åt vänster och kör fram till kanten.', 'Gira del todo a la izquierda y avanza hasta el bordillo.', 'Turn fully left and drive forward to the kerb.'), T('Vrid helt åt höger och backa till andra kanten.', 'Gira del todo a la derecha y retrocede hasta el otro bordillo.', 'Turn fully right and reverse to the other kerb.'), T('Vrid åt vänster igen och kör fram. Upprepa om det behövs.', 'Gira otra vez a la izquierda y avanza. Repite si hace falta.', 'Turn left again and drive forward. Repeat if needed.')] }
   };
+  const PIDS = Object.keys(PARK); let parkMode = 'bay';
   let parkKeep = null; // parking try to continue: { mode, car, bumps, flips, lastDir, steer }
   V.park = () => {
     const keep = parkKeep; parkKeep = null; if (keep) parkMode = keep.mode;
-    const p = P(), cfg = PARK[parkMode], spot = cfg.spot, parked = cfg.parked;
+    const p = P(), cfg = PARK[parkMode], spot = cfg.spot, pk = p.pk || (p.pk = {});
+    const solid = cfg.cars.map(([x, y, a]) => ({ x, y, a, len: 40, wid: 22 })).concat((cfg.walls || []).map(([x, y, len, wid]) => ({ x, y, a: 0, len, wid }))), lim = cfg.lim || [Math.max(14, cfg.view[0] + 2), Math.min(382, cfg.view[1] - (cfg.view[1] === 400 ? 2 : parkMode === 'garage' || parkMode === 'left' ? 14 : 2))];
+    const back = cfg.bg.replace('<!--picks-->', sgn('plDisabled', 70, 17, 24) + sgn('plCharge', 130, 17, 24) + '<text x="202" y="36" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" font-family="Arial,sans-serif">MC</text>' + sgn('parking', 250, 17, 24)).replace('<!--trees-->', [40, 150, 270, 365].map(x => `<circle cx="${x}" cy="20" r="15" fill="#4f9d55"/><circle cx="${x - 24}" cy="178" r="14" fill="#4f9d55"/>`).join(''));
     const W = 400, H = 400, CL = 44, CW = 22, WB = 28, MAXS = 36;
     const car = { ...(keep ? keep.car : cfg.start), v: 0 };
     let beepT = 0, steer = 0, keys = { f: 0, b: 0 }, bumps = 0, won = false, last = 0, flips = 0, lastDir = 0;
-    $('#main').innerHTML = `<div class="wrap">${KF.sub(tr(T('Parkering', 'Aparcamiento virtual', 'Virtual parking')), tr(T('Ratten med reglaget, håll in Fram eller Back. Strecken visar vart bilen åker.', 'Volante con la barra; mantén pulsado Adelante o Atrás. Las rayas muestran por dónde irá.', 'Wheel with the slider; hold Forward or Reverse. The dashes show where the car goes.')), 'play')}
-      <div class="seg" style="max-width:520px;margin:0 auto 10px"><button id="pm-b" aria-pressed="${parkMode === 'bay'}">${esc(tr(T('Rutparkering', 'En batería', 'Bay')))}</button><button id="pm-p" aria-pressed="${parkMode === 'par'}">${esc(tr(T('Fickparkering', 'En línea', 'Parallel')))}</button></div>
+    $('#main').innerHTML = `<div class="wrap">${KF.sub(tr(T('Parkering', 'Aparcamiento virtual', 'Virtual parking')), '', 'play')}
+      <div class="pills">${PIDS.map((id, i) => `<button data-pm="${id}" aria-pressed="${id === parkMode}">${pk[id] ? '✓ ' : ''}${i + 1}. ${esc(tr(PARK[id].n))}</button>`).join('')}</div>
+      ${cfg.goal ? `<p class="cap" style="margin:8px 0">${esc(tr(cfg.goal))}</p>` : ''}
       <svg class="stage" id="ps" viewBox="0 ${cfg.view[0]} ${W} ${cfg.view[1] - cfg.view[0]}" style="background:#4f5663;aspect-ratio:${W}/${cfg.view[1] - cfg.view[0]}"></svg>
       <div class="wheelrow"><span aria-hidden="true">⟲</span><input type="range" id="pst" min="-${MAXS}" max="${MAXS}" step="1" value="0" aria-label="${esc(tr(T('Ratt', 'Volante', 'Steering wheel')))}"><span aria-hidden="true">⟳</span><button class="ghost" id="pctr">${esc(tr(T('Rakt', 'Recto', 'Straight')))}</button></div>
       <div class="pad two"><button data-k="b">▼ ${esc(tr(T('Back', 'Atrás', 'Reverse')))}</button><button data-k="f" class="acc">▲ ${esc(tr(T('Fram', 'Adelante', 'Forward')))}</button></div>
       <p class="cap" id="pmsg" aria-live="polite"></p>
-      <div class="card"><h3>${esc(tr(T('Så gör du', 'Cómo hacerlo', 'How to do it')))}</h3><ol class="small" style="margin:0;padding-left:1.2em">${cfg.steps.map(x => `<li>${esc(tr(x))}</li>`).join('')}</ol>
+      <div id="p-fb"></div>
+      <div class="card"><h3>${esc(tr(T('Så gör du', 'Cómo hacerlo', 'How to do it')))}</h3><p class="small" style="margin:0 0 8px">${esc(tr(T('Ratten med reglaget, håll in Fram eller Back. Strecken visar vart bilen åker.', 'Volante con la barra; mantén pulsado Adelante o Atrás. Las rayas muestran por dónde irá.', 'Wheel with the slider; hold Forward or Reverse. The dashes show where the car goes.')))}</p><ol class="small" style="margin:0;padding-left:1.2em">${cfg.steps.map(x => `<li>${esc(tr(x))}</li>`).join('')}</ol>${cfg.law ? rule('park_' + parkMode, 'TF') : ''}
         <div class="row" style="margin-top:8px"><button class="ghost" id="preset">↺ ${esc(tr(T('Börja om', 'Empezar otra vez', 'Start again')))}</button></div></div></div>`;
     KF.ptsMount();
-    $('#pm-b').onclick = () => { parkMode = 'bay'; V.park(); }; $('#pm-p').onclick = () => { parkMode = 'par'; V.park(); };
+    showPill(); document.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { parkMode = b.dataset.pm; V.park(); document.querySelector('.pills').scrollIntoView({ block: 'start' }); }); // keeps the pedals on the screen
     $('#preset').onclick = () => V.park();
     const svg = $('#ps'), msg = $('#pmsg'), sl = $('#pst');
     const setSteer = (v) => { steer = Math.max(-MAXS, Math.min(MAXS, v)); sl.value = steer; };
@@ -142,12 +188,10 @@
     }
     const pathD = (dir) => { let c = { x: car.x, y: car.y, a: car.a }, d = `M${c.x.toFixed(1)} ${c.y.toFixed(1)}`; for (let i = 0; i < 30; i++) { c = move(c, dir * 30, steer, 0.1); d += ` L${c.x.toFixed(1)} ${c.y.toFixed(1)}`; } return d; };
     function draw() {
-      let s = `<rect x="0" y="0" width="${W}" height="14" fill="#c9c3b8"/><rect x="0" y="14" width="${W}" height="100" fill="#5f6775"/><rect x="0" y="330" width="${W}" height="52" fill="#5f6775"/><rect x="0" y="382" width="${W}" height="18" fill="#c9c3b8"/>`;
-      for (let x = 0; x < W; x += 34) s += `<rect x="${x}" y="221" width="18" height="3" fill="rgba(255,255,255,.6)"/>`;
-      if (parkMode === 'bay') for (let x = 112; x <= 352; x += 60) s += `<rect x="${x - 1}" y="28" width="3" height="76" fill="#fff"/>`;
-      else s += `<rect x="0" y="333" width="${W}" height="2" fill="rgba(255,255,255,.55)"/>`;
-      s += box(spot, won ? 'rgba(126,224,161,.55)' : 'rgba(200,242,108,.28)', 'stroke="#c8f26c" stroke-width="3" stroke-dasharray="7 5"');
-      parked.forEach(([x, y, a], i) => { s += KF_G.car(x, y, a, ['#1d9bd6', '#ff8a3d', '#5c6b7a'][i % 3], '', {}).replace(/<g transform="rotate[^]*?<\/g><\/g>$/, '</g>'); });
+      let s = back;
+      if (!cfg.hide || won) s += box(spot, won ? 'rgba(126,224,161,.55)' : 'rgba(200,242,108,.28)', 'stroke="#c8f26c" stroke-width="3" stroke-dasharray="7 5"');
+      (cfg.walls || []).forEach(([x, y, l, w]) => { s += `<rect x="${x - l / 2}" y="${y - w / 2}" width="${l}" height="${w}" rx="2" fill="#d9dde3" stroke="#111"/><path d="M${x - l / 2 + 2} ${y + w / 2 - 2} L${x + l / 2 - 2} ${y - w / 2 + 2}" stroke="#111" stroke-width="3"/>`; });
+      cfg.cars.forEach(([x, y, a], i) => { s += KF_G.car(x, y, a, ['#1d9bd6', '#ff8a3d', '#5c6b7a'][i % 3], '', {}).replace(/<g transform="rotate[^]*?<\/g><\/g>$/, '</g>'); });
       s += `<path d="${pathD(1)}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 6" opacity=".75"/><path d="${pathD(-1)}" fill="none" stroke="#ffb347" stroke-width="2.5" stroke-dasharray="5 6" opacity=".85"/>`;
       const wf = (y) => `<g transform="translate(13 ${y}) rotate(${steer})"><rect x="-5" y="-2.5" width="10" height="5" rx="2" fill="#111"/></g>`;
       s += `<g transform="translate(${car.x.toFixed(1)} ${car.y.toFixed(1)}) rotate(${car.a.toFixed(1)})">${wf(-11)}${wf(11)}<rect x="-18" y="-13.5" width="9" height="5" rx="2" fill="#111"/><rect x="-18" y="8.5" width="9" height="5" rx="2" fill="#111"/>
@@ -156,6 +200,7 @@
       svg.innerHTML = s;
     }
     const aligned = () => { const d = Math.abs(((car.a - spot.a) % 180 + 540) % 180 - 90); return 90 - d; }; // 0 = parallel to the spot
+    const wrongWay = () => cfg.face != null && Math.cos(rad(car.a - cfg.face)) < .9, wrongSpot = () => (cfg.bad || []).find(b => corners(me()).every(pt => inside(pt, b)));
     function stepF(now) {
       const dt = Math.min(0.05, last ? (now - last) / 1000 : 0); last = now;
       const target = keys.f ? 34 : keys.b ? -26 : 0;
@@ -164,31 +209,34 @@
       const dir = Math.sign(target); if (dir && dir !== lastDir) { if (lastDir) flips++; lastDir = dir; }
       if (car.v && !won) {
         const n = move(car, car.v, steer, dt), cs = corners({ ...n, len: CL, wid: CW });
-        const hit = parked.some(([x, y, a]) => { const o = { x, y, a, len: 40, wid: 22 }; return cs.some(pt => inside(pt, o)) || corners(o).some(pt => inside(pt, { ...n, len: CL, wid: CW })); });
-        const out = cs.some(([x, y]) => x < 2 || x > W - 2 || y < Math.max(14, cfg.view[0] + 2) || y > Math.min(382, cfg.view[1] - 2));
-        if (hit || out) { car.v = 0; keys.f = keys.b = 0; if (hit) { bumps++; KF.sfx('bump'); msg.textContent = tr(T('Pling! Du nuddade en bil. Backa lite och försök igen.', '¡Toc! Has tocado un coche. Retrocede un poco y vuelve a intentarlo.', 'Bump! You touched a car. Back up a little and try again.')); } else msg.textContent = tr(T('Trottoarkant! Kör åt andra hållet.', '¡Bordillo! Muévete en la otra dirección.', 'Kerb! Drive the other way.')); }
+        const hit = solid.some(o => { return cs.some(pt => inside(pt, o)) || corners(o).some(pt => inside(pt, { ...n, len: CL, wid: CW })); });
+        const out = cs.some(([x, y]) => x < 2 || x > W - 2 || y < lim[0] || y > lim[1]);
+        if (hit || out) { car.v = 0; keys.f = keys.b = 0; if (hit) { bumps++; KF.sfx('bump'); msg.textContent = tr(T('Pling! Du nuddade något. Backa lite och försök igen.', '¡Toc! Has tocado algo. Retrocede un poco y vuelve a intentarlo.', 'Bump! You touched something. Back up a little and try again.')); } else msg.textContent = tr(T('Trottoarkant! Kör åt andra hållet.', '¡Bordillo! Muévete en la otra dirección.', 'Kerb! Drive the other way.')); }
         else {
           Object.assign(car, n);
           // Parking sensor: beeps faster the closer you get to another car.
-          const near = [12, 7, 3].filter(m => parked.some(([x, y, a]) => corners({ ...car, len: CL + 2 * m, wid: CW + 2 * m }).some(pt => inside(pt, { x, y, a, len: 40, wid: 22 })) || corners({ x, y, a, len: 40, wid: 22 }).some(pt => inside(pt, { ...car, len: CL + 2 * m, wid: CW + 2 * m })))).length;
+          const near = [12, 7, 3].filter(m => solid.some(o => corners({ ...car, len: CL + 2 * m, wid: CW + 2 * m }).some(pt => inside(pt, o)) || corners(o).some(pt => inside(pt, { ...car, len: CL + 2 * m, wid: CW + 2 * m })))).length;
           if (near && now - beepT > [0, 480, 260, 110][near]) { beepT = now; KF.sfx('beep'); }
         }
       }
       const inSpot = corners(me()).every(pt => inside(pt, spot));
       if (!won) {
-        if (inSpot && Math.abs(car.v) < 2 && aligned() <= 10) {
-          won = true; keys.f = keys.b = 0; if (KF.counting()) p.parks++; KF.sfx('win'); KF.addXp(20); KF.addWeek(2); KF.markDay(); KF.touch(); KF.badges();
-          const stars = bumps ? 1 : flips <= (parkMode === 'par' ? 3 : 1) ? 3 : 2;
-          msg.textContent = '⭐'.repeat(stars) + ' ' + tr(T('Snyggt parkerat!', '¡Bien aparcado!', 'Nicely parked!')) + ' ' + (bumps ? tr(T(`${bumps} knuffar.`, `${bumps} toques.`, `${bumps} bumps.`)) : tr(T('Utan en enda knuff.', 'Sin un solo toque.', 'Without a single bump.')));
-        } else if (!car.v && inSpot) msg.textContent = tr(T(`Nästan! Räta upp bilen (${Math.round(aligned())}° snett).`, `¡Casi! Endereza el coche (${Math.round(aligned())}° torcido).`, `Almost! Straighten the car (${Math.round(aligned())}° off).`));
-        else if (!car.v && !msg.textContent) msg.textContent = tr(T('Bilen ska stå helt inne i den gröna rutan, rak.', 'El coche tiene que quedar entero dentro de la zona verde, recto.', 'The whole car must be inside the green area, straight.'));
+        if (inSpot && Math.abs(car.v) < 2 && aligned() <= 10 && !wrongWay()) {
+          won = true; keys.f = keys.b = 0; if (KF.counting()) { p.parks++; pk[parkMode] = 1; } KF.sfx('win'); KF.addXp(20); KF.addWeek(2); KF.markDay(); KF.touch(); KF.badges();
+          const stars = bumps ? 1 : flips <= cfg.clean ? 3 : 2;
+          msg.textContent = '⭐'.repeat(stars) + ' ' + tr(cfg.out ? T('Snyggt kört!', '¡Muy bien hecho!', 'Nicely done!') : T('Snyggt parkerat!', '¡Bien aparcado!', 'Nicely parked!')) + ' ' + (bumps ? tr(T(`${bumps} knuffar.`, `${bumps} toques.`, `${bumps} bumps.`)) : tr(T('Utan en enda knuff.', 'Sin un solo toque.', 'Without a single bump.')));
+          const n = PIDS[(PIDS.indexOf(parkMode) + 1) % PIDS.length]; KF.putNext($('#p-fb'), 'p-next').onclick = () => { parkMode = n; V.park(); document.querySelector('.pills').scrollIntoView({ block: 'start' }); };
+        } else if (!car.v && inSpot && wrongWay()) msg.textContent = tr(T('Bilen står åt fel håll.', 'El coche mira hacia el lado contrario.', 'The car is facing the wrong way.'));
+        else if (!car.v && wrongSpot()) msg.textContent = '✋ ' + tr(wrongSpot().w);
+        else if (!car.v && inSpot) msg.textContent = tr(T(`Nästan! Räta upp bilen (${Math.round(aligned())}° snett).`, `¡Casi! Endereza el coche (${Math.round(aligned())}° torcido).`, `Almost! Straighten the car (${Math.round(aligned())}° off).`));
+        else if (!car.v && !msg.textContent) msg.textContent = tr(cfg.hide ? T('Välj en plats, parkera rakt och stanna.', 'Elige un sitio, aparca recto y para.', 'Choose a space, park straight and stop.') : T('Bilen ska stå helt inne i den gröna rutan, rak.', 'El coche tiene que quedar entero dentro de la zona verde, recto.', 'The whole car must be inside the green area, straight.'));
       }
       draw(); if (a === KF.anim()) a.raf = requestAnimationFrame(stepF);
     }
     const a = KF.setAnim({ raf: requestAnimationFrame(stepF) });
     if (keep) { bumps = keep.bumps; flips = keep.flips; lastDir = keep.lastDir; setSteer(keep.steer); }
     KF.mid = () => !won && (car.x !== cfg.start.x || car.y !== cfg.start.y) ? { label: T('Tillbaka till parkeringen', 'Volver al aparcamiento', 'Back to parking'), resume: () => { parkKeep = { mode: parkMode, car: { x: car.x, y: car.y, a: car.a }, bumps, flips, lastDir, steer }; } } : null;
-    KF.parkDebug = { car, setSteer, keys, get won() { return won; } }; // used by tests only
+    KF.parkDebug = { PARK, solid, lim, cfg, car, setSteer, keys, get won() { return won; } }; // used by tests only
     draw();
     document.querySelectorAll('[data-k]').forEach(b => {
       const k = b.dataset.k, on = (e) => { e.preventDefault(); if (won) return; keys[k] = 1; keys[k === 'f' ? 'b' : 'f'] = 0; msg.textContent = ''; }, off = () => { keys[k] = 0; };

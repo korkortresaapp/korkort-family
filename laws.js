@@ -938,7 +938,7 @@
   vid_kidsV: 'VMF 2:5,TF 3:14',
   vid_tiredV: 'TF 3:1',
   vid_winterV: 'TF 4:18a',
-  vid_beamV: 'TF 3:69,TF 3:70',
+  vid_beamV: 'TF 3:69,TF 3:70,TF 3:71',
   vid_motorwayV: 'TF 9:1',
   vid_breakdownV: 'TF 3:57,SMI 0:5',
   vid_rbLanesV: 'TF 3:22,TF 3:7,TF 3:43,TF 3:65',
@@ -955,5 +955,9 @@
   err_park: 'TF 3:53',
   err_round: 'TF 3:65',
   err_overtake: 'TF 3:40',
+  park_left: 'TF 3:52',
+  park_pick: 'TF 3:54',
+  park_zebra: 'TF 3:53',
+  park_drive: 'TF 3:55',
   });
 })();
