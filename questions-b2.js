@@ -187,9 +187,9 @@
     'Vas a girar a la izquierda desde una calle de sentido único. ¿Dónde te colocas?|Pegado al borde izquierdo|Pegado al borde derecho|En el centro#En una calle de sentido único te pegas al borde izquierdo antes de girar a la izquierda (trafikförordningen cap. 3).',
     'You are turning left from a one-way street. Where do you position yourself?|Close to the left edge|Close to the right edge|In the middle#On a one-way road you keep close to the left edge before turning left (Traffic Ordinance ch. 3).');
   A('b2_44', 6, 'TF', null,
-    'En cyklist ska svänga vänster i en stor korsning. Vad får cyklisten göra?|Svänga i två steg: korsa, sedan svänga|Bara köra i mitten som en bil gör där|Cykla över på övergångsstället bredvid#Cyklister får hålla till höger före korsningen, fortsätta över och svänga efter korsningen. Räkna med det (trafikförordningen 3 kap. 28 §).',
-    'Un ciclista va a girar a la izquierda en un cruce grande. ¿Qué puede hacer?|Girar en dos pasos: cruzar y girar|Solo colocarse en el centro como un coche|Cruzar en bici por el paso de peatones#Los ciclistas pueden ir por la derecha, cruzar y girar después del cruce. Cuenta con ello (trafikförordningen cap. 3, § 28).',
-    'A cyclist is turning left at a large junction. What may the cyclist do?|Turn in two steps: cross, then turn|Only position in the middle like a car|Ride across on the pedestrian crossing#Cyclists may keep right before the junction, cross it and turn afterwards. Expect it (Traffic Ordinance ch. 3 s. 28).');
+    'En cyklist ska svänga vänster i en stor korsning. Vad får cyklisten göra?|Svänga i två steg: korsa, sedan svänga|Bara köra i mitten som en bil gör där|Cykla runt hörnet på trottoaren#Cyklister får hålla till höger före korsningen, fortsätta över och svänga efter korsningen. Räkna med det (trafikförordningen 3 kap. 28 §).',
+    'Un ciclista va a girar a la izquierda en un cruce grande. ¿Qué puede hacer?|Girar en dos pasos: cruzar y girar|Solo colocarse en el centro como un coche|Rodear la esquina por la acera#Los ciclistas pueden ir por la derecha, cruzar y girar después del cruce. Cuenta con ello (trafikförordningen cap. 3, § 28).',
+    'A cyclist is turning left at a large junction. What may the cyclist do?|Turn in two steps: cross, then turn|Only position in the middle like a car|Ride round the corner on the pavement#Cyclists may keep right before the junction, cross it and turn afterwards. Expect it (Traffic Ordinance ch. 3 s. 28).');
 
   // ---------- meeting and overtaking (lv 6) ----------
   A('b2_45', 6, 'TF', null,
