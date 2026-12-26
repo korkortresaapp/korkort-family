@@ -167,7 +167,7 @@
     `Las obras están en el lado del coche A. ${qA[1]}#El coche A se sale de su carril aunque el coche B viene de frente|El coche A debía pasar por dentro de las obras|El coche A debía pararse junto a los conos, en el carril del coche B#Quien tiene el obstáculo en su lado debe parar si hace falta para que pase el que viene de frente.#El obstáculo es tuyo, así que esperas tú. Ejemplo: un contenedor, un coche aparcado o conos en tu lado: deja pasar al que viene.`,
     `The road works are on car A's side. ${qA[2]}#Car A pulls out although car B is coming towards it|Car A should have driven through the road works|Car A should have stopped beside the cones, in car B's lane#Whoever has the obstacle on their side must stop if needed so that the oncoming driver can pass.#The obstacle is yours, so you wait. Example: a skip, a parked car or cones on your side: let the oncoming car through.`);
 
-  const polBg = (window.KF_CROSS.find(c => c.id === 'police') || {}).bg || G.junction();
+  const polSc = window.KF_CROSS.find(c => c.id === 'police'), polBg = polSc ? polSc.bg(0) : G.junction();
   E('police', 'TF 2:3,VMF 7:2', 'TF', 5, 1.55, polBg,
     [Object.assign({ id: 'A', col: RED, keys: [[0, 40], [4.6, 470]] }, S2N), { id: 'B', from: 'W', to: 'E', col: BLUE, keys: [[0, 0], [1.5, 130], [2.2, 150], [3, 150], [5, 430]] }],
     `Polisen håller upp handflatan mot bil A. ${qA[0]}#Bil A kör fast polisen visar stopp|Bil A borde ha stannat, för trafikljuset är rött|Bil A borde ha svängt höger runt polisen#Polisens tecken gäller före trafikljus, vägmärken och trafikregler. Handflatan mot dig betyder stopp, även när det är grönt.#Polisen är chef i korsningen. Exempel: grönt ljus men en hand mot dig: stanna.`,

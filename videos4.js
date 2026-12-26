@@ -93,22 +93,26 @@
         }
         return s;
       } },
-    { id: 'policeV', title: T('Polisen vill att du stannar', 'La policía te pide que pares', 'The police want you to stop'), dur: 12,
+    { id: 'policeV', title: T('Polisen vill att du stannar', 'La policía te pide que pares', 'The police want you to stop'), dur: 15,
       caps: [[0, T('En polisbil bakom dig blinkar växelvis blått och rött: kör in till vägkanten och stanna framför polisbilen (tecken P11, VMF 7 kap. 2 §).', 'Un coche de policía detrás de ti alterna luz azul y roja: arrímate al borde de la vía y para delante del coche de policía (señal P11, VMF cap. 7 § 2).', 'A police car behind you flashes blue and red alternately: pull in to the edge of the road and stop in front of the police car (sign P11, VMF ch. 7 § 2).')],
              [4.5, T('Blinka, sakta ner och stanna där det är säkert. Polisens anvisningar gäller före andra regler (TF 2 kap. 3 §).', 'Pon el intermitente, frena suavemente y para donde sea seguro. Las indicaciones de la policía van por delante de las demás normas (TF cap. 2 § 3).', 'Signal, slow down and stop where it is safe. Police directions come before other rules (TF ch. 2 § 3).')],
-             [8.5, T('Polisen kan också visa tecken P10: följ efter polisbilen och stanna bakom den när den stannar.', 'La policía también puede mostrar la señal P10: sigue al coche de policía y para detrás de él cuando pare.', 'The police may also show sign P10: follow the police car and stop behind it when it stops.')]],
+             [8.5, T('Ett annat fall, tecken P10: nu kör polisbilen framför dig. Följ efter och stanna bakom den när den stannar. Tecknet kan ges med en stoppspade.', 'Otro caso, señal P10: ahora el coche de policía va delante. Síguelo y para detrás de él cuando pare. Pueden mostrarla con una paleta de stop.', 'Another case, sign P10: now the police car is in front of you. Follow it and stop behind it when it stops. The sign may be given with a stop paddle.')]],
       draw(t) {
         let s = `<rect width="400" height="220" fill="#6fbf73"/><rect y="66" width="400" height="98" fill="#4a515c"/><rect y="164" width="400" height="12" fill="#8a9099"/>`;
-        for (let x = 0; x < 400; x += 36) s += `<rect x="${(x - (t < 7 ? t * 30 : 210) % 36).toFixed(1)}" y="113" width="20" height="4" fill="#fff"/>`;
+        for (let x = 0; x < 400; x += 36) s += `<rect x="${(x - (t < 7 ? t * 30 : t < 8.5 ? 210 : 210 + Math.min(t - 8.5, 4) * 30) % 36).toFixed(1)}" y="113" width="20" height="4" fill="#fff"/>`;
+        const police = (x, y, ang, lights) => car(x, y, ang, '#f4f4f4', 'B', { siren: true, flash: lights && flash(t) }) + (lights ? `<rect x="${(x - 3).toFixed(1)}" y="${(y - 9).toFixed(1)}" width="6" height="7" rx="2" fill="${flash(t) ? '#6b0000' : '#ff2a2a'}"/>` : '') +
+          `<g transform="translate(${(x - 4).toFixed(1)} ${(y + 3).toFixed(1)})"><rect x="-13" y="-4" width="26" height="8" rx="2" fill="#1d3f8f"/><text y="3" text-anchor="middle" font-family="Arial" font-weight="800" font-size="6.5" fill="#fff">POLIS</text></g>`;
+        if (t > 8.5) { // P10: the police car is in front with a stop paddle; both pull in, A stops behind it
+          const k = Math.min(1, Math.max(0, (t - 10) / 3)), e = 1 - (1 - k) * (1 - k), k2 = Math.min(1, Math.max(0, (t - 10.5) / 3)), e2 = 1 - (1 - k2) * (1 - k2), px = 215 + e * 60, py = 138 + e * 18;
+          s += police(px, py, 0, false) + car(110 + e2 * 75, 138 + e2 * 18, 0, '#e63946', 'A', { blink: t > 9.6 && k2 < 1 ? 'R' : null, flash: flash(t) });
+          return s + `<g transform="translate(${(px - 2).toFixed(1)} ${(py + 26).toFixed(1)})"><path d="M0 -14 V4" stroke="#222" stroke-width="3"/><circle cy="12" r="11" fill="#fff" stroke="#e63946" stroke-width="4"/><text y="15" text-anchor="middle" font-family="Arial" font-weight="800" font-size="7" fill="#111">STOP</text></g>`;
+        }
         // A slows and pulls in to the edge; police B follows and stops behind
         const k = Math.min(1, Math.max(0, (t - 3) / 3.5)), e = 1 - (1 - k) * (1 - k);
         const ax = 250 + e * 40, ay = 138 + e * 18;
         s += car(ax, ay, e > 0 && e < 1 ? 10 * Math.sin(Math.PI * e) : 0, '#e63946', 'A', { blink: t > 2.5 && t < 7 ? 'R' : null, flash: flash(t) });
         const bx = 120 + e * 105, by = 138 + e * 18;
-        const blue = flash(t), red = !blue;
-        s += car(bx, by, 0, '#f4f4f4', 'B', { siren: true, flash: blue });
-        s += `<rect x="${(bx - 3).toFixed(1)}" y="${(by - 9).toFixed(1)}" width="6" height="7" rx="2" fill="${red ? '#ff2a2a' : '#6b0000'}"/>`;
-        s += `<g transform="translate(${(bx - 4).toFixed(1)} ${(by + 3).toFixed(1)})"><rect x="-13" y="-4" width="26" height="8" rx="2" fill="#1d3f8f"/><text y="3" text-anchor="middle" font-family="Arial" font-weight="800" font-size="6.5" fill="#fff">POLIS</text></g>`;
+        s += police(bx, by, 0, true);
         return s;
       } }
   ];

@@ -938,7 +938,7 @@
   vid_kidsV: 'VMF 2:5,TF 3:14',
   vid_tiredV: 'TF 3:1',
   vid_winterV: 'TF 4:18a',
-  vid_beamV: 'TF 3:69,TF 3:70',
+  vid_beamV: 'TF 3:69,TF 3:70,TF 3:71',
   vid_motorwayV: 'TF 9:1',
   vid_breakdownV: 'TF 3:57,SMI 0:5',
   vid_rbLanesV: 'TF 3:22,TF 3:7,TF 3:43,TF 3:65',
