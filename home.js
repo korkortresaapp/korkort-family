@@ -528,7 +528,7 @@
   // Once enough are mastered (or nothing is due) it falls back to the smart set, which still counts the practice day.
   function practiseLevel(lv) {
     const pick = () => { const p = P(), r = KF.req(p, lv), pool = r.okM ? [] : KF.levelPool(lv).filter(id => KF.openIds(p).includes(id) && !KF.mastered(p, id) && KF.advances(p.ans[id]));
-      const ids = [...KF.shuffle(pool.filter(id => p.ans[id])), ...KF.shuffle(pool.filter(id => !p.ans[id]))].slice(0, 10);
+      const ids = KF.notJustAsked(p, [...KF.shuffle(pool.filter(id => p.ans[id])), ...KF.shuffle(pool.filter(id => !p.ans[id]))]).slice(0, 10);
       return ids.length ? ids : KF.smartIds(p, 10); };
     const run = (o) => KF.startQuiz(Object.assign({ title: t('level') + ' ' + lv + ' · ' + LEVELS[lv - 1].n, more: 1, items: pick().map(KF.item), remake: () => pick().map(KF.item), back: 'home' }, o));
     // Scoring is on: start. In practice mode ask first, because a round without points would not move the level.
@@ -613,10 +613,18 @@
   };
 
   // ---------------- profile and settings (the picture at the top right; Valeria, Dec 26: not the same page as the bottom tab) ----------------
+  // Compare with the version published right now; a newer one is loaded by reloading the page.
+  async function checkVersion() {
+    let v = 0; try { const r = await fetch('sw.js', { cache: 'no-store' }); v = r.ok ? +(/kf-pwa-(\d+)/.exec(await r.text()) || [])[1] || 0 : 0; } catch (e) { }
+    if (!v || navigator.onLine === false) return KF.toast(tr(T('Det gick inte att kontrollera. Försök igen med internet.', 'No se ha podido comprobar. Inténtalo con internet.', 'Could not check. Try again when online.')));
+    if (v > +KF.VER) return location.reload();
+    KF.toast(tr(T('Du har den senaste versionen.', 'Tienes la última versión.', 'You have the latest version.')), '✅ ');
+  }
   V.settings = () => {
     const p = P();
     $('#main').innerHTML = `<div class="wrap">
       <p class="eyebrow" style="margin:0 0 8px">${esc(tr(T('Profil och inställningar', 'Perfil y ajustes', 'Profile and settings')))}</p>
+      <p class="small" style="margin:0 0 12px">ℹ️ ${esc(tr(T('Appens version', 'Versión de la app', 'App version')))}: <b>${esc(KF.VER || '?')}</b> · <button class="linkbtn" id="me-ver">${esc(tr(T('Sök uppdatering', 'Buscar actualización', 'Check for updates')))}</button></p>
       <section class="card mecard"><div class="mehd">${KF.avatar(S.cur, 72)}<div><h1>${esc(KF.pname(S.cur))}</h1><p>${esc(t('level'))} ${KF.curLevel(p)} · ${esc(LEVELS[KF.curLevel(p) - 1].n)}<br>⭐ ${p.xp} XP${p.parent ? ` · ${esc(tr(T('Förälder', 'Madre/padre', 'Parent')))}` : ''}</p></div></div>
         <div class="row"><button class="pri grow" id="me-edit">✏️ ${esc(t('edit'))}</button><button class="ghost grow" id="me-sw">🔒 ${esc(tr(T('Byt person', 'Cambiar de persona', 'Change person')))}</button></div></section>
       ${KF.famCard()}
@@ -638,7 +646,7 @@
       m.querySelector('#rz-y').onclick = () => { const wipe = m.querySelector('#rz-name').checked; KF.resetProfile(S.cur, !wipe); close(); KF.toast(tr(T('Klart, ny start!', '¡Listo, empiezas de cero!', 'Done, fresh start!'))); wipe ? KF.go('profiles') : KF.render(); };
     });
     document.querySelectorAll('button[data-pal]').forEach(b => b.onclick = () => { p.pal = b.dataset.pal; p.mt = Date.now(); KF.touch(); KF.chrome(); V.settings(); });
-    $('#me-sw').onclick = KF.switchPerson; $('#me-edit').onclick = () => editProfile(S.cur);
+    $('#me-ver').onclick = checkVersion; $('#me-sw').onclick = KF.switchPerson; $('#me-edit').onclick = () => editProfile(S.cur);
     $('#b-copy').onclick = () => {
       const code = btoa(unescape(encodeURIComponent(JSON.stringify({ cur: S.cur, lang: S.lang, profiles: S.profiles })))); // no family data (PIN) in backup codes
       KF.modal(`<h2>${esc(t('backup'))}</h2><textarea id="bk" rows="6" readonly></textarea><div class="row" style="margin-top:12px"><button class="pri" id="bk-c">${esc(t('copy'))}</button><button class="ghost" id="bk-x">${esc(t('close'))}</button></div>`, (m, close) => {

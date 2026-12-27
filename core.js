@@ -54,6 +54,7 @@ window.KF = (() => {
   // Start one profile from zero. keepName: keep name, colour, language and theme. Other profiles are not touched.
   function resetProfile(i, keepName = true) {
     try { localStorage.setItem(KEY + '.beforeReset.' + i, JSON.stringify(S.profiles[i])); } catch (e) { }
+    delete shownAll()[i]; try { localStorage.setItem(SHOWNKEY, JSON.stringify(shownAll())); } catch (e) { }
     const o = S.profiles[i], n = blank(i);
     if (keepName) ['name', 'emo', 'color', 'pal', 'lang', 'showSv', 'parent'].forEach(k => n[k] = o[k]);
     n.rz = Date.now(); n.mt = n.rz; S.profiles[i] = n;
@@ -401,6 +402,20 @@ window.KF = (() => {
     const key = (a) => a[4] != null ? a[4] : weak(a) ? 0 : now;
     return Object.entries(p.ans).filter(([id, a]) => QBY[id] && key(a) <= now).sort((x, y) => key(x[1]) - key(y[1]) || weak(y[1]) - weak(x[1])).map(([id]) => id);
   }
+  // When each question was last on screen on this phone, per profile. Practice answers are not saved in the
+  // profile, so without this a new round could not know what the last one asked.
+  const SHOWNKEY = KEY + '.shown';
+  let shown = null;
+  const shownAll = () => { if (!shown) { try { shown = JSON.parse(localStorage.getItem(SHOWNKEY) || '{}') || {}; } catch (e) { shown = {}; } } return shown; };
+  function markShown(id) { const s = shownAll(), m = s[S.cur] = s[S.cur] || {}; m[id] = Date.now(); try { localStorage.setItem(SHOWNKEY, JSON.stringify(s)); } catch (e) { } }
+  const shownAt = (p, id) => Math.max((shownAll()[S.profiles.indexOf(p)] || {})[id] || 0, (p.ans[id] || [])[5] || 0);
+  // Order ids so that nothing asked in the last half hour comes back while there is something else to ask.
+  // The given order is kept inside each group; the ones just asked come last, longest ago first.
+  function notJustAsked(p, ids) {
+    const from = Date.now() - 30 * 60000, at = new Map(ids.map(id => [id, shownAt(p, id)]));
+    return [...ids.filter(id => at.get(id) < from), ...ids.filter(id => at.get(id) >= from).sort((a, b) => at.get(a) - at.get(b))];
+  }
+
   // ---------------- practice vs scoring ----------------
   // Every profile starts in practice: answers add no points, no level progress, no practice days, no marks.
   // Scoring starts only when the profile switches it on (after a warning) or opens a graded round
@@ -574,6 +589,7 @@ window.KF = (() => {
     const Q = quiz, lang = L(), main = $('#main');
     if (Q.done) { const pct = Math.round(100 * Q.right / Q.items.length); Q.onDone ? Q.onDone(pct, Q) : quizEnd(pct, Q); return; }
     const it = Q.items[Q.i], v = it.v[lang], reveal = it.pick != null, ok = it.pick === 0;
+    if (!reveal && it.id !== 'jx') markShown(it.id);
     const sv = P().showSv && lang !== 'sv' ? `<p class="qsv" lang="sv">${esc(it.v.sv.q)}</p>` : '';
     const run = counting() ? P().run : Q.run;
     main.innerHTML = `<div class="wrap qcard">
@@ -606,6 +622,7 @@ window.KF = (() => {
     Q.extra = extra;
     if (!Q.graded && !counting()) extra += `<p class="small">🧪 ${esc(tr(T('Övning: den här rundan räknades inte.', 'Práctica: esta ronda no ha contado.', 'Practice: this round did not count.')))}</p>`;
     else if (!Q.onSave && KF.levelLine) extra += KF.levelLine();
+    if (Q.more && KF.repeatLine) extra += KF.repeatLine();
     const st = starsOf(pct);
     if (!Q.sfx) { Q.sfx = 1; KF.sfx && KF.sfx(pct >= 80 ? 'win' : 'done'); }
     main.innerHTML = `<div class="wrap qcard"><div class="result"><h2>${esc(Q.title)}</h2><b>${pct} %</b><p>${Q.right} / ${Q.items.length}</p>
@@ -691,6 +708,6 @@ window.KF = (() => {
   }
 
   return { guest, top, merge, resetProfile, EMO, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, hasPin, checkPin, savePin, fixPin, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf, req, advances, whenTxt, mastered, winLevel, levelPool,
-    QBY, SIGNQ, dueIds, openUpTo, openIds, free, item, jxItem, record, markDay, addWeek, addXp, counting, setPts, ptsPill, ptsNote, ptsBind, ptsMount, graded, totals, accLv, toast, modal, speak, hush, avatar, srcLink, srcFull, lawRefs, signImg, photoImg, star, startQuiz, optList, nextBar, putNext, showFb, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
+    QBY, SIGNQ, dueIds, shownAt, notJustAsked, VER, openUpTo, openIds, free, item, jxItem, record, markDay, addWeek, addXp, counting, setPts, ptsPill, ptsNote, ptsBind, ptsMount, graded, totals, accLv, toast, modal, speak, hush, avatar, srcLink, srcFull, lawRefs, signImg, photoImg, star, startQuiz, optList, nextBar, putNext, showFb, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
     get quiz() { return quiz; }, set quiz(q) { quiz = q; }, get route() { return route; }, get prev() { return prev; }, set mid(f) { mid = f; } };
 })();
