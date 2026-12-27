@@ -17,7 +17,7 @@
   window.KF_LAW_CHECKED = '2026-12-15';
   window.KF_LAW = {
   sc_310: 'KL 10:5',
-  sc_311: 'KL 5:16,KL 5:17',
+  sc_311: 'KL 5:16,KL 5:17,KL 5:19,KL 5:22',
   ph_07: 'VMF 2:10',
   ph_13: 'TF 2:7,VMF 6:6',
   sc_118: 'JF 0:40',
