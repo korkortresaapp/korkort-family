@@ -25,6 +25,8 @@
   // head: P (E19), NP (C35), NS (C39), L (loading place C40), O / E (odd / even dates C36 / C37)
   // rows: fee, max, disc, res(ident), perm(it), dis(abled), ev, mc, no (C45: parking ban inside another sign). p = E30, "P" in the plate.
   const cond = (r) => r.k === 'fee' || r.k === 'max' || r.k === 'disc';
+  // Odd / even dates: does the ban cover the date at hour h? The date changes at midnight, also while the car is standing there.
+  const dateBan = (s, q, h) => (s.head === 'O') === ((q.date + Math.floor(h / 24) - Math.floor(q.h / 24)) % 2 === 1);
   function state(s, q, h) {
     const on = (x) => active(x, q.wk, h);
     const no = s.rows.some(r => r.k === 'no' && on(r.hrs));
@@ -32,7 +34,7 @@
     if (s.head !== 'P' && on(s.hh)) {
       if (s.head === 'L') return { k: 'load' };
       if (s.head === 'NS') return { k: 'stop' };
-      if (s.head === 'NP' || (s.head === 'O') === (q.date % 2 === 1)) return { k: 'ban' };
+      if (s.head === 'NP' || dateBan(s, q, h)) return { k: 'ban' };
     }
     for (const w of ['ev', 'mc', 'dis', 'perm']) if (s.rows.some(r => r.k === w && on(r.hrs))) { if (q.who !== w) return { k: 'who_' + w }; if (w === 'perm') return { k: 'permok' }; }
     if (q.who === 'res' && s.rows.some(r => r.k === 'res' && on(r.hrs))) return { k: 'res' };
@@ -127,8 +129,8 @@
       max: m && T(`Högst ${m('sv')}`, `Máximo ${m('es')}`, `At most ${m('en')}`), disc: m && T(`Högst ${m('sv')} med parkeringsskiva`, `Máximo ${m('es')} con disco`, `At most ${m('en')} with a parking disc`) }[r.k];
   }
   function reading(s, q) {
-    const it = [{ n: HEAD[s.head], hrs: s.head === 'P' ? null : s.hh, h: s.head !== 'P', on: s.head === 'O' || s.head === 'E' ? (s.head === 'O') === (q.date % 2 === 1) && active(s.hh, q.wk, q.h) : active(s.hh, q.wk, q.h) }].concat(s.rows.map(r => ({ n: rowText(r), hrs: r.hrs, rest: r.rest, h: true, on: s.head === 'L' && r.k !== 'no' && active(s.hh, q.wk, q.h) ? false : active(r.hrs, q.wk, q.h) })));
-    return `<ol class="psread">${it.map(x => { const later = !x.on && q.act === 'park' && x.hrs && active(x.hrs, q.wk, q.h + q.dur - .5);
+    const it = [{ n: HEAD[s.head], hrs: s.head === 'P' ? null : s.hh, h: s.head !== 'P', dated: s.head === 'O' || s.head === 'E', on: s.head === 'O' || s.head === 'E' ? dateBan(s, q, q.h) && active(s.hh, q.wk, q.h) : active(s.hh, q.wk, q.h) }].concat(s.rows.map(r => ({ n: rowText(r), hrs: r.hrs, rest: r.rest, h: true, on: s.head === 'L' && r.k !== 'no' && active(s.hh, q.wk, q.h) ? false : active(r.hrs, q.wk, q.h) })));
+    return `<ol class="psread">${it.map(x => { const later = !x.on && q.act === 'park' && x.hrs && active(x.hrs, q.wk, q.h + q.dur - .5) && (!x.dated || dateBan(s, q, q.h + q.dur - .5));
       return `<li class="${x.on ? 'on' : ''}"><b>${esc(tr(x.n))}</b>${x.h ? `<br><small>${esc(x.rest ? tr(T('gäller all annan tid', 'vale el resto del tiempo', 'applies at all other times')) : tr(hours(x.hrs)))}</small>` : ''}<span>${x.on ? '✓ ' + esc(tr(T('gäller nu', 'vale ahora', 'applies now'))) : later ? '⏰ ' + esc(tr(T('börjar medan du står här', 'empieza mientras estás aparcado', 'starts while you are parked'))) : '– ' + esc(tr(T('gäller inte nu', 'no vale ahora', 'does not apply now')))}</span></li>`; }).join('')}</ol>`;
   }
   const WHY = { ban: T('Förbudet gäller just nu. Då spelar det ingen roll vad de andra tavlorna säger.', 'La prohibición vale ahora. Entonces da igual lo que digan las demás placas.', 'The ban applies now. Then it does not matter what the other plates say.'), stop: T('Korset betyder att du inte får stanna alls, inte ens för att släppa av någon.', 'La cruz significa que no puedes parar, ni para dejar a alguien.', 'The cross means no stopping at all, not even to drop someone off.'),
@@ -233,7 +235,7 @@
       document.querySelectorAll('[data-ps]').forEach(x => { x.onclick = null; x.setAttribute('aria-disabled', 'true'); if (x.dataset.ps === '1') x.classList.add('ok'); else if (x === b) x.classList.add('no'); });
       streak = ok ? streak + 1 : 0; KF.addXp(ok ? 10 : 2); KF.markDay(); KF.touch(); KF.badges();
       window.KF_LAW_SC.psign_now = lawOf(s, r);
-      const why = tr(WHY[/^who/.test(r.k) ? 'who' : r.k]);
+      const why = tr(WHY[/^who/.test(r.k) ? 'who' : r.k]) + (r.k === 'later' && (s.head === 'O' || s.head === 'E') ? ' ' + tr(T('Vid midnatt blir det ett nytt datum, så udda blir jämnt och tvärtom.', 'A medianoche cambia la fecha: de impar a par, o al revés.', 'At midnight the date changes, so odd becomes even, or the other way round.')) : '');
       $('#ps-fb').innerHTML = `<div class="fb" style="max-width:720px;margin:14px auto 0"><h3 style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${esc(ok ? t('correct') : t('wrong'))}</h3><p>${esc(why)}</p>${reading(s, q)}<p class="small">${esc(tr(T('Regel', 'Regla', 'Rule')))}: ${KF.srcFull({ id: 'psign_now', src: 'VMF' })}</p><div class="row"><button class="ghost" id="ps-say">${esc(t('listen'))}</button>${KF.simpleBtn('psign')}</div></div>`;
       $('#ps-say').onclick = () => { KF.hush(); KF.speak(tr(say(r)) + '. ' + why); };
       KF.putNext($('#ps-fb'), 'ps-next').onclick = () => { V.psign(); KF.top(); }; KF.showFb();
