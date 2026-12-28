@@ -525,11 +525,14 @@
     });
   }
   // Practice for mastery: only questions where a right answer moves the level forward now, reviews first, then new ones.
+  // The ten questions just asked wait one round: other open questions fill the gap when too few can move forward.
   // Once enough are mastered (or nothing is due) it falls back to the smart set, which still counts the practice day.
   function practiseLevel(lv) {
     const pick = () => { const p = P(), r = KF.req(p, lv), pool = r.okM ? [] : KF.levelPool(lv).filter(id => KF.openIds(p).includes(id) && !KF.mastered(p, id) && KF.advances(p.ans[id]));
-      const ids = KF.notJustAsked(p, [...KF.shuffle(pool.filter(id => p.ans[id])), ...KF.shuffle(pool.filter(id => !p.ans[id]))]).slice(0, 10);
-      return ids.length ? ids : KF.smartIds(p, 10); };
+      if (!pool.length) return KF.smartIds(p, 10);
+      const last = KF.lastRound(p), go = KF.notJustAsked(p, [...KF.shuffle(pool.filter(id => p.ans[id])), ...KF.shuffle(pool.filter(id => !p.ans[id]))]);
+      const rest = KF.notJustAsked(p, KF.shuffle(KF.openIds(p)));
+      return KF.shuffle([...new Set([...go.filter(id => !last.has(id)), ...rest.filter(id => !last.has(id)), ...go, ...rest])].slice(0, 10)); };
     const run = (o) => KF.startQuiz(Object.assign({ title: t('level') + ' ' + lv + ' · ' + LEVELS[lv - 1].n, more: 1, items: pick().map(KF.item), remake: () => pick().map(KF.item), back: 'home' }, o));
     // Scoring is on: start. In practice mode ask first, because a round without points would not move the level.
     if (P().pts) return run({});

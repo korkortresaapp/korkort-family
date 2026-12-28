@@ -409,6 +409,8 @@ window.KF = (() => {
   const shownAll = () => { if (!shown) { try { shown = JSON.parse(localStorage.getItem(SHOWNKEY) || '{}') || {}; } catch (e) { shown = {}; } } return shown; };
   function markShown(id) { const s = shownAll(), m = s[S.cur] = s[S.cur] || {}; m[id] = Date.now(); try { localStorage.setItem(SHOWNKEY, JSON.stringify(s)); } catch (e) { } }
   const shownAt = (p, id) => Math.max((shownAll()[S.profiles.indexOf(p)] || {})[id] || 0, (p.ans[id] || [])[5] || 0);
+  // The last ten questions on screen, if that was in the last half hour.
+  const lastRound = (p) => new Set(Object.keys(QBY).map(id => [id, shownAt(p, id)]).filter(x => x[1] >= Date.now() - 30 * 60000).sort((a, b) => b[1] - a[1]).slice(0, 10).map(x => x[0]));
   // Order ids so that nothing asked in the last half hour comes back while there is something else to ask.
   // The given order is kept inside each group; the ones just asked come last, longest ago first.
   function notJustAsked(p, ids) {
@@ -708,6 +710,6 @@ window.KF = (() => {
   }
 
   return { guest, top, merge, resetProfile, EMO, N, used, active, blank, $, esc, shuffle, today, weekKey, LANGS, VOICE, T, COLORS, PALS, S, P, L, t, tr, pname, saveLocal, touch, touchFam, hasPin, checkPin, savePin, fixPin, Sync, LEVELS, levelIds, passed, unlocked, curLevel, starsOf, req, advances, whenTxt, mastered, winLevel, levelPool,
-    QBY, SIGNQ, dueIds, shownAt, notJustAsked, VER, openUpTo, openIds, free, item, jxItem, record, markDay, addWeek, addXp, counting, setPts, ptsPill, ptsNote, ptsBind, ptsMount, graded, totals, accLv, toast, modal, speak, hush, avatar, srcLink, srcFull, lawRefs, signImg, photoImg, star, startQuiz, optList, nextBar, putNext, showFb, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
+    QBY, SIGNQ, dueIds, shownAt, lastRound, notJustAsked, VER, openUpTo, openIds, free, item, jxItem, record, markDay, addWeek, addXp, counting, setPts, ptsPill, ptsNote, ptsBind, ptsMount, graded, totals, accLv, toast, modal, speak, hush, avatar, srcLink, srcFull, lawRefs, signImg, photoImg, star, startQuiz, optList, nextBar, putNext, showFb, V, go, render, soft, start, setAnim, stopAnim, chrome, status, anim: () => anim,
     get quiz() { return quiz; }, set quiz(q) { quiz = q; }, get route() { return route; }, get prev() { return prev; }, set mid(f) { mid = f; } };
 })();
