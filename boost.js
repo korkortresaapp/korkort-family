@@ -76,15 +76,21 @@
   KF.thermo = thermo;
 
   // ---------------- practice sets ----------------
-  // Smart set: due reviews first, then questions never seen, then the weakest. All open questions.
+  // Smart set: due reviews first, then questions never seen, then the ones asked longest ago, so a new round
+  // is never the same ten again. What was asked in the last half hour waits until the rest has had its turn.
   function smartIds(p, n, filter = () => true) {
     const open = KF.openIds(p).filter(filter), set = new Set(open), now = Date.now();
-    const due = KF.dueIds(p).filter(id => set.has(id)), fresh = KF.shuffle(open.filter(id => !p.ans[id]));
-    const weak = open.filter(id => p.ans[id] && !due.includes(id)).sort((a, b) => { const x = p.ans[a], y = p.ans[b]; return (x[3] || 0) - (y[3] || 0) || (x[4] || 0) - (y[4] || 0); });
-    const out = []; for (const id of [...due, ...fresh, ...weak]) { if (!out.includes(id)) out.push(id); if (out.length >= n) break; }
-    return KF.shuffle(out);
+    const due = KF.dueIds(p).filter(id => set.has(id)), fresh = KF.shuffle(open.filter(id => !p.ans[id])).sort((a, b) => KF.shownAt(p, a) - KF.shownAt(p, b));
+    const weak = open.filter(id => p.ans[id] && !due.includes(id)).sort((a, b) => KF.shownAt(p, a) - KF.shownAt(p, b));
+    return KF.shuffle(KF.notJustAsked(p, [...new Set([...due, ...fresh, ...weak])]).slice(0, n));
   }
   KF.smartIds = smartIds;
+  // End of a round: say why questions come back once every open one has been answered.
+  KF.repeatLine = () => {
+    const p = P(), open = KF.openIds(p); if (KF.free(p) || open.some(id => !KF.shownAt(p, id))) return '';
+    const all = Object.keys(KF.QBY).length;
+    return `<p class="small">🔁 ${esc(tr(T(`Du har redan sett alla ${open.length} frågor som är öppna på din nivå, därför kommer de tillbaka. I fritt läge kan du öva på alla ${all}.`, `Ya has visto las ${open.length} preguntas abiertas en tu nivel, por eso vuelven a salir. En modo libre puedes practicar las ${all}.`, `You have already seen all ${open.length} questions open at your level, so they come back. In free mode you can practise all ${all}.`)))} <button class="linkbtn" data-go="settings">${esc(tr(T('Fritt läge', 'Modo libre', 'Free mode')))} →</button></p>`;
+  };
   const practice = (title, ids, back) => { if (!ids.length) return KF.toast(tr(T('Inget att öva här just nu.', 'Nada que practicar aquí ahora mismo.', 'Nothing to practise here right now.'))); KF.startQuiz({ title, items: ids.map(KF.item), back }); };
   const wrongIds = (p) => Object.entries(p.ans).filter(([id, a]) => KF.QBY[id] && a[2] === 0).map(([id]) => id);
   const bmIds = (p) => Object.keys(p.bm || {}).filter(id => p.bm[id] && KF.QBY[id]);
