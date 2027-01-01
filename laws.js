@@ -12,10 +12,19 @@
     SMI: { n: 'Lagen (1951:649) om straff för vissa trafikbrott', sfs: '1951-649', upto: '2024:715' },
     VTD: { n: 'Förordningen (2001:651) om vägtrafikdefinitioner', sfs: '2001-651', upto: '2020:1095' },
     JF: { n: 'Jaktförordningen (1987:905)', sfs: '1987-905', upto: '2026:1693' },
-    LVD: { n: 'Lagen (2001:559) om vägtrafikdefinitioner', sfs: '2001-559', upto: '2017:360' }
+    LVD: { n: 'Lagen (2001:559) om vägtrafikdefinitioner', sfs: '2001-559', upto: '2017:360' },
+    KFF: { n: 'Körkortsförordningen (1998:980)', sfs: '1998-980', upto: '2026:2052' }
   };
   window.KF_LAW_CHECKED = '2026-12-15';
   window.KF_LAW = {
+  sc_360: 'KFF 3:11',
+  sc_361: 'KFF 3:13a,KFF 3:13b',
+  sc_362: 'KFF 3:2',
+  sc_363: 'KFF 4:8',
+  sc_364: 'KFF 4:9,KL 3:15',
+  sc_365: 'KFF 4:6',
+  sc_366: 'KFF 4:2',
+  sc_367: 'KFF 4:1',
   sc_352: 'KL 6:3',
   sc_353: 'KL 6:4',
   sc_354: 'KL 6:5',
